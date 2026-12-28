@@ -4,7 +4,7 @@ Patches, scripts, plugin and host each rely on what stands here: a change to it 
 
 ## N1. Code made while a program runs (`orivon-shim`, module `orivon_32v1`)
 
-Four calls let a program add WebAssembly to itself while it runs. No released orivon-shim has them yet: 0.12.1, the newest, has not, and the next one brings them. [`port/include/orivon_code.h`](port/include/orivon_code.h) declares them for C and says what each answers.
+Four calls let a program add WebAssembly to itself while it runs. No released orivon-shim has them yet: 0.12.1, the newest, has not, and a later one will. [`port/include/orivon_code.h`](port/include/orivon_code.h) declares them for C and says what each answers.
 
 ```c
 #define ORV(name) __attribute__((import_module("orivon_32v1"), import_name(#name)))
@@ -86,7 +86,7 @@ setProgram('node', { url /* or a list of parts */, sha256, path: '/usr/bin/node'
   env: { NODE_ICU_DATA: '/usr/lib/node' } })
 ```
 
-- `setProgram` too comes with the next orivon-shim. After it `spawn('node', args)`, `fork`, `exec`, `#!/usr/bin/env node` and `process.execPath` start that program (orivon-shim, `src/shim/child-process/README.md`).
+- `setProgram` too comes with a later orivon-shim. After it `spawn('node', args)`, `fork`, `exec`, `#!/usr/bin/env node` and `process.execPath` start that program (orivon-shim, `src/shim/child-process/README.md`).
 - `process.execPath` is `/usr/bin/node`. What a program brings lies below `/usr/`, read only; the project below `/orivon/app`.
 - A thread of a program that makes code has at least 984 KB of the engine's stack, in a tab's worker too.
 - Nothing that ships names a folder of the build: `scripts/check-pack.mjs` says so.

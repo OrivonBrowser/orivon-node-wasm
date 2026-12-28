@@ -25,7 +25,7 @@ An add-on in C or C++ loads once it is compiled for this Node.js (`1060`): `npx 
 | All of one program, at most | 4 GB; pointers are 32 bits | Split the work over processes |
 | `Buffer` or `ArrayBuffer` near 2 GB, or over 1.5 GB after others | `RangeError`; 1 GB works | Stream, or use several buffers |
 | `--max-old-space-size` of 4,000 or more | The heap gets about 3.6 GB (`0720`) | |
-| Many processes | The first idle `node` costs a tab about 410 MB, each further one about 30 MB. A process that works costs far more: a tab with a real project holds 0.5 to 2.9 GB. A program and all it starts are 64 at once at most | A pool of a few |
+| Many processes | The first idle `node` costs a tab about 410 MB, each further one about 30 MB. A process that works costs far more: a tab with a real project holds 0.5 to 3 GB. A program and all it starts are 64 at once at most | A pool of a few |
 | A program that rested for more than 10 seconds | Its next work pays the start of a thread, 90 to 165 ms (`1042`) | |
 | `vm` contexts and `vm.Script` made in a loop that never returns to the event loop | They are not freed, even by `gc()`, and the heap can run out | Let the loop return (`setImmediate`) between them |
 | WebAssembly modules compiled in a loop that never returns to the event loop, or that calls `gc()` itself | The bytes of each stay, and the program ends near 4 GB: after some 900 modules of 4 MB | Let the loop return, without `gc()`; or `await gc({ type: 'major', execution: 'async' })` |
@@ -105,7 +105,7 @@ Against Node 24 on the same Linux machine, with little else running.
 
 | What | Here | Linux |
 |---|---|---|
-| A visit of a real project, from the address to its first answer | 4 to 20 s the first time, 2 to 17 s later | 0.2 to 2.4 s |
+| A visit of a real project, from the address to its first answer | 4 to 39 s the first time, 2 to 23 s later | 0.2 to 5.8 s |
 | A start of `node` in a page that is open: the first; the next | 0.8 s; 0.2 s | about 40 ms |
 | A `node` that a program starts; a `Worker` | 83 ms; 35 ms | about 40 ms; 26 ms |
 | HTTP, one program as client and server | About 600 requests a second | 7,500 to 9,400 |
@@ -129,7 +129,7 @@ Of the tests that pass on Linux, 25 cannot pass here ([`tests/limits.tsv`](../te
 | `addons/cppgc-object`, `pummel/test-vm-memleak` | `gc()` called from JavaScript frees no C++ object (a `vm` context is one): only a collection that begins in a turn of its own does |
 | `addons/errno-exception` | It writes Linux's number 10 for `ECHILD`; this C library numbers errors as WASI does. Names, `err.errno` and `os.constants` are Linux's (`0840`) |
 | `sequential/test-child-process-pass-fd` | 80 programs at once, of the 64 there may be |
-| `parallel/test-max-old-space-size-percentage`, in a tab alone | The host the suite ran on let a program see the computer's memory, not the 4 GB it can address. The host's next release says so |
+| `parallel/test-watch-mode-files_watcher`, in a tab alone | It writes a file every 100 ms and waits for a watcher that reports after 100 quiet ms: only a wake-up that comes late lets it end, which takes 0.2 s natively and up to minutes in a tab |
 
 ## Keys and time
 
