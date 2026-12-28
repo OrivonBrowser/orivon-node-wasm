@@ -6,7 +6,8 @@
   "type": "module",
   "orivon": {
     "plugin": "./index.js",
-    "pages": "./runtime/site"
+    "pages": "./runtime/site",
+    "runsProject": true
   },
   "bin": {
     "orivon-node-wasm": "./addons/cli.js"

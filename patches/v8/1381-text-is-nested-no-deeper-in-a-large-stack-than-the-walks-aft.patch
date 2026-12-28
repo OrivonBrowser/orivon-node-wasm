@@ -1,0 +1,146 @@
+diff --git a/deps/v8/src/codegen/wasm/walk-depth-wasm.h b/deps/v8/src/codegen/wasm/walk-depth-wasm.h
+new file mode 100644
+index 0000000..94cab92
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/walk-depth-wasm.h
+@@ -0,0 +1,34 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef V8_CODEGEN_WASM_WALK_DEPTH_WASM_H_
++#define V8_CODEGEN_WASM_WALK_DEPTH_WASM_H_
++
++#include "src/codegen/wasm/builtin-abi-wasm.h"
++#include "src/common/globals.h"
++#include "src/execution/stack-guard.h"
++#include "src/utils/utils.h"
++
++namespace v8 {
++namespace internal {
++
++// What walks a tree or a graph after the first one that did does not always
++// check the stack: scopes, constants of nested literals and the look ahead of a
++// regexp count on being shallower than the parser or the analysis was. They run
++// on one stack of the engine, while those go on on fresh ones (FreshHostStack)
++// for as long as the stack in memory lasts, which has 4 MB in a Worker of
++// Node.js. So a walk that others trust goes no deeper than on a stack of the
++// usual size: true when one that began at {start} is that deep. The engine's
++// stack it is on has a share of the size of its own.
++V8_INLINE bool IsDeepestWalk(uintptr_t start) {
++  constexpr uintptr_t kMaxBelowLastStack =
++      V8_DEFAULT_STACK_SIZE_KB * KB -
++      wasm_builtin_abi::kHostStackLimit / StackGuard::kHostStackPerMemory;
++  return start - GetCurrentStackPosition() > kMaxBelowLastStack;
++}
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_CODEGEN_WASM_WALK_DEPTH_WASM_H_
+diff --git a/deps/v8/src/parsing/parser-base.h b/deps/v8/src/parsing/parser-base.h
+index 01b7486..ac36e0d 100644
+--- a/deps/v8/src/parsing/parser-base.h
++++ b/deps/v8/src/parsing/parser-base.h
+@@ -21,6 +21,7 @@
+ #include "src/codegen/bailout-reason.h"
+ #if V8_TARGET_ARCH_WASM
+ #include "src/codegen/wasm/fresh-stack-wasm.h"
++#include "src/codegen/wasm/walk-depth-wasm.h"
+ #endif
+ 
+ #include "src/common/globals.h"
+@@ -265,6 +266,9 @@ class ParserBase {
+         v8_file_logger_(v8_file_logger),
+         parsing_on_main_thread_(parsing_on_main_thread),
+         stack_limit_(stack_limit),
++#if V8_TARGET_ARCH_WASM
++        stack_start_(GetCurrentStackPosition()),
++#endif
+         pending_error_handler_(pending_error_handler),
+         zone_(zone),
+         expression_scope_(nullptr),
+@@ -296,6 +300,9 @@ class ParserBase {
+   uintptr_t stack_limit() const { return stack_limit_; }
+ 
+   void set_stack_limit(uintptr_t stack_limit) { stack_limit_ = stack_limit; }
++#if V8_TARGET_ARCH_WASM
++  void set_stack_start(uintptr_t stack_start) { stack_start_ = stack_start; }
++#endif
+ 
+   void set_default_eager_compile_hint(
+       FunctionLiteral::EagerCompileHint eager_compile_hint) {
+@@ -953,6 +960,10 @@ class ParserBase {
+   template <typename Function>
+   V8_INLINE bool OnFreshStackIfWanted(Function function) {
+     if (V8_LIKELY(!FreshHostStack::IsWanted(stack_limit_))) return false;
++    if (IsDeepestWalk(stack_start_)) {
++      set_stack_overflow();
++      return false;
++    }
+     const uintptr_t limit = stack_limit_;
+     const bool ran = FreshHostStack::Call([this, &function]() {
+       stack_limit_ = FreshHostStack::Limit();
+@@ -1789,6 +1800,9 @@ class ParserBase {
+   internal::V8FileLogger* v8_file_logger_;
+   bool parsing_on_main_thread_;
+   uintptr_t stack_limit_;
++#if V8_TARGET_ARCH_WASM
++  uintptr_t stack_start_;
++#endif
+   PendingCompilationErrorHandler* pending_error_handler_;
+ 
+   // Parser base's private field members.
+diff --git a/deps/v8/src/parsing/parser.h b/deps/v8/src/parsing/parser.h
+index 2c3623b..89cffb3 100644
+--- a/deps/v8/src/parsing/parser.h
++++ b/deps/v8/src/parsing/parser.h
+@@ -263,6 +263,8 @@ class V8_EXPORT_PRIVATE Parser : public NON_EXPORTED_BASE(ParserBase<Parser>) {
+ #if V8_TARGET_ARCH_WASM
+     // This parser may be on another stack of the engine than it was then.
+     reusable_preparser_->set_stack_limit(stack_limit_);
++    // The two go into one nested text.
++    reusable_preparser_->set_stack_start(stack_start_);
+ #endif
+     return reusable_preparser_;
+   }
+diff --git a/deps/v8/src/regexp/regexp-compiler.cc b/deps/v8/src/regexp/regexp-compiler.cc
+index 6253c8c..19a28d7 100644
+--- a/deps/v8/src/regexp/regexp-compiler.cc
++++ b/deps/v8/src/regexp/regexp-compiler.cc
+@@ -10,6 +10,7 @@
+ 
+ #if V8_TARGET_ARCH_WASM
+ #include "src/codegen/wasm/fresh-stack-wasm.h"
++#include "src/codegen/wasm/walk-depth-wasm.h"
+ #endif
+ #include "src/base/bits.h"
+ #include "src/base/numerics/safe_conversions.h"
+@@ -6220,9 +6221,14 @@ class Analysis : public NodeVisitor {
+     // For Accept() and the Visit function of the node, which keep nothing in
+     // memory.
+     HostStackFrame host_stack[2];
+-    if (FreshHostStack::IsWanted(isolate()) &&
+-        FreshHostStack::Call([this, that]() { EnsureAnalyzed(that); })) {
+-      return;
++    if (FreshHostStack::IsWanted(isolate())) {
++      if (IsDeepestWalk(stack_start_)) {
++        fail(Error::kAnalysisStackOverflow);
++        return;
++      }
++      if (FreshHostStack::Call([this, that]() { EnsureAnalyzed(that); })) {
++        return;
++      }
+     }
+ #endif
+     StackLimitCheck check(isolate());
+@@ -6336,6 +6342,9 @@ class Analysis : public NodeVisitor {
+  private:
+   Isolate* isolate_;
+   const bool is_one_byte_;
++#if V8_TARGET_ARCH_WASM
++  const uintptr_t stack_start_ = GetCurrentStackPosition();
++#endif
+   Error error_;
+ 
+   DISALLOW_IMPLICIT_CONSTRUCTORS(Analysis);

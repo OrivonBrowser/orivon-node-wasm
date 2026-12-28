@@ -219,12 +219,33 @@ typeof global, Maglev undefinednumber1
 constant field 1.5 NaN -0 3
 global with a setter 2 4 6
 global 1 2.5 s {}
+clz32, left by Maglev 29 28
+clz32, left by TurboFan 29 28
 clz32 29 29 28 0 32
 atoms 2 undefined true,2 [1,3,5] 1
 spread [7] [3] [7] 3 1 7 TypeError: {(intermediate value)} is not iterable
 call site string 64 rare-builtins.js true false true true
 Intl short en ["en"] 1 hr, 2 min
 break 0 3 3 letter
+BigInt() 5n 1152921504606846976n 12n 1n RangeError: The number 1.5 cannot be converted to a BigInt because it is not an integer TypeError: Cannot convert undefined to a BigInt 21n
+version 0 true ["string","string","string","string","string","string","string","string","string","string"]
+version 1 true ["string","string","string","string","string","string","string","string","string","string"]
+version 0 true ["string","string","string","string","string","string","string","string","string","string"]
+version 1 true ["string","string","string","string","string","string","string","string","string","string"]
+version as a method ["string","string","string","TypeError","string","string","string"]
+performance.now 0 true ["number","number","number","number","number","number","number","number","number","number"]
+performance.now 1 true ["number","number","number","number","number","number","number","number","number","number"]
+performance.now 0 true ["number","number","number","number","number","number","number","number","number","number"]
+performance.now 1 true ["number","number","number","number","number","number","number","number","number","number"]
+performance.now as a method ["number","number","number","TypeError","number","number","number"]
+Realm.current 0 true ["number","number","number","number","number","number","number","number","number","number"]
+Realm.current 1 true ["number","number","number","number","number","number","number","number","number","number"]
+Realm.current 0 true ["number","number","number","number","number","number","number","number","number","number"]
+Realm.current 1 true ["number","number","number","number","number","number","number","number","number","number"]
+Realm.current as a method ["number","number","number","TypeError","number","number","number"]
+a vector to JavaScript TypeError: type incompatibility when transforming from/to JS
+a vector to JavaScript TypeError: type incompatibility when transforming from/to JS
+a vector to JavaScript TypeError: type incompatibility when transforming from/to JS
 Promise.try [3,"c5"]
 fromAsync [2,4]
 fromAsync, rejected element rejected Error e1

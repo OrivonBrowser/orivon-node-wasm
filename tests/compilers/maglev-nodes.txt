@@ -1,0 +1,69 @@
+phi int32 6,14,0,200 | the same
+phi int32 as key 2.5,3,undefined,1 | the same
+phi float64 as key 2.5,3,undefined,undefined | the same
+phi float64 as small 2,4,2.5,4096.5 | the same
+phi holey [1.5,1,2.5],[2.5,2,3.5],[undefined,0,NaN],[0.5,0,1.5] | the same
+phi holey as key 3,2.5,undefined,undefined | the same
+phi stored 2,1,2.5,undefined,1073741824 | the same
+leaves the small [3,3,6,-3],[7,7,14,-7],[1073741824,1073741824,2147483648,-1073741824],[2147483648,2147483648,4294967296,-2147483648],[2147483648,2147483648,4294967296,-2147483648],[-1073741825,-1073741825,-2147483650,1073741825] | the same
+unsigned [1,1,2,false,1,2.5,false],[4,4,5,false,4,undefined,false],[4294967295,4294967295,4294967296,true,-1,undefined,false],[2147483647,2147483647,2147483648,true,2147483647,undefined,false],[0,0,1,false,0,1,true],[1073741823,1073741823,1073741824,true,1073741823,undefined,false] | the same
+unsigned stored [2,2],[9,9],[4294967295,4294967295],[1073741823,1073741823] | the same
+int32 stored [5,5],[9,9],[1073741825,1073741825],[-1073741825,-1073741825] | the same
+double stored [9,9,undefined],[2,2,undefined],[0.5,0.5,undefined],[-0,-0,undefined],[2684354560,2684354560,undefined] | the same
+lengths [2,2,true,false,1,3,2,2],[1,1,false,false,1,2.5,1,1],[0,0,false,true,2,1,0,0],[5,5,false,false,1,undefined,5,5] | the same
+bytes [3,4,8,1,14],[255,0,255,150,0],[0,0,0,255,0],[2,2,4,0,4],[7,254,255,3,255] | the same
+uint32 elements [5,6,5,true,2.5,5],[9,10,9,true,4.5,9],[4294967295,4294967296,-1,true,2147483647.5,4294967295],[undefined,NaN,0,false,NaN,undefined],[1,2,1,false,0.5,1] | the same
+float32 elements [5,6,5,true,false,1],[9.100000381469727,10.100000381469727,9,true,false,1],[NaN,NaN,0,false,true,0],[Infinity,Infinity,0,true,false,1],[0,1,0,false,true,0] | the same
+constant typed array [1.5,2.5,0],[2,3,0],[NaN,NaN,NaN],[undefined,NaN,NaN],[8,9,NaN] | [1.5,2.5,NaN],[2,3,NaN],[NaN,NaN,NaN],[undefined,NaN,NaN],[8,9,NaN]
+holes [false,false,1,number,1,1,2,1,1],[false,false,2.5,number,1,2,5,2.5,2.5],[true,true,7,undefined,2,0,NaN,NaN,undefined],[true,true,7,undefined,2,0,NaN,NaN,undefined],[false,false,NaN,number,2,0,NaN,NaN,NaN] | the same
+holes moved [1,0.5,3],[2.5,2.5,3],[undefined,undefined,3],[undefined,undefined,3] | the same
+math [3,2.5,30,30,2.5,3,2,3,2,3,1.5811388300841898,1,6,2.5,true],[4,2.5,0,0,-4,-2.5,-3,-2,-2,-2,NaN,-1,8,-2.5,true],[2147483648,0,0,32,-2147483648,-0,-0,-0,-0,-0,-0,-0,0,-0,true],[NaN,NaN,32,32,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,NaN,false],[2147483648,Infinity,0,32,2147483648,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity,1,0,Infinity,true],[3,0.5,30,32,0.5,3,0,1,0,1,0.7071067811865476,1,0,0.5,true],[0,0.5,32,32,-0.5,0,-1,-0,-0,-0,NaN,-1,0,-0.5,true] | the same
+abs of the least [5,29,29,-5,2.5,2],[6,0,0,6,-3,-0],[2147483648,0,0,2147483648,-1073741824,-2],[0,32,32,-0,0,0],[2147483648,0,0,2147483648,-1073741824,-2] | the same
+many captured 137,138,s12345678910111213141516 | the same
+generic [7,3,10,2,1,25,0,7,7,20,1,-5,-6,false,false,true,false,true],[4,-2,3,0,1,1,1,3,2,8,0,-1,-2,false,true,false,true,false],[36893488147419103235,36893488147419103229,110680464442257309696,12297829382473034410,2,50216813883093446110686315385661331328818843555712276103168,0,36893488147419103235,36893488147419103235,295147905179352825856,4611686018427387904,-36893488147419103232,-36893488147419103233,false,false,true,false,true],[9,5,14,3.5,1,49,2,7,5,28,1,-7,-8,false,false,true,false,true] | the same
+generic, mixed [3,18,7,5,true,-7],[3,6,7,5,true,-7],[0,NaN,1,-1,false,-1] | the same
+strings [a,97,97,ab0,true,true,2,ab0,b,true,-1],[b,98,98,abc1,true,false,3,abc1,c,true,-1],[undefined,NaN,undefined,0,true,false,0,0,undefined,false,-1],[�,55357,128512,😀0,false,false,2,😀0,�,false,-1],[a,97,97,ab0,true,false,2,ab0,b,true,-1] | the same
+symbols [true,true,symbol,f,true,1,true],[false,false,symbol,f,true,1,false],[true,true,string,2684354560,true,1,true] | the same
+literals [[1,1.5,[2]],[],{},{"a":1,"k1":2,"g":3},[1,1],{"x":2684354560},"a","t",1,true],[[2,1.5,[2]],[],{},{"a":2,"k2":2,"g":3},[3,4,2],{"x":2684354560},"a","t",2,true],[["s",1.5,[2]],[],{},{"a":"s","ks":2,"g":3},[5,"s"],{"x":2684354560},"a","t","s",true] | the same
+in [b2,false,true,false,false,object],[,false,true,false,false,object],[0112,true,true,false,true,object],[z1,false,true,false,false,object] | [b2,false,true,false,false,object],[,false,true,false,false,object],[01,false,true,false,true,object],[z1,false,true,false,false,object]
+spread [5,3,5,3,5,5,4],[3,2,1,2,3,3,3],[q,2,1,2,q,q,3] | the same
+construct [2,3,2,2],[0,1,2,0],[1,2,2,1] | the same
+transitions [3,2,3,3,3,3],[2.5,2.5,2.5,2.5,2.5],[undefined,undefined],[t,,2,t],[1.5,1.5],[u,u] | [3,2,3,3,3,3,3],[2.5,2.5,2.5,2.5,2.5,2.5],[undefined,undefined,undefined],[t,,2,t,t],[1.5,1.5,1.5],[u,u,u]
+migrated 2.5,3,1,s | the same
+undetectable [true,undefined,true,true],[true,undefined,true,false],[true,object,true,false],[false,number,true,false] | the same
+dictionary [7,undefined],[7,undefined],[1,undefined],[7,undefined] | the same
+generator [0,3,6,6],[0,3,6,9,12,10],[0] | the same
+equal symbols false,true,false | the same
+clamped int32 3,255,0,255 | the same
+clamped uint32 2,255,255 | the same
+clamped float64 4,255,0,2,0,0 | the same
+small float64 in a field 2,7,1073741824,-0,NaN,-1073741824 | the same
+small uint32 in a field 5,9,1073741824,4294967295 | the same
+small length in a field 5,9,0 | the same
+length as uint32 true,false,false | the same
+length and uint32 [false,false,-4,4],[true,false,2,6],[true,false,2147483642,2147483642] | the same
+uint32 known to be small [4,4,4],[4,4,4],4294967295 | the same
+uint32 or a hole [1.5,2],[4,4.5],[undefined,NaN],[2147483647,2147483647.5] | the same
+float64 loop, small in between [1,1],[1,4],[1,0.5] | the same
+float64 loop as small [2,4,2],[3,4,3],[5,6,5],[0,1,7] | the same
+float64 checked twice [1,1,1,2],[2,2,2,3],[2147483648,2147483648,-2147483648,undefined],[-0,-0,0,1] | the same
+float64 phi checked twice [2,2,2,2,3],[3,3,3,3,undefined],[39765601491,39765601491,1110895827,3,undefined],[1.5,1.5,1,1,undefined] | the same
+many elements [130,2,130],[130,2,130] | the same
+a template not seen yet no,no,one|twotrue,one|twotrue | the same
+constructed from the arguments 1,2,3,,a,b,c | the same
+constructed from the rest 0,1,2,0,3,0,0,a,b,c | the same
+derived Rest 1,2,3,4,x,y | the same
+5,6
+derived Args 1,1,2,1,3,4,1,x,y | the same
+1,5,6
+computed fields {"a":1},{"b":2},{"c":3},{"d":4},{"e":5},{"f":6},{"7":"x"},{"g":null} | the same
+[{"a":1},{"b":1},{"c":1},{"d":1},{"e":1},{"f":1},{"0":1},{"1.5":1}]
+spread of every kind [1,2,1,1,2,1,1],[1,2,1.5,1,2,1.5,1],[1,2,t,1,2,t,1],[1.5,1,1.5,1,1],[1.5,1.5,1.5,1.5,1],[1.5,t,1.5,t,1],[s,1,s,1,1],[s,1.5,s,1.5,1],[s,t,s,t,1],[1,undefined,2,1,1,undefined,2,1,1],[1,undefined,2,1.5,1,undefined,2,1.5,1],[1,undefined,2,t,1,undefined,2,t,1],[1,1,1],[1.5,1.5,1],[t,t,1],[[object Object],1,[object Object],1,1],[[object Object],1.5,[object Object],1.5,1],[[object Object],t,[object Object],t,1],[1,1,1,1,1],[1,1.5,1,1.5,1],[1,t,1,t,1],[1,null,1,null,1] | the same
+literal of every kind [1,1.5,2,[2]],[1.5,1.5,s,[s]],[null,1.5,undefined,[undefined]],[[object Object],1.5,1,[1]],[-0,1.5,NaN,[NaN]] | the same
+from a float64 true,false,false,false,false | the same
+from a uint32 true,false,false | the same
+from a length true,false,false | the same
+known to be small, then a value 1,1,1073741824,NaN | the same
+a literal that became tagged [300,s,299.5],[300,1.5,299.5],[300,[object Object],299.5] | the same
+300 1.5
+fields of forty shapes 90000

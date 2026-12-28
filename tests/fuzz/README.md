@@ -31,4 +31,6 @@ node24 run.mjs --show 155 > p.js; node24 reduce.mjs p.js small.js "$(node24 run.
 
 `NW_D8_GC` is a command that runs a d8 with V8's test features; the sides `-gc`, `-gcall` and `-verify` need it, and `collections.sh` shows whether it collects.
 
+A Worker whose program meets the end of its stack between an async function, or a `new Promise` whose function throws, and its `.catch` ends by a rejection that nobody handles, and `make-worker.mjs` then prints another hash with no `STACK`: it is known by `RangeError: Maximum call stack size exceeded` in its messages. It depends on the depth alone, natively too: run the seed on the native d8 with a few `--stack-size`s before it counts.
+
 A difference is a fault of a side unless the language leaves the answer open; then the maker has to stop asking for it. `MEMORY` and `TIMEOUT` of side a, the end of the stack on either side, and a program that ends the process on both sides compare nothing and are counted apart. A program whose text is none, for a name that the prelude has already, is counted as one that did not begin: nothing was compared then.

@@ -1,0 +1,29 @@
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index 1659334..ae68945 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -144,6 +144,7 @@
+ #include "src/utils/utils.h"
+ 
+ #if V8_ENABLE_WEBASSEMBLY
++#include "src/wasm/wasm-code-manager.h"
+ #include "src/wasm/wasm-engine.h"
+ #endif  // V8_ENABLE_WEBASSEMBLY
+ 
+@@ -2610,6 +2611,16 @@ void Heap::MarkCompactEpilogue() {
+   SetGCState(NOT_IN_GC);
+ 
+   isolate_->counters()->objs_since_last_full()->Set(0);
++
++#if V8_TARGET_ARCH_WASM
++  // The cache also remembers of a pc in code of JavaScript that it is in none of
++  // WebAssembly. There is no range of addresses for code alone here: a page of
++  // code that this collection gave back may hold WebAssembly next, whose frame
++  // would not be known for one, nor its values be visited.
++  if (isolate_->wasm_code_look_up_cache() != nullptr) {
++    wasm::GetWasmCodeManager()->FlushCodeLookupCache(isolate_);
++  }
++#endif
+ }
+ 
+ void Heap::MarkCompactPrologue() {

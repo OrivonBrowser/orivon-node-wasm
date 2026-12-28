@@ -1,0 +1,30 @@
+calls with 3 3:2:none,3:2:o,3:2:o,3,3:2:none,3:2:o 
+calls in with 3 3:2:o,3:2:o 
+spread 3 2:2:none,2:2:o,5:2:none,2 
+calls with 254 254:253:none,254:253:o,254:253:o,254,254:253:none,254:253:o 
+calls in with 254 254:253:o,254:253:o 
+spread 254 2:2:none,2:2:o,256:2:none,253 
+calls with 255 255:254:none,255:254:o,255:254:o,255,255:254:none,255:254:o 
+calls in with 255 255:254:o,255:254:o 
+spread 255 2:2:none,2:2:o,257:2:none,254 
+calls with 256 256:255:none,256:255:o,256:255:o,256,256:255:none,256:255:o 
+calls in with 256 256:255:o,256:255:o 
+spread 256 2:2:none,2:2:o,258:2:none,255 
+calls with 300 300:299:none,300:299:o,300:299:o,300,300:299:none,300:299:o 
+calls in with 300 300:299:o,300:299:o 
+spread 300 2:2:none,2:2:o,302:2:none,299 
+calls with 5000 5000:4999:none,5000:4999:o,5000:4999:o,5000,5000:4999:none,5000:4999:o 
+calls in with 5000 5000:4999:o,5000:4999:o 
+spread 5000 2:2:none,2:2:o,5002:2:none,4999 
+lookups 0number5undefinednumber3objectnumber 
+eval 1 number,2,number,2,undefined,number,3
+eval 1 number,3,number,2,undefined,number,4 number,4,number,2,undefined,number,5
+eval var other = 1 number,2,number,2,undefined,number,3
+eval var other = 1 number,3,number,2,undefined,number,4 number,4,number,2,undefined,number,5
+a script's names number,5,number,2 
+a script's names, kept number,5,number,2 
+a script's names, in it number,5,number,2 
+a script's names, hidden in it string,mine,number,2 
+a script's names, hidden string,mine,number,2 
+class 5,7,2,true,4,5 
+module object,true,true,1,2 object,true,true,2,3 3

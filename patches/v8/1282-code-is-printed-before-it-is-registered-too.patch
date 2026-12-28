@@ -1,0 +1,61 @@
+diff --git a/deps/v8/src/diagnostics/wasm/disasm-wasm.cc b/deps/v8/src/diagnostics/wasm/disasm-wasm.cc
+index 5b1bbfbe..ecb15c01 100644
+--- a/deps/v8/src/diagnostics/wasm/disasm-wasm.cc
++++ b/deps/v8/src/diagnostics/wasm/disasm-wasm.cc
+@@ -209,6 +209,46 @@ bool IsBuiltinStart(Address pc) {
+          data.InstructionStartOf(builtin) == pc;
+ }
+ 
++// The size of the body, where `pc` is the header of code that is not registered.
++uint32_t UnregisteredBodySize(Address pc) {
++  namespace abi = v8::internal::wasm_builtin_abi;
++  if (!IsAligned(pc, sizeof(uint32_t)) ||
++      v8::base::ReadUnalignedValue<uint32_t>(pc + abi::kCodeIdOffset) !=
++          abi::kUnregisteredCodeId) {
++    return 0;
++  }
++  const uint32_t size =
++      v8::base::ReadUnalignedValue<uint32_t>(pc + abi::kCodeBodySizeOffset);
++  if (size == 0 || size > abi::kMaxGeneratedFunctionSize) return 0;
++  // A word of data may be -1 too, but no body comes after it.
++  const uint8_t* const body =
++      reinterpret_cast<const uint8_t*>(pc + abi::kCodeHeaderSize);
++  return body[size - 1] == wasm::kExprEnd ? size : 0;
++}
++
++// Code that is printed before it is registered (--trace-turbo): only its header
++// says where its body ends. The calls for its instructions come one after
++// another, so the last header is kept.
++bool FindUnregisteredCode(Address pc, CodeDispatch::CodeLayout* layout) {
++  // What follows a body are words of data, how many is not known here.
++  constexpr Address kMostData = 64 * v8::internal::KB;
++  static thread_local CodeDispatch::CodeLayout last{};
++  if (pc <= last.start || pc >= last.body_end) {
++    if (const uint32_t size = UnregisteredBodySize(pc)) {
++      last.id = v8::internal::wasm_builtin_abi::kUnregisteredCodeId;
++      last.start = pc;
++      last.body_start = pc + v8::internal::wasm_builtin_abi::kCodeHeaderSize;
++      last.body_end = last.body_start + size;
++      last.instruction_end = last.body_end + kMostData;
++    }
++  }
++  if (last.start == 0 || pc < last.start || pc >= last.instruction_end) {
++    return false;
++  }
++  *layout = last;
++  return true;
++}
++
+ }  // namespace
+ 
+ const char* NameConverter::NameOfAddress(uint8_t* addr) const {
+@@ -241,7 +281,8 @@ int Disassembler::InstructionDecode(v8::base::Vector<char> buffer,
+   buffer[0] = '\0';
+   const Address pc = reinterpret_cast<Address>(instruction);
+   CodeDispatch::CodeLayout layout;
+-  if (!CodeDispatch::FindCode(pc, &layout)) {
++  if (!CodeDispatch::FindCode(pc, &layout) &&
++      !FindUnregisteredCode(pc, &layout)) {
+     InstructionPrinter printer(buffer, instruction,
+                                instruction + kMaxInstructionLength);
+     if (IsBuiltinStart(pc)) return printer.PrintLocalDeclarations();

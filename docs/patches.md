@@ -146,6 +146,9 @@ V8's WebAssembly target (`0001`) comes from [v8-wasm](https://github.com/Browser
 | `1265` | `v8` | WebAssembly with a function of many thousand locals and over 3,000 blocks, as unoptimised builds have, is out of stack three times as soon; from 30,000 locals on at its first call. |
 | `1280` | `v8` | A build that counts (`NW_COUNT=1`) spoils a register, and its builtins are no valid WebAssembly. |
 | `1281` | `v8` | A function of some megabytes that calls and never branches ends the process: the engine's optimizer runs out of memory. |
+| `1282` | `v8` | `--trace-turbo` ends the process when it prints a WebAssembly wrapper, whose code is not registered yet. |
+| `1300` | `node` | While one thread starts a program with a working folder of its own, a file that another thread opens or lists by a relative name lands in that program's folder. |
+| `1325` | `v8` | With `--jitless --wasm-jitless` alone, V8's interpreter of WebAssembly: functions that call themselves without end through a table or a reference end the process with SIGSEGV for a `RangeError`, once the engine has compiled the interpreter well. |
 | `1330` | `v8` | With an index or a length from 4 GB on, a `DataView` or typed array on a detached buffer, and `transfer` of one, throw a `RangeError` for a `TypeError`, and `valueOf` of the next argument is not called. |
 | `1340` | `v8` | WebAssembly with more than 500,000 functions, with thousands of functions of 49,000 locals, or with a function of 7 MB ends the process; one of 5 MB is out of stack at its first call. |
 | `1341` | `v8` | WebAssembly with frames of hundreds of KB, or with a thousand parameters and results between two instances, ends the process where the stack is nearly full, and a `Worker` may write below its stack. |
@@ -155,3 +158,7 @@ V8's WebAssembly target (`0001`) comes from [v8-wasm](https://github.com/Browser
 | `1360` | `node` | Each module a program loads waits for the kernel's thread to open its file, and again to close it: a third of what a server waits for as it starts. |
 | `1361` | `node` | A program that ran here before parses every module again, and every function of it that it calls. The kept code is left alone while an inspector or a coverage run counts what runs, and is not written again where the file has it. |
 | `1362` | `node` | ICU looks for loose files beside its data for each language it is asked for: a thousand calls to the kernel in a program that lists languages. |
+| `1380` | `v8` | A build with checks alone: it does not start with a `--stack-size` over what the main thread has. |
+| `1381` | `v8` | Text nested some thousand deep (arrays, objects, blocks, the groups of a regexp) that a Worker compiles ends the process: the parser goes on on fresh stacks of the engine for the 4 MB a Worker has, what walks its tree after it does not. |
+| `1382` | `v8` | With a `--stack-size` over what the main thread has, C++ says that the stack is full 200 KB before it is; a build with checks ends there. |
+| `1383` | `v8` | A frame of WebAssembly is taken for no such frame where a page of code of JavaScript, given back by a collection, lay before: traces lack it, and a collection does not see what it holds. |

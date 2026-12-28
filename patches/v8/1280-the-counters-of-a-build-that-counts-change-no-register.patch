@@ -1,8 +1,25 @@
+diff --git a/deps/v8/src/builtins/setup-builtins-internal.cc b/deps/v8/src/builtins/setup-builtins-internal.cc
+index f771e4f5..3b48d887 100644
+--- a/deps/v8/src/builtins/setup-builtins-internal.cc
++++ b/deps/v8/src/builtins/setup-builtins-internal.cc
+@@ -195,7 +195,11 @@ V8_NOINLINE Tagged<Code> BuildWithMacroAssembler(
+   masm.CodeEntry();
+ #ifdef V8_NW_COUNT
+   // Those entered from C++ count themselves once they have a root register.
+-  if (!Builtins::IsJSEntryVariant(builtin)) {
++  if (!Builtins::IsJSEntryVariant(builtin)
++#if V8_ENABLE_DRUMBRAKE
++      && builtin != Builtin::kWasmInterpreterCWasmEntry
++#endif
++  ) {
+     NwCount::Emit(&masm, NwCount::kBuiltin, static_cast<int>(builtin));
+   }
+ #endif
 diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
-index 2308d18..0c5354f 100644
+index 87daa91e..62da4612 100644
 --- a/deps/v8/src/compiler/backend/code-generator.cc
 +++ b/deps/v8/src/compiler/backend/code-generator.cc
-@@ -246,7 +246,9 @@ void CodeGenerator::AssembleCode() {
+@@ -256,7 +256,9 @@ void CodeGenerator::AssembleCode() {
  #else
    masm()->CodeEntry();
  #endif
@@ -13,7 +30,7 @@ index 2308d18..0c5354f 100644
    if (Builtins::IsBuiltinId(info->builtin())) {
      NwCount::Emit(masm(), NwCount::kBuiltin, static_cast<int>(info->builtin()));
    }
-@@ -850,6 +852,18 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleInstruction(
+@@ -860,6 +862,18 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleInstruction(
  #ifdef V8_NW_COUNT
    NwCount::Emit(masm(), NwCount::kBackend,
                  ArchOpcodeField::decode(instr->opcode()));
@@ -33,7 +50,7 @@ index 2308d18..0c5354f 100644
    // Assemble architecture-specific code for the instruction.
    CodeGenResult result = AssembleArchInstruction(instr);
 diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
-index 2e0edaa..83d1141 100644
+index b457fca1..cb29e5d8 100644
 --- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
 +++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
 @@ -21,6 +21,7 @@
@@ -58,10 +75,18 @@ index 2e0edaa..83d1141 100644
  #ifndef V8_JITLESS
      if (info()->code_kind() == CodeKind::TURBOFAN_JS && !info()->is_osr()) {
 diff --git a/deps/v8/src/diagnostics/nw-count.cc b/deps/v8/src/diagnostics/nw-count.cc
-index 36c2103..4bba4ea 100644
+index 36c21030..f2cdbb66 100644
 --- a/deps/v8/src/diagnostics/nw-count.cc
 +++ b/deps/v8/src/diagnostics/nw-count.cc
-@@ -20,6 +20,9 @@
+@@ -5,6 +5,7 @@
+ 
+ #ifdef V8_NW_COUNT
+ 
++#include <errno.h>
+ #include <fcntl.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
+@@ -20,6 +21,9 @@
  #include "src/codegen/macro-assembler.h"
  #include "src/compiler/backend/instruction-codes.h"
  #include "src/maglev/maglev-ir.h"
@@ -71,7 +96,7 @@ index 36c2103..4bba4ea 100644
  
  namespace v8 {
  namespace internal {
-@@ -41,15 +44,31 @@ static_assert(maglev::kOpcodeCount <= NwCount::kMost);
+@@ -41,37 +45,69 @@ static_assert(maglev::kOpcodeCount <= NwCount::kMost);
  int CountOf(int kind) {
    return kind == NwCount::kBuiltin  ? Builtins::kBuiltinCount
           : kind == NwCount::kMaglev ? maglev::kOpcodeCount
@@ -104,7 +129,27 @@ index 36c2103..4bba4ea 100644
  }
  
  // Written under another name first: several processes end at once, and what
-@@ -61,11 +80,13 @@ void WriteFile(const std::string& path, bool all) {
+ // joins the files must never read half of one.
+ void WriteFile(const std::string& path, bool all) {
+-  std::string part = path + ".part" + std::to_string(getpid());
+-  FILE* f = fopen(part.c_str(), "w");
++  // Every program is process 2 of a host of its own, so two that end in the same
++  // millisecond would write one file: the name is taken, or another is tried.
++  std::string part, whole;
++  FILE* f = nullptr;
++  for (int n = 0; f == nullptr && n < 100; n++) {
++    whole = all ? path : path + "." + std::to_string(n) + ".tsv";
++    part = whole + ".part" + std::to_string(getpid());
++    f = fopen(part.c_str(), all ? "w" : "wx");
++    if (f == nullptr && errno != EEXIST) break;
++    // Asked with the part in hand: whoever had it before has renamed it by now.
++    if (f != nullptr && !all && access(whole.c_str(), F_OK) == 0) {
++      fclose(f);
++      unlink(part.c_str());
++      f = nullptr;
++    }
++  }
+   if (f == nullptr) {
      fprintf(stderr, "NW_COUNT_DIR: %s cannot be written\n", part.c_str());
      return;
    }
@@ -119,7 +164,23 @@ index 36c2103..4bba4ea 100644
        fprintf(f, "%s\t%s\t%u\t%u\n", kKindNames[kind], NameOf(kind, i),
                all ? 0 : emitted[at].load(), all ? 0 : ran[at]);
      }
-@@ -127,9 +148,28 @@ void NwCount::Emit(MacroAssembler* masm, Kind kind, int index) {
+   }
+   fclose(f);
+-  rename(part.c_str(), path.c_str());
++  rename(part.c_str(), whole.c_str());
+ }
+ 
+ void Write() {
+@@ -85,7 +121,7 @@ void Write() {
+   }
+   // A process number comes again within a long run; the time does not.
+   WriteFile(base + "/count." + std::to_string(getpid()) + "." +
+-                std::to_string(base::OS::TimeCurrentMillis()) + ".tsv",
++                std::to_string(base::OS::TimeCurrentMillis()),
+             false);
+ }
+ 
+@@ -127,9 +163,28 @@ void NwCount::Emit(MacroAssembler* masm, Kind kind, int index) {
    masm->incl(Operand(kScratchRegister, offset));
    if (keep) masm->popq(kScratchRegister);
  #elif V8_TARGET_ARCH_WASM
@@ -152,7 +213,7 @@ index 36c2103..4bba4ea 100644
    masm->I32Const(1);
    masm->emit_op(WasmByte::kI32Add);
 diff --git a/deps/v8/src/diagnostics/nw-count.h b/deps/v8/src/diagnostics/nw-count.h
-index 1bb8b7f..e5d7b40 100644
+index 1bb8b7f8..e5d7b400 100644
 --- a/deps/v8/src/diagnostics/nw-count.h
 +++ b/deps/v8/src/diagnostics/nw-count.h
 @@ -25,11 +25,14 @@ class MacroAssembler;
@@ -173,3 +234,25 @@ index 1bb8b7f..e5d7b40 100644
    static void Emit(MacroAssembler* masm, Kind kind, int index);
  
    // What the emitted code adds to, found through an external reference.
+diff --git a/deps/v8/src/wasm/interpreter/wasm/interpreter-builtins-wasm.cc b/deps/v8/src/wasm/interpreter/wasm/interpreter-builtins-wasm.cc
+index 359901b8..fabef658 100644
+--- a/deps/v8/src/wasm/interpreter/wasm/interpreter-builtins-wasm.cc
++++ b/deps/v8/src/wasm/interpreter/wasm/interpreter-builtins-wasm.cc
+@@ -6,6 +6,7 @@
+ #include "src/codegen/interface-descriptors-inl.h"
+ #include "src/codegen/macro-assembler-inl.h"
+ #include "src/codegen/signature.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/frame-constants.h"
+ #include "src/execution/isolate.h"
+ #include "src/objects/js-function.h"
+@@ -334,6 +335,9 @@ void Builtins::Generate_WasmInterpreterCWasmEntry(MacroAssembler* masm) {
+                      w1, w3, w5));
+ 
+   __ Move(kRootRegister, isolate_root);
++#ifdef V8_NW_COUNT
++  NwCount::Emit(masm, NwCount::kBuiltin, static_cast<int>(masm->builtin()));
++#endif
+   __ I32Const(0);
+   __ GlobalSet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
+   __ EnterFrame(StackFrame::C_WASM_ENTRY);

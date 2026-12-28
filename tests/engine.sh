@@ -18,7 +18,7 @@ if [ "$which" = native ]; then
 fi
 [ "$which" = wasm ] || { echo "engine.sh: native or wasm" >&2; exit 1; }
 # The host reads who may run a file from its own record, which `chmod` on the host writes.
-host=("$NW_ROOT/bin/node24" --experimental-wasm-exnref --max-old-space-size=4096 "$NW_HOST/scripts/wasix-run.mjs")
+host=("$NW_ROOT/bin/node24" --experimental-wasm-exnref --max-old-space-size=4096 --no-wasm-code-gc "$NW_HOST/scripts/wasix-run.mjs")
 made () { local out=$NW_REPO/out/$1.wasm; [ "$out" -nt "$2" ] || orivon-cc "$2" -o "$out"; echo "$out"; } # made <name> <source in C>
 executable () { # executable <path on the disk>...
   mkdir -p "$NW_REPO/out"; local c=$NW_REPO/out/mark.c
@@ -68,6 +68,6 @@ executable "$inside"
 # The host keeps what it builds of itself in the temporary folder: one that the user of the tests and this one may both write to.
 mkdir -p "$OUT/tmp"; [ "$(id -u)" != 0 ] || chmod 1777 "$OUT/tmp"
 { printf '#!/bin/bash\n# Written by tests/engine.sh. Every variable of the caller goes to the program but the ones of this computer.\nargs=()\nwhile IFS= read -r -d "" v; do case $v in NW_COUNT_DIR=*) args+=(--env "$v") ;; PATH=* | HOME=* | PWD=* | OLDPWD=* | SHLVL=* | _=* | LD_* | ORIVON_* | NW_*) ;; *) args+=(--env "$v") ;; esac; done < <(env -0)\nterminal=()\n[ -t 0 ] && [ -t 1 ] && terminal=(--tty)\n'
-  printf 'TMPDIR=%q exec %q --experimental-wasm-exnref --wasm-lazy-validation --max-old-space-size=4096 %q --members --dir %q --unmarked "${terminal[@]}" --cwd "$PWD" --env PATH=/usr/bin:/bin --env HOME=/home/nwtest "${args[@]}" --argv0 %q --path %q %q "$@"\n' \
+  printf 'TMPDIR=%q exec %q --experimental-wasm-exnref --wasm-lazy-validation --max-old-space-size=4096 --no-wasm-code-gc %q --members --dir %q --unmarked "${terminal[@]}" --cwd "$PWD" --env PATH=/usr/bin:/bin --env HOME=/home/nwtest "${args[@]}" --argv0 %q --path %q %q "$@"\n' \
     "$OUT/tmp" "$NW_ROOT/bin/node24" "$NW_HOST/scripts/wasix-run.mjs" "$ROOT" "$inside" "$inside" "$ROOT$inside"; } > "$OUT/$program.$$"
 chmod +x "$OUT/$program.$$"; mv "$OUT/$program.$$" "$OUT/$program"; echo "$OUT/$program"

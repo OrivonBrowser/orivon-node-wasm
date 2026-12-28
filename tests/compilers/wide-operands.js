@@ -80,8 +80,8 @@ BODIES.iterators = `
     const [p, , q] = it(); out.push(p, q); out.push(Math.max(...it())); function* all() { FAR yield* it(); } out.push([...all()].join("")); return out.join();`;
 for (const [name, body] of Object.entries(BODIES)) for (const tier of globalThis.TIERS ?? ["interpreter", "baseline", "maglev", "turbofan"]) check(name + " " + tier, (r, c) => {
   const text = (body) => body.replaceAll("FAR", far(c)).replaceAll("REGISTERS", registers(r)).replaceAll("SLOTS", slots(Math.min(c, 300)));
-  // Sparkplug takes no function here whose code is over 8 MB, nor over 1 MB without a branch, which context cells make of many variables.
-  if (tier === "baseline") { c = Math.min(c, 3000); if (globalThis.TIERS) r = Math.min(r, 3000); }
+  // Sparkplug takes no function here whose code is over 8 MB, nor one with 5,000 calls and no branch, which context cells make of many variables.
+  if (tier === "baseline") { c = Math.min(c, globalThis.TIERS ? 1000 : 3000); if (globalThis.TIERS) r = Math.min(r, 1000); }
   return run(sloppy(`(function (x, o, t) { "use strict"; ${registers(r)} ${name === "jumps" ? "" : constants(c) + slots(c)} ${text(body)} })`), tier); });
 // A jump over more than two bytes where the constants need two bytes themselves.
 check("jumps, more constants", (r, c) => run(sloppy(`(function (x, o, t) { "use strict"; ${constants(Math.min(c, 300))} ${BODIES.jumps.replaceAll("FAR", far(c))} })`)));
@@ -105,12 +105,20 @@ Promise.all(modules).then((all) => print("modules", all.every((a) => a === all[0
 const slow = (async () => { const out = [], src = { n: 0, [Symbol.asyncIterator]() { return this; }, async next() { return { value: this.n++, done: this.n > 3 }; }, async return() { out.push("closed"); return {}; } };
   const f = sloppy(`(async function (src, out, o) { ${registers(300)} ${slots(300)} for await (const v of src) { out.push(v); if (v === 1) break; } async function* g() { ${registers(300)} yield* src; } src.n = 0; for await (const v of g()) out.push("g" + v); return out.join(); })`); return f(src, out, {}); })();
 slow.then((a) => print("async", a), (e) => print("async threw", e));
+// Variables that change after a function holds them are in cells of their own. {c} of them lie before the last, which is changed from its function and from one with a context of its own.
+check("context cells", (r, c) => { const v = range(c, (i) => "a" + i), step = v.map((a) => a + "++;").join("");
+  return run(sloppy(`(function (x, o, t) { ${c ? `let ${v.join("=1,")}=1;` : ""} let last = x; const hold = () => { ${step} last++; let own = 1; const k = () => own++; last += own; k(); return last + own; }; return hold() + last; })`)); });
+let script = 0;
+check("a script's own variables", (r, c) => { const k = "s" + script++ + "_", v = range(Math.min(c, 66000), (i) => k + i); // A name of a script is taken for good.
+  Realm.eval(Realm.current(), `${v.length ? `let ${v.join("=1,")}=1;` : ""} let ${k}last = 5; function ${k}f(code) { eval(code); const was = [typeof ${k}last, ${k}last]; ${k}last = 6; return was + "," + ${k}last; }`);
+  return sloppy(k + "f")("1") + sloppy(k + "f")(`var ${k}last = 9`); });
 // A switch in a generator for each place where it goes on.
 check("many yields", (r, c) => { const n = c, f = sloppy(`(function* (x) { ${"yield x;".repeat(n)} yield x + 1; yield x + 2; return 3; })`), it = f(5); for (let i = 0; i < n; i++) if (it.next().value !== 5) return "wrong at " + i; return [it.next().value, it.next().value, it.next().value]; });
 check("many cases", (r, c) => run(sloppy(`(function (x, o, t) { const out = []; for (const v of [0, 1, 2, 3, ${c}, ${c + 1}, -1]) switch (v) { ${range(c + 4, (i) => `case ${i}: ${i < 4 || i === c ? `out.push("c", v > 3);` : ""} break;`).join("")} default: out.push("d"); } return out.length; })`)) > 0);
 // The class: its fields are defined by a function of their own, and what \`super\` names is loaded with a constant and a slot.
 check("class fields", (r, c) => { const n = Math.min(c, 40000), C = sloppy(`(class { ${range(n, (i) => `["f${i % 100}"]=${i};`).join("")} ["la" + "st"] = 7; })`), o = new C(); return o.last === 7 && (n === 0 || o.f99 === n - 1); });
-check("super", (r, c) => { const f = sloppy(`(function (o) { class A { get g() { return this.v; } m() { return "m" + this.v; } constructor(...v) { this.v = v.length; } } class B extends A { constructor(...v) { const pick = (...v) => v[v.length - 1]; pick(${"0,".repeat(r)} super(...v, 1)); this.w = 1; } both() { let t; ${constants(c)} ${slots(c).replaceAll("o.", "this.")} return super.g + super.m(); } } return new B(1, 2).both(); })`); return f({}); });
+check("super", (r, c) => { const f = sloppy(`(function (o) { class A { get g() { return this.v; } m() { return "m" + this.v; } constructor(...v) { this.v = v.length; } } class B extends A { constructor(...v) { const pick = (...v) => v[v.length - 1]; pick(${"0,".repeat(r)} super(...v, 1)); this.w = 1; } #p = 2; both() { let t; ${constants(c)} ${slots(c).replaceAll("o.", "this.")} this.#p += 1; return super.g + super.m() + this.#p; } } const pick = (...v) => v[v.length - 1]; class D extends A { x = 1; constructor(...v) { const go = () => { ${registers(r)} return pick(super(...v, 5)); }; go(); } }
+  const gone = () => { ${registers(r)} const own = { q: 1, w: 2 }; const was = delete own.q; return was + Object.keys(own).join(); }; return [new B(1, 2).both(), new D(1).v, new D(1, 2).x, gone()]; })`); return f({}); });
 check("generator of many registers", (r, c) => { const n = c, f = sloppy(`(function* (x) { ${registers(n)} const got = yield x + ${n ? "r0" : "0"}; return got + ${n ? `r${n - 1}` : "0"}; })`), it = f(5); it.next(); const last = it.next(1); return last.done && last.value === 1 + (n ? n - 1 & 63 : 0); });
 // Blocks that are counted.
 check("block counters", (r, c) => { if (c > 300) c = 66000; %DebugToggleBlockCoverage(true); const f = sloppy(`(function (x, o, t) { ${range(c, (i) => `if(t){t=0}`).join("")} if (x) t = 1; else t = 2; return t; })`), a = [f(5, o(), 0), f(0, o(), 0)]; %DebugToggleBlockCoverage(false); return a; });

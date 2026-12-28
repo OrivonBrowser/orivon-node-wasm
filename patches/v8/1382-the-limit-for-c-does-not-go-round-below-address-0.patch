@@ -1,0 +1,16 @@
+diff --git a/deps/v8/src/execution/stack-guard.cc b/deps/v8/src/execution/stack-guard.cc
+index 5a7a442..e7467a7 100644
+--- a/deps/v8/src/execution/stack-guard.cc
++++ b/deps/v8/src/execution/stack-guard.cc
+@@ -285,7 +285,10 @@ uintptr_t StackGuard::HostStackLimitForCpp() const {
+   // the lower.
+   const Address fresh = FreshHostStack::start();
+   if (fresh != kNullAddress && fresh < start) start = fresh;
+-  return start - left / kHostStackPerMemory;
++  // The main thread's stack in memory ends at address 0, near which the engine's
++  // is the longer one: below 0 the limit would be the highest address.
++  const uintptr_t size = left / kHostStackPerMemory;
++  return start > size ? start - size : 0;
+ }
+ #endif
+ 

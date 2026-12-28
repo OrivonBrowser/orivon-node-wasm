@@ -136,11 +136,13 @@ export const PROGRAMS = {
       const user = await t.raw('/-/user/org.couchdb.user:me', { method: 'PUT', json: { name: 'me', password: 'secret-word' } }).then(async (answer) => ({ status: answer.status, json: await answer.json() }))
       t.say(`user ${user.status} ${user.json.ok} ${typeof user.json.token}`)
       writeFileSync(join(dir, 'npmrc'), `//127.0.0.1:18105/:_authToken=${user.json.token}\n`)
+      // npm names its own log by the hour and by this run's folder.
+      const quiet = (text) => text.slice(-300).replace(/\S*\/_logs\/\S+/g, 'LOG')
       const make = (name, version, extra = {}) => { const at = join(dir, name); mkdirSync(at, { recursive: true }); writeFileSync(join(at, 'package.json'), JSON.stringify({ name, version, main: 'index.js', ...extra })); writeFileSync(join(at, 'index.js'), `module.exports = '${name} ${version}'\n`); writeFileSync(join(at, 'data.bin'), createHash('sha512').update(name).digest()); return at }
-      for (const [name, version, extra] of [['tiny-a', '1.0.0'], ['tiny-a', '1.1.0'], ['tiny-b', '2.0.0', { dependencies: { 'tiny-a': '^1.0.0' } }]]) { const done = await npm(make(name, version, extra), 'publish'); t.say(`publish ${name}@${version} ${done.status} ${done.stdout.trim()} ${done.status === 0 ? '' : done.stderr.slice(-300)}`) }
+      for (const [name, version, extra] of [['tiny-a', '1.0.0'], ['tiny-a', '1.1.0'], ['tiny-b', '2.0.0', { dependencies: { 'tiny-a': '^1.0.0' } }]]) { const done = await npm(make(name, version, extra), 'publish'); t.say(`publish ${name}@${version} ${done.status} ${done.stdout.trim()} ${done.status === 0 ? '' : quiet(done.stderr)}`) }
       const again = await npm(join(dir, 'tiny-a'), 'publish'); t.say(`publish again ${again.status} ${/E\d+/.exec(again.stderr)?.[0]}`)
       mkdirSync(join(dir, 'use')); writeFileSync(join(dir, 'use/package.json'), '{"name":"use","version":"1.0.0"}')
-      const used = await npm(join(dir, 'use'), 'install', 'tiny-b'); t.say(`install ${used.status} ${used.stdout.replace(/in \d+\w+/, '').trim()} ${used.status === 0 ? '' : used.stderr.slice(-300)}`)
+      const used = await npm(join(dir, 'use'), 'install', 'tiny-b'); t.say(`install ${used.status} ${used.stdout.replace(/in \d+\w+/, '').trim()} ${used.status === 0 ? '' : quiet(used.stderr)}`)
       if (used.status === 0) t.say(['tiny-a', 'tiny-b'].map((name) => `${readFileSync(join(dir, 'use/node_modules', name, 'index.js'), 'utf8').trim()} ${createHash('md5').update(readFileSync(join(dir, 'use/node_modules', name, 'data.bin'))).digest('hex')}`).join('; '))
       const packument = await t.raw('/tiny-a').then((answer) => answer.json()); t.say(`versions ${Object.keys(packument.versions)} ${JSON.stringify(packument['dist-tags'])} ${Object.values(packument.versions).map((one) => one.dist.integrity)}`)
       await t.ask('/none'); await t.ask('/-/whoami', { headers: { authorization: `Bearer ${user.json.token}` } }); await t.ask('/-/v1/search?text=tiny')

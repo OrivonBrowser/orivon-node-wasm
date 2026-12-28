@@ -81,7 +81,7 @@ class Warm:
     """Starts a WebAssembly program as Runner does, but many in one process of the host (warm.mjs), which holds its compiled code: a
     start takes a fifth of the time. A program that does not end, or a hundred that did, end that process. What is red is run again by Runner."""
     KIND, SCRIPT = 'warm', 'warm.mjs'
-    FLAGS = ['--experimental-wasm-exnref', '--wasm-lazy-validation', '--expose-gc', '--max-old-space-size=4096']
+    FLAGS = ['--experimental-wasm-exnref', '--wasm-lazy-validation', '--expose-gc', '--max-old-space-size=4096', '--no-wasm-code-gc']
 
     def __init__(self, cold, program, called=None):
         self.cold, self.program = cold, program
@@ -564,6 +564,9 @@ def main():
         print('on another machine: %s  native: %s; here it lacks %s' % (line(test), (native_answer(recorded, test) or ['no answer'])[0], lacking[test.name]))
     for test, first in steadied:
         print('unsteady: %s %s was %s at first: %s (%s.first)' % (test.name, test.variant, first.result, cause('', first.text).strip(), os.path.relpath(fail_file(test), REPO)))
+        # It passes alone, so what the first run said is said nowhere else: of a host that is gone, the engine's last words.
+        if 'the process of the host itself is gone' in first.text:
+            print('\n'.join('    ' + x[:300] for x in first.text.strip().splitlines()[-25:]))
     if options.record or options.all:
         for why, number in collections.Counter(d.text for d in results.values() if d.result == 'SKIP').most_common():
             print('skipped: %d  %s' % (number, why))

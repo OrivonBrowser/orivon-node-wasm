@@ -8,6 +8,8 @@ export function program(seed) {
   const next = () => { h = (h + 0x9e3779b9) >>> 0; let t = Math.imul(h ^ s ^ (h >>> 16), 0x85ebca6b); t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35); s = (s + (t | 1)) >>> 0; return (t ^ (t >>> 16)) >>> 0; };
   const R = (n) => next() % n, P = (p) => R(1000) < p * 1000, one = (...a) => a[R(a.length)], some = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const lines = [];
+  // A minus before a negative number is the operator --, and the whole program no program.
+  const sign = (op, x) => op + (op === '-' && x[0] === '-' ? ' ' : '') + x;
   // The values: a kind to learn from, and all that may come after.
   const SMI = ['0', '1', '-1', '2', '7', '-8', '31', '32', '33', '255', '-256', '65535', '1073741823', '-1073741824'];
   const INT = [...SMI, '1073741824', '-1073741825', '2147483647', '-2147483648', '2147483646'];
@@ -21,7 +23,7 @@ export function program(seed) {
     () => `(${num(v, d - 1)} ${one('+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>', '>>>', '+', '-', '*', '%')} ${num(v, d - 1)})`,
     () => `(${num(v, d - 1)} ${one('/', '%', '/')} ${num(v, d - 1)} | 0)`, () => `(${num(v, d - 1)} ${one('/', '%', '*', '+')} ${num(v, d - 1)} >>> 0)`,
     () => `(${num(v, d - 1)} ${one('+', '-', '*', '/', '%')} ${one('-1', '2', '3', '0', '7', '8', '-8', '10', '1000', '0.5')})`,
-    () => `(${one('-', '~', '+', '!')}${num(v, d - 1)})`, () => `Math.${one('abs', 'floor', 'ceil', 'round', 'trunc', 'sign', 'fround', 'f16round', 'clz32', 'sqrt')}(${num(v, d - 1)})`,
+    () => `(${sign(one('-', '~', '+', '!'), num(v, d - 1))})`, () => `Math.${one('abs', 'floor', 'ceil', 'round', 'trunc', 'sign', 'fround', 'f16round', 'clz32', 'sqrt')}(${num(v, d - 1)})`,
     () => `Math.${one('imul', 'max', 'min', 'max', 'min')}(${num(v, d - 1)}, ${num(v, d - 1)})`, () => `Math.${one('max', 'min', 'hypot')}(${num(v, d - 1)}, ${num(v, d - 1)}, ${num(v, d - 1)})`,
     () => `(${num(v, d - 1)} ${one('<', '>', '<=', '>=', '==', '===', '!=')} ${num(v, d - 1)} ? ${num(v, d - 1)} : ${num(v, d - 1)})`,
     () => `(${num(v, d - 1)} ${one('|', '&', '>>', '<<', '>>>', '^')} ${one('0', '1', '31', '32', '255', '65535', '-1', '-65536')})`,
@@ -33,7 +35,7 @@ export function program(seed) {
   const big = (v, d) => d <= 0 ? (P(0.8) ? one(...v) : one(...BIG)) : one(
     () => `${wrap()}${big(v, d - 1)} ${one('+', '-', '*', '&', '|', '^', '+', '-', '*')} ${big(v, d - 1)})`, () => `${wrap()}${big(v, d - 1)} ${one('/', '%')} ${big(v, d - 1)})`,
     () => `${wrap()}${big(v, d - 1)} ${one('<<', '>>')} ${one('0n', '1n', '31n', '32n', '33n', '63n', '64n', '65n', '-1n', '-32n', '-64n', '(' + one(...v) + ' & 127n)', '(' + one(...v) + ' & 63n)')})`,
-    () => `${wrap()}${one('-', '~')}${big(v, d - 1)})`, () => `${wrap()}${big(v, d - 1)})`, () => `(${big(v, d - 1)} ${one('<', '>', '<=', '>=', '==', '===', '!=')} ${big(v, d - 1)} ? ${big(v, d - 1)} : ${big(v, d - 1)})`,
+    () => `${wrap()}${sign(one('-', '~'), big(v, d - 1))})`, () => `${wrap()}${big(v, d - 1)})`, () => `(${big(v, d - 1)} ${one('<', '>', '<=', '>=', '==', '===', '!=')} ${big(v, d - 1)} ? ${big(v, d - 1)} : ${big(v, d - 1)})`,
     () => `BigInt(Number(${big(v, d - 1)}) | 0)`, () => `(${big(v, d - 1)} ? ${big(v, d - 1)} : 5n)`)();
   // --- the elements of buffers
   const KINDS = [['Int8', 1], ['Uint8', 1], ['Int16', 2], ['Uint16', 2], ['Int32', 4], ['Uint32', 4], ['BigInt64', 8], ['BigUint64', 8], ['Float16', 2], ['Float32', 4], ['Float64', 8], ['Uint8Clamped', 1]];

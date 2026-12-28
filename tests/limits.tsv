@@ -8,18 +8,18 @@ message	js-wasm-wrapper-inlining-turbolev-64	other-processor	It prints what the 
 message	wasm-trace-deopt-64	other-processor	It prints what the compiler makes for a processor with registers of 64 bits.
 message	wasm-trace-memory64	memory-over-4gb	It traces accesses to a memory with addresses over 4 GB.
 message	wasm-trace-memory64-liftoff	memory-over-4gb	It traces accesses to a memory with addresses over 4 GB.
-cctest	test-unwinder-code-pages/PCIsInV8_BadState_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/PCIsInV8_BadState_Fail_CodePagesAPI	other-processor	V8's own list leaves the file out on this processor; run by itself this one passes.
 cctest	test-unwinder-code-pages/PCIsInV8_InAllCodePages_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 cctest	test-unwinder-code-pages/PCIsInV8_InJSEntryRange_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 cctest	test-unwinder-code-pages/PCIsInV8_LargeCodeObject_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 cctest	test-unwinder-code-pages/PCIsInV8_ValidStateNullPC_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
-cctest	test-unwinder-code-pages/Unwind_BadState_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_BadState_Fail_CodePagesAPI	other-processor	V8's own list leaves the file out on this processor; run by itself this one passes.
 cctest	test-unwinder-code-pages/Unwind_BuiltinPCAtStart_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 cctest	test-unwinder-code-pages/Unwind_BuiltinPCInMiddle_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 cctest	test-unwinder-code-pages/Unwind_CodeObjectPCInMiddle_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
-cctest	test-unwinder-code-pages/Unwind_JSEntryBeforeFrame_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_JSEntryBeforeFrame_Fail_CodePagesAPI	other-processor	V8's own list leaves the file out on this processor; run by itself this one passes.
 cctest	test-unwinder-code-pages/Unwind_JSEntry_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
-cctest	test-unwinder-code-pages/Unwind_StackBounds_Basic_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_StackBounds_Basic_CodePagesAPI	other-processor	V8's own list leaves the file out on this processor; run by itself this one passes.
 cctest	test-unwinder-code-pages/Unwind_StackBounds_WithUnwinding_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 cctest	test-unwinder-code-pages/Unwind_TwoJSFrames_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
 node	pummel/test-blob-slice-with-large-size	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
@@ -42,3 +42,13 @@ node	parallel/test-cluster-bind-privileged-port	no-such-thing-in-a-tab	It needs 
 node	parallel/test-fs-readfilesync-utf8-sizes	no-such-thing-in-a-tab	It needs a list of memory mappings over 8 KB; a WebAssembly program has three mappings.
 node	parallel/test-cluster-shared-handle-bind-privileged-port	no-such-thing-in-a-tab	It needs a port that is refused to ordinary users; every port is free here.
 node	parallel/test-fs-readfile-one-roundtrip	no-such-thing-in-a-tab	It needs a list of memory mappings over 4 KB; a WebAssembly program has three mappings.
+mjsunit	maglev/regress-498816446-3	memory-over-4gb	It asks for more memory at once than a program of 4 GB has room for.
+mjsunit	maglev/regress-525732296	memory-over-4gb	It asks for a typed array over 2 GB, the most that one of 32 bits holds.
+mjsunit	regress/regress-1320641	memory-over-4gb	It asks for more memory at once than a program of 4 GB has room for.
+mjsunit	turbolev/dataview-deopt-oob	memory-over-4gb	It asks for a buffer over 2 GB, the most that one of 32 bits holds.
+mjsunit	wasm/huge-memory	memory-over-4gb	It asks for a memory of 3 GB beside its own, and both lie in one of 4 GB.
+mjsunit	wasm/grow-huge-memory	memory-over-4gb	It asks for a memory of 3 GB beside its own, and both lie in one of 4 GB.
+mjsunit	d8/flush-denormals-worker	other-processor	It has the processor flush denormal numbers to zero; WebAssembly has no such mode.
+mjsunit	wasm/gdbjit	other-processor	It tells GDB of machine code, which is not made here.
+mjsunit	regress/regress-crbug-1240661	other-processor	It tells GDB of machine code, which is not made here.
+mjsunit	regress/regress-913844	other-processor	It writes what perf needs to unwind machine code, which is not made here.

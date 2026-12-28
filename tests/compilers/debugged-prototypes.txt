@@ -1,0 +1,4 @@
+i,constructor,seven,size 7 7 Made function length,name,prototype
+i,constructor,seven,size 7 7 Made function length,name,prototype
+i,constructor,seven,size 7 7 Made function length,name,prototype
+TypeError Cannot set properties of null (setting 'Made')

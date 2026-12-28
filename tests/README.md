@@ -23,6 +23,7 @@ three times, before it counts (above 60 red ones none is). What failed at first 
 | `engine.sh` | The file that stands for a program: the native one, or the WebAssembly one on the host, on a disk of its own (`$W/root`) where node is `/usr/bin/node` |
 | `warm.mjs` | Runs many programs, one after another, in one process of the host: `run.sh ... --warm`, for a first look |
 | `tab-engine/` | `run.sh ... --engine tab`: the same tests in a page of headless Chromium, as a site runs a program: the engine's own V8, a kernel in a Worker, each file and socket a message away. `serve.mjs` has one browser for each job and many programs, one after another, in its page; what is red is run again in a browser of its own. `--engine site` starts each program as a site does (`setProgram`, `startProgram`), through the package's own Worker, pipes and file calls. `one.sh d8|node [args]` runs one program, `compilers/run.sh $PWD/tests/tab-engine/one.sh d8` a folder of them. `CHROME` names the browser, `electron/dist/electron` of the browser's packages too, whose engine is the one a visitor has, `NW_TAB_JS_FLAGS` flags of its V8 |
+| `direct/run.sh --tab d8`, `stack/tab.sh <folder>` | WebAssembly that goes to the engine nearly as it came, and 200 shapes of recursion, in a tab |
 | `tab-engine.test.mjs` | That this engine tells a program that crashes from a page that dies |
 | `programs/python3.c` | What stands on that disk as `python3`: the terminal of `tools/pseudo-tty.py`, nothing else of Python. `/bin/bash` there is the host's `sh` |
 | `addons/build.sh` | Compiles the add-ons and libraries of Node's own tests (`addons`, `node-api`, `js-native-api`, `ffi`, `sqlite`, the benchmark's) for the WebAssembly node, with the kit. Run it before `run.sh`, once for a tree: without it those tests find no add-on |
@@ -31,6 +32,7 @@ three times, before it counts (above 60 red ones none is). What failed at first 
 | `addons/libraries.sh` | The libraries of the system that `canvas` and `zeromq` need, compiled with the kit |
 | `addons/bad.sh` | Add-ons that crash, lack a function, ask for memory there is not, or are no add-on: each ends in an error with its name |
 | `npm/run.sh` | npm and npx of `deps/npm` on both nodes, with a registry of this computer: they must say the same and leave the same files |
+| `node-stack/` | Programs that recurse deep in Workers and through the inspector: `node <file>` prints a line for each kind and never ends early. `worker-nested.cjs`: text nested deep, compiled in a Worker |
 | `files/linux.js` | What `fs` says of files where Linux has rules of its own; `linux.txt` is what Linux says: `node linux.js | diff linux.txt -` |
 | `windows/` | A project to build and open on Windows or macOS: PASS or FAIL for each thing Linux does with names that differ by case |
 | `v8-build-config.py` | The `v8_build_config.json` that V8's build would write |
@@ -42,6 +44,7 @@ three times, before it counts (above 60 red ones none is). What failed at first 
 | `check-docs.test.mjs` | `README.md` and `docs/` against the files: links, paths and patch numbers (`scripts/check-docs.mjs`). `node --test tests/*.test.mjs` |
 | `limits.tsv` | Tests that nobody can pass in a tab, each with its reason |
 | `coverage.sh` | Which builtins, Maglev nodes and backend instructions a run of a build with `NW_COUNT=1` never emitted or never ran |
+| `coverage-run.sh`, `coverage-join.py` | Runs all that `coverage.sh` is asked about on such a build, in parts, some 14 hours on four cores: V8's suites in seven variants, WebAssembly by V8's own compilers, `compilers/`, `direct/`, random programs, test262. After a move to a newer V8, `coverage-run.sh /count own` first: these tests reach what V8's own do not |
 
 A second build is judged beside the first with folders of its own: `NW_SRC`, `NW_DISK`, `NW_OUT`, and `NW_NATIVE` for the native one it is compared with. A build with debug checks and V8's test features
 (`configure.py --v8-with-dchecks -Dv8_enable_test_features=1 -Dv8_enable_verify_heap=1`, for the one and for the other) has answers of its own, recorded as `debug_<variant>`. `--variants gc_stress` runs on such a build

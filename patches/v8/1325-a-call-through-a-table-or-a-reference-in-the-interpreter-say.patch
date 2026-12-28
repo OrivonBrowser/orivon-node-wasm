@@ -1,0 +1,26 @@
+diff --git a/deps/v8/src/wasm/interpreter/wasm-interpreter-runtime.cc b/deps/v8/src/wasm/interpreter/wasm-interpreter-runtime.cc
+index 42c5cef..0927957 100644
+--- a/deps/v8/src/wasm/interpreter/wasm-interpreter-runtime.cc
++++ b/deps/v8/src/wasm/interpreter/wasm-interpreter-runtime.cc
+@@ -1982,6 +1982,11 @@ void WasmInterpreterRuntime::ExecuteIndirectCall(
+     uint32_t entry_index, uint32_t stack_pos, uint32_t* sp,
+     uint32_t ref_stack_fp_offset, uint32_t slot_offset,
+     uint32_t return_slot_offset, bool is_tail_call) {
++#if V8_TARGET_ARCH_WASM
++  // For this function and the handler that calls it: they keep nothing in
++  // memory, and the engine's stack ended before WasmStackCheck said so.
++  HostStackFrame host_stack[2];
++#endif
+   DCHECK_LT(table_index, indirect_call_tables_.size());
+ 
+   IndirectCallTable& table = indirect_call_tables_[table_index];
+@@ -2161,6 +2166,9 @@ void WasmInterpreterRuntime::ExecuteCallRef(
+     const uint8_t*& current_code, WasmRef func_ref, uint32_t sig_index,
+     uint32_t stack_pos, uint32_t* sp, uint32_t ref_stack_fp_offset,
+     uint32_t slot_offset, uint32_t return_slot_offset, bool is_tail_call) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack[2];  // See ExecuteIndirectCall.
++#endif
+   // {func_ref} is read from the in-cage reference stack and can be replaced by
+   // an attacker with any non-null in-cage object. The cast below is unchecked
+   // in release builds, so verify the type before dereferencing its (trusted-
