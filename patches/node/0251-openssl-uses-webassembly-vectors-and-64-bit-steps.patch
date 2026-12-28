@@ -1,0 +1,1207 @@
+diff --git a/deps/openssl/config/archs/linux-elf/no-asm/include/openssl/configuration.h b/deps/openssl/config/archs/linux-elf/no-asm/include/openssl/configuration.h
+index a684752..5cb2a7b 100644
+--- a/deps/openssl/config/archs/linux-elf/no-asm/include/openssl/configuration.h
++++ b/deps/openssl/config/archs/linux-elf/no-asm/include/openssl/configuration.h
+@@ -65,7 +65,8 @@ extern "C" {
+ # ifndef OPENSSL_NO_EC_EXPLICIT_CURVES
+ #  define OPENSSL_NO_EC_EXPLICIT_CURVES
+ # endif
+-# ifndef OPENSSL_NO_EC_NISTP_64_GCC_128
++/* WebAssembly takes ecp_nistp*.c: its __int128 is far cheaper than the generic BIGNUM path. */
++# if !defined(OPENSSL_NO_EC_NISTP_64_GCC_128) && !defined(__wasm__)
+ #  define OPENSSL_NO_EC_NISTP_64_GCC_128
+ # endif
+ # ifndef OPENSSL_NO_EGD
+diff --git a/deps/openssl/openssl.gyp b/deps/openssl/openssl.gyp
+index d11f72a..cbd8ae1 100644
+--- a/deps/openssl/openssl.gyp
++++ b/deps/openssl/openssl.gyp
+@@ -30,6 +30,18 @@
+         #'OPENSSL_NO_DEPRECATED',
+       ],
+       'conditions': [
++        [ 'target_arch=="wasm32"', {
++          'sources': [
++            'openssl/crypto/aes/aes_wasm.c',
++            # The configuration header enables these for WebAssembly, which the
++            # linux-elf list these sources come with leaves out.
++            'openssl/crypto/ec/ecp_nistp224.c',
++            'openssl/crypto/ec/ecp_nistp256.c',
++            'openssl/crypto/ec/ecp_nistp384.c',
++            'openssl/crypto/ec/ecp_nistp521.c',
++            'openssl/crypto/ec/ecp_nistputil.c',
++          ],
++        }],
+         [ 'openssl_no_asm==1', {
+           'includes': ['./openssl_no_asm.gypi'],
+         }, 'target_arch=="arm64" and OS=="win"', {
+diff --git a/deps/openssl/openssl/crypto/aes/aes_wasm.c b/deps/openssl/openssl/crypto/aes/aes_wasm.c
+new file mode 100644
+index 0000000..c040e3f
+--- /dev/null
++++ b/deps/openssl/openssl/crypto/aes/aes_wasm.c
+@@ -0,0 +1,364 @@
++/*
++ * Copyright 2026 The orivon-node-wasm Authors. All Rights Reserved.
++ *
++ * Licensed under the Apache License 2.0 (the "License").  You may not use
++ * this file except in compliance with the License.  You can obtain a copy
++ * in the file LICENSE in the source distribution or at
++ * https://www.openssl.org/source/license.html
++ */
++
++/*
++ * AES on eight blocks at once in WebAssembly SIMD128, bitsliced in the layout
++ * of Kasper and Schwabe: no table and no branch depends on the key or the data.
++ * q[b] holds bit b of the 128 state bytes: its byte j, bit k, is bit b of byte
++ * j of block k.  The four entry points are the ones OpenSSL takes from its
++ * BSAES assembly, under the same names, so the providers call them as such.
++ * The key schedules are those of aes_core.c, the decryption one in the form of
++ * the equivalent inverse cipher.
++ */
++#include "internal/deprecated.h"
++
++#include <string.h>
++#include <openssl/aes.h>
++#include <openssl/crypto.h>
++#include "crypto/aes_platform.h"
++
++#if defined(__wasm_simd128__)
++
++#include <wasm_simd128.h>
++#include "aes_wasm_sbox.h"
++
++#define BLOCKS 8
++
++typedef struct {
++    v128_t rk[AES_MAXNR + 1][8];
++    int rounds;
++} BS_KEY;
++
++static void bs_key(BS_KEY *bk, const AES_KEY *key)
++{
++    int r, b;
++
++    bk->rounds = key->rounds;
++    for (r = 0; r <= key->rounds; r++) {
++        /* The schedule holds big-endian words: put their bytes in order. */
++        v128_t k = wasm_v128_load(key->rd_key + 4 * r);
++
++        k = wasm_i8x16_shuffle(k, k, 3, 2, 1, 0, 7, 6, 5, 4,
++            11, 10, 9, 8, 15, 14, 13, 12);
++        for (b = 0; b < 8; b++)
++            bk->rk[r][b] = wasm_i8x16_ne(
++                wasm_v128_and(k, wasm_i8x16_splat((int8_t)(1 << b))),
++                wasm_i64x2_const(0, 0));
++    }
++}
++
++#define SWAPMOVE(a, b, n, m)                                            \
++    do {                                                                \
++        v128_t t_ = wasm_v128_and(                                      \
++            wasm_v128_xor(wasm_u64x2_shr(a, n), b), wasm_i8x16_splat(m)); \
++        b = wasm_v128_xor(b, t_);                                       \
++        a = wasm_v128_xor(a, wasm_i64x2_shl(t_, n));                    \
++    } while (0)
++
++/* Eight blocks to eight bit planes, and back: the transposition is its own inverse. */
++static inline void transpose(v128_t q[8])
++{
++    SWAPMOVE(q[0], q[1], 1, 0x55);
++    SWAPMOVE(q[2], q[3], 1, 0x55);
++    SWAPMOVE(q[4], q[5], 1, 0x55);
++    SWAPMOVE(q[6], q[7], 1, 0x55);
++    SWAPMOVE(q[0], q[2], 2, 0x33);
++    SWAPMOVE(q[1], q[3], 2, 0x33);
++    SWAPMOVE(q[4], q[6], 2, 0x33);
++    SWAPMOVE(q[5], q[7], 2, 0x33);
++    SWAPMOVE(q[0], q[4], 4, 0x0f);
++    SWAPMOVE(q[1], q[5], 4, 0x0f);
++    SWAPMOVE(q[2], q[6], 4, 0x0f);
++    SWAPMOVE(q[3], q[7], 4, 0x0f);
++}
++
++static inline void add_round_key(v128_t q[8], const v128_t rk[8])
++{
++    int b;
++
++    for (b = 0; b < 8; b++)
++        q[b] = wasm_v128_xor(q[b], rk[b]);
++}
++
++static inline v128_t shift_rows(v128_t a)
++{
++    return wasm_i8x16_shuffle(a, a, 0, 5, 10, 15, 4, 9, 14, 3,
++        8, 13, 2, 7, 12, 1, 6, 11);
++}
++
++static inline v128_t inv_shift_rows(v128_t a)
++{
++    return wasm_i8x16_shuffle(a, a, 0, 13, 10, 7, 4, 1, 14, 11,
++        8, 5, 2, 15, 12, 9, 6, 3);
++}
++
++/* Byte r of each column becomes byte r + 1, or r + 2, of the same column. */
++static inline v128_t rot1(v128_t a)
++{
++    return wasm_i8x16_shuffle(a, a, 1, 2, 3, 0, 5, 6, 7, 4,
++        9, 10, 11, 8, 13, 14, 15, 12);
++}
++
++static inline v128_t rot2(v128_t a)
++{
++    return wasm_i8x16_shuffle(a, a, 2, 3, 0, 1, 6, 7, 4, 5,
++        10, 11, 8, 9, 14, 15, 12, 13);
++}
++
++/* Multiplication by x in GF(2^8) on bit planes. */
++static inline void xtime(v128_t y[8], const v128_t t[8])
++{
++    v128_t t7 = t[7];
++
++    y[7] = t[6];
++    y[6] = t[5];
++    y[5] = t[4];
++    y[4] = wasm_v128_xor(t[3], t7);
++    y[3] = wasm_v128_xor(t[2], t7);
++    y[2] = t[1];
++    y[1] = wasm_v128_xor(t[0], t7);
++    y[0] = t7;
++}
++
++/* 2a[r] ^ 3a[r+1] ^ a[r+2] ^ a[r+3] = x(t[r]) ^ a[r+1] ^ t[r+2], with t[r] = a[r] ^ a[r+1]. */
++static inline void mix_columns(v128_t q[8])
++{
++    v128_t r[8], t[8], y[8];
++    int b;
++
++    for (b = 0; b < 8; b++) {
++        r[b] = rot1(q[b]);
++        t[b] = wasm_v128_xor(q[b], r[b]);
++    }
++    xtime(y, t);
++    for (b = 0; b < 8; b++)
++        q[b] = wasm_v128_xor(y[b], wasm_v128_xor(r[b], rot2(t[b])));
++}
++
++/* The inverse is MixColumns after a[r] ^= 4(a[r] ^ a[r+2]). */
++static inline void inv_mix_columns(v128_t q[8])
++{
++    v128_t t[8], y[8], z[8];
++    int b;
++
++    for (b = 0; b < 8; b++)
++        t[b] = wasm_v128_xor(q[b], rot2(q[b]));
++    xtime(y, t);
++    xtime(z, y);
++    for (b = 0; b < 8; b++)
++        q[b] = wasm_v128_xor(q[b], z[b]);
++    mix_columns(q);
++}
++
++static void encrypt8(v128_t q[8], const BS_KEY *bk)
++{
++    int r, b;
++
++    transpose(q);
++    add_round_key(q, bk->rk[0]);
++    for (r = 1; r < bk->rounds; r++) {
++        aes_wasm_sbox(q);
++        for (b = 0; b < 8; b++)
++            q[b] = shift_rows(q[b]);
++        mix_columns(q);
++        add_round_key(q, bk->rk[r]);
++    }
++    aes_wasm_sbox(q);
++    for (b = 0; b < 8; b++)
++        q[b] = shift_rows(q[b]);
++    add_round_key(q, bk->rk[r]);
++    transpose(q);
++}
++
++static void decrypt8(v128_t q[8], const BS_KEY *bk)
++{
++    int r, b;
++
++    transpose(q);
++    add_round_key(q, bk->rk[0]);
++    for (r = 1; r < bk->rounds; r++) {
++        for (b = 0; b < 8; b++)
++            q[b] = inv_shift_rows(q[b]);
++        aes_wasm_inv_sbox(q);
++        inv_mix_columns(q);
++        add_round_key(q, bk->rk[r]);
++    }
++    for (b = 0; b < 8; b++)
++        q[b] = inv_shift_rows(q[b]);
++    aes_wasm_inv_sbox(q);
++    add_round_key(q, bk->rk[r]);
++    transpose(q);
++}
++
++static inline void load_blocks(v128_t q[8], const unsigned char *in, size_t n)
++{
++    size_t i;
++
++    for (i = 0; i < n; i++)
++        q[i] = wasm_v128_load(in + 16 * i);
++    for (; i < BLOCKS; i++)
++        q[i] = wasm_i64x2_const(0, 0);
++}
++
++/* `blocks` blocks of the key stream of a 32-bit big-endian counter in the last word of ivec. */
++void ossl_bsaes_ctr32_encrypt_blocks(const unsigned char *in,
++    unsigned char *out, size_t blocks,
++    const AES_KEY *key,
++    const unsigned char ivec[16])
++{
++    BS_KEY bk;
++    v128_t q[8];
++    v128_t iv = wasm_v128_load(ivec);
++    uint32_t ctr = ((uint32_t)ivec[12] << 24) | ((uint32_t)ivec[13] << 16)
++        | ((uint32_t)ivec[14] << 8) | ivec[15];
++    size_t i, n;
++
++    if (blocks == 0)
++        return;
++    bs_key(&bk, key);
++    while (blocks > 0) {
++        n = blocks < BLOCKS ? blocks : BLOCKS;
++        for (i = 0; i < BLOCKS; i++)
++            q[i] = wasm_i32x4_replace_lane(iv, 3, (int32_t)__builtin_bswap32(ctr + (uint32_t)i));
++        encrypt8(q, &bk);
++        for (i = 0; i < n; i++)
++            wasm_v128_store(out + 16 * i, wasm_v128_xor(q[i], wasm_v128_load(in + 16 * i)));
++        ctr += (uint32_t)n;
++        in += 16 * n;
++        out += 16 * n;
++        blocks -= n;
++    }
++    OPENSSL_cleanse(&bk, sizeof(bk));
++}
++
++void ossl_bsaes_cbc_encrypt(const unsigned char *in, unsigned char *out,
++    size_t length, const AES_KEY *key,
++    unsigned char ivec[16], int enc)
++{
++    BS_KEY bk;
++    v128_t q[8], c[8], chain;
++    size_t i, n, blocks = length / 16;
++
++    /* Encryption takes one block after another, which eight lanes do not help. */
++    if (enc || blocks < 2) {
++        AES_cbc_encrypt(in, out, length, key, ivec, enc);
++        return;
++    }
++    bs_key(&bk, key);
++    chain = wasm_v128_load(ivec);
++    while (blocks > 0) {
++        n = blocks < BLOCKS ? blocks : BLOCKS;
++        load_blocks(q, in, n);
++        memcpy(c, q, sizeof(c));
++        decrypt8(q, &bk);
++        for (i = 0; i < n; i++) {
++            wasm_v128_store(out + 16 * i, wasm_v128_xor(q[i], chain));
++            chain = c[i];
++        }
++        in += 16 * n;
++        out += 16 * n;
++        blocks -= n;
++    }
++    wasm_v128_store(ivec, chain);
++    OPENSSL_cleanse(&bk, sizeof(bk));
++    if (length % 16 != 0)
++        AES_cbc_encrypt(in, out, length % 16, key, ivec, 0);
++}
++
++/* The tweak times x in GF(2^128), little-endian, as XTS has it. */
++static inline v128_t xts_double(v128_t t)
++{
++    v128_t carry = wasm_i64x2_shr(wasm_i64x2_shuffle(t, t, 1, 0), 63);
++
++    carry = wasm_v128_and(carry, wasm_i64x2_const(0x87, 1));
++    return wasm_v128_xor(wasm_i64x2_shl(t, 1), carry);
++}
++
++/* Full blocks under successive tweaks; returns the tweak after the last one. */
++static v128_t xts_blocks(const unsigned char *in, unsigned char *out, size_t blocks,
++    const BS_KEY *bk, v128_t tweak, int enc)
++{
++    v128_t q[8], t[8];
++    size_t i, n;
++
++    while (blocks > 0) {
++        n = blocks < BLOCKS ? blocks : BLOCKS;
++        load_blocks(q, in, n);
++        for (i = 0; i < n; i++) {
++            t[i] = tweak;
++            q[i] = wasm_v128_xor(q[i], tweak);
++            tweak = xts_double(tweak);
++        }
++        if (enc)
++            encrypt8(q, bk);
++        else
++            decrypt8(q, bk);
++        for (i = 0; i < n; i++)
++            wasm_v128_store(out + 16 * i, wasm_v128_xor(q[i], t[i]));
++        in += 16 * n;
++        out += 16 * n;
++        blocks -= n;
++    }
++    return tweak;
++}
++
++static void xts_crypt(const unsigned char *inp, unsigned char *out, size_t len,
++    const AES_KEY *key1, const AES_KEY *key2,
++    const unsigned char iv[16], int enc)
++{
++    BS_KEY bk;
++    unsigned char t0[16], last[16], tail[16];
++    v128_t tweak;
++    size_t blocks = len / 16, rem = len % 16;
++
++    if (blocks == 0)
++        return;
++    AES_encrypt(iv, t0, key2);
++    tweak = wasm_v128_load(t0);
++    bs_key(&bk, key1);
++    if (rem == 0) {
++        xts_blocks(inp, out, blocks, &bk, tweak, enc);
++    } else if (enc) {
++        /* Ciphertext stealing: the last full block's output lends its tail. */
++        tweak = xts_blocks(inp, out, blocks, &bk, tweak, 1);
++        inp += 16 * blocks;
++        out += 16 * blocks;
++        memcpy(tail, inp, rem);
++        memcpy(tail + rem, out - 16 + rem, 16 - rem);
++        memcpy(out, out - 16, rem);
++        xts_blocks(tail, out - 16, 1, &bk, tweak, 1);
++    } else {
++        /* The last full block was enciphered under the tweak after its own. */
++        tweak = xts_blocks(inp, out, blocks - 1, &bk, tweak, 0);
++        inp += 16 * (blocks - 1);
++        out += 16 * (blocks - 1);
++        xts_blocks(inp, last, 1, &bk, xts_double(tweak), 0);
++        memcpy(tail, inp + 16, rem);
++        memcpy(tail + rem, last + rem, 16 - rem);
++        memcpy(out + 16, last, rem);
++        xts_blocks(tail, out, 1, &bk, tweak, 0);
++    }
++    OPENSSL_cleanse(&bk, sizeof(bk));
++}
++
++void ossl_bsaes_xts_encrypt(const unsigned char *inp, unsigned char *out,
++    size_t len, const AES_KEY *key1,
++    const AES_KEY *key2, const unsigned char iv[16])
++{
++    xts_crypt(inp, out, len, key1, key2, iv, 1);
++}
++
++void ossl_bsaes_xts_decrypt(const unsigned char *inp, unsigned char *out,
++    size_t len, const AES_KEY *key1,
++    const AES_KEY *key2, const unsigned char iv[16])
++{
++    xts_crypt(inp, out, len, key1, key2, iv, 0);
++}
++
++#endif
+diff --git a/deps/openssl/openssl/crypto/aes/aes_wasm_sbox.h b/deps/openssl/openssl/crypto/aes/aes_wasm_sbox.h
+new file mode 100644
+index 0000000..ab14657
+--- /dev/null
++++ b/deps/openssl/openssl/crypto/aes/aes_wasm_sbox.h
+@@ -0,0 +1,461 @@
++/*
++ * The AES S-box and its inverse on bit planes: q[b] holds bit b of 128 bytes. Written by gen-aes-sbox.py from
++ * SubLong and InvSubLong of aes_core.c, under that file's licence. Do not edit.
++ */
++
++static inline void aes_wasm_sbox(v128_t q[8])
++{
++    const v128_t i0 = q[0];
++    const v128_t i1 = q[1];
++    const v128_t i2 = q[2];
++    const v128_t i3 = q[3];
++    const v128_t i4 = q[4];
++    const v128_t i5 = q[5];
++    const v128_t i6 = q[6];
++    const v128_t i7 = q[7];
++    const v128_t t0 = wasm_v128_xor(i3, i7);
++    const v128_t t1 = wasm_v128_xor(i6, t0);
++    const v128_t t2 = wasm_v128_xor(i3, i5);
++    const v128_t t3 = wasm_v128_xor(i6, t2);
++    const v128_t t4 = wasm_v128_and(t3, t1);
++    const v128_t t5 = wasm_v128_xor(i4, i5);
++    const v128_t t6 = wasm_v128_xor(i3, t5);
++    const v128_t t7 = wasm_v128_and(t6, t3);
++    const v128_t t8 = wasm_v128_xor(i2, t5);
++    const v128_t t9 = wasm_v128_and(t8, t1);
++    const v128_t t10 = wasm_v128_xor(t7, t9);
++    const v128_t t11 = wasm_v128_xor(t4, t10);
++    const v128_t t12 = wasm_v128_and(t8, t6);
++    const v128_t t13 = wasm_v128_xor(i2, t0);
++    const v128_t t14 = wasm_v128_xor(t12, t13);
++    const v128_t t15 = wasm_v128_xor(t11, t14);
++    const v128_t t16 = wasm_v128_xor(i1, i6);
++    const v128_t t17 = wasm_v128_and(t16, t8);
++    const v128_t t18 = wasm_v128_xor(i4, t13);
++    const v128_t t19 = wasm_v128_and(t18, t6);
++    const v128_t t20 = wasm_v128_xor(t17, t19);
++    const v128_t t21 = wasm_v128_xor(i0, i1);
++    const v128_t t22 = wasm_v128_and(t21, t1);
++    const v128_t t23 = wasm_v128_xor(t5, t16);
++    const v128_t t24 = wasm_v128_xor(i0, t23);
++    const v128_t t25 = wasm_v128_and(t24, t3);
++    const v128_t t26 = wasm_v128_xor(t22, t25);
++    const v128_t t27 = wasm_v128_xor(t20, t26);
++    const v128_t t28 = wasm_v128_xor(i1, i5);
++    const v128_t t29 = wasm_v128_xor(t27, t28);
++    const v128_t t30 = wasm_v128_and(t24, t8);
++    const v128_t t31 = wasm_v128_and(t16, t18);
++    const v128_t t32 = wasm_v128_and(t21, t6);
++    const v128_t t33 = wasm_v128_xor(t31, t32);
++    const v128_t t34 = wasm_v128_xor(t30, t33);
++    const v128_t t35 = wasm_v128_xor(t29, t34);
++    const v128_t t36 = wasm_v128_xor(t15, t35);
++    const v128_t t37 = wasm_v128_and(t21, t24);
++    const v128_t t38 = wasm_v128_xor(t37, t4);
++    const v128_t t39 = wasm_v128_xor(t16, t18);
++    const v128_t t40 = wasm_v128_and(t18, t1);
++    const v128_t t41 = wasm_v128_and(t16, t3);
++    const v128_t t42 = wasm_v128_xor(t40, t41);
++    const v128_t t43 = wasm_v128_xor(t12, t42);
++    const v128_t t44 = wasm_v128_xor(t39, t43);
++    const v128_t t45 = wasm_v128_xor(t38, t44);
++    const v128_t t46 = wasm_v128_and(t45, t36);
++    const v128_t t47 = wasm_v128_xor(i2, i3);
++    const v128_t t48 = wasm_v128_xor(t23, t47);
++    const v128_t t49 = wasm_v128_xor(t34, t43);
++    const v128_t t50 = wasm_v128_xor(t48, t49);
++    const v128_t t51 = wasm_v128_xor(t10, t14);
++    const v128_t t52 = wasm_v128_and(t21, t16);
++    const v128_t t53 = wasm_v128_and(t24, t18);
++    const v128_t t54 = wasm_v128_xor(t31, t53);
++    const v128_t t55 = wasm_v128_xor(t52, t54);
++    const v128_t t56 = wasm_v128_xor(t42, t55);
++    const v128_t t57 = wasm_v128_xor(i5, t37);
++    const v128_t t58 = wasm_v128_xor(t56, t57);
++    const v128_t t59 = wasm_v128_xor(t51, t58);
++    const v128_t t60 = wasm_v128_and(t50, t59);
++    const v128_t t61 = wasm_v128_xor(t46, t60);
++    const v128_t t62 = wasm_v128_xor(t61, t56);
++    const v128_t t63 = wasm_v128_and(t45, t59);
++    const v128_t t64 = wasm_v128_xor(i7, t63);
++    const v128_t t65 = wasm_v128_xor(t29, t64);
++    const v128_t t66 = wasm_v128_xor(t62, t65);
++    const v128_t t67 = wasm_v128_and(t36, t66);
++    const v128_t t68 = wasm_v128_xor(t23, t55);
++    const v128_t t69 = wasm_v128_xor(t11, t68);
++    const v128_t t70 = wasm_v128_and(t50, t36);
++    const v128_t t71 = wasm_v128_xor(t70, t61);
++    const v128_t t72 = wasm_v128_xor(t69, t71);
++    const v128_t t73 = wasm_v128_and(t36, t72);
++    const v128_t t74 = wasm_v128_and(t72, t59);
++    const v128_t t75 = wasm_v128_xor(t73, t74);
++    const v128_t t76 = wasm_v128_xor(t67, t75);
++    const v128_t t77 = wasm_v128_and(t1, t76);
++    const v128_t t78 = wasm_v128_xor(t11, t27);
++    const v128_t t79 = wasm_v128_xor(i4, i6);
++    const v128_t t80 = wasm_v128_xor(i7, t42);
++    const v128_t t81 = wasm_v128_xor(t79, t80);
++    const v128_t t82 = wasm_v128_xor(t78, t81);
++    const v128_t t83 = wasm_v128_and(t66, t82);
++    const v128_t t84 = wasm_v128_and(t72, t82);
++    const v128_t t85 = wasm_v128_and(t69, t72);
++    const v128_t t86 = wasm_v128_xor(t84, t85);
++    const v128_t t87 = wasm_v128_xor(t83, t86);
++    const v128_t t88 = wasm_v128_and(t6, t87);
++    const v128_t t89 = wasm_v128_xor(t77, t88);
++    const v128_t t90 = wasm_v128_xor(i5, i7);
++    const v128_t t91 = wasm_v128_and(t90, t76);
++    const v128_t t92 = wasm_v128_and(t47, t87);
++    const v128_t t93 = wasm_v128_xor(t91, t92);
++    const v128_t t94 = wasm_v128_xor(t89, t93);
++    const v128_t t95 = wasm_v128_and(t47, t76);
++    const v128_t t96 = wasm_v128_and(t69, t66);
++    const v128_t t97 = wasm_v128_xor(t96, t84);
++    const v128_t t98 = wasm_v128_and(t6, t97);
++    const v128_t t99 = wasm_v128_and(t66, t59);
++    const v128_t t100 = wasm_v128_xor(t99, t73);
++    const v128_t t101 = wasm_v128_and(t1, t100);
++    const v128_t t102 = wasm_v128_xor(t98, t101);
++    const v128_t t103 = wasm_v128_and(t16, t76);
++    const v128_t t104 = wasm_v128_and(t24, t87);
++    const v128_t t105 = wasm_v128_xor(t103, t104);
++    const v128_t t106 = wasm_v128_xor(t102, t105);
++    const v128_t t107 = wasm_v128_xor(t95, t106);
++    const v128_t t108 = wasm_v128_xor(t94, t107);
++    const v128_t t109 = wasm_v128_and(t39, t100);
++    const v128_t t110 = wasm_v128_xor(i6, t5);
++    const v128_t t111 = wasm_v128_and(t110, t97);
++    const v128_t t112 = wasm_v128_xor(t109, t111);
++    const v128_t t113 = wasm_v128_xor(t108, t112);
++    const v128_t t114 = wasm_v128_and(t24, t76);
++    const v128_t t115 = wasm_v128_and(t6, t100);
++    const v128_t t116 = wasm_v128_xor(t114, t115);
++    const v128_t t117 = wasm_v128_and(t24, t100);
++    const v128_t t118 = wasm_v128_and(t110, t100);
++    const v128_t t119 = wasm_v128_xor(t117, t118);
++    const v128_t t120 = wasm_v128_and(t16, t97);
++    const v128_t t121 = wasm_v128_and(t16, t87);
++    const v128_t t122 = wasm_v128_and(t1, t97);
++    const v128_t t123 = wasm_v128_xor(t121, t122);
++    const v128_t t124 = wasm_v128_xor(t120, t123);
++    const v128_t t125 = wasm_v128_xor(t119, t124);
++    const v128_t t126 = wasm_v128_xor(t116, t125);
++    const v128_t t127 = wasm_v128_and(t39, t97);
++    const v128_t t128 = wasm_v128_and(t39, t87);
++    const v128_t t129 = wasm_v128_and(t90, t97);
++    const v128_t t130 = wasm_v128_xor(t128, t129);
++    const v128_t t131 = wasm_v128_xor(t127, t130);
++    const v128_t t132 = wasm_v128_xor(t126, t131);
++    const v128_t t133 = wasm_v128_xor(t113, t132);
++    const v128_t t134 = wasm_v128_and(t16, t100);
++    const v128_t t135 = wasm_v128_and(t24, t97);
++    const v128_t t136 = wasm_v128_xor(t134, t135);
++    const v128_t t137 = wasm_v128_xor(t89, t136);
++    const v128_t t138 = wasm_v128_and(t6, t76);
++    const v128_t t139 = wasm_v128_and(t90, t87);
++    const v128_t t140 = wasm_v128_and(t110, t76);
++    const v128_t t141 = wasm_v128_and(t47, t100);
++    const v128_t t142 = wasm_v128_xor(t140, t141);
++    const v128_t t143 = wasm_v128_xor(t127, t142);
++    const v128_t t144 = wasm_v128_xor(t139, t143);
++    const v128_t t145 = wasm_v128_xor(t138, t144);
++    const v128_t t146 = wasm_v128_xor(t125, t145);
++    const v128_t t147 = wasm_v128_xor(t137, t146);
++    const v128_t t148 = wasm_v128_and(t47, t97);
++    const v128_t t149 = wasm_v128_and(t110, t87);
++    const v128_t t150 = wasm_v128_xor(t148, t149);
++    const v128_t t151 = wasm_v128_and(t39, t76);
++    const v128_t t152 = wasm_v128_and(t90, t100);
++    const v128_t t153 = wasm_v128_xor(t151, t152);
++    const v128_t t154 = wasm_v128_xor(t150, t153);
++    const v128_t t155 = wasm_v128_xor(t108, t154);
++    const v128_t t156 = wasm_v128_xor(t117, t145);
++    const v128_t t157 = wasm_v128_xor(t155, t156);
++    const v128_t t158 = wasm_v128_xor(t126, t155);
++    const v128_t t159 = wasm_v128_xor(t123, t93);
++    const v128_t t160 = wasm_v128_xor(t106, t119);
++    const v128_t t161 = wasm_v128_xor(t159, t160);
++    const v128_t t162 = wasm_v128_xor(t116, t154);
++    const v128_t t163 = wasm_v128_and(t1, t87);
++    const v128_t t164 = wasm_v128_xor(t163, t136);
++    const v128_t t165 = wasm_v128_xor(t143, t130);
++    const v128_t t166 = wasm_v128_xor(t164, t165);
++    const v128_t t167 = wasm_v128_xor(t162, t166);
++    const v128_t t168 = wasm_v128_xor(t161, t167);
++    const v128_t t169 = wasm_v128_xor(t112, t164);
++    const v128_t t170 = wasm_v128_xor(t120, t118);
++    const v128_t t171 = wasm_v128_xor(t142, t94);
++    const v128_t t172 = wasm_v128_xor(t170, t171);
++    const v128_t t173 = wasm_v128_xor(t169, t172);
++    const v128_t t174 = wasm_v128_xor(t118, t144);
++    const v128_t t175 = wasm_v128_xor(t136, t124);
++    const v128_t t176 = wasm_v128_xor(t107, t165);
++    const v128_t t177 = wasm_v128_xor(t175, t176);
++    q[0] = wasm_v128_not(t133);
++    q[1] = wasm_v128_not(t147);
++    q[2] = t157;
++    q[3] = t158;
++    q[4] = t168;
++    q[5] = wasm_v128_not(t173);
++    q[6] = wasm_v128_not(t174);
++    q[7] = t177;
++}
++
++static inline void aes_wasm_inv_sbox(v128_t q[8])
++{
++    const v128_t i0 = q[0];
++    const v128_t i1 = q[1];
++    const v128_t i2 = q[2];
++    const v128_t i3 = q[3];
++    const v128_t i4 = q[4];
++    const v128_t i5 = q[5];
++    const v128_t i6 = q[6];
++    const v128_t i7 = q[7];
++    const v128_t t0 = wasm_v128_xor(i5, i6);
++    const v128_t t1 = wasm_v128_xor(i2, i3);
++    const v128_t t2 = wasm_v128_xor(t0, t1);
++    const v128_t t3 = wasm_v128_xor(i1, i4);
++    const v128_t t4 = wasm_v128_xor(i6, t1);
++    const v128_t t5 = wasm_v128_xor(t3, t4);
++    const v128_t t6 = wasm_v128_xor(i4, i7);
++    const v128_t t7 = wasm_v128_xor(i3, t6);
++    const v128_t t8 = wasm_v128_and(t5, t7);
++    const v128_t t9 = wasm_v128_xor(i0, i1);
++    const v128_t t10 = wasm_v128_xor(t6, t9);
++    const v128_t t11 = wasm_v128_xor(t0, t10);
++    const v128_t t12 = wasm_v128_xor(i3, t11);
++    const v128_t t13 = wasm_v128_and(t12, t7);
++    const v128_t t14 = wasm_v128_and(t5, t4);
++    const v128_t t15 = wasm_v128_xor(t13, t14);
++    const v128_t t16 = wasm_v128_xor(t8, t15);
++    const v128_t t17 = wasm_v128_xor(t1, t9);
++    const v128_t t18 = wasm_v128_xor(i5, i7);
++    const v128_t t19 = wasm_v128_xor(t17, t18);
++    const v128_t t20 = wasm_v128_and(t19, t5);
++    const v128_t t21 = wasm_v128_and(t7, t0);
++    const v128_t t22 = wasm_v128_xor(t20, t21);
++    const v128_t t23 = wasm_v128_and(t4, t0);
++    const v128_t t24 = wasm_v128_and(t19, t12);
++    const v128_t t25 = wasm_v128_xor(t23, t24);
++    const v128_t t26 = wasm_v128_xor(i0, t1);
++    const v128_t t27 = wasm_v128_xor(i7, t0);
++    const v128_t t28 = wasm_v128_xor(t26, t27);
++    const v128_t t29 = wasm_v128_and(t28, t5);
++    const v128_t t30 = wasm_v128_xor(i3, t3);
++    const v128_t t31 = wasm_v128_and(t30, t7);
++    const v128_t t32 = wasm_v128_xor(t29, t31);
++    const v128_t t33 = wasm_v128_xor(t25, t32);
++    const v128_t t34 = wasm_v128_xor(t22, t33);
++    const v128_t t35 = wasm_v128_xor(t16, t34);
++    const v128_t t36 = wasm_v128_xor(t2, t35);
++    const v128_t t37 = wasm_v128_and(t28, t30);
++    const v128_t t38 = wasm_v128_xor(t37, t8);
++    const v128_t t39 = wasm_v128_xor(t1, t6);
++    const v128_t t40 = wasm_v128_and(t12, t4);
++    const v128_t t41 = wasm_v128_xor(t40, t22);
++    const v128_t t42 = wasm_v128_xor(i0, t41);
++    const v128_t t43 = wasm_v128_xor(t39, t42);
++    const v128_t t44 = wasm_v128_xor(t38, t43);
++    const v128_t t45 = wasm_v128_xor(t33, t26);
++    const v128_t t46 = wasm_v128_and(t19, t0);
++    const v128_t t47 = wasm_v128_and(t12, t28);
++    const v128_t t48 = wasm_v128_and(t30, t4);
++    const v128_t t49 = wasm_v128_xor(t47, t48);
++    const v128_t t50 = wasm_v128_xor(t46, t49);
++    const v128_t t51 = wasm_v128_xor(t40, t50);
++    const v128_t t52 = wasm_v128_xor(t16, t51);
++    const v128_t t53 = wasm_v128_xor(t45, t52);
++    const v128_t t54 = wasm_v128_and(t44, t53);
++    const v128_t t55 = wasm_v128_xor(t0, t50);
++    const v128_t t56 = wasm_v128_xor(t55, t42);
++    const v128_t t57 = wasm_v128_and(t19, t30);
++    const v128_t t58 = wasm_v128_and(t28, t0);
++    const v128_t t59 = wasm_v128_xor(t57, t58);
++    const v128_t t60 = wasm_v128_xor(t41, t15);
++    const v128_t t61 = wasm_v128_xor(t59, t60);
++    const v128_t t62 = wasm_v128_xor(i3, t37);
++    const v128_t t63 = wasm_v128_xor(i6, i7);
++    const v128_t t64 = wasm_v128_xor(t46, t63);
++    const v128_t t65 = wasm_v128_xor(t62, t64);
++    const v128_t t66 = wasm_v128_xor(t61, t65);
++    const v128_t t67 = wasm_v128_and(t56, t66);
++    const v128_t t68 = wasm_v128_xor(t54, t67);
++    const v128_t t69 = wasm_v128_xor(t8, t68);
++    const v128_t t70 = wasm_v128_xor(t69, t60);
++    const v128_t t71 = wasm_v128_xor(i2, t59);
++    const v128_t t72 = wasm_v128_xor(t49, t71);
++    const v128_t t73 = wasm_v128_and(t53, t56);
++    const v128_t t74 = wasm_v128_xor(i5, t73);
++    const v128_t t75 = wasm_v128_xor(i4, t74);
++    const v128_t t76 = wasm_v128_xor(t72, t75);
++    const v128_t t77 = wasm_v128_xor(t70, t76);
++    const v128_t t78 = wasm_v128_and(t36, t77);
++    const v128_t t79 = wasm_v128_xor(t73, t55);
++    const v128_t t80 = wasm_v128_xor(t78, t79);
++    const v128_t t81 = wasm_v128_xor(t71, t16);
++    const v128_t t82 = wasm_v128_xor(i0, i4);
++    const v128_t t83 = wasm_v128_xor(i6, t46);
++    const v128_t t84 = wasm_v128_xor(t82, t83);
++    const v128_t t85 = wasm_v128_xor(t81, t84);
++    const v128_t t86 = wasm_v128_and(t85, t77);
++    const v128_t t87 = wasm_v128_xor(t72, t34);
++    const v128_t t88 = wasm_v128_and(t44, t66);
++    const v128_t t89 = wasm_v128_xor(i0, t88);
++    const v128_t t90 = wasm_v128_xor(t37, t69);
++    const v128_t t91 = wasm_v128_xor(t90, t63);
++    const v128_t t92 = wasm_v128_xor(t89, t91);
++    const v128_t t93 = wasm_v128_xor(t87, t92);
++    const v128_t t94 = wasm_v128_and(t93, t36);
++    const v128_t t95 = wasm_v128_xor(t86, t94);
++    const v128_t t96 = wasm_v128_xor(t42, t95);
++    const v128_t t97 = wasm_v128_xor(t68, t96);
++    const v128_t t98 = wasm_v128_xor(t80, t97);
++    const v128_t t99 = wasm_v128_and(t98, t0);
++    const v128_t t100 = wasm_v128_xor(t88, t78);
++    const v128_t t101 = wasm_v128_xor(t90, t39);
++    const v128_t t102 = wasm_v128_and(t85, t93);
++    const v128_t t103 = wasm_v128_xor(t102, t55);
++    const v128_t t104 = wasm_v128_xor(t101, t103);
++    const v128_t t105 = wasm_v128_xor(t100, t104);
++    const v128_t t106 = wasm_v128_and(t5, t105);
++    const v128_t t107 = wasm_v128_xor(t99, t106);
++    const v128_t t108 = wasm_v128_and(t93, t66);
++    const v128_t t109 = wasm_v128_and(t53, t77);
++    const v128_t t110 = wasm_v128_and(t77, t66);
++    const v128_t t111 = wasm_v128_and(t53, t93);
++    const v128_t t112 = wasm_v128_xor(t110, t111);
++    const v128_t t113 = wasm_v128_xor(t109, t112);
++    const v128_t t114 = wasm_v128_xor(t79, t101);
++    const v128_t t115 = wasm_v128_xor(t113, t114);
++    const v128_t t116 = wasm_v128_and(t12, t115);
++    const v128_t t117 = wasm_v128_and(t98, t5);
++    const v128_t t118 = wasm_v128_xor(t116, t117);
++    const v128_t t119 = wasm_v128_xor(t108, t118);
++    const v128_t t120 = wasm_v128_xor(i1, i2);
++    const v128_t t121 = wasm_v128_xor(t63, t120);
++    const v128_t t122 = wasm_v128_and(t98, t121);
++    const v128_t t123 = wasm_v128_xor(i2, t11);
++    const v128_t t124 = wasm_v128_and(t123, t115);
++    const v128_t t125 = wasm_v128_xor(i2, i5);
++    const v128_t t126 = wasm_v128_xor(t10, t125);
++    const v128_t t127 = wasm_v128_xor(t88, t109);
++    const v128_t t128 = wasm_v128_xor(t108, t68);
++    const v128_t t129 = wasm_v128_xor(t127, t128);
++    const v128_t t130 = wasm_v128_and(t126, t129);
++    const v128_t t131 = wasm_v128_xor(t124, t130);
++    const v128_t t132 = wasm_v128_xor(t112, t131);
++    const v128_t t133 = wasm_v128_xor(t122, t132);
++    const v128_t t134 = wasm_v128_xor(t119, t133);
++    const v128_t t135 = wasm_v128_xor(t96, t134);
++    const v128_t t136 = wasm_v128_xor(t107, t135);
++    const v128_t t137 = wasm_v128_xor(t63, t17);
++    const v128_t t138 = wasm_v128_and(t137, t129);
++    const v128_t t139 = wasm_v128_and(t123, t105);
++    const v128_t t140 = wasm_v128_xor(t138, t139);
++    const v128_t t141 = wasm_v128_and(t137, t98);
++    const v128_t t142 = wasm_v128_and(t121, t105);
++    const v128_t t143 = wasm_v128_xor(t141, t142);
++    const v128_t t144 = wasm_v128_and(t123, t129);
++    const v128_t t145 = wasm_v128_and(t126, t105);
++    const v128_t t146 = wasm_v128_and(t123, t98);
++    const v128_t t147 = wasm_v128_xor(t145, t146);
++    const v128_t t148 = wasm_v128_and(t137, t115);
++    const v128_t t149 = wasm_v128_and(t121, t129);
++    const v128_t t150 = wasm_v128_xor(t148, t149);
++    const v128_t t151 = wasm_v128_xor(t147, t150);
++    const v128_t t152 = wasm_v128_xor(t144, t151);
++    const v128_t t153 = wasm_v128_xor(i3, t152);
++    const v128_t t154 = wasm_v128_xor(t143, t153);
++    const v128_t t155 = wasm_v128_xor(t103, t154);
++    const v128_t t156 = wasm_v128_xor(t140, t155);
++    const v128_t t157 = wasm_v128_and(t30, t129);
++    const v128_t t158 = wasm_v128_xor(i7, t157);
++    const v128_t t159 = wasm_v128_xor(t156, t158);
++    const v128_t t160 = wasm_v128_xor(t136, t159);
++    const v128_t t161 = wasm_v128_xor(t68, t133);
++    const v128_t t162 = wasm_v128_xor(t41, t95);
++    const v128_t t163 = wasm_v128_xor(t127, t162);
++    const v128_t t164 = wasm_v128_xor(t163, t156);
++    const v128_t t165 = wasm_v128_xor(t161, t164);
++    const v128_t t166 = wasm_v128_xor(t151, t107);
++    const v128_t t167 = wasm_v128_and(t0, t129);
++    const v128_t t168 = wasm_v128_and(t30, t105);
++    const v128_t t169 = wasm_v128_xor(t167, t168);
++    const v128_t t170 = wasm_v128_and(t30, t115);
++    const v128_t t171 = wasm_v128_and(t12, t129);
++    const v128_t t172 = wasm_v128_xor(t170, t171);
++    const v128_t t173 = wasm_v128_and(t121, t115);
++    const v128_t t174 = wasm_v128_and(t126, t98);
++    const v128_t t175 = wasm_v128_xor(t173, t174);
++    const v128_t t176 = wasm_v128_xor(t172, t175);
++    const v128_t t177 = wasm_v128_xor(t169, t176);
++    const v128_t t178 = wasm_v128_and(t126, t115);
++    const v128_t t179 = wasm_v128_xor(t178, t50);
++    const v128_t t180 = wasm_v128_xor(t177, t179);
++    const v128_t t181 = wasm_v128_xor(t166, t180);
++    const v128_t t182 = wasm_v128_xor(i1, t162);
++    const v128_t t183 = wasm_v128_and(t137, t105);
++    const v128_t t184 = wasm_v128_and(t5, t115);
++    const v128_t t185 = wasm_v128_and(t12, t98);
++    const v128_t t186 = wasm_v128_xor(t184, t185);
++    const v128_t t187 = wasm_v128_xor(t183, t186);
++    const v128_t t188 = wasm_v128_xor(t102, t187);
++    const v128_t t189 = wasm_v128_xor(t188, t134);
++    const v128_t t190 = wasm_v128_xor(t182, t189);
++    const v128_t t191 = wasm_v128_xor(t181, t190);
++    const v128_t t192 = wasm_v128_xor(i6, t122);
++    const v128_t t193 = wasm_v128_xor(t166, t192);
++    const v128_t t194 = wasm_v128_xor(t118, t186);
++    const v128_t t195 = wasm_v128_xor(t3, t143);
++    const v128_t t196 = wasm_v128_xor(t177, t195);
++    const v128_t t197 = wasm_v128_xor(t194, t196);
++    const v128_t t198 = wasm_v128_xor(t193, t197);
++    const v128_t t199 = wasm_v128_xor(t116, t9);
++    const v128_t t200 = wasm_v128_xor(t90, t113);
++    const v128_t t201 = wasm_v128_xor(t199, t200);
++    const v128_t t202 = wasm_v128_xor(t75, t153);
++    const v128_t t203 = wasm_v128_and(t12, t105);
++    const v128_t t204 = wasm_v128_and(t5, t129);
++    const v128_t t205 = wasm_v128_xor(t203, t204);
++    const v128_t t206 = wasm_v128_and(t115, t0);
++    const v128_t t207 = wasm_v128_and(t98, t30);
++    const v128_t t208 = wasm_v128_xor(t206, t207);
++    const v128_t t209 = wasm_v128_xor(t205, t208);
++    const v128_t t210 = wasm_v128_xor(t209, t180);
++    const v128_t t211 = wasm_v128_xor(t202, t210);
++    const v128_t t212 = wasm_v128_xor(t201, t211);
++    const v128_t t213 = wasm_v128_and(t105, t0);
++    const v128_t t214 = wasm_v128_xor(i7, t213);
++    const v128_t t215 = wasm_v128_xor(t188, t214);
++    const v128_t t216 = wasm_v128_xor(t135, t215);
++    const v128_t t217 = wasm_v128_xor(t144, t50);
++    const v128_t t218 = wasm_v128_xor(t172, t209);
++    const v128_t t219 = wasm_v128_xor(t217, t218);
++    const v128_t t220 = wasm_v128_xor(t216, t219);
++    const v128_t t221 = wasm_v128_xor(t128, t74);
++    const v128_t t222 = wasm_v128_xor(t175, t132);
++    const v128_t t223 = wasm_v128_xor(t221, t222);
++    const v128_t t224 = wasm_v128_xor(t169, t154);
++    const v128_t t225 = wasm_v128_xor(t78, t117);
++    const v128_t t226 = wasm_v128_xor(t215, t225);
++    const v128_t t227 = wasm_v128_xor(t224, t226);
++    const v128_t t228 = wasm_v128_xor(t223, t227);
++    const v128_t t229 = wasm_v128_xor(t187, t176);
++    const v128_t t230 = wasm_v128_xor(t209, t195);
++    const v128_t t231 = wasm_v128_xor(t229, t230);
++    const v128_t t232 = wasm_v128_xor(i2, t213);
++    const v128_t t233 = wasm_v128_xor(t163, t232);
++    const v128_t t234 = wasm_v128_xor(t80, t131);
++    const v128_t t235 = wasm_v128_xor(t152, t119);
++    const v128_t t236 = wasm_v128_xor(t234, t235);
++    const v128_t t237 = wasm_v128_xor(t233, t236);
++    const v128_t t238 = wasm_v128_xor(t231, t237);
++    q[0] = t160;
++    q[1] = wasm_v128_not(t165);
++    q[2] = t191;
++    q[3] = t198;
++    q[4] = wasm_v128_not(t212);
++    q[5] = t220;
++    q[6] = wasm_v128_not(t228);
++    q[7] = t238;
++}
+diff --git a/deps/openssl/openssl/crypto/bn/bn_asm.c b/deps/openssl/openssl/crypto/bn/bn_asm.c
+index e667702..c6462b3 100644
+--- a/deps/openssl/openssl/crypto/bn/bn_asm.c
++++ b/deps/openssl/openssl/crypto/bn/bn_asm.c
+@@ -873,7 +873,60 @@ void bn_sqr_comba4(BN_ULONG *r, const BN_ULONG *a)
+ }
+ 
+ #ifdef OPENSSL_NO_ASM
+-#ifdef OPENSSL_BN_ASM_MONT
++#if defined(__wasm__) && defined(OPENSSL_BN_ASM_MONT)
++#include <alloca.h>
++#include <stdint.h>
++/*
++ * Montgomery multiplication for a processor with 32x32->64 and 64-bit sums in
++ * one instruction each: one pass over tp per word of bp, adding a[j]*bp[i] and
++ * np[j]*m together, so that tp is read and written once.  Neither sum can pass
++ * 2^64 - 1.  No branch or address depends on the numbers, the last subtraction
++ * included.
++ */
++int bn_mul_mont(BN_ULONG *rp, const BN_ULONG *ap, const BN_ULONG *bp,
++    const BN_ULONG *np, const BN_ULONG *n0p, int num)
++{
++    BN_ULONG *tp = alloca((num + 2) * sizeof(BN_ULONG));
++    const uint32_t n0 = *n0p;
++    uint32_t keep;
++    int i, j;
++
++    for (j = 0; j <= num; j++)
++        tp[j] = 0;
++
++    for (i = 0; i < num; i++) {
++        const uint64_t b = bp[i];
++        uint64_t x = ap[0] * b + tp[0];
++        const uint64_t m = (uint32_t)x * n0;
++        uint64_t y = np[0] * m + (uint32_t)x;
++
++#define MONT_STEP(j)                                        \
++    x = ap[j] * b + tp[j] + (x >> 32);                      \
++    y = np[j] * m + (uint32_t)x + (y >> 32);                \
++    tp[(j) - 1] = (uint32_t)y
++        for (j = 1; j + 4 <= num; j += 4) {
++            MONT_STEP(j);
++            MONT_STEP(j + 1);
++            MONT_STEP(j + 2);
++            MONT_STEP(j + 3);
++        }
++        for (; j < num; j++) {
++            MONT_STEP(j);
++        }
++#undef MONT_STEP
++        x = (uint64_t)tp[num] + (x >> 32) + (y >> 32);
++        tp[num - 1] = (uint32_t)x;
++        tp[num] = (uint32_t)(x >> 32);
++    }
++
++    /* tp < 2np: take tp - np, unless that borrows and tp has no word above. */
++    keep = 0u - (uint32_t)(bn_sub_words(rp, tp, np, num) & (tp[num] ^ 1));
++    for (j = 0; j < num; j++)
++        rp[j] = (tp[j] & keep) | (rp[j] & ~keep);
++    OPENSSL_cleanse(tp, (num + 1) * sizeof(BN_ULONG));
++    return 1;
++}
++#elif defined(OPENSSL_BN_ASM_MONT)
+ #include <alloca.h>
+ /*
+  * This is essentially reference implementation, which may or may not
+diff --git a/deps/openssl/openssl/crypto/chacha/chacha_enc.c b/deps/openssl/openssl/crypto/chacha/chacha_enc.c
+index 8318f4f..b0ce608 100644
+--- a/deps/openssl/openssl/crypto/chacha/chacha_enc.c
++++ b/deps/openssl/openssl/crypto/chacha/chacha_enc.c
+@@ -89,6 +89,70 @@ static void chacha20_core(chacha_buf *output, const uint32_t input[16])
+     }
+ }
+ 
++#if defined(__wasm_simd128__)
++#include <wasm_simd128.h>
++
++/*
++ * Four blocks at once: lane n of x[i] is word i of the block at counter + n.
++ */
++#define ROTL32(v, n) wasm_v128_or(wasm_i32x4_shl(v, n), wasm_u32x4_shr(v, 32 - (n)))
++#define ROTL16(v) wasm_i16x8_shuffle(v, v, 1, 0, 3, 2, 5, 4, 7, 6)
++#define ROTL8(v) wasm_i8x16_shuffle(v, v, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14)
++#define VQUARTERROUND(a, b, c, d)                                      \
++    (x[a] = wasm_i32x4_add(x[a], x[b]), x[d] = ROTL16(wasm_v128_xor(x[d], x[a])), \
++        x[c] = wasm_i32x4_add(x[c], x[d]), t = wasm_v128_xor(x[b], x[c]), x[b] = ROTL32(t, 12), \
++        x[a] = wasm_i32x4_add(x[a], x[b]), x[d] = ROTL8(wasm_v128_xor(x[d], x[a])), \
++        x[c] = wasm_i32x4_add(x[c], x[d]), t = wasm_v128_xor(x[b], x[c]), x[b] = ROTL32(t, 7))
++
++/* Every whole group of 256 bytes; returns how many bytes it did and moves input[12]. */
++static size_t chacha20_simd128(unsigned char *out, const unsigned char *inp, size_t len,
++    uint32_t input[16])
++{
++    size_t done;
++    int i;
++
++    for (done = 0; len - done >= 256; done += 256) {
++        v128_t x[16], in0[16], t;
++
++        for (i = 0; i < 16; i++)
++            in0[i] = wasm_i32x4_splat(input[i]);
++        in0[12] = wasm_i32x4_add(in0[12], wasm_i32x4_const(0, 1, 2, 3));
++        memcpy(x, in0, sizeof(x));
++        for (i = 20; i > 0; i -= 2) {
++            VQUARTERROUND(0, 4, 8, 12);
++            VQUARTERROUND(1, 5, 9, 13);
++            VQUARTERROUND(2, 6, 10, 14);
++            VQUARTERROUND(3, 7, 11, 15);
++            VQUARTERROUND(0, 5, 10, 15);
++            VQUARTERROUND(1, 6, 11, 12);
++            VQUARTERROUND(2, 7, 8, 13);
++            VQUARTERROUND(3, 4, 9, 14);
++        }
++        for (i = 0; i < 16; i++)
++            x[i] = wasm_i32x4_add(x[i], in0[i]);
++        /* Words i..i+3 of four blocks become 16 bytes of each block. */
++        for (i = 0; i < 16; i += 4) {
++            v128_t a = wasm_i32x4_shuffle(x[i], x[i + 1], 0, 4, 1, 5);
++            v128_t b = wasm_i32x4_shuffle(x[i + 2], x[i + 3], 0, 4, 1, 5);
++            v128_t c = wasm_i32x4_shuffle(x[i], x[i + 1], 2, 6, 3, 7);
++            v128_t d = wasm_i32x4_shuffle(x[i + 2], x[i + 3], 2, 6, 3, 7);
++            v128_t row[4];
++            int n;
++
++            row[0] = wasm_i64x2_shuffle(a, b, 0, 2);
++            row[1] = wasm_i64x2_shuffle(a, b, 1, 3);
++            row[2] = wasm_i64x2_shuffle(c, d, 0, 2);
++            row[3] = wasm_i64x2_shuffle(c, d, 1, 3);
++            for (n = 0; n < 4; n++)
++                wasm_v128_store(out + done + 64 * n + 4 * i,
++                    wasm_v128_xor(row[n], wasm_v128_load(inp + done + 64 * n + 4 * i)));
++        }
++        input[12] += 4;
++    }
++    return done;
++}
++#endif
++
+ #ifdef INCLUDE_C_CHACHA20
+ void ChaCha20_ctr32_c(unsigned char *out, const unsigned char *inp, size_t len,
+     const unsigned int key[8], const unsigned int counter[4])
+@@ -129,6 +193,13 @@ void ChaCha20_ctr32(unsigned char *out, const unsigned char *inp, size_t len,
+     input[14] = counter[2];
+     input[15] = counter[3];
+ 
++#if defined(__wasm_simd128__)
++    todo = chacha20_simd128(out, inp, len, input);
++    out += todo;
++    inp += todo;
++    len -= todo;
++#endif
++
+     while (len > 0) {
+         todo = sizeof(buf);
+         if (len < todo)
+diff --git a/deps/openssl/openssl/crypto/modes/gcm128.c b/deps/openssl/openssl/crypto/modes/gcm128.c
+index f1a6ebf..533c023 100644
+--- a/deps/openssl/openssl/crypto/modes/gcm128.c
++++ b/deps/openssl/openssl/crypto/modes/gcm128.c
+@@ -431,8 +431,110 @@ void gcm_ghash_e2kv6_clmul(uint64_t Xi[2], const u128 Htable[16],
+ #endif
+ #endif
+ 
++#if defined(__wasm__)
++/*
++ * GHASH without tables: the table of gcm_gmult_4bit is indexed by the secret
++ * accumulator, and WebAssembly has no carry-less multiply.  Integer
++ * multiplication of operands with three zero bits between their bits gives the
++ * low half of the carry-less product, since no column can carry out of its
++ * four bits; the high half is the low half of the bit-reversed operands,
++ * reversed.  Htable holds H, its halves reversed, and the sums Karatsuba needs.
++ */
++static ossl_inline uint64_t gcm_bmul64(uint64_t x, uint64_t y)
++{
++    const uint64_t m0 = 0x1111111111111111ULL, m1 = m0 << 1, m2 = m0 << 2, m3 = m0 << 3;
++    uint64_t x0 = x & m0, x1 = x & m1, x2 = x & m2, x3 = x & m3;
++    uint64_t y0 = y & m0, y1 = y & m1, y2 = y & m2, y3 = y & m3;
++    uint64_t z0 = (x0 * y0) ^ (x1 * y3) ^ (x2 * y2) ^ (x3 * y1);
++    uint64_t z1 = (x0 * y1) ^ (x1 * y0) ^ (x2 * y3) ^ (x3 * y2);
++    uint64_t z2 = (x0 * y2) ^ (x1 * y1) ^ (x2 * y0) ^ (x3 * y3);
++    uint64_t z3 = (x0 * y3) ^ (x1 * y2) ^ (x2 * y1) ^ (x3 * y0);
++
++    return (z0 & m0) | (z1 & m1) | (z2 & m2) | (z3 & m3);
++}
++
++static ossl_inline uint64_t gcm_rev64(uint64_t x)
++{
++    x = ((x & 0x5555555555555555ULL) << 1) | ((x >> 1) & 0x5555555555555555ULL);
++    x = ((x & 0x3333333333333333ULL) << 2) | ((x >> 2) & 0x3333333333333333ULL);
++    x = ((x & 0x0f0f0f0f0f0f0f0fULL) << 4) | ((x >> 4) & 0x0f0f0f0f0f0f0f0fULL);
++    return __builtin_bswap64(x);
++}
++
++static void gcm_init_wasm(u128 Htable[16], const uint64_t H[2])
++{
++    Htable[0].hi = H[0];
++    Htable[0].lo = H[1];
++    Htable[1].hi = gcm_rev64(H[0]);
++    Htable[1].lo = gcm_rev64(H[1]);
++    Htable[2].hi = H[0] ^ H[1];
++    Htable[2].lo = Htable[1].hi ^ Htable[1].lo;
++}
++
++/* y1:y0 = y1:y0 times H, modulo x^128 + x^7 + x^2 + x + 1 in GCM's reflected bit order. */
++static ossl_inline void gcm_mul_wasm(uint64_t *y1, uint64_t *y0, const u128 Htable[16])
++{
++    uint64_t h1 = Htable[0].hi, h0 = Htable[0].lo, h2 = Htable[2].hi;
++    uint64_t h1r = Htable[1].hi, h0r = Htable[1].lo, h2r = Htable[2].lo;
++    uint64_t a1 = *y1, a0 = *y0, a1r = gcm_rev64(a1), a0r = gcm_rev64(a0);
++    uint64_t z0 = gcm_bmul64(a0, h0), z1 = gcm_bmul64(a1, h1);
++    uint64_t z2 = gcm_bmul64(a0 ^ a1, h2) ^ z0 ^ z1;
++    uint64_t z0h = gcm_bmul64(a0r, h0r), z1h = gcm_bmul64(a1r, h1r);
++    uint64_t z2h = gcm_bmul64(a0r ^ a1r, h2r) ^ z0h ^ z1h;
++    uint64_t v0, v1, v2, v3;
++
++    v0 = z0;
++    v1 = (gcm_rev64(z0h) >> 1) ^ z2;
++    v2 = z1 ^ (gcm_rev64(z2h) >> 1);
++    v3 = gcm_rev64(z1h) >> 1;
++
++    /* The product of reflected operands is one bit short of reflected. */
++    v3 = (v3 << 1) | (v2 >> 63);
++    v2 = (v2 << 1) | (v1 >> 63);
++    v1 = (v1 << 1) | (v0 >> 63);
++    v0 <<= 1;
++
++    v2 ^= v0 ^ (v0 >> 1) ^ (v0 >> 2) ^ (v0 >> 7);
++    v1 ^= (v0 << 63) ^ (v0 << 62) ^ (v0 << 57);
++    v3 ^= v1 ^ (v1 >> 1) ^ (v1 >> 2) ^ (v1 >> 7);
++    v2 ^= (v1 << 63) ^ (v1 << 62) ^ (v1 << 57);
++    *y0 = v2;
++    *y1 = v3;
++}
++
++static void gcm_ghash_wasm(uint64_t Xi[2], const u128 Htable[16],
++    const uint8_t *inp, size_t len)
++{
++    uint64_t y1 = __builtin_bswap64(Xi[0]), y0 = __builtin_bswap64(Xi[1]), w[2];
++
++    for (; len >= 16; inp += 16, len -= 16) {
++        memcpy(w, inp, 16);
++        y1 ^= __builtin_bswap64(w[0]);
++        y0 ^= __builtin_bswap64(w[1]);
++        gcm_mul_wasm(&y1, &y0, Htable);
++    }
++    Xi[0] = __builtin_bswap64(y1);
++    Xi[1] = __builtin_bswap64(y0);
++}
++
++static void gcm_gmult_wasm(uint64_t Xi[2], const u128 Htable[16])
++{
++    uint64_t y1 = __builtin_bswap64(Xi[0]), y0 = __builtin_bswap64(Xi[1]);
++
++    gcm_mul_wasm(&y1, &y0, Htable);
++    Xi[0] = __builtin_bswap64(y1);
++    Xi[1] = __builtin_bswap64(y0);
++}
++#endif
++
+ static void gcm_get_funcs(struct gcm_funcs_st *ctx)
+ {
++#if defined(__wasm__)
++    ctx->ginit = gcm_init_wasm;
++    ctx->gmult = gcm_gmult_wasm;
++    ctx->ghash = gcm_ghash_wasm;
++    return;
++#endif
+     /* set defaults -- overridden below as needed */
+     ctx->ginit = gcm_init_4bit;
+ #if !defined(GHASH_ASM)
+diff --git a/deps/openssl/openssl/crypto/sha/keccak1600.c b/deps/openssl/openssl/crypto/sha/keccak1600.c
+index b4cbd6b..aaa6192 100644
+--- a/deps/openssl/openssl/crypto/sha/keccak1600.c
++++ b/deps/openssl/openssl/crypto/sha/keccak1600.c
+@@ -34,7 +34,7 @@ void SHA3_squeeze(uint64_t A[5][5], unsigned char *out, size_t len, size_t r, in
+ #define KECCAK_COMPLEMENTING_TRANSFORM
+ #endif
+ 
+-#if defined(__x86_64__) || defined(__aarch64__) || defined(__mips64) || defined(__ia64) || (defined(__VMS) && !defined(__vax))
++#if defined(__x86_64__) || defined(__aarch64__) || defined(__wasm__) || defined(__mips64) || defined(__ia64) || (defined(__VMS) && !defined(__vax))
+ /*
+  * These are available even in ILP32 flavours, but even then they are
+  * capable of performing 64-bit operations as efficiently as in *P64.
+diff --git a/deps/openssl/openssl/include/crypto/aes_platform.h b/deps/openssl/openssl/include/crypto/aes_platform.h
+index 6c0d025..0cb28f4 100644
+--- a/deps/openssl/openssl/include/crypto/aes_platform.h
++++ b/deps/openssl/openssl/include/crypto/aes_platform.h
+@@ -34,7 +34,7 @@ void vpaes_cbc_encrypt(const unsigned char *in,
+     const AES_KEY *key, unsigned char *ivec, int enc);
+ #endif /* VPAES_ASM */
+ 
+-#ifdef BSAES_ASM
++#if defined(BSAES_ASM) || defined(__wasm_simd128__)
+ void ossl_bsaes_cbc_encrypt(const unsigned char *in, unsigned char *out,
+     size_t length, const AES_KEY *key,
+     unsigned char ivec[16], int enc);
+@@ -48,7 +48,7 @@ void ossl_bsaes_xts_encrypt(const unsigned char *inp, unsigned char *out,
+ void ossl_bsaes_xts_decrypt(const unsigned char *inp, unsigned char *out,
+     size_t len, const AES_KEY *key1,
+     const AES_KEY *key2, const unsigned char iv[16]);
+-#endif /* BSAES_ASM */
++#endif /* BSAES_ASM || __wasm_simd128__ */
+ 
+ #ifdef AES_CTR_ASM
+ void AES_ctr32_encrypt(const unsigned char *in, unsigned char *out,
+@@ -65,6 +65,11 @@ void AES_xts_decrypt(const unsigned char *inp, unsigned char *out, size_t len,
+     const unsigned char iv[16]);
+ #endif /* AES_XTS_ASM */
+ 
++#if defined(__wasm_simd128__)
++/* crypto/aes/aes_wasm.c: bitsliced, under the names of the BSAES assembly. */
++#define BSAES_CAPABLE 1
++#endif
++
+ #if defined(OPENSSL_CPUID_OBJ)
+ #if (defined(__powerpc__) || defined(__POWERPC__) || defined(_ARCH_PPC))
+ #include "arch/ppc_arch.h"
+diff --git a/deps/openssl/openssl_common.gypi b/deps/openssl/openssl_common.gypi
+index 070d14a..c584f5c 100644
+--- a/deps/openssl/openssl_common.gypi
++++ b/deps/openssl/openssl_common.gypi
+@@ -17,7 +17,10 @@
+     # A program of the "eh" build has no fork(): openssl speed -multi and the
+     # HTTP daemon of the command line are left out.
+     [ 'target_arch=="wasm32"', {
+-      'defines': ['HAVE_FORK=0'],
++      # OPENSSL_BN_ASM_MONT: the C bn_mul_mont of bn_asm.c, whose 32x32->64
++      # steps are single WebAssembly instructions.
++      'defines': ['HAVE_FORK=0', 'OPENSSL_BN_ASM_MONT'],
++      'cflags': ['-msimd128'],
+     }],
+     [ 'OS in ("aix", "os400")', {
+       # AIX is missing /usr/include/endian.h

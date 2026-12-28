@@ -1,0 +1,17 @@
+diff --git a/deps/openssl/openssl/include/crypto/rand.h b/deps/openssl/openssl/include/crypto/rand.h
+index 183fd5e..64b401a 100644
+--- a/deps/openssl/openssl/include/crypto/rand.h
++++ b/deps/openssl/openssl/include/crypto/rand.h
+@@ -55,7 +55,11 @@
+  * default, we will try to read at least one of these files
+  */
+ #define DEVRANDOM "/dev/urandom", "/dev/random", "/dev/hwrng", "/dev/srandom"
+-#if defined(__linux) && !defined(__ANDROID__)
++/*
++ * Not here: getrandom always answers. The wait calls shmat, and a program that has shmat
++ * gets a check in front of every load and store, which makes it three times as large.
++ */
++#if defined(__linux) && !defined(__ANDROID__) && !defined(__orivon__)
+ #ifndef DEVRANDOM_WAIT
+ #define DEVRANDOM_WAIT "/dev/random"
+ #endif

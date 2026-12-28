@@ -1,0 +1,7 @@
+{
+  "name": "orivon-windows-names",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "names-check" },
+  "dependencies": { "names-check": "file:names-check" }
+}

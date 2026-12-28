@@ -1,0 +1,61 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index cd404e56..a22fc3ce 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -271,6 +271,7 @@ void MacroAssembler::EmitPrologueWithAbi(FunctionAbiKind abi_kind,
+     EmitRegisterLocalDeclarations(declares_simd128_locals);
+   }
+   uses_simd128_registers_ = false;
++  current_cfg_block_ = 0;
+   host_stack_local_valid_ = false;
+   call_may_pop_ = false;
+   sets_sp_after_calls_ = false;
+@@ -691,6 +692,10 @@ void MacroAssembler::PublishDeoptExitAddress(Label* exit, int exit_size) {
+   pending_deopt_exit_addresses_[exit].push_back({position, exit_size});
+ }
+ 
++// The number of the block that is being made once FinishBlockGraph has run: what
++// comes then is reached from the blocks and never goes back to one.
++constexpr uint32_t kAfterAllBlocks = std::numeric_limits<uint32_t>::max();
++
+ void MacroAssembler::SpillNonParamRegistersForDeopt() {
+   // Spill registers that are NOT forwarded as uniform Wasm parameters (w14..,
+   // d0..d15) into the stack red-zone immediately below SP.
+@@ -719,16 +724,27 @@ void MacroAssembler::SpillNonParamRegistersForDeopt() {
+                      kBaseOffset + 15 * kSystemPointerSize, w15);
+   AddPointerImm(w15, kStackPointerRegister, kBaseOffset);
+   const uint32_t base_local = LocalFor(w15, kI32Bank);
++  // After the last block it is known already which registers nothing was written
++  // to: nearly all of them in a small function, whose blanked stores would be a
++  // third of what the engine has to read.
++  const auto holds_nothing = [this](uint32_t local) {
++    return current_cfg_block_ == kAfterAllBlocks &&
++           !written_virtual_locals_[local];
++  };
+   for (int code = kBaseGpRegCount; code < kNumRegs; ++code) {
++    const uint32_t local = LocalFor(Register::from_code(code), kI32Bank);
++    if (holds_nothing(local)) continue;
+     EmitPatchableDeoptSpillStore(
+-        base_local, LocalFor(Register::from_code(code), kI32Bank),
++        base_local, local,
+         kWasmPointerOps.store, kWasmPointerOps.align_log2,
+         static_cast<uint32_t>(code * kSystemPointerSize));
+   }
+   for (int code = V8_WASM_UNIFORM_FP_PARAMETER_COUNT; code < kNumDoubleRegs;
+        ++code) {
++    const uint32_t local = LocalFor(DoubleRegister::from_code(code));
++    if (holds_nothing(local)) continue;
+     EmitPatchableDeoptSpillStore(
+-        base_local, LocalFor(DoubleRegister::from_code(code)),
++        base_local, local,
+         WasmByte::kF64Store, 3,
+         static_cast<uint32_t>(wasm_builtin_abi::kDeoptSavedGpSize +
+                               code * kDoubleSize));
+@@ -4108,6 +4124,7 @@ void MacroAssembler::TryLoadOptimizedOsrCode(Register scratch_and_result,
+ }
+ 
+ void MacroAssembler::FinishBlockGraph() {
++  current_cfg_block_ = kAfterAllBlocks;
+   if (!structured_cfg_active_) {
+     End();
+     Trap();

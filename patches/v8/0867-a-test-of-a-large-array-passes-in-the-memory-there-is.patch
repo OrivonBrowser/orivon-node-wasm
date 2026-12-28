@@ -1,0 +1,13 @@
+diff --git a/deps/v8/test/mjsunit/mjsunit.status b/deps/v8/test/mjsunit/mjsunit.status
+index 55e9d91..743c8fd 100644
+--- a/deps/v8/test/mjsunit/mjsunit.status
++++ b/deps/v8/test/mjsunit/mjsunit.status
+@@ -1471,7 +1471,7 @@
+   'regress/wasm/regress-438770394': [SKIP],
+ 
+   # Needs a huge Uint8Array.
+-  'regress/regress-1432470': [SKIP],
++  'regress/regress-1432470': [PASS, ['arch != wasm', SKIP]],
+   'wasm/imported-dataview-bytelength': [SKIP],
+   'maglev/regress-525732296': [SKIP],
+ 

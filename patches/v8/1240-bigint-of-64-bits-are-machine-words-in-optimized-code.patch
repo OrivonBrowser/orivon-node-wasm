@@ -1,0 +1,1476 @@
+diff --git a/deps/v8/src/compiler/access-builder.cc b/deps/v8/src/compiler/access-builder.cc
+index f5c48b4c..bda8e35b 100644
+--- a/deps/v8/src/compiler/access-builder.cc
++++ b/deps/v8/src/compiler/access-builder.cc
+@@ -134,7 +134,8 @@ FieldAccess AccessBuilder::ForBigIntOptionalPadding() {
+ 
+ // static
+ FieldAccess AccessBuilder::ForBigIntLeastSignificantDigit64() {
+-  DCHECK_EQ(BigInt::SizeFor(1) - BigInt::SizeFor(0), 8);
++  // Two digits where they have 32 bits, the lower one first.
++  DCHECK(HasWord64());
+   FieldAccess access = {
+       kTaggedBase,      OFFSET_OF_DATA_START(BigInt),   MaybeHandle<Name>(),
+       OptionalMapRef(), TypeCache::Get()->kBigUint64,   MachineType::Uint64(),
+@@ -142,6 +143,16 @@ FieldAccess AccessBuilder::ForBigIntLeastSignificantDigit64() {
+   return access;
+ }
+ 
++// static
++FieldAccess AccessBuilder::ForBigIntLeastSignificantDigit32() {
++  DCHECK_EQ(BigInt::SizeFor(1) - BigInt::SizeFor(0), 4);
++  FieldAccess access = {
++      kTaggedBase,      OFFSET_OF_DATA_START(BigInt),   MaybeHandle<Name>(),
++      OptionalMapRef(), TypeCache::Get()->kUint32,      MachineType::Uint32(),
++      kNoWriteBarrier,  "BigIntLeastSignificantDigit32"};
++  return access;
++}
++
+ // static
+ FieldAccess AccessBuilder::ForJSObjectPropertiesOrHash() {
+   FieldAccess access = {
+diff --git a/deps/v8/src/compiler/access-builder.h b/deps/v8/src/compiler/access-builder.h
+index 1f2a422d..fda0b1d7 100644
+--- a/deps/v8/src/compiler/access-builder.h
++++ b/deps/v8/src/compiler/access-builder.h
+@@ -62,6 +62,7 @@ class V8_EXPORT_PRIVATE AccessBuilder final
+   // Provides access to BigInt's least significant digit on 64 bit
+   // architectures. Do not use this on 32 bit architectures.
+   static FieldAccess ForBigIntLeastSignificantDigit64();
++  static FieldAccess ForBigIntLeastSignificantDigit32();
+ 
+   // Provides access to JSObject::properties() field.
+   static FieldAccess ForJSObjectPropertiesOrHash();
+diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
+index 87daa91e..47bac581 100644
+--- a/deps/v8/src/compiler/backend/code-generator.cc
++++ b/deps/v8/src/compiler/backend/code-generator.cc
+@@ -1699,7 +1699,7 @@ void CodeGenerator::AddTranslationForOperand(Instruction* instr,
+         }
+         break;
+       case Constant::kInt64:
+-        DCHECK_EQ(8, kSystemPointerSize);
++        DCHECK(HasWord64());
+         if (type == MachineType::SignedBigInt64()) {
+           literal = DeoptimizationLiteral(constant.ToInt64());
+         } else if (type == MachineType::UnsignedBigInt64()) {
+diff --git a/deps/v8/src/compiler/backend/instruction-selector.cc b/deps/v8/src/compiler/backend/instruction-selector.cc
+index 6a65a1fd..8026d100 100644
+--- a/deps/v8/src/compiler/backend/instruction-selector.cc
++++ b/deps/v8/src/compiler/backend/instruction-selector.cc
+@@ -724,6 +724,11 @@ InstructionOperand OperandForDeopt(Isolate* isolate, OperandGenerator* g,
+     }
+   }
+ 
++  if (HasWord64() && !Is64() && rep == MachineRepresentation::kWord64) {
++    // The deoptimizer reads registers of 32 bits.
++    kind = FrameStateInputKind::kStackSlot;
++  }
++
+   switch (kind) {
+     case FrameStateInputKind::kStackSlot:
+       return g->UseUniqueSlot(input);
+@@ -1909,7 +1914,7 @@ void InstructionSelector::VisitBitcastSmiToWord(OpIndex node) {
+ }
+ 
+ // 32 bit targets do not implement the following instructions.
+-#if V8_TARGET_ARCH_32_BIT
++#if V8_TARGET_ARCH_32_BIT && !V8_TARGET_ARCH_WASM
+ 
+ VISIT_UNSUPPORTED_OP(Word64And)
+ VISIT_UNSUPPORTED_OP(Word64Or)
+@@ -3269,8 +3274,10 @@ void InstructionSelector::VisitNode(OpIndex node) {
+     case Opcode::kConstant: {
+       const ConstantOp& constant = op.Cast<ConstantOp>();
+       switch (constant.kind) {
+-        case ConstantOp::Kind::kWord32:
+         case ConstantOp::Kind::kWord64:
++          MarkAsWord64(node);
++          break;
++        case ConstantOp::Kind::kWord32:
+         case ConstantOp::Kind::kSmi:
+         case ConstantOp::Kind::kTaggedIndex:
+         case ConstantOp::Kind::kExternal:
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index b457fca1..9c98f5bf 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -35,6 +35,14 @@ namespace compiler {
+ 
+ #define __ masm()->
+ 
++// A word of 64 bits in general register n is the local n of that type, and says
++// nothing of the local n of 32 bits: who mixes the two reads an old value.
++bool IsWord64(const InstructionOperand* op) {
++  return op->IsLocationOperand() &&
++         LocationOperand::cast(op)->representation() ==
++             MachineRepresentation::kWord64;
++}
++
+ struct WasmMemOperand {
+   Register base;
+   int32_t offset;
+@@ -75,10 +83,25 @@ class WasmOperandConverter final : public InstructionOperandConverter {
+     if (instr_->InputAt(index)->IsImmediate()) {
+       PushInt32Constant(masm, ToConstant(instr_->InputAt(index)));
+     } else {
++      CHECK(!IsWord64(instr_->InputAt(index)));
+       masm->PushRegisterLocal(InputRegister(index));
+     }
+   }
+ 
++  void PushInt64Input(MacroAssembler* masm, size_t index) {
++    if (instr_->InputAt(index)->IsImmediate()) {
++      masm->I64Const(ToConstant(instr_->InputAt(index)).ToInt64());
++    } else {
++      CHECK(IsWord64(instr_->InputAt(index)));
++      masm->PushRegisterLocal(InputRegister(index), MacroAssembler::kI64Bank);
++    }
++  }
++
++  void PopInt64Output(MacroAssembler* masm) {
++    CHECK(IsWord64(instr_->Output()));
++    masm->PopResultToRegister(OutputRegister(), MacroAssembler::kI64Bank);
++  }
++
+   void PushFloatInput(MacroAssembler* masm, size_t index, bool is_f32) {
+     masm->PushDoubleRegisterLocal(InputDoubleRegister(index));
+     if (is_f32) EmitFloat32FromLocal(masm);
+@@ -100,6 +123,7 @@ class WasmOperandConverter final : public InstructionOperandConverter {
+   }
+ 
+   void PopInt32Output(MacroAssembler* masm, size_t index = 0) {
++    CHECK(!IsWord64(instr_->OutputAt(index)));
+     masm->PopResultToRegister(OutputRegister(index));
+   }
+ 
+@@ -214,6 +238,33 @@ WasmByte FlagsConditionToI32Compare(FlagsCondition condition) {
+   }
+ }
+ 
++WasmByte FlagsConditionToI64Compare(FlagsCondition condition) {
++  switch (condition) {
++    case kEqual:
++      return WasmByte::kI64Eq;
++    case kNotEqual:
++      return WasmByte::kI64Ne;
++    case kSignedLessThan:
++      return WasmByte::kI64LtS;
++    case kSignedGreaterThanOrEqual:
++      return WasmByte::kI64GeS;
++    case kSignedLessThanOrEqual:
++      return WasmByte::kI64LeS;
++    case kSignedGreaterThan:
++      return WasmByte::kI64GtS;
++    case kUnsignedLessThan:
++      return WasmByte::kI64LtU;
++    case kUnsignedGreaterThanOrEqual:
++      return WasmByte::kI64GeU;
++    case kUnsignedLessThanOrEqual:
++      return WasmByte::kI64LeU;
++    case kUnsignedGreaterThan:
++      return WasmByte::kI64GtU;
++    default:
++      UNREACHABLE();
++  }
++}
++
+ void EmitFloatCompare(MacroAssembler* masm, FlagsCondition condition,
+                       bool is_f32) {
+   switch (condition) {
+@@ -263,6 +314,21 @@ void PushConditionValue(CodeGenerator* gen, Instruction* instr,
+         masm->emit_op(FlagsConditionToI32Compare(condition));
+       }
+       return;
++    case kWasmI64Cmp:
++      i.PushInt64Input(masm, 0);
++      i.PushInt64Input(masm, 1);
++      masm->emit_op(FlagsConditionToI64Compare(condition));
++      return;
++    case kWasmI64CmpZero:
++      i.PushInt64Input(masm, 0);
++      if (condition == kEqual) {
++        masm->emit_op(WasmByte::kI64Eqz);
++      } else {
++        DCHECK_EQ(condition, kNotEqual);
++        masm->I64Const(0);
++        masm->emit_op(WasmByte::kI64Ne);
++      }
++      return;
+     case kWasmTst:
+       i.PushInt32Input(masm, 0);
+       i.PushInt32Input(masm, 1);
+@@ -330,6 +396,9 @@ void PushConditionValue(CodeGenerator* gen, Instruction* instr,
+     case kWasmI32AddOvf:
+     case kWasmI32SubOvf:
+     case kWasmI32MulOvf:
++    case kWasmI64AddOvf:
++    case kWasmI64SubOvf:
++    case kWasmI64MulOvf:
+       masm->PushRegisterLocal(w14);
+       if (condition == kNotOverflow) {
+         masm->emit_op(WasmByte::kI32Eqz);
+@@ -357,6 +426,132 @@ void AssembleI32Unop(MacroAssembler* masm, WasmOperandConverter& i,
+   i.PopInt32Output(masm);
+ }
+ 
++void AssembleI64Binop(MacroAssembler* masm, WasmOperandConverter& i,
++                      WasmByte op) {
++  i.PushInt64Input(masm, 0);
++  i.PushInt64Input(masm, 1);
++  masm->emit_op(op);
++  i.PopInt64Output(masm);
++}
++
++void AssembleI64Shift(MacroAssembler* masm, WasmOperandConverter& i,
++                      Instruction* instr, WasmByte op) {
++  i.PushInt64Input(masm, 0);
++  if (instr->InputAt(1)->IsImmediate()) {
++    masm->I64Const(i.InputInt32(1) & 63);
++  } else {
++    i.PushInt32Input(masm, 1);
++    masm->emit_op(WasmByte::kI64ExtendI32U);
++  }
++  masm->emit_op(op);
++  i.PopInt64Output(masm);
++}
++
++void AssembleI64Unop(MacroAssembler* masm, WasmOperandConverter& i,
++                     WasmByte op) {
++  i.PushInt64Input(masm, 0);
++  masm->emit_op(op);
++  i.PopInt64Output(masm);
++}
++
++void AssembleI64ReverseBytes(MacroAssembler* masm, WasmOperandConverter& i) {
++  constexpr uint32_t kBank = MacroAssembler::kI64Bank;
++  // Each byte with its neighbour, then each two with theirs, then the halves.
++  const auto swap_groups = [&](int64_t mask, int bits) {
++    masm->PushRegisterLocal(w15, kBank);
++    masm->I64Const(mask);
++    masm->emit_op(WasmByte::kI64And);
++    masm->I64Const(bits);
++    masm->emit_op(WasmByte::kI64Shl);
++    masm->PushRegisterLocal(w15, kBank);
++    masm->I64Const(bits);
++    masm->emit_op(WasmByte::kI64ShrU);
++    masm->I64Const(mask);
++    masm->emit_op(WasmByte::kI64And);
++    masm->emit_op(WasmByte::kI64Or);
++  };
++  i.PushInt64Input(masm, 0);
++  masm->PopResultToRegister(w15, kBank);
++  swap_groups(0x00FF00FF00FF00FF, 8);
++  masm->PopResultToRegister(w15, kBank);
++  swap_groups(0x0000FFFF0000FFFF, 16);
++  masm->I64Const(32);
++  masm->emit_op(WasmByte::kI64Rotl);
++  i.PopInt64Output(masm);
++}
++
++// Leaves the wrapped result in the output and 0 or 1 in w14.
++void AssembleI64BinopWithOverflow(MacroAssembler* masm,
++                                  WasmOperandConverter& i, Instruction* instr,
++                                  WasmByte op) {
++  constexpr uint32_t kBank = MacroAssembler::kI64Bank;
++  // The output may be one of the inputs: it is written last.
++  i.PushInt64Input(masm, 0);
++  i.PushInt64Input(masm, 1);
++  masm->emit_op(op);
++  masm->PopResultToRegister(w15, kBank);
++  if (op == WasmByte::kI64Mul) {
++    // Two factors of at most 32 bits, nearly all there are, cannot overflow.
++    // Else it did if dividing the result does not give the factor back; the one
++    // division that traps, of the least number by -1, has overflowed too.
++    const auto push_fits_32 = [&](size_t index) {
++      i.PushInt64Input(masm, index);
++      i.PushInt64Input(masm, index);
++      masm->emit_op(WasmByte::kI64Extend32S);
++      masm->emit_op(WasmByte::kI64Eq);
++    };
++    masm->Move(w14, 0);
++    push_fits_32(0);
++    push_fits_32(1);
++    masm->emit_op(WasmByte::kI32And);
++    masm->emit_op(WasmByte::kI32Eqz);
++    masm->If();
++    // A factor of 0 fits 32 bits, but the other one may not.
++    i.PushInt64Input(masm, 0);
++    masm->emit_op(WasmByte::kI64Eqz);
++    masm->emit_op(WasmByte::kI32Eqz);
++    masm->If();
++    i.PushInt64Input(masm, 0);
++    masm->I64Const(-1);
++    masm->emit_op(WasmByte::kI64Eq);
++    masm->If();
++    i.PushInt64Input(masm, 1);
++    masm->I64Const(std::numeric_limits<int64_t>::min());
++    masm->emit_op(WasmByte::kI64Eq);
++    masm->PopResultToRegister(w14);
++    masm->Else();
++    masm->PushRegisterLocal(w15, kBank);
++    i.PushInt64Input(masm, 0);
++    masm->emit_op(WasmByte::kI64DivS);
++    i.PushInt64Input(masm, 1);
++    masm->emit_op(WasmByte::kI64Ne);
++    masm->PopResultToRegister(w14);
++    masm->End();
++    masm->End();
++    masm->End();
++  } else {
++    //   Add: overflow iff ((r ^ a) & (r ^ b)) < 0
++    //   Sub: overflow iff ((a ^ b) & (a ^ r)) < 0
++    const bool is_add = op == WasmByte::kI64Add;
++    DCHECK(is_add || op == WasmByte::kI64Sub);
++    masm->PushRegisterLocal(w15, kBank);
++    i.PushInt64Input(masm, 0);
++    masm->emit_op(WasmByte::kI64Xor);
++    if (is_add) {
++      masm->PushRegisterLocal(w15, kBank);
++    } else {
++      i.PushInt64Input(masm, 0);
++    }
++    i.PushInt64Input(masm, 1);
++    masm->emit_op(WasmByte::kI64Xor);
++    masm->emit_op(WasmByte::kI64And);
++    masm->I64Const(0);
++    masm->emit_op(WasmByte::kI64LtS);
++    masm->PopResultToRegister(w14);
++  }
++  masm->Move(i.OutputRegister(), w15, kBank);
++}
++
+ void AssembleFloatBinop(MacroAssembler* masm, WasmOperandConverter& i,
+                         WasmByte op, bool is_f32) {
+   i.PushFloatInput(masm, 0, is_f32);
+@@ -617,6 +812,20 @@ void AssembleFloatStore(MacroAssembler* masm, WasmOperandConverter& i,
+               is_f32 ? 2 : 3, offset);
+ }
+ 
++void AssembleI64Load(MacroAssembler* masm, WasmOperandConverter& i) {
++  size_t index = 0;
++  uint32_t offset = i.PushMemoryOperand(masm, &index);
++  masm->MemOp(WasmByte::kI64Load, 3, offset);
++  i.PopInt64Output(masm);
++}
++
++void AssembleI64Store(MacroAssembler* masm, WasmOperandConverter& i) {
++  size_t index = 0;
++  uint32_t offset = i.PushMemoryOperand(masm, &index);
++  i.PushInt64Input(masm, index);
++  masm->MemOp(WasmByte::kI64Store, 3, offset);
++}
++
+ void AssembleAtomicLoad(MacroAssembler* masm, WasmOperandConverter& i,
+                         WasmAtomicOpcode op, uint32_t align_log2,
+                         std::optional<WasmByte> sign_extend) {
+@@ -702,7 +911,8 @@ void CopySlot(MacroAssembler* masm, WasmMemOperand dst, WasmMemOperand src,
+     // In one piece: the two may share a half.
+     masm->SimdMemOp(Assembler::kSimd128LoadOpcode, 3, src_offset);
+     masm->SimdMemOp(Assembler::kSimd128StoreOpcode, 3, dst_offset);
+-  } else if (rep == MachineRepresentation::kFloat64) {
++  } else if (rep == MachineRepresentation::kFloat64 ||
++                     rep == MachineRepresentation::kWord64) {
+     masm->MemOp(WasmByte::kI64Load, 3, src_offset);
+     masm->MemOp(WasmByte::kI64Store, 3, dst_offset);
+   } else {
+@@ -720,13 +930,11 @@ void SwapSlot(MacroAssembler* masm, WasmMemOperand src, WasmMemOperand dst,
+     }
+     return;
+   }
+-  const WasmByte load_op = rep == MachineRepresentation::kFloat64
+-                               ? WasmByte::kI64Load
+-                               : WasmByte::kI32Load;
+-  const WasmByte store_op = rep == MachineRepresentation::kFloat64
+-                                ? WasmByte::kI64Store
+-                                : WasmByte::kI32Store;
+-  const uint32_t align_log2 = rep == MachineRepresentation::kFloat64 ? 3 : 2;
++  const bool is_64 = rep == MachineRepresentation::kFloat64 ||
++                     rep == MachineRepresentation::kWord64;
++  const WasmByte load_op = is_64 ? WasmByte::kI64Load : WasmByte::kI32Load;
++  const WasmByte store_op = is_64 ? WasmByte::kI64Store : WasmByte::kI32Store;
++  const uint32_t align_log2 = is_64 ? 3 : 2;
+   const uint32_t dst_store_off = masm->PushPointerAddress(dst.base, dst.offset);
+   const uint32_t src_load_off = masm->PushPointerAddress(src.base, src.offset);
+   masm->MemOp(load_op, align_log2, src_load_off);
+@@ -2174,6 +2382,101 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     case kWasmI32ReverseBytes:
+       AssembleI32ReverseBytes(masm(), i);
+       break;
++#define I64_CASE(Name)                                 \
++  case kWasmI64##Name:                                 \
++    AssembleI64Binop(masm(), i, WasmByte::kI64##Name); \
++    break;
++      I64_CASE(Add)
++      I64_CASE(Sub)
++      I64_CASE(Mul)
++      I64_CASE(DivS)
++      I64_CASE(DivU)
++      I64_CASE(RemS)
++      I64_CASE(RemU)
++      I64_CASE(And)
++      I64_CASE(Or)
++      I64_CASE(Xor)
++#undef I64_CASE
++#define I64_CASE(Name)                                        \
++  case kWasmI64##Name:                                        \
++    AssembleI64Shift(masm(), i, instr, WasmByte::kI64##Name); \
++    break;
++      I64_CASE(Shl)
++      I64_CASE(ShrS)
++      I64_CASE(ShrU)
++      I64_CASE(Rotl)
++      I64_CASE(Rotr)
++#undef I64_CASE
++#define I64_CASE(Name)                                \
++  case kWasmI64##Name:                                \
++    AssembleI64Unop(masm(), i, WasmByte::kI64##Name); \
++    break;
++      I64_CASE(Clz)
++      I64_CASE(Ctz)
++      I64_CASE(Popcnt)
++      I64_CASE(Extend8S)
++      I64_CASE(Extend16S)
++      I64_CASE(Extend32S)
++#undef I64_CASE
++#define I64_CASE(Name)                                                     \
++  case kWasmI64##Name##Ovf:                                                \
++    AssembleI64BinopWithOverflow(masm(), i, instr, WasmByte::kI64##Name); \
++    break;
++      I64_CASE(Add)
++      I64_CASE(Sub)
++      I64_CASE(Mul)
++#undef I64_CASE
++    case kWasmI64ReverseBytes:
++      AssembleI64ReverseBytes(masm(), i);
++      break;
++    case kWasmI64ExtendI32S:
++    case kWasmI64ExtendI32U:
++      i.PushInt32Input(masm(), 0);
++      __ emit_op(instr->arch_opcode() == kWasmI64ExtendI32S
++                     ? WasmByte::kI64ExtendI32S
++                     : WasmByte::kI64ExtendI32U);
++      i.PopInt64Output(masm());
++      break;
++    case kWasmI32WrapI64:
++      i.PushInt64Input(masm(), 0);
++      __ emit_op(WasmByte::kI32WrapI64);
++      i.PopInt32Output(masm());
++      break;
++    case kWasmF64ConvertI64S:
++    case kWasmF64ConvertI64U:
++    case kWasmF64ReinterpretI64:
++      i.PushInt64Input(masm(), 0);
++      __ emit_op(instr->arch_opcode() == kWasmF64ConvertI64S
++                     ? WasmByte::kF64ConvertI64S
++                 : instr->arch_opcode() == kWasmF64ConvertI64U
++                     ? WasmByte::kF64ConvertI64U
++                     : WasmByte::kF64ReinterpretI64);
++      i.PopFloatOutput(masm(), false);
++      break;
++    case kWasmI64ReinterpretF64:
++      i.PushFloatInput(masm(), 0, false);
++      __ emit_op(WasmByte::kI64ReinterpretF64);
++      i.PopInt64Output(masm());
++      break;
++    case kWasmI64TruncF64S:
++      // What does not fit gives the least number, as on x64.
++      i.PushFloatInput(masm(), 0, false);
++      __ emit_op(WasmNumericOpcode::kI64TruncSatF64S);
++      __ I64Const(std::numeric_limits<int64_t>::min());
++      i.PushFloatInput(masm(), 0, false);
++      __ F64Const(9223372036854775808.0);
++      __ emit_op(WasmByte::kF64Lt);
++      __ emit_op(WasmByte::kSelect);
++      i.PopInt64Output(masm());
++      break;
++    case kWasmI64Load:
++      AssembleI64Load(masm(), i);
++      break;
++    case kWasmI64Store:
++      AssembleI64Store(masm(), i);
++      break;
++    case kWasmI64Cmp:
++    case kWasmI64CmpZero:
+     case kWasmCmp:
+     case kWasmCmpZero:
+     case kWasmTst:
+@@ -3073,6 +3376,36 @@ void CodeGenerator::SetPendingMove(MoveOperands* move) {}
+ void CodeGenerator::AssembleMove(InstructionOperand* source,
+                                  InstructionOperand* destination) {
+   WasmOperandConverter g(this, nullptr);
++  constexpr uint32_t kI64Bank = MacroAssembler::kI64Bank;
++  if (IsWord64(destination)) {
++    CHECK(source->IsConstant() || IsWord64(source));
++    if (destination->IsStackSlot() && source->IsStackSlot()) {
++      CopySlot(masm(), g.ToMemOperand(destination), g.ToMemOperand(source),
++               MachineRepresentation::kWord64);
++      return;
++    }
++    uint32_t store_offset = 0;
++    if (destination->IsStackSlot()) {
++      WasmMemOperand dst = g.ToMemOperand(destination);
++      store_offset = __ PushPointerAddress(dst.base, dst.offset);
++    }
++    if (source->IsConstant()) {
++      __ I64Const(g.ToConstant(source).ToInt64());
++    } else if (source->IsRegister()) {
++      __ PushRegisterLocal(g.ToRegister(source), kI64Bank);
++    } else {
++      WasmMemOperand src = g.ToMemOperand(source);
++      const uint32_t load_offset = __ PushPointerAddress(src.base, src.offset);
++      __ MemOp(WasmByte::kI64Load, 3, load_offset);
++    }
++    if (destination->IsStackSlot()) {
++      __ MemOp(WasmByte::kI64Store, 3, store_offset);
++    } else {
++      __ PopResultToRegister(g.ToRegister(destination), kI64Bank);
++    }
++    return;
++  }
++  CHECK(!IsWord64(source));
+   if (source->IsRegister()) {
+     Register src = g.ToRegister(source);
+     if (destination->IsRegister()) {
+@@ -3182,6 +3515,30 @@ void CodeGenerator::AssembleMove(InstructionOperand* source,
+ void CodeGenerator::AssembleSwap(InstructionOperand* source,
+                                  InstructionOperand* destination) {
+   WasmOperandConverter g(this, nullptr);
++  constexpr uint32_t kI64Bank = MacroAssembler::kI64Bank;
++  if (source->IsRegister() && (IsWord64(source) || IsWord64(destination))) {
++    Register src = g.ToRegister(source);
++    __ Move(w14, src, kI64Bank);
++    if (destination->IsRegister()) {
++      // One of the two may be a word of 32 bits: both locals of each register
++      // change places.
++      Register dst = g.ToRegister(destination);
++      __ Move(src, dst, kI64Bank);
++      __ Move(dst, w14, kI64Bank);
++    } else {
++      // Slots of another size are other slots.
++      CHECK(IsWord64(source) && IsWord64(destination));
++      WasmMemOperand dst = g.ToMemOperand(destination);
++      const uint32_t load_offset = __ PushPointerAddress(dst.base, dst.offset);
++      __ MemOp(WasmByte::kI64Load, 3, load_offset);
++      __ PopResultToRegister(src, kI64Bank);
++      const uint32_t store_offset = __ PushPointerAddress(dst.base, dst.offset);
++      __ PushRegisterLocal(w14, kI64Bank);
++      __ MemOp(WasmByte::kI64Store, 3, store_offset);
++      return;
++    }
++    if (IsWord64(source) && IsWord64(destination)) return;
++  }
+   if (source->IsRegister()) {
+     Register src = g.ToRegister(source);
+     __ Move(w14, src);
+diff --git a/deps/v8/src/compiler/backend/wasm/instruction-codes-wasm.h b/deps/v8/src/compiler/backend/wasm/instruction-codes-wasm.h
+index 166183da..a0cd115a 100644
+--- a/deps/v8/src/compiler/backend/wasm/instruction-codes-wasm.h
++++ b/deps/v8/src/compiler/backend/wasm/instruction-codes-wasm.h
+@@ -48,6 +48,43 @@ namespace compiler {
+   V(WasmI32PairShl)                   \
+   V(WasmI32PairShr)                   \
+   V(WasmI32PairSar)                   \
++  V(WasmI64Add)                       \
++  V(WasmI64Sub)                       \
++  V(WasmI64Mul)                       \
++  V(WasmI64DivS)                      \
++  V(WasmI64DivU)                      \
++  V(WasmI64RemS)                      \
++  V(WasmI64RemU)                      \
++  V(WasmI64And)                       \
++  V(WasmI64Or)                        \
++  V(WasmI64Xor)                       \
++  V(WasmI64Shl)                       \
++  V(WasmI64ShrS)                      \
++  V(WasmI64ShrU)                      \
++  V(WasmI64Rotl)                      \
++  V(WasmI64Rotr)                      \
++  V(WasmI64Clz)                       \
++  V(WasmI64Ctz)                       \
++  V(WasmI64Popcnt)                    \
++  V(WasmI64Extend8S)                  \
++  V(WasmI64Extend16S)                 \
++  V(WasmI64Extend32S)                 \
++  V(WasmI64ReverseBytes)              \
++  V(WasmI64AddOvf)                    \
++  V(WasmI64SubOvf)                    \
++  V(WasmI64MulOvf)                    \
++  V(WasmI64Cmp)                       \
++  V(WasmI64CmpZero)                   \
++  V(WasmI64ExtendI32S)                \
++  V(WasmI64ExtendI32U)                \
++  V(WasmI32WrapI64)                   \
++  V(WasmF64ConvertI64S)               \
++  V(WasmF64ConvertI64U)               \
++  V(WasmI64TruncF64S)                 \
++  V(WasmI64ReinterpretF64)            \
++  V(WasmF64ReinterpretI64)            \
++  V(WasmI64Load)                      \
++  V(WasmI64Store)                     \
+   V(WasmCmp)                          \
+   V(WasmCmpZero)                      \
+   V(WasmTst)                          \
+diff --git a/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc b/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
+index fd8b4150..8d15fe37 100644
+--- a/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
+@@ -52,6 +52,14 @@ class WasmOperandGenerator final : public OperandGenerator {
+     return UseRegister(node);
+   }
+ 
++  InstructionOperand UseRegisterOrImmediate64(OpIndex node) {
++    int64_t constant;
++    if (selector()->MatchSignedIntegralConstant(node, &constant)) {
++      return UseImmediate(node);
++    }
++    return UseRegister(node);
++  }
++
+   AddressingMode GetEffectiveAddressMemoryOperand(
+       OpIndex base, OptionalOpIndex index, int32_t displacement,
+       uint8_t element_size_log2, InstructionOperand inputs[],
+@@ -95,6 +103,24 @@ void VisitRRO(InstructionSelector* selector, ArchOpcode opcode, OpIndex node) {
+                  g.UseRegisterOrImmediate(op.input(1)));
+ }
+ 
++void VisitWord64Binop(InstructionSelector* selector, ArchOpcode opcode,
++                      OpIndex node) {
++  WasmOperandGenerator g(selector);
++  const turboshaft::WordBinopOp& op =
++      selector->Cast<turboshaft::WordBinopOp>(node);
++  selector->Emit(opcode, g.DefineAsRegister(node), g.UseRegister(op.left()),
++                 g.UseRegisterOrImmediate64(op.right()));
++}
++
++// The number of bits is a word of 32 bits.
++void VisitWord64Shift(InstructionSelector* selector, ArchOpcode opcode,
++                      OpIndex node) {
++  WasmOperandGenerator g(selector);
++  const turboshaft::ShiftOp& op = selector->Cast<turboshaft::ShiftOp>(node);
++  selector->Emit(opcode, g.DefineAsRegister(node), g.UseRegister(op.left()),
++                 g.UseRegisterOrImmediate(op.right()));
++}
++
+ void EmitWasmWithContinuation(InstructionSelector* selector,
+                               InstructionCode opcode, size_t output_count,
+                               InstructionOperand* outputs, size_t input_count,
+@@ -134,6 +160,22 @@ void VisitWordCompare(InstructionSelector* selector, OpIndex node,
+                            inputs, cont);
+ }
+ 
++void VisitWord64Compare(InstructionSelector* selector, OpIndex node,
++                        FlagsContinuation* cont) {
++  WasmOperandGenerator g(selector);
++  const ComparisonOp& cmp = selector->Get(node).Cast<ComparisonOp>();
++  if ((cont->condition() == kEqual || cont->condition() == kNotEqual) &&
++      selector->MatchIntegralZero(cmp.right())) {
++    InstructionOperand inputs[] = {g.UseRegister(cmp.left())};
++    return EmitWasmWithContinuation(selector, kWasmI64CmpZero, 0, nullptr,
++                                    arraysize(inputs), inputs, cont);
++  }
++  InstructionOperand inputs[] = {g.UseRegister(cmp.left()),
++                                 g.UseRegisterOrImmediate64(cmp.right())};
++  EmitWasmWithContinuation(selector, kWasmI64Cmp, 0, nullptr,
++                           arraysize(inputs), inputs, cont);
++}
++
+ void VisitFloatCompare(InstructionSelector* selector, ArchOpcode opcode,
+                        OpIndex node, FlagsContinuation* cont) {
+   WasmOperandGenerator g(selector);
+@@ -148,8 +190,12 @@ void VisitBinopWithOverflow(InstructionSelector* selector, OpIndex node,
+                             ArchOpcode opcode, FlagsContinuation* cont) {
+   WasmOperandGenerator g(selector);
+   const Operation& op = selector->Get(node);
++  const bool is_word64 =
++      op.Cast<OverflowCheckedBinopOp>().rep == WordRepresentation::Word64();
+   InstructionOperand inputs[] = {g.UseRegister(op.input(0)),
+-                                 g.UseRegisterOrImmediate(op.input(1))};
++                                 is_word64
++                                     ? g.UseRegisterOrImmediate64(op.input(1))
++                                     : g.UseRegisterOrImmediate(op.input(1))};
+   InstructionOperand outputs[] = {g.DefineAsRegister(node)};
+   EmitWasmWithContinuation(selector, opcode, arraysize(outputs), outputs,
+                            arraysize(inputs), inputs, cont);
+@@ -169,6 +215,13 @@ void VisitBinopWithOverflow(InstructionSelector* selector, OpIndex node,
+     plain_op = kWasmI32Sub;
+   } else if (opcode == kWasmI32MulOvf) {
+     plain_op = kWasmI32Mul;
++  } else {
++    // The unused flag costs nothing: the engine leaves it out.
++    WasmOperandGenerator g(selector);
++    const Operation& op = selector->Get(node);
++    selector->Emit(opcode, g.DefineAsRegister(node), g.UseRegister(op.input(0)),
++                   g.UseRegisterOrImmediate64(op.input(1)));
++    return;
+   }
+   VisitRRO(selector, plain_op, node);
+ }
+@@ -376,6 +429,9 @@ void InstructionSelector::VisitLoad(OpIndex node) {
+     case MachineRepresentation::kWord32:
+       opcode = kWasmI32Load;
+       break;
++    case MachineRepresentation::kWord64:
++      opcode = kWasmI64Load;
++      break;
+     case MachineRepresentation::kSimd128:
+       opcode = kWasmS128MemOp;
+       break;
+@@ -383,7 +439,6 @@ void InstructionSelector::VisitLoad(OpIndex node) {
+     case MachineRepresentation::kCompressed:
+     case MachineRepresentation::kSandboxedPointer:
+     case MachineRepresentation::kMapWord:
+-    case MachineRepresentation::kWord64:
+     case MachineRepresentation::kNone:
+     case MachineRepresentation::kSimd256:
+     case MachineRepresentation::kProtectedPointer:
+@@ -440,6 +495,9 @@ void InstructionSelector::VisitStore(OpIndex node) {
+     case MachineRepresentation::kWord32:
+       opcode = kWasmI32Store;
+       break;
++    case MachineRepresentation::kWord64:
++      opcode = kWasmI64Store;
++      break;
+     case MachineRepresentation::kSimd128:
+       opcode = kWasmS128MemOp;
+       break;
+@@ -447,7 +505,6 @@ void InstructionSelector::VisitStore(OpIndex node) {
+     case MachineRepresentation::kCompressed:
+     case MachineRepresentation::kSandboxedPointer:
+     case MachineRepresentation::kMapWord:
+-    case MachineRepresentation::kWord64:
+     case MachineRepresentation::kNone:
+     case MachineRepresentation::kSimd256:
+     case MachineRepresentation::kProtectedPointer:
+@@ -505,6 +562,54 @@ void InstructionSelector::VisitStore(OpIndex node) {
+   V(Float64ExtractLowWord32, kWasmF64ExtractLowWord32) \
+   V(Float64ExtractHighWord32, kWasmF64ExtractHighWord32)
+ 
++// An extension or a truncation of 32 bits is one instruction, never none:
++// a word of 64 bits lies in a local of its own type.
++#define WORD64_RR_OP_LIST(V)                   \
++  V(Word64Clz, kWasmI64Clz)                    \
++  V(Word64Ctz, kWasmI64Ctz)                    \
++  V(Word64Popcnt, kWasmI64Popcnt)              \
++  V(Word64ReverseBytes, kWasmI64ReverseBytes)  \
++  V(SignExtendWord8ToInt64, kWasmI64Extend8S)  \
++  V(SignExtendWord16ToInt64, kWasmI64Extend16S) \
++  V(SignExtendWord32ToInt64, kWasmI64Extend32S) \
++  V(ChangeInt32ToInt64, kWasmI64ExtendI32S)    \
++  V(ChangeUint32ToUint64, kWasmI64ExtendI32U)  \
++  V(BitcastWord32ToWord64, kWasmI64ExtendI32U) \
++  V(TruncateInt64ToInt32, kWasmI32WrapI64)     \
++  V(ChangeInt64ToFloat64, kWasmF64ConvertI64S) \
++  V(RoundInt64ToFloat64, kWasmF64ConvertI64S)  \
++  V(RoundUint64ToFloat64, kWasmF64ConvertI64U) \
++  V(ChangeFloat64ToInt64, kWasmI64TruncF64S)   \
++  V(TruncateFloat64ToInt64, kWasmI64TruncF64S) \
++  V(BitcastFloat64ToInt64, kWasmI64ReinterpretF64) \
++  V(BitcastInt64ToFloat64, kWasmF64ReinterpretI64)
++
++#define WORD64_BINOP_LIST(V)  \
++  V(Int64Add, kWasmI64Add)    \
++  V(Int64Sub, kWasmI64Sub)    \
++  V(Int64Mul, kWasmI64Mul)    \
++  V(Int64Div, kWasmI64DivS)   \
++  V(Uint64Div, kWasmI64DivU)  \
++  V(Int64Mod, kWasmI64RemS)   \
++  V(Uint64Mod, kWasmI64RemU)  \
++  V(Word64And, kWasmI64And)   \
++  V(Word64Or, kWasmI64Or)     \
++  V(Word64Xor, kWasmI64Xor)
++
++#define WORD64_SHIFT_LIST(V)  \
++  V(Word64Shl, kWasmI64Shl)   \
++  V(Word64Sar, kWasmI64ShrS)  \
++  V(Word64Shr, kWasmI64ShrU)  \
++  V(Word64Rol, kWasmI64Rotl)  \
++  V(Word64Ror, kWasmI64Rotr)
++
++#define WORD64_COMPARE_LIST(V)                       \
++  V(Int64LessThan, kSignedLessThan)                  \
++  V(Int64LessThanOrEqual, kSignedLessThanOrEqual)    \
++  V(Uint64LessThan, kUnsignedLessThan)               \
++  V(Uint64LessThanOrEqual, kUnsignedLessThanOrEqual) \
++  V(Word64Equal, kEqual)
++
+ #define RRR_OP_LIST(V)               \
+   V(Int32MulHigh, kWasmI32MulHighS)  \
+   V(Uint32MulHigh, kWasmI32MulHighU) \
+@@ -543,8 +648,35 @@ void InstructionSelector::VisitStore(OpIndex node) {
+     VisitRR(this, opcode, node);                        \
+   }
+ RR_OP_LIST(RR_VISITOR)
++WORD64_RR_OP_LIST(RR_VISITOR)
+ #undef RR_VISITOR
+ #undef RR_OP_LIST
++#undef WORD64_RR_OP_LIST
++
++#define WORD64_BINOP_VISITOR(Name, opcode)              \
++  void InstructionSelector::Visit##Name(OpIndex node) { \
++    VisitWord64Binop(this, opcode, node);               \
++  }
++WORD64_BINOP_LIST(WORD64_BINOP_VISITOR)
++#undef WORD64_BINOP_VISITOR
++#undef WORD64_BINOP_LIST
++
++#define WORD64_SHIFT_VISITOR(Name, opcode)              \
++  void InstructionSelector::Visit##Name(OpIndex node) { \
++    VisitWord64Shift(this, opcode, node);               \
++  }
++WORD64_SHIFT_LIST(WORD64_SHIFT_VISITOR)
++#undef WORD64_SHIFT_VISITOR
++#undef WORD64_SHIFT_LIST
++
++#define WORD64_COMPARE_VISITOR(Name, condition)                         \
++  void InstructionSelector::Visit##Name(OpIndex node) {                 \
++    FlagsContinuation cont = FlagsContinuation::ForSet(condition, node); \
++    VisitWord64Compare(this, node, &cont);                              \
++  }
++WORD64_COMPARE_LIST(WORD64_COMPARE_VISITOR)
++#undef WORD64_COMPARE_VISITOR
++#undef WORD64_COMPARE_LIST
+ 
+ #define RRR_VISITOR(Name, opcode)                       \
+   void InstructionSelector::Visit##Name(OpIndex node) { \
+@@ -572,9 +704,20 @@ RRO_OP_LIST(RRO_VISITOR)
+ 
+ #define UNREACHABLE_OP_LIST(V) \
+   V(Uint64Add3WithCarry)       \
++  V(Word64ReverseBits)         \
++  V(Int64MulHigh)              \
++  V(Uint64MulHigh)             \
++  V(ChangeFloat64ToUint64)     \
++  V(TryTruncateFloat32ToInt64) \
++  V(TryTruncateFloat64ToInt64) \
++  V(TryTruncateFloat32ToUint64) \
++  V(TryTruncateFloat64ToUint64) \
++  V(TryTruncateFloat64ToInt32) \
++  V(TryTruncateFloat64ToUint32) \
++  V(RoundInt64ToFloat32)       \
++  V(RoundUint64ToFloat32)      \
+   V(UnalignedLoad)             \
+   V(UnalignedStore)            \
+-  V(Word64ReverseBytes)        \
+   V(Int32AbsWithOverflow)      \
+   V(Int64AbsWithOverflow)
+ 
+@@ -605,6 +748,18 @@ void InstructionSelector::VisitInt32MulWithOverflow(OpIndex node) {
+   VisitBinopWithOverflow(this, node, kWasmI32MulOvf);
+ }
+ 
++void InstructionSelector::VisitInt64AddWithOverflow(OpIndex node) {
++  VisitBinopWithOverflow(this, node, kWasmI64AddOvf);
++}
++
++void InstructionSelector::VisitInt64SubWithOverflow(OpIndex node) {
++  VisitBinopWithOverflow(this, node, kWasmI64SubOvf);
++}
++
++void InstructionSelector::VisitInt64MulWithOverflow(OpIndex node) {
++  VisitBinopWithOverflow(this, node, kWasmI64MulOvf);
++}
++
+ void InstructionSelector::VisitInt32PairAdd(OpIndex node) {
+   VisitWord32PairBinop(this, node, kWasmI32PairAdd);
+ }
+@@ -713,6 +868,10 @@ void InstructionSelector::VisitWordCompareZero(OpIndex user, OpIndex value,
+           cont->OverwriteAndNegateIfEqual(
+               GetComparisonFlagCondition(*comparison));
+           return VisitWordCompare(this, value, cont);
++        case RegisterRepresentation::Word64():
++          cont->OverwriteAndNegateIfEqual(
++              GetComparisonFlagCondition(*comparison));
++          return VisitWord64Compare(this, value, cont);
+         case RegisterRepresentation::Float32():
+         case RegisterRepresentation::Float64(): {
+           ArchOpcode opcode =
+@@ -743,15 +902,23 @@ void InstructionSelector::VisitWordCompareZero(OpIndex user, OpIndex value,
+         if (const OverflowCheckedBinopOp* binop =
+                 TryCast<OverflowCheckedBinopOp>(node);
+             binop && CanDoBranchIfOverflowFusion(node)) {
+-          DCHECK(binop->rep == WordRepresentation::Word32());
++          const bool is_word64 = binop->rep == WordRepresentation::Word64();
++          // The operation is emitted here and not visited by itself any more.
++          if (is_word64) MarkAsWord64(node);
+           cont->OverwriteAndNegateIfEqual(kOverflow);
+           switch (binop->kind) {
+             case OverflowCheckedBinopOp::Kind::kSignedAdd:
+-              return VisitBinopWithOverflow(this, node, kWasmI32AddOvf, cont);
++              return VisitBinopWithOverflow(
++                  this, node, is_word64 ? kWasmI64AddOvf : kWasmI32AddOvf,
++                  cont);
+             case OverflowCheckedBinopOp::Kind::kSignedSub:
+-              return VisitBinopWithOverflow(this, node, kWasmI32SubOvf, cont);
++              return VisitBinopWithOverflow(
++                  this, node, is_word64 ? kWasmI64SubOvf : kWasmI32SubOvf,
++                  cont);
+             case OverflowCheckedBinopOp::Kind::kSignedMul:
+-              return VisitBinopWithOverflow(this, node, kWasmI32MulOvf, cont);
++              return VisitBinopWithOverflow(
++                  this, node, is_word64 ? kWasmI64MulOvf : kWasmI32MulOvf,
++                  cont);
+           }
+         }
+       }
+@@ -1553,6 +1720,10 @@ InstructionSelector::SupportedMachineOperatorFlags() {
+          MachineOperatorBuilder::kFloat32Select |
+          MachineOperatorBuilder::kFloat64Select |
+          MachineOperatorBuilder::kWord32ShiftIsSafe |
++         MachineOperatorBuilder::kWord64Ctz |
++         MachineOperatorBuilder::kWord64Popcnt |
++         // Not kWord64Rol: Int64Lowering, which WebAssembly's own functions go
++         // through, has a way for rotations to the right alone.
+          MachineOperatorBuilder::kSatConversionIsSafe |
+          MachineOperatorBuilder::kWord32Ctz |
+          MachineOperatorBuilder::kWord32Popcnt |
+diff --git a/deps/v8/src/compiler/globals.h b/deps/v8/src/compiler/globals.h
+index 367255bf..2e2b9094 100644
+--- a/deps/v8/src/compiler/globals.h
++++ b/deps/v8/src/compiler/globals.h
+@@ -17,6 +17,17 @@ namespace v8 {
+ namespace internal {
+ namespace compiler {
+ 
++// Whether the code of the optimizing compilers computes with words of 64 bits.
++// WebAssembly does so though its pointers have 32: a BigInt of 64 bits, but no
++// address and no Smi, is one word there.
++constexpr bool HasWord64() {
++#if V8_TARGET_ARCH_WASM
++  return true;
++#else
++  return Is64();
++#endif
++}
++
+ enum class StackCheckKind : uint8_t {
+   kJSFunctionEntry = 0,
+   kJSIterationBody,
+diff --git a/deps/v8/src/compiler/heap-refs.cc b/deps/v8/src/compiler/heap-refs.cc
+index e6c1a18c..908a630c 100644
+--- a/deps/v8/src/compiler/heap-refs.cc
++++ b/deps/v8/src/compiler/heap-refs.cc
+@@ -25,6 +25,7 @@
+ #include "src/api/api-inl.h"
+ #include "src/common/assert-scope.h"
+ #include "src/compiler/compilation-dependencies.h"
++#include "src/compiler/globals.h"
+ #include "src/compiler/js-heap-broker-inl.h"
+ #include "src/execution/protectors-inl.h"
+ #include "src/heap/heap-layout-inl.h"
+@@ -1342,7 +1343,7 @@ bool MapRef::CanInlineElementAccess() const {
+   ElementsKind kind = elements_kind();
+   if (IsFastElementsKind(kind)) return true;
+   if (IsTypedArrayElementsKind(kind) &&
+-      (Is64() || (kind != BIGINT64_ELEMENTS && kind != BIGUINT64_ELEMENTS))) {
++      (HasWord64() || (kind != BIGINT64_ELEMENTS && kind != BIGUINT64_ELEMENTS))) {
+     return true;
+   }
+   if (IsRabGsabTypedArrayElementsKind(kind) &&
+diff --git a/deps/v8/src/compiler/js-call-reducer.cc b/deps/v8/src/compiler/js-call-reducer.cc
+index ef252426..f1fe0028 100644
+--- a/deps/v8/src/compiler/js-call-reducer.cc
++++ b/deps/v8/src/compiler/js-call-reducer.cc
+@@ -9390,8 +9390,8 @@ Reduction JSCallReducer::ReduceDataViewAccess(Node* node, DataViewAccess access,
+   Node* offset = n.ArgumentOr(0, jsgraph()->ZeroConstant());
+   Node* value = nullptr;
+ 
+-  if (!Is64() && (element_type == kExternalBigInt64Array ||
+-                  element_type == kExternalBigUint64Array)) {
++  if (!HasWord64() && (element_type == kExternalBigInt64Array ||
++                       element_type == kExternalBigUint64Array)) {
+     return NoChange();
+   }
+ 
+@@ -9828,7 +9828,7 @@ Reduction JSCallReducer::ReduceNumberConstructor(Node* node) {
+ 
+ // https://tc39.es/ecma262/#sec-bigint-constructor
+ Reduction JSCallReducer::ReduceBigIntConstructor(Node* node) {
+-  if (!jsgraph()->machine()->Is64()) return NoChange();
++  if (!HasWord64()) return NoChange();
+ 
+   JSCallNode n(node);
+   if (n.ArgumentCount() < 1) {
+@@ -9858,7 +9858,7 @@ Reduction JSCallReducer::ReduceBigIntAsN(Node* node, Builtin builtin) {
+   DCHECK(builtin == Builtin::kBigIntAsIntN ||
+          builtin == Builtin::kBigIntAsUintN);
+ 
+-  if (!jsgraph()->machine()->Is64()) return NoChange();
++  if (!HasWord64()) return NoChange();
+ 
+   JSCallNode n(node);
+   CallParameters const& p = n.Parameters();
+diff --git a/deps/v8/src/compiler/js-type-hint-lowering.cc b/deps/v8/src/compiler/js-type-hint-lowering.cc
+index 8278123c..7f324016 100644
+--- a/deps/v8/src/compiler/js-type-hint-lowering.cc
++++ b/deps/v8/src/compiler/js-type-hint-lowering.cc
+@@ -494,7 +494,7 @@ JSTypeHintLowering::ReduceUnaryOperationWithEmbeddedHint(const Operator* op,
+       if (Node* node = b.TryBuildNumberBinop()) {
+         return LoweringResult::SideEffectFree(node, node, control);
+       }
+-      if (jsgraph()->machine()->Is64() &&
++      if (HasWord64() &&
+           hint == BinaryOperationHint::kBigInt) {
+         Node* node = jsgraph()->graph()->NewNode(
+             jsgraph()->simplified()->SpeculativeBigIntNegate(
+diff --git a/deps/v8/src/compiler/representation-change.cc b/deps/v8/src/compiler/representation-change.cc
+index b61c77d9..bcd5bef4 100644
+--- a/deps/v8/src/compiler/representation-change.cc
++++ b/deps/v8/src/compiler/representation-change.cc
+@@ -1322,7 +1322,7 @@ Node* RepresentationChanger::GetWord64RepresentationFor(
+     case IrOpcode::kHeapConstant: {
+       HeapObjectMatcher m(node);
+       if (m.HasResolvedValue() && m.Ref(broker_).IsBigInt() &&
+-          (Is64() && use_info.truncation().IsUsedAsWord64())) {
++          (HasWord64() && use_info.truncation().IsUsedAsWord64())) {
+         BigIntRef bigint = m.Ref(broker_).AsBigInt();
+         return InsertTypeOverrideForVerifier(
+             NodeProperties::GetType(node),
+@@ -1495,7 +1495,7 @@ Node* RepresentationChanger::GetWord64RepresentationFor(
+                        MachineRepresentation::kWord64);
+     }
+   } else if (IsAnyTagged(output_rep) &&
+-             ((Is64() && use_info.truncation().IsUsedAsWord64() &&
++             ((HasWord64() && use_info.truncation().IsUsedAsWord64() &&
+                (use_info.type_check() == TypeCheckKind::kBigInt ||
+                 output_type.Is(Type::BigInt()))) ||
+               use_info.type_check() == TypeCheckKind::kBigInt64)) {
+diff --git a/deps/v8/src/compiler/simplified-lowering-verifier.cc b/deps/v8/src/compiler/simplified-lowering-verifier.cc
+index 6d41bbb8..8ef5cf2a 100644
+--- a/deps/v8/src/compiler/simplified-lowering-verifier.cc
++++ b/deps/v8/src/compiler/simplified-lowering-verifier.cc
+@@ -85,7 +85,7 @@ void SimplifiedLoweringVerifier::ReportInvalidTypeCombination(
+ 
+ bool IsModuloTruncation(const Truncation& truncation) {
+   return truncation.IsUsedAsWord32() ||
+-         (Is64() && truncation.IsUsedAsWord64()) ||
++         (HasWord64() && truncation.IsUsedAsWord64()) ||
+          Truncation::Any().IsLessGeneralThan(truncation);
+ }
+ 
+diff --git a/deps/v8/src/compiler/simplified-lowering.cc b/deps/v8/src/compiler/simplified-lowering.cc
+index d87dbb59..bc063943 100644
+--- a/deps/v8/src/compiler/simplified-lowering.cc
++++ b/deps/v8/src/compiler/simplified-lowering.cc
+@@ -1242,7 +1242,7 @@ class RepresentationSelector {
+       return MachineRepresentation::kWord64;
+     } else if (type.Is(Type::Number())) {
+       return MachineRepresentation::kFloat64;
+-    } else if (type.Is(Type::BigInt()) && Is64() && use.IsUsedAsWord64()) {
++    } else if (type.Is(Type::BigInt()) && HasWord64() && use.IsUsedAsWord64()) {
+       return MachineRepresentation::kWord64;
+     } else if (type.Is(Type::ExternalPointer()) ||
+                type.Is(Type::SandboxedPointer())) {
+@@ -2313,7 +2313,7 @@ class RepresentationSelector {
+   template <Phase T>
+   bool TryOptimizeBigInt64Shift(Node* node, const Truncation& truncation,
+                                 SimplifiedLowering* lowering) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     if (!truncation.IsUsedAsWord64()) return false;
+ 
+     Type input_type = GetUpperBound(node->InputAt(0));
+@@ -3799,7 +3799,7 @@ class RepresentationSelector {
+           VisitUnused<T>(node);
+           return;
+         }
+-        if (Is64() && truncation.IsUsedAsWord64()) {
++        if (HasWord64() && truncation.IsUsedAsWord64()) {
+           VisitBinop<T>(
+               node, UseInfo::CheckedBigIntTruncatingWord64(FeedbackSource{}),
+               MachineRepresentation::kWord64);
+@@ -3865,7 +3865,7 @@ class RepresentationSelector {
+           VisitUnused<T>(node);
+           return;
+         }
+-        if (Is64() && truncation.IsUsedAsWord64()) {
++        if (HasWord64() && truncation.IsUsedAsWord64()) {
+           VisitBinop<T>(
+               node, UseInfo::CheckedBigIntTruncatingWord64(FeedbackSource{}),
+               MachineRepresentation::kWord64);
+@@ -3902,7 +3902,7 @@ class RepresentationSelector {
+           VisitUnused<T>(node);
+           return;
+         }
+-        if (Is64() && TryOptimizeBigInt64Shift<T>(node, truncation, lowering)) {
++        if (HasWord64() && TryOptimizeBigInt64Shift<T>(node, truncation, lowering)) {
+           return;
+         }
+         DCHECK_EQ(BigIntOperationHintOf(node->op()),
+@@ -3952,7 +3952,7 @@ class RepresentationSelector {
+         // We can use the standard lowering to word64 operations and have
+         // following phases remove the unused truncation and subtraction
+         // operations.
+-        if (Is64() && truncation.IsUsedAsWord64()) {
++        if (HasWord64() && truncation.IsUsedAsWord64()) {
+           VisitUnop<T>(node,
+                        UseInfo::CheckedBigIntTruncatingWord64(FeedbackSource{}),
+                        MachineRepresentation::kWord64);
+@@ -4507,7 +4507,7 @@ class RepresentationSelector {
+           VisitUnused<T>(node);
+           return;
+         }
+-        if (Is64() && truncation.IsUsedAsWord64()) {
++        if (HasWord64() && truncation.IsUsedAsWord64()) {
+           VisitUnop<T>(node,
+                        UseInfo::CheckedBigIntTruncatingWord64(FeedbackSource{}),
+                        MachineRepresentation::kWord64);
+diff --git a/deps/v8/src/compiler/simplified-operator.cc b/deps/v8/src/compiler/simplified-operator.cc
+index 47a492b0..4f8c3e48 100644
+--- a/deps/v8/src/compiler/simplified-operator.cc
++++ b/deps/v8/src/compiler/simplified-operator.cc
+@@ -684,7 +684,7 @@ BigIntOperationHint BigIntOperationHintOf(const Operator* op) {
+          op->opcode() == IrOpcode::kSpeculativeBigIntLessThan ||
+          op->opcode() == IrOpcode::kSpeculativeBigIntLessThanOrEqual);
+   BigIntOperationHint hint = OpParameter<BigIntOperationHint>(op);
+-  DCHECK_IMPLIES(hint == BigIntOperationHint::kBigInt64, Is64());
++  DCHECK_IMPLIES(hint == BigIntOperationHint::kBigInt64, HasWord64());
+   return hint;
+ }
+ 
+diff --git a/deps/v8/src/compiler/turboshaft/assembler.h b/deps/v8/src/compiler/turboshaft/assembler.h
+index 6ab086ea..fe9bfa7d 100644
+--- a/deps/v8/src/compiler/turboshaft/assembler.h
++++ b/deps/v8/src/compiler/turboshaft/assembler.h
+@@ -2268,7 +2268,7 @@ class AssemblerOpInterface : public Next {
+   }
+ 
+   V<BigInt> ConvertInt64ToBigInt(V<Word64> input) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     return V<BigInt>::Cast(ConvertUntaggedToJSPrimitive(
+         input, ConvertUntaggedToJSPrimitiveOp::JSPrimitiveKind::kBigInt,
+         RegisterRepresentation::Word64(),
+@@ -2348,7 +2348,7 @@ class AssemblerOpInterface : public Next {
+   }
+ 
+   V<Word64> TruncateBigIntToWord64(V<BigInt> bigint) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     return V<Word64>::Cast(TruncateJSPrimitiveToUntagged(
+         bigint, TruncateJSPrimitiveToUntaggedOp::UntaggedKind::kInt64,
+         TruncateJSPrimitiveToUntaggedOp::InputAssumptions::kBigInt));
+diff --git a/deps/v8/src/compiler/turboshaft/graph-builder.cc b/deps/v8/src/compiler/turboshaft/graph-builder.cc
+index 5866bba1..20ecfe65 100644
+--- a/deps/v8/src/compiler/turboshaft/graph-builder.cc
++++ b/deps/v8/src/compiler/turboshaft/graph-builder.cc
+@@ -1915,14 +1915,14 @@ OpIndex GraphBuilder::Process(
+                                            kAdditiveSafeIntegerFeedbackShift);
+     }
+     case IrOpcode::kCheckedInt64Add:
+-      DCHECK(Is64());
++      DCHECK(HasWord64());
+       DCHECK(dominating_frame_state.valid());
+       return __ Word64SignedAddDeoptOnOverflow(
+           Map(node->InputAt(0)), Map(node->InputAt(1)), dominating_frame_state,
+           FeedbackSource{});
+ 
+     case IrOpcode::kCheckedInt64Sub:
+-      DCHECK(Is64());
++      DCHECK(HasWord64());
+       DCHECK(dominating_frame_state.valid());
+       return __ Word64SignedSubDeoptOnOverflow(
+           Map(node->InputAt(0)), Map(node->InputAt(1)), dominating_frame_state,
+@@ -1949,7 +1949,7 @@ OpIndex GraphBuilder::Process(
+     }
+ 
+     case IrOpcode::kCheckedInt64Mul:
+-      DCHECK(Is64());
++      DCHECK(HasWord64());
+       DCHECK(dominating_frame_state.valid());
+       return __ Word64SignedMulDeoptOnOverflow(
+           Map(node->InputAt(0)), Map(node->InputAt(1)), dominating_frame_state,
+@@ -1962,7 +1962,7 @@ OpIndex GraphBuilder::Process(
+           FeedbackSource{});
+ 
+     case IrOpcode::kCheckedInt64Div:
+-      DCHECK(Is64());
++      DCHECK(HasWord64());
+       DCHECK(dominating_frame_state.valid());
+       return __ Word64SignedDivDeoptOnOverflow(
+           Map(node->InputAt(0)), Map(node->InputAt(1)), dominating_frame_state,
+@@ -1981,7 +1981,7 @@ OpIndex GraphBuilder::Process(
+           FeedbackSource{});
+ 
+     case IrOpcode::kCheckedInt64Mod:
+-      DCHECK(Is64());
++      DCHECK(HasWord64());
+       DCHECK(dominating_frame_state.valid());
+       return __ Word64SignedModDeoptOnOverflow(
+           Map(node->InputAt(0)), Map(node->InputAt(1)), dominating_frame_state,
+diff --git a/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h b/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
+index 46c384b0..ba3a4382 100644
+--- a/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
++++ b/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
+@@ -302,7 +302,7 @@ class MachineLoweringReducer : public Next {
+     switch (kind) {
+       case ObjectIsOp::Kind::kBigInt:
+       case ObjectIsOp::Kind::kBigInt64: {
+-        DCHECK_IMPLIES(kind == ObjectIsOp::Kind::kBigInt64, Is64());
++        DCHECK_IMPLIES(kind == ObjectIsOp::Kind::kBigInt64, HasWord64());
+ 
+         Label<Word32> done(this);
+ 
+@@ -328,12 +328,19 @@ class MachineLoweringReducer : public Next {
+               input, AccessBuilder::ForBigIntBitfield());
+           GOTO_IF(__ Word32Equal(bitfield, 0), done, 1);
+ 
+-          // Length must be 1.
+           V<Word32> length_field =
+               __ Word32BitwiseAnd(bitfield, BigInt::LengthBits::kMask);
+-          GOTO_IF_NOT(__ Word32Equal(length_field,
+-                                     uint32_t{1} << BigInt::LengthBits::kShift),
+-                      done, 0);
++          if constexpr (!Is64()) {
++            // One digit of 32 bits always fits.
++            GOTO_IF(
++                __ Word32Equal(length_field, BigInt::LengthBits::encode(1)),
++                done, 1);
++          }
++          // Length must be 1, or 2 where a digit has 32 bits.
++          GOTO_IF_NOT(
++              __ Word32Equal(length_field,
++                             BigInt::LengthBits::encode(kDigitsOfWord64)),
++              done, 0);
+ 
+           // Check if it fits in 64 bit signed int.
+           V<Word64> lsd = __ template LoadField<Word64>(
+@@ -912,7 +919,7 @@ class MachineLoweringReducer : public Next {
+       CheckForMinusZeroMode minus_zero_mode) {
+     switch (kind) {
+       case ConvertUntaggedToJSPrimitiveOp::JSPrimitiveKind::kBigInt: {
+-        DCHECK(Is64());
++        DCHECK(HasWord64());
+         DCHECK_EQ(input_rep, RegisterRepresentation::Word64());
+         V<Word64> input_w64 = V<Word64>::Cast(input);
+         Label<BigInt> done(this);
+@@ -927,11 +934,8 @@ class MachineLoweringReducer : public Next {
+         if (input_interpretation ==
+             ConvertUntaggedToJSPrimitiveOp::InputInterpretation::kSigned) {
+           // Shift sign bit into BigInt's sign bit position.
+-          V<Word32> bitfield = __ Word32BitwiseOr(
+-              BigInt::LengthBits::encode(1),
+-              __ TruncateWord64ToWord32(__ Word64ShiftRightLogical(
+-                  input_w64,
+-                  static_cast<int32_t>(63 - BigInt::SignBits::kShift))));
++          V<Word32> sign = __ TruncateWord64ToWord32(__ Word64ShiftRightLogical(
++              input_w64, static_cast<int32_t>(63 - BigInt::SignBits::kShift)));
+ 
+           // We use (value XOR (value >> 63)) - (value >> 63) to compute the
+           // absolute value, in a branchless fashion.
+@@ -939,13 +943,12 @@ class MachineLoweringReducer : public Next {
+               __ Word64ShiftRightArithmetic(input_w64, int32_t{63});
+           V<Word64> absolute_value = __ Word64Sub(
+               __ Word64BitwiseXor(input_w64, sign_mask), sign_mask);
+-          GOTO(done, AllocateBigInt(bitfield, absolute_value));
++          AllocateBigIntOfWord64(sign, absolute_value, &done);
+         } else {
+           DCHECK_EQ(
+               input_interpretation,
+               ConvertUntaggedToJSPrimitiveOp::InputInterpretation::kUnsigned);
+-          const auto bitfield = BigInt::LengthBits::encode(1);
+-          GOTO(done, AllocateBigInt(__ Word32Constant(bitfield), input_w64));
++          AllocateBigIntOfWord64(__ Word32Constant(0), input_w64, &done);
+         }
+ 
+         BIND(done, result);
+@@ -1714,7 +1717,7 @@ class MachineLoweringReducer : public Next {
+       case TruncateJSPrimitiveToUntaggedOp::UntaggedKind::kInt64: {
+         DCHECK_EQ(input_assumptions,
+                   TruncateJSPrimitiveToUntaggedOp::InputAssumptions::kBigInt);
+-        DCHECK(Is64());
++        DCHECK(HasWord64());
+         Label<Word64> done(this);
+ 
+         V<Word32> bitfield = __ template LoadField<Word32>(
+@@ -1722,8 +1725,7 @@ class MachineLoweringReducer : public Next {
+         IF (__ Word32Equal(bitfield, 0)) {
+           GOTO(done, 0);
+         } ELSE {
+-          V<Word64> lsd = __ template LoadField<Word64>(
+-              object, AccessBuilder::ForBigIntLeastSignificantDigit64());
++          V<Word64> lsd = LoadLeastSignificantWord64(object, bitfield);
+           V<Word32> sign =
+               __ Word32BitwiseAnd(bitfield, BigInt::SignBits::kMask);
+           IF (__ Word32Equal(sign, 1)) {
+@@ -4474,19 +4476,68 @@ class MachineLoweringReducer : public Next {
+     return result;
+   }
+ 
++  // How many digits of a BigInt, each as large as a pointer, a word of 64 bits
++  // is at most.
++  static constexpr uint32_t kDigitsOfWord64 =
++      sizeof(uint64_t) / kSystemPointerSize;
++
++  // The low 64 bits of the absolute value of a BigInt that is not 0n.
++  template <typename T>
++  V<Word64> LoadLeastSignificantWord64(V<T> bigint, V<Word32> bitfield) {
++    if constexpr (Is64()) {
++      return __ template LoadField<Word64>(
++          bigint, AccessBuilder::ForBigIntLeastSignificantDigit64());
++    } else {
++      // The second digit is there only if it is not 0.
++      Label<Word64> done(this);
++      IF (__ Word32Equal(
++              __ Word32BitwiseAnd(bitfield, BigInt::LengthBits::kMask),
++              BigInt::LengthBits::encode(1))) {
++        GOTO(done, __ ChangeUint32ToUint64(__ template LoadField<Word32>(
++                       bigint,
++                       AccessBuilder::ForBigIntLeastSignificantDigit32())));
++      }
++      GOTO(done, __ template LoadField<Word64>(
++                     bigint,
++                     AccessBuilder::ForBigIntLeastSignificantDigit64()));
++      BIND(done, result);
++      return result;
++    }
++  }
++
++  // {sign} lies where a bitfield has it, and {absolute_value} is not 0.
++  void AllocateBigIntOfWord64(V<Word32> sign, V<Word64> absolute_value,
++                              Label<BigInt>* done) {
++    if constexpr (!Is64()) {
++      // No BigInt has a first digit that is 0.
++      IF (__ Uint64LessThanOrEqual(absolute_value,
++                                   std::numeric_limits<uint32_t>::max())) {
++        GOTO(*done, AllocateBigInt(
++                        __ Word32BitwiseOr(sign, BigInt::LengthBits::encode(1)),
++                        absolute_value, 1));
++      }
++    }
++    GOTO(*done, AllocateBigInt(
++                    __ Word32BitwiseOr(
++                        sign, BigInt::LengthBits::encode(kDigitsOfWord64)),
++                    absolute_value, kDigitsOfWord64));
++  }
++
+   // Pass {bitfield} = {digit} = OpIndex::Invalid() to construct the canonical
+   // 0n BigInt.
+-  V<BigInt> AllocateBigInt(V<Word32> bitfield, V<Word64> digit) {
++  V<BigInt> AllocateBigInt(V<Word32> bitfield, V<Word64> digit,
++                           uint32_t length = 0) {
+     if (Asm().generating_unreachable_operations()) return V<BigInt>::Invalid();
+ 
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
++    DCHECK_EQ(digit.valid(), length != 0);
+     DCHECK_EQ(bitfield.valid(), digit.valid());
+     static constexpr auto zero_bitfield =
+         BigInt::SignBits::update(BigInt::LengthBits::encode(0), false);
+ 
+     V<Map> map = __ HeapConstant(factory_->bigint_map());
+     auto bigint = __ template Allocate<FreshlyAllocatedBigInt>(
+-        __ IntPtrConstant(BigInt::SizeFor(digit.valid() ? 1 : 0)),
++        __ IntPtrConstant(BigInt::SizeFor(length)),
+         AllocationType::kYoung, kTaggedAligned);
+     __ InitializeField(bigint, AccessBuilder::ForMap(), map);
+     __ InitializeField(
+@@ -4498,9 +4549,13 @@ class MachineLoweringReducer : public Next {
+     __ InitializeField(bigint, AccessBuilder::ForBigIntOptionalPadding(),
+                        __ Word32Constant(0));
+ #endif
+-    if (digit.valid()) {
++    if (length == kDigitsOfWord64) {
+       __ InitializeField(
+           bigint, AccessBuilder::ForBigIntLeastSignificantDigit64(), digit);
++    } else if (length != 0) {
++      __ InitializeField(bigint,
++                         AccessBuilder::ForBigIntLeastSignificantDigit32(),
++                         __ TruncateWord64ToWord32(digit));
+     }
+     return V<BigInt>::Cast(__ FinishInitialization(std::move(bigint)));
+   }
+diff --git a/deps/v8/src/compiler/turboshaft/machine-optimization-reducer.h b/deps/v8/src/compiler/turboshaft/machine-optimization-reducer.h
+index f31fc86c..afe659d4 100644
+--- a/deps/v8/src/compiler/turboshaft/machine-optimization-reducer.h
++++ b/deps/v8/src/compiler/turboshaft/machine-optimization-reducer.h
+@@ -1054,10 +1054,13 @@ class MachineOptimizationReducer : public Next {
+           }
+           break;
+         case Kind::kSignedDiv:
++          if (LeavesDivisionToEngine(right_value_signed, rep)) break;
+           return ReduceSignedDiv(left, right_value_signed, rep);
+         case Kind::kUnsignedDiv:
++          if (LeavesDivisionToEngine(right_value, rep)) break;
+           return ReduceUnsignedDiv(left, right_value, rep);
+         case Kind::kSignedMod:
++          if (LeavesDivisionToEngine(right_value_signed, rep)) break;
+           // left % 0  =>  0
+           // left % 1  =>  0
+           // left % -1  =>  0
+@@ -1091,6 +1094,7 @@ class MachineOptimizationReducer : public Next {
+           return __ WordSub(
+               left, __ WordMul(__ IntDiv(left, right, rep), right, rep), rep);
+         case Kind::kUnsignedMod:
++          if (LeavesDivisionToEngine(right_value, rep)) break;
+           // left % 0  =>  0
+           // left % 1  =>  0
+           if (right_value == 0 || right_value == 1) {
+@@ -3192,6 +3196,20 @@ class MachineOptimizationReducer : public Next {
+     return value;
+   }
+ 
++  // WebAssembly has no instruction for the high half of a product of 64 bits,
++  // and the engine itself divides by a constant without a division.
++  template <typename T>
++  static bool LeavesDivisionToEngine(T right, WordRepresentation rep) {
++#if V8_TARGET_ARCH_WASM
++    uint64_t magnitude = static_cast<uint64_t>(right);
++    if (std::is_signed_v<T> && right < T{0}) magnitude = 0 - magnitude;
++    return rep == WordRepresentation::Word64() && right != 0 &&
++           !base::bits::IsPowerOfTwo(magnitude);
++#else
++    return false;
++#endif
++  }
++
+   V<Word> ReduceSignedDiv(V<Word> left, int64_t right, WordRepresentation rep) {
+     // left / -1 => 0 - left
+     if (right == -1) {
+diff --git a/deps/v8/src/compiler/use-info.h b/deps/v8/src/compiler/use-info.h
+index e1a14bb0..c7f3c34f 100644
+--- a/deps/v8/src/compiler/use-info.h
++++ b/deps/v8/src/compiler/use-info.h
+@@ -72,7 +72,7 @@ class Truncation final {
+     return LessGeneral(kind_, TruncationKind::kWord32);
+   }
+   bool IsUsedAsWord64() const {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     return LessGeneral(kind_, TruncationKind::kWord64);
+   }
+   bool TruncatesBooleanAndNullAndBigIntToNumber() const {
+@@ -231,7 +231,7 @@ class UseInfo {
+     return UseInfo(MachineRepresentation::kWord64, Truncation::Word64());
+   }
+   static UseInfo CheckedBigIntTruncatingWord64(const FeedbackSource& feedback) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     // Note that Trunction::Word64() can safely use kIdentifyZero, because
+     // TypeCheckKind::kBigInt will make sure we deopt for anything other than
+     // type BigInt anyway.
+@@ -239,7 +239,7 @@ class UseInfo {
+                    TypeCheckKind::kBigInt, feedback);
+   }
+   static UseInfo CheckedBigInt64AsWord64(const FeedbackSource& feedback) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     return UseInfo(MachineRepresentation::kWord64, Truncation::Any(),
+                    TypeCheckKind::kBigInt64, feedback);
+   }
+@@ -274,13 +274,13 @@ class UseInfo {
+   }
+   static UseInfo CheckedSafeIntTruncatingWord32(
+       const FeedbackSource& feedback) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     return UseInfo(MachineRepresentation::kWord32,
+                    Truncation::Word32WithSafeIntCheck(),
+                    TypeCheckKind::kAdditiveSafeInteger, feedback);
+   }
+   static UseInfo CheckedSafeIntAsWord64(const FeedbackSource& feedback) {
+-    DCHECK(Is64());
++    DCHECK(HasWord64());
+     return UseInfo(MachineRepresentation::kWord64,
+                    Truncation::Any(kDistinguishZeros, true),
+                    TypeCheckKind::kAdditiveSafeInteger, feedback);

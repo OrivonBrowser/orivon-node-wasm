@@ -1,0 +1,22 @@
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index db995fc..157bc24 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -4554,6 +4554,17 @@ void Isolate::IterateRegistersAndStackOfSimulator(
+ 
+ #if V8_ENABLE_WEBASSEMBLY
+ bool Isolate::IsOnCentralStack(Address addr) {
++#if V8_TARGET_ARCH_WASM
++  // The C library says of every thread that its stack is 8 MB at most, so a
++  // Worker with a larger one would be told that it has left it. The stacks that
++  // are not the central one are known: those that led to the active one.
++  for (wasm::StackMemory* stack = isolate_data()->active_stack();
++       stack != nullptr && stack->jmpbuf()->parent != nullptr;
++       stack = stack->jmpbuf()->parent) {
++    if (stack->Contains(addr)) return false;
++  }
++  return true;
++#endif
+   auto stack = SimulatorStack::GetCentralStackView(this);
+   Address stack_top = reinterpret_cast<Address>(stack.begin());
+ #if !USE_SIMULATOR

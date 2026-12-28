@@ -1,0 +1,21 @@
+diff --git a/deps/v8/src/wasm/module-compiler.cc b/deps/v8/src/wasm/module-compiler.cc
+index e5259b9..da55806 100644
+--- a/deps/v8/src/wasm/module-compiler.cc
++++ b/deps/v8/src/wasm/module-compiler.cc
+@@ -1536,6 +1536,16 @@ void TriggerTierUp(Isolate* isolate,
+   // increased at least to four, and is a power of two.
+   if (priority == 2 || !base::bits::IsPowerOfTwo(priority)) return;
+ 
++#if V8_TARGET_ARCH_WASM
++  // The optimizer takes 160 MB at once and three seconds for a function of
++  // 400 KB, and three of them at a time are a sixth of all the memory a program
++  // here can have. A program's own hot code is in smaller ones.
++  constexpr uint32_t kMaxOptimizedBodySize = 128 * 1024;
++  if (module->functions[func_index].code.length() > kMaxOptimizedBodySize) {
++    return;
++  }
++#endif
++
+   // Before adding the tier-up unit or increasing priority, process type
+   // feedback for best code generation.
+   if (v8_flags.wasm_inlining) {

@@ -1,0 +1,254 @@
+diff --git a/deps/googletest/include/gtest/internal/gtest-port.h b/deps/googletest/include/gtest/internal/gtest-port.h
+index 92e6591..eb1d4ee 100644
+--- a/deps/googletest/include/gtest/internal/gtest-port.h
++++ b/deps/googletest/include/gtest/internal/gtest-port.h
+@@ -622,6 +622,11 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
+ // Linux on the Itanium architecture.
+ // Also see https://linux.die.net/man/2/clone.
+ #ifndef GTEST_HAS_CLONE
++#ifdef __orivon__
++// A child on a stack of the caller's making is not to be had: ExecDeathTest
++// uses vfork.
++#define GTEST_HAS_CLONE 0
++#else
+ // The user didn't tell us, so we need to figure it out.
+ 
+ #if defined(GTEST_OS_LINUX) && !defined(__ia64__)
+@@ -641,6 +646,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
+ #else
+ #define GTEST_HAS_CLONE 0
+ #endif  // GTEST_OS_LINUX && !defined(__ia64__)
++#endif  // __orivon__
+ 
+ #endif  // GTEST_HAS_CLONE
+ 
+diff --git a/deps/googletest/src/gtest-death-test.cc b/deps/googletest/src/gtest-death-test.cc
+index 15472f1..3ad19a6 100644
+--- a/deps/googletest/src/gtest-death-test.cc
++++ b/deps/googletest/src/gtest-death-test.cc
+@@ -1118,7 +1118,12 @@ DeathTest::TestRole NoExecDeathTest::AssumeRole() {
+   // thread writes to the log file.
+   FlushInfoLog();
+ 
++#ifdef __orivon__
++  // There is no fork here, and Create() makes no test of this class.
++  const pid_t child_pid = -1;
++#else
+   const pid_t child_pid = fork();
++#endif
+   GTEST_DEATH_TEST_CHECK_(child_pid != -1);
+   set_child_pid(child_pid);
+   if (child_pid == 0) {
+@@ -1334,7 +1339,12 @@ static pid_t ExecDeathTestSpawnChild(char* const* argv, int close_fd) {
+   const bool use_fork = true;
+ #endif  // GTEST_HAS_CLONE
+ 
++#ifdef __orivon__
++  // The child does nothing but start the program anew.
++  if (use_fork && (child_pid = vfork()) == 0) {
++#else
+   if (use_fork && (child_pid = fork()) == 0) {
++#endif
+     _Exit(ExecDeathTestChildMain(&args));
+   }
+ #endif  // GTEST_OS_QNX
+@@ -1449,7 +1459,11 @@ bool DefaultDeathTestFactory::Create(const char* statement,
+   if (GTEST_FLAG_GET(death_test_style) == "threadsafe") {
+     *test = new ExecDeathTest(statement, std::move(matcher), file, line);
+   } else if (GTEST_FLAG_GET(death_test_style) == "fast") {
++#ifdef __orivon__
++    *test = new ExecDeathTest(statement, std::move(matcher), file, line);
++#else
+     *test = new NoExecDeathTest(statement, std::move(matcher));
++#endif
+   }
+ 
+ #endif  // GTEST_OS_WINDOWS
+diff --git a/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc b/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc
+index 7784ff0..5698ae1 100644
+--- a/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc
++++ b/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc
+@@ -31,7 +31,11 @@ class MaglevAssemblerTest : public MaglevTest {
+     as.bind(pass);
+     as.Ret();
+     as.bind(fail);
++#if V8_TARGET_ARCH_WASM
++    as.Trap();
++#else
+     as.AssertUnreachable(AbortReason::kNoReason);
++#endif
+     CodeDesc desc;
+     as.GetCode(isolate(), &desc);
+     Factory::CodeBuilder build(isolate(), desc, CodeKind::FOR_TESTING);
+@@ -41,6 +45,17 @@ class MaglevAssemblerTest : public MaglevTest {
+     fun.Call();
+   }
+ 
++  void AssertResultIs(uint32_t expected) {
++#if V8_TARGET_ARCH_WASM
++    // This processor has no flags for a comparison to leave its answer in.
++    as.CompareInt32AndAssert(kReturnRegister0, static_cast<int32_t>(expected),
++                             Condition::kEqual, AbortReason::kNoReason);
++#else
++    as.Cmp(kReturnRegister0, expected);
++    as.Assert(Condition::kEqual, AbortReason::kNoReason);
++#endif
++  }
++
+   MaglevCodeGenState codegen_state;
+   MaglevAssembler as;
+ };
+@@ -51,8 +66,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32One) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+                                &cannot_convert);
+-  as.Cmp(kReturnRegister0, 1);
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(1);
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -63,8 +77,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Zero) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+                                &cannot_convert);
+-  as.Cmp(kReturnRegister0, 0);
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(0);
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -75,8 +88,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Large) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+                                &cannot_convert);
+-  as.Cmp(kReturnRegister0, std::numeric_limits<uint32_t>::max());
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(std::numeric_limits<uint32_t>::max());
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -128,8 +140,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32One) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+                               &cannot_convert);
+-  as.Cmp(kReturnRegister0, 1);
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(1);
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -140,8 +151,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32MinusOne) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+                               &cannot_convert);
+-  as.Cmp(kReturnRegister0, static_cast<uint32_t>(-1));
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(static_cast<uint32_t>(-1));
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -152,8 +162,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Zero) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+                               &cannot_convert);
+-  as.Cmp(kReturnRegister0, 0);
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(0);
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -164,8 +173,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Large) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+                               &cannot_convert);
+-  as.Cmp(kReturnRegister0, std::numeric_limits<int32_t>::max());
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(std::numeric_limits<int32_t>::max());
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+@@ -176,9 +184,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Small) {
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+                               &cannot_convert);
+-  as.Cmp(kReturnRegister0,
+-         static_cast<uint32_t>(std::numeric_limits<int32_t>::min()));
+-  as.Assert(Condition::kEqual, AbortReason::kNoReason);
++  AssertResultIs(static_cast<uint32_t>(std::numeric_limits<int32_t>::min()));
+   as.jmp(&can_convert);
+   FinalizeAndRun(&can_convert, &cannot_convert);
+ }
+diff --git a/deps/v8/test/unittests/test-utils.h b/deps/v8/test/unittests/test-utils.h
+index d26c621..d9375c7 100644
+--- a/deps/v8/test/unittests/test-utils.h
++++ b/deps/v8/test/unittests/test-utils.h
+@@ -30,10 +30,6 @@
+ #include "src/zone/zone.h"
+ #include "testing/gtest-support.h"
+ 
+-#if V8_HOST_ARCH_WASM
+-#include <emscripten/stack.h>
+-#endif
+-
+ namespace v8 {
+ 
+ // This tag value has been picked arbitrarily between 0 and
+@@ -734,7 +730,12 @@ class CrashKeyStore {
+ #define GET_STACK_POINTER_TO(sp_addr) \
+   __asm__ __volatile__("st.d $sp, %0" : "=m"(sp_addr))
+ #elif V8_HOST_ARCH_WASM
+-#define GET_STACK_POINTER_TO(sp_addr) (sp_addr) = emscripten_stack_get_current()
++#define GET_STACK_POINTER_TO(sp_addr)                \
++  __asm__ __volatile__(                              \
++      ".globaltype __stack_pointer, i32\n"           \
++      "global.get __stack_pointer\n"                 \
++      "local.set %0"                                 \
++      : "=r"(sp_addr))
+ #else
+ #error Host architecture was not detected as supported by v8
+ #endif
+diff --git a/deps/v8/test/unittests/wasm/wasm-compiler-unittest.cc b/deps/v8/test/unittests/wasm/wasm-compiler-unittest.cc
+index 4ce6e40..536dbcf 100644
+--- a/deps/v8/test/unittests/wasm/wasm-compiler-unittest.cc
++++ b/deps/v8/test/unittests/wasm/wasm-compiler-unittest.cc
+@@ -72,9 +72,9 @@ TEST_F(WasmCallDescriptorTest, Regress_1174500) {
+   // Our test signature should have just enough params and returns to force
+   // 1 param and 1 return to be allocated as stack slots. Use FP registers to
+   // avoid interference with implicit parameters, like the Wasm Instance.
+-  constexpr int kParamRegisters = arraysize(kFpParamRegisters);
++  constexpr int kParamRegisters = std::size(kFpParamRegisters);
+   constexpr int kParams = kParamRegisters + 1;
+-  constexpr int kReturnRegisters = arraysize(kFpReturnRegisters);
++  constexpr int kReturnRegisters = std::size(kFpReturnRegisters);
+   constexpr int kReturns = kReturnRegisters + 1;
+   ValueType types[kReturns + kParams];
+   // One S128 return slot which shouldn't be padded unless the arguments area
+diff --git a/tools/v8_gypfiles/v8.gyp b/tools/v8_gypfiles/v8.gyp
+index e6c70e3..6796046 100644
+--- a/tools/v8_gypfiles/v8.gyp
++++ b/tools/v8_gypfiles/v8.gyp
+@@ -1618,6 +1618,11 @@
+             '<(V8_ROOT)/src/base/cpu/cpu-s390.cc',
+           ],
+         }],
++        ['v8_target_arch=="wasm"', {
++          'sources': [
++            '<(V8_ROOT)/src/base/cpu/cpu-wasm.cc',
++          ],
++        }],
+         ['is_component_build', {
+           'defines': ["BUILDING_V8_BASE_SHARED"],
+         }],
+diff --git a/tools/v8_gypfiles/v8_debug_helper.gyp b/tools/v8_gypfiles/v8_debug_helper.gyp
+index 222cd39..13afe52 100644
+--- a/tools/v8_gypfiles/v8_debug_helper.gyp
++++ b/tools/v8_gypfiles/v8_debug_helper.gyp
+@@ -146,6 +146,7 @@
+           'action': [
+             '<(python)',
+             '<(V8_ROOT)/tools/run.py',
++            '<@(emulator)',
+             '<(PRODUCT_DIR)/<(EXECUTABLE_PREFIX)mkgrokdump<(EXECUTABLE_SUFFIX)',
+             '--outfile',
+             '<@(_outputs)',

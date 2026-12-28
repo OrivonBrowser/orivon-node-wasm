@@ -1,0 +1,232 @@
+diff --git a/deps/icu-small/source/common/ucmndata.cpp b/deps/icu-small/source/common/ucmndata.cpp
+index 45717ffd..21e62c25 100644
+--- a/deps/icu-small/source/common/ucmndata.cpp
++++ b/deps/icu-small/source/common/ucmndata.cpp
+@@ -252,6 +252,11 @@ offsetTOCLookupFn(const UDataMemory *pData,
+             } else {
+                 *pLength = -1;
+             }
++#ifdef __orivon__
++            if (!uprv_readMappedItem(pData->pHeader, number)) {
++                return nullptr;
++            }
++#endif
+             return (const DataHeader *)(base+entry->dataOffset);
+         } else {
+ #ifdef UDATA_DEBUG
+diff --git a/deps/icu-small/source/common/udata.cpp b/deps/icu-small/source/common/udata.cpp
+index f05324d0..70930114 100644
+--- a/deps/icu-small/source/common/udata.cpp
++++ b/deps/icu-small/source/common/udata.cpp
+@@ -696,23 +696,14 @@ static void orivonLoadCommonData(UErrorCode *pErrorCode) {
+         if (U_FAILURE(status) || stat(file.data(), &info) != 0) {
+             continue;
+         }
+-        // Read, not mapped: the package stays for as long as the program runs.
+-        FILE *in = fopen(file.data(), "rb");
+-        char *bytes = in == nullptr ? nullptr : static_cast<char *>(uprv_malloc(info.st_size));
+-        const bool whole = bytes != nullptr &&
+-            fread(bytes, 1, info.st_size, in) == static_cast<size_t>(info.st_size);
+-        if (in != nullptr) {
+-            fclose(in);
+-        }
++        // Its table of contents alone is read here (umapfile.cpp).
+         UDataMemory data;
+-        UDataMemory_init(&data);
+-        if (whole) {
+-            UDataMemory_setData(&data, bytes);
+-            udata_checkCommonData(&data, &status);
++        const bool mapped = uprv_mapFile(&data, file.data(), &status);
++        if (mapped) {
++            udata_checkCommonData(&data, &status);  // Closes one that is none.
+         }
+-        if (!whole || U_FAILURE(status)) {
++        if (!mapped || U_FAILURE(status)) {
+             fprintf(stderr, "ICU data: %s cannot be read as an ICU data package\n", file.data());
+-            uprv_free(bytes);
+             continue;
+         }
+         setCommonICUData(&data, false, pErrorCode);
+diff --git a/deps/icu-small/source/common/umapfile.cpp b/deps/icu-small/source/common/umapfile.cpp
+index 0b305148..dcb539ff 100644
+--- a/deps/icu-small/source/common/umapfile.cpp
++++ b/deps/icu-small/source/common/umapfile.cpp
+@@ -25,6 +25,17 @@
+ #include "unicode/ustring.h"
+ #include "udatamem.h"
+ #include "umapfile.h"
++#ifdef __orivon__
++#include <algorithm>
++#include <errno.h>
++#include <limits.h>
++#include <mutex>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <string>
++#include <vector>
++#endif
+ 
+ /* memory-mapping base definitions ------------------------------------------ */
+ 
+@@ -202,6 +213,115 @@ typedef HANDLE MemoryMap;
+ 
+ 
+ #elif MAP_IMPLEMENTATION==MAP_POSIX
++#ifdef __orivon__
++namespace {
++
++/** A package of common data ("CmnD") whose items are read as they are looked up. */
++struct Package {
++    char *room;
++    std::string path;
++    struct stat file;
++    std::vector<bool> read;  // by the number of the block
++};
++/** Items lie by their names, and most locales have one of a hundred bytes: a block brings its neighbours. */
++constexpr size_t BLOCK = 64 * 1024;
++std::mutex packagesMutex;
++std::vector<Package> *packages;
++
++bool readAt(int fd, char *to, size_t length, off_t from) {
++    while (length > 0) {
++        ssize_t count = pread(fd, to, length, from);
++        if (count < 0 && errno == EINTR) continue;
++        if (count <= 0) return false;
++        to += count;
++        from += count;
++        length -= count;
++    }
++    return true;
++}
++
++const UDataOffsetTOC *contentsOf(const char *room) {
++    return reinterpret_cast<const UDataOffsetTOC *>(room + udata_getHeaderSize(reinterpret_cast<const DataHeader *>(room)));
++}
++
++/** Room for the package with its table of contents read, or nullptr for a file of another kind. */
++void *mapPackage(int fd, const char *path, const struct stat &file) {
++    static const uint8_t kind[4] = {0x43, 0x6d, 0x6e, 0x44};
++    alignas(DataHeader) char first[4096];
++    const size_t length = file.st_size;
++    if (length < sizeof(first) || !readAt(fd, first, sizeof(first), 0)) return nullptr;
++    const DataHeader *header = reinterpret_cast<const DataHeader *>(first);
++    if (header->dataHeader.magic1 != 0xda || header->dataHeader.magic2 != 0x27 || header->info.isBigEndian != U_IS_BIG_ENDIAN ||
++        memcmp(header->info.dataFormat, kind, sizeof(kind)) != 0 || header->info.formatVersion[0] != 1) return nullptr;
++    const size_t headerSize = udata_getHeaderSize(header);
++    if (headerSize + sizeof(UDataOffsetTOC) > sizeof(first)) return nullptr;
++    const UDataOffsetTOC *contents = contentsOf(first);
++    if (contents->count == 0) return nullptr;
++    // The names lie between the table and the first item.
++    const size_t before = headerSize + contents->entry[0].dataOffset;
++    char resolved[PATH_MAX];
++    if (before > length || realpath(path, resolved) == nullptr) return nullptr;
++    void *room = mmap(nullptr, length, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (room == MAP_FAILED) return nullptr;
++    const size_t blocks = (before + BLOCK - 1) / BLOCK;
++    if (!readAt(fd, static_cast<char *>(room), std::min(blocks * BLOCK, length), 0)) {
++        munmap(room, length);
++        return nullptr;
++    }
++    std::vector<bool> read((length + BLOCK - 1) / BLOCK);
++    std::fill_n(read.begin(), blocks, true);
++    std::lock_guard<std::mutex> lock(packagesMutex);
++    if (packages == nullptr) packages = new std::vector<Package>();
++    packages->push_back({static_cast<char *>(room), resolved, file, std::move(read)});
++    return room;
++}
++
++void forgetPackage(const void *room) {
++    std::lock_guard<std::mutex> lock(packagesMutex);
++    if (packages != nullptr) std::erase_if(*packages, [room](const Package &package) { return package.room == room; });
++}
++
++}  // namespace
++
++/** Reads the item `number` of the package at `header`. False when the file is not there any more, or is another. */
++U_CFUNC UBool
++uprv_readMappedItem(const void *header, int32_t number) {
++    std::lock_guard<std::mutex> lock(packagesMutex);
++    if (packages == nullptr) return true;
++    for (Package &package : *packages) {
++        if (package.room != header) continue;
++        const UDataOffsetTOC *contents = contentsOf(package.room);
++        const size_t start = reinterpret_cast<const char *>(contents) - package.room;
++        const size_t length = package.file.st_size;
++        const size_t from = start + contents->entry[number].dataOffset;
++        const size_t to = static_cast<uint32_t>(number) + 1 < contents->count ? start + contents->entry[number + 1].dataOffset : length;
++        size_t first = from / BLOCK, last = (to + BLOCK - 1) / BLOCK;
++        if (from > to || to > length) return false;
++        while (first < last && package.read[first]) first++;
++        while (first < last && package.read[last - 1]) last--;
++        if (first == last) return true;
++        struct stat now;
++        int fd = open(package.path.c_str(), O_RDONLY | O_CLOEXEC);
++        // No block that an item was given from is written again: another thread may be reading it.
++        bool done = fd != -1 && fstat(fd, &now) == 0 && now.st_ino == package.file.st_ino && now.st_size == package.file.st_size;
++        for (size_t block = first; done && block < last; block++) {
++            if (package.read[block]) continue;
++            size_t end = block + 1;
++            while (end < last && !package.read[end]) end++;
++            done = readAt(fd, package.room + block * BLOCK, std::min(end * BLOCK, length) - block * BLOCK, block * BLOCK);
++            for (size_t each = block; done && each < end; each++) package.read[each] = true;
++        }
++        if (fd != -1) close(fd);
++        if (!done) {
++            fprintf(stderr, "ICU: %s can no longer be read: %s\n", package.path.c_str(), reinterpret_cast<const char *>(contents) + contents->entry[number].nameOffset);
++            return false;
++        }
++        return true;
++    }
++    return true;
++}
++#endif
++
+     U_CFUNC UBool
+     uprv_mapFile(UDataMemory *pData, const char *path, UErrorCode *status) {
+         int fd;
+@@ -227,6 +347,20 @@ typedef HANDLE MemoryMap;
+             return false;
+         }
+ 
++#ifdef __orivon__
++        /* No page of a mapping can be read when it is touched here: all 33 MB would be, into the memory of every
++         * process, for the few items it asks for. So a package gets the room alone, and each item is read when it is
++         * looked up (uprv_readMappedItem). */
++        if (void *room = mapPackage(fd, path, mystat)) {
++            close(fd);
++            pData->map = (char *)room + length;
++            pData->pHeader = (const DataHeader *)room;
++            pData->mapAddr = room;
++            pData->length = length;
++            return true;
++        }
++#endif
++
+         /* get a view of the mapping */
+         /* Orivon: a shared mapping is told apart from Linux's on the console, and this one is only read. */
+ #if U_PLATFORM != U_PF_HPUX && !defined(__orivon__)
+@@ -259,6 +393,9 @@ typedef HANDLE MemoryMap;
+     uprv_unmapFile(UDataMemory *pData) {
+         if(pData!=nullptr && pData->map!=nullptr) {
+             size_t dataLen = (char *)pData->map - (char *)pData->mapAddr;
++#ifdef __orivon__
++            forgetPackage(pData->mapAddr);
++#endif
+             if(munmap(pData->mapAddr, dataLen)==-1) {
+             }
+             pData->pHeader=nullptr;
+diff --git a/deps/icu-small/source/common/umapfile.h b/deps/icu-small/source/common/umapfile.h
+index bacd10e7..d308eb96 100644
+--- a/deps/icu-small/source/common/umapfile.h
++++ b/deps/icu-small/source/common/umapfile.h
+@@ -31,6 +31,9 @@
+ 
+ U_CAPI  UBool U_EXPORT2 uprv_mapFile(UDataMemory *pdm, const char *path, UErrorCode *status);
+ U_CFUNC void  uprv_unmapFile(UDataMemory *pData);
++#ifdef __orivon__
++U_CFUNC UBool uprv_readMappedItem(const void *header, int32_t number);
++#endif
+ 
+ /* MAP_NONE: no memory mapping, no file access at all */
+ #define MAP_NONE        0

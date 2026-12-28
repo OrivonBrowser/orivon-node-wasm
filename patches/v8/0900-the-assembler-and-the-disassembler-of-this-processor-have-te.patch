@@ -1,0 +1,1116 @@
+diff --git a/deps/v8/test/unittests/BUILD.gn b/deps/v8/test/unittests/BUILD.gn
+index 3de1abee..9e74ba58 100644
+--- a/deps/v8/test/unittests/BUILD.gn
++++ b/deps/v8/test/unittests/BUILD.gn
+@@ -877,6 +877,12 @@ v8_cluster_source_set("v8_unittests_sources") {
+         "../../src/codegen/s390/constants-s390.h",
+       ]
+     }
++  } else if (v8_current_cpu == "wasm") {
++    sources += [
++      "assembler/assembler-wasm-unittest.cc",
++      "assembler/disasm-wasm-unittest.cc",
++      "assembler/macro-assembler-wasm-unittest.cc",
++    ]
+   } else if (v8_current_cpu == "loong64") {
+     sources += [
+       "assembler/assembler-loong64-unittest.cc",
+diff --git a/deps/v8/test/unittests/assembler/assembler-wasm-unittest.cc b/deps/v8/test/unittests/assembler/assembler-wasm-unittest.cc
+new file mode 100644
+index 00000000..966c2b91
+--- /dev/null
++++ b/deps/v8/test/unittests/assembler/assembler-wasm-unittest.cc
+@@ -0,0 +1,538 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include <cmath>
++#include <limits>
++#include <vector>
++
++#include "src/codegen/assembler-inl.h"
++#include "src/codegen/macro-assembler-inl.h"
++#include "src/execution/simulator.h"
++#include "src/heap/factory.h"
++#include "src/numbers/conversions-inl.h"
++#include "src/objects/objects-inl.h"
++#include "src/wasm/wasm-opcodes.h"
++#include "test/common/assembler-tester.h"
++#include "test/unittests/test-utils.h"
++
++namespace v8 {
++namespace internal {
++
++// Tests of the assembler whose code is WebAssembly: small functions are
++// assembled, handed to the engine this program runs on, and called. What they
++// have to answer is what the same C++ says.
++using AssemblerWasmTest = TestWithIsolate;
++
++using F0 = int();
++using F1 = int(int x);
++using F2 = int(int x, int y);
++using FP = int(void* p);
++
++#define __ masm.
++
++namespace {
++
++// What the assembler calls an instruction is what V8's decoder calls it.
++#define CHECK_OPCODE(Assembled, Decoded)                   \
++  static_assert(static_cast<uint32_t>(WasmByte::Assembled) == \
++                static_cast<uint32_t>(wasm::Decoded))
++CHECK_OPCODE(kUnreachable, kExprUnreachable);
++CHECK_OPCODE(kTryTable, kExprTryTable);
++CHECK_OPCODE(kThrowRef, kExprThrowRef);
++CHECK_OPCODE(kReturnCallRef, kExprReturnCallRef);
++CHECK_OPCODE(kI32Load, kExprI32LoadMem);
++CHECK_OPCODE(kI64Load32U, kExprI64LoadMem32U);
++CHECK_OPCODE(kI32Store, kExprI32StoreMem);
++CHECK_OPCODE(kI64Store32, kExprI64StoreMem32);
++CHECK_OPCODE(kI32Eqz, kExprI32Eqz);
++CHECK_OPCODE(kI32GeU, kExprI32GeU);
++CHECK_OPCODE(kI64Eqz, kExprI64Eqz);
++CHECK_OPCODE(kI64GeU, kExprI64GeU);
++CHECK_OPCODE(kF32Eq, kExprF32Eq);
++CHECK_OPCODE(kF64Ge, kExprF64Ge);
++CHECK_OPCODE(kI32Clz, kExprI32Clz);
++CHECK_OPCODE(kI32Rotr, kExprI32Ror);
++CHECK_OPCODE(kI64Clz, kExprI64Clz);
++CHECK_OPCODE(kI64Rotr, kExprI64Ror);
++CHECK_OPCODE(kF32Abs, kExprF32Abs);
++CHECK_OPCODE(kF32Copysign, kExprF32CopySign);
++CHECK_OPCODE(kF64Abs, kExprF64Abs);
++CHECK_OPCODE(kF64Copysign, kExprF64CopySign);
++CHECK_OPCODE(kI32WrapI64, kExprI32ConvertI64);
++CHECK_OPCODE(kF64ReinterpretI64, kExprF64ReinterpretI64);
++CHECK_OPCODE(kI64Extend32S, kExprI64SExtendI32);
++#undef CHECK_OPCODE
++
++const int32_t kInts[] = {0,       1,        -1,         63,      64,
++                         -64,     -65,      8191,       8192,    -8192,
++                         -8193,   1048575,  1048576,    -1048576, -1048577,
++                         134217727, 134217728, -134217728, -134217729,
++                         0x12345678, kMaxInt, kMinInt};
++
++const double kDoubles[] = {0.0,
++                           -0.0,
++                           0.5,
++                           -1.5,
++                           3.0,
++                           -7.25,
++                           1e10,
++                           -4294967297.5,
++                           2147483648.0,
++                           9223372036854775808.0,
++                           -1.8446744073709552e19,
++                           1e300,
++                           5e-324,
++                           std::numeric_limits<double>::infinity(),
++                           -std::numeric_limits<double>::infinity(),
++                           std::numeric_limits<double>::quiet_NaN()};
++
++bool SameDouble(double a, double b) {
++  if (std::isnan(a) || std::isnan(b)) return std::isnan(a) && std::isnan(b);
++  return a == b && std::signbit(a) == std::signbit(b);
++}
++
++}  // namespace
++
++// Assembles what `assemble` says between the entry and the end of a function
++// that takes its arguments in w0, w1... and answers w0.
++class Assembled {
++ public:
++  template <typename Assemble>
++  Assembled(Isolate* isolate, Assemble assemble,
++            size_t size = AssemblerBase::kDefaultBufferSize)
++      : isolate_(isolate), buffer_(AllocateAssemblerBuffer(size)) {
++    AssemblerBufferWriteScope rw_scope(*buffer_);
++    MacroAssembler masm(isolate, CodeObjectRequired{false},
++                        buffer_->CreateView());
++    __ CodeEntry();
++    assemble(masm);
++    __ Ret();
++    CodeDesc desc;
++    __ GetCode(isolate, &desc);
++  }
++
++  template <typename Signature, typename... Args>
++  int Call(Args... args) {
++    return GeneratedCode<Signature>::FromBuffer(isolate_, buffer_->start())
++        .Call(args...);
++  }
++
++ private:
++  Isolate* const isolate_;
++  std::unique_ptr<TestingAssemblerBuffer> buffer_;
++};
++
++TEST_F(AssemblerWasmTest, Add) {
++  Assembled add(isolate(), [](MacroAssembler& masm) {
++    __ LocalGet(0);
++    __ LocalGet(1);
++    __ emit_op(WasmByte::kI32Add);
++    __ LocalSet(0);
++  });
++  CHECK_EQ(7, add.Call<F2>(3, 4));
++  CHECK_EQ(kMinInt, add.Call<F2>(kMaxInt, 1));
++}
++
++TEST_F(AssemblerWasmTest, LoopThroughLabels) {
++  Assembled sum(isolate(), [](MacroAssembler& masm) {
++    Label loop, check;
++    __ BeginUniformBodyDispatch();
++    __ Move(w1, 0);
++    __ jmp(&check);
++    __ bind(&loop);
++    __ Add(w1, w1, w0);
++    __ SubImm(w0, w0, 1);
++    __ bind(&check);
++    __ PushCondition(kNotEqual, w0, Operand(intptr_t{0}));
++    __ BranchIf(&loop);
++    __ Move(w0, w1);
++    __ Ret();
++    __ EndLabelDispatch();
++  });
++  CHECK_EQ(5050, sum.Call<F1>(100));
++  CHECK_EQ(0, sum.Call<F1>(0));
++}
++
++TEST_F(AssemblerWasmTest, StructuredLoop) {
++  Assembled factorial(isolate(), [](MacroAssembler& masm) {
++    __ Move(w1, 1);
++    __ Block();
++    __ Loop();
++    __ LocalGet(0);
++    __ emit_op(WasmByte::kI32Eqz);
++    __ BrIf(1);
++    __ Binop(w1, w1, w0, WasmByte::kI32Mul);
++    __ SubImm(w0, w0, 1);
++    __ Br(0);
++    __ End();
++    __ End();
++    __ Move(w0, w1);
++  });
++  CHECK_EQ(3628800, factorial.Call<F1>(10));
++}
++
++// The labels of a function are the cases of one br_table, of which a function
++// with many has several, each in a loop of its own. This jumps from one to
++// another in an order that crosses them forwards and backwards.
++TEST_F(AssemblerWasmTest, ManyLabels) {
++  constexpr int kLabels = 1000;
++  // 7 has no divisor in common with 1000, so every label is met once.
++  auto next = [](int i) { return (i * 7 + 11) % kLabels; };
++  uint32_t expected = 0;
++  std::vector<bool> seen(kLabels);
++  for (int i = 0; !seen[i]; i = next(i)) {
++    seen[i] = true;
++    expected = expected * 31 + i;
++  }
++  Assembled hops(
++      isolate(),
++      [&](MacroAssembler& masm) {
++        std::vector<Label> labels(kLabels);
++        std::vector<bool> met(kLabels);
++        std::vector<int> after(kLabels, -1);
++        for (int i = 0; !met[i];) {
++          met[i] = true;
++          const int to = next(i);
++          if (!met[to]) after[i] = to;
++          i = to;
++        }
++        __ BeginUniformBodyDispatch();
++        __ Move(w1, 0);
++        __ jmp(&labels[0]);
++        for (int i = 0; i < kLabels; ++i) {
++          __ bind(&labels[i]);
++          __ LocalGet(1);
++          __ I32Const(31);
++          __ emit_op(WasmByte::kI32Mul);
++          __ I32Const(i);
++          __ emit_op(WasmByte::kI32Add);
++          __ LocalSet(1);
++          if (after[i] < 0) {
++            __ Move(w0, w1);
++            __ Ret();
++          } else {
++            __ jmp(&labels[after[i]]);
++          }
++        }
++        __ EndLabelDispatch();
++      },
++      256 * KB);
++  CHECK_EQ(static_cast<int>(expected), hops.Call<F0>());
++}
++
++TEST_F(AssemblerWasmTest, I32Constants) {
++  for (int32_t value : kInts) {
++    Assembled constant(isolate(), [=](MacroAssembler& masm) {
++      __ I32Const(value);
++      __ LocalSet(0);
++    });
++    CHECK_EQ(value, constant.Call<F0>());
++    Assembled padded(isolate(), [=](MacroAssembler& masm) {
++      const int position = __ I32ConstPadded(12345);
++      __ LocalSet(0);
++      CHECK_EQ(12345, __ PaddedI32At(position));
++      __ PatchI32ConstPadded(position, value);
++      CHECK_EQ(value, __ PaddedI32At(position));
++    });
++    CHECK_EQ(value, padded.Call<F0>());
++  }
++}
++
++TEST_F(AssemblerWasmTest, I64Constants) {
++  for (int32_t high : kInts) {
++    for (int32_t low : {0, 1, -1, 0x12345678, kMinInt}) {
++      const int64_t value = static_cast<int64_t>(
++          (static_cast<uint64_t>(static_cast<uint32_t>(high)) << 32) |
++          static_cast<uint32_t>(low));
++      Assembled constant(isolate(), [=](MacroAssembler& masm) {
++        __ LocalGet(0);
++        __ I64Const(value);
++        __ MemOp(WasmByte::kI64Store, 3, 0);
++      });
++      int64_t result = 0;
++      constant.Call<FP>(static_cast<void*>(&result));
++      CHECK_EQ(value, result);
++    }
++  }
++}
++
++TEST_F(AssemblerWasmTest, FloatConstants) {
++  for (double value : kDoubles) {
++    struct {
++      double f64;
++      float f32;
++    } result = {1, 1};
++    Assembled constant(isolate(), [&](MacroAssembler& masm) {
++      __ LocalGet(0);
++      __ F64Const(value);
++      __ MemOp(WasmByte::kF64Store, 3, 0);
++      __ LocalGet(0);
++      __ F32Const(DoubleToFloat32(value));
++      __ MemOp(WasmByte::kF32Store, 2, sizeof(double));
++    });
++    constant.Call<FP>(static_cast<void*>(&result));
++    CHECK(SameDouble(value, result.f64));
++    CHECK(SameDouble(DoubleToFloat32(value), result.f32));
++  }
++}
++
++TEST_F(AssemblerWasmTest, Loads) {
++  alignas(8) uint8_t memory[32];
++  for (size_t i = 0; i < sizeof(memory); ++i) {
++    memory[i] = static_cast<uint8_t>(0x79 + 11 * i);
++  }
++  uint8_t* const middle = memory + 16;
++  for (int offset : {-16, -9, -1, 0, 1, 7, 12}) {
++    auto load = [&](WasmByte op) {
++      Assembled code(isolate(), [=](MacroAssembler& masm) {
++        __ Load(w0, w0, offset, op, 0);
++      });
++      return code.Call<FP>(static_cast<void*>(middle));
++    };
++    const Address at = reinterpret_cast<Address>(middle + offset);
++    CHECK_EQ(base::ReadUnalignedValue<int8_t>(at), load(WasmByte::kI32Load8S));
++    CHECK_EQ(base::ReadUnalignedValue<uint8_t>(at), load(WasmByte::kI32Load8U));
++    CHECK_EQ(base::ReadUnalignedValue<int16_t>(at),
++             load(WasmByte::kI32Load16S));
++    CHECK_EQ(base::ReadUnalignedValue<uint16_t>(at),
++             load(WasmByte::kI32Load16U));
++    CHECK_EQ(base::ReadUnalignedValue<int32_t>(at), load(WasmByte::kI32Load));
++  }
++}
++
++TEST_F(AssemblerWasmTest, IndexedStores) {
++  int32_t words[8] = {};
++  for (int index = 0; index < 4; ++index) {
++    Assembled store(isolate(), [=](MacroAssembler& masm) {
++      __ Move(w2, index);
++      __ Move(w3, 1000 + index);
++      __ StoreWord(MemOperand(w0, w2, 4 * kInt32Size, 2), w3);
++      __ StoreWord(MemOperand(w0, w2, 0, 2), w2);
++      __ LoadWord(w0, MemOperand(w0, w2, 4 * kInt32Size, 2));
++    });
++    CHECK_EQ(1000 + index, store.Call<FP>(static_cast<void*>(words)));
++  }
++  for (int index = 0; index < 4; ++index) {
++    CHECK_EQ(index, words[index]);
++    CHECK_EQ(1000 + index, words[4 + index]);
++  }
++}
++
++TEST_F(AssemblerWasmTest, I32Arithmetic) {
++  struct Case {
++    WasmByte op;
++    int32_t (*expected)(int32_t, int32_t);
++  };
++#define U(x) static_cast<uint32_t>(x)
++#define CASE(op, expression)                         \
++  {WasmByte::op, [](int32_t a, int32_t b) -> int32_t { \
++     return static_cast<int32_t>(expression);        \
++   }}
++  const Case cases[] = {
++      CASE(kI32Add, U(a) + U(b)),
++      CASE(kI32Sub, U(a) - U(b)),
++      CASE(kI32Mul, U(a) * U(b)),
++      CASE(kI32And, a& b),
++      CASE(kI32Or, a | b),
++      CASE(kI32Xor, a ^ b),
++      CASE(kI32Shl, U(a) << (b & 31)),
++      CASE(kI32ShrS, a >> (b & 31)),
++      CASE(kI32ShrU, U(a) >> (b & 31)),
++      CASE(kI32Rotl, base::bits::RotateLeft32(U(a), b & 31)),
++      CASE(kI32Rotr, base::bits::RotateRight32(U(a), b & 31)),
++      CASE(kI32Eq, a == b),
++      CASE(kI32Ne, a != b),
++      CASE(kI32LtS, a < b),
++      CASE(kI32LtU, U(a) < U(b)),
++      CASE(kI32GtS, a > b),
++      CASE(kI32GtU, U(a) > U(b)),
++      CASE(kI32LeS, a <= b),
++      CASE(kI32LeU, U(a) <= U(b)),
++      CASE(kI32GeS, a >= b),
++      CASE(kI32GeU, U(a) >= U(b)),
++  };
++#undef CASE
++#undef U
++  for (const Case& each : cases) {
++    Assembled code(isolate(), [&](MacroAssembler& masm) {
++      __ Binop(w0, w0, w1, each.op);
++    });
++    for (int32_t a : kInts) {
++      for (int32_t b : kInts) {
++        CHECK_EQ(each.expected(a, b), code.Call<F2>(a, b));
++      }
++    }
++  }
++}
++
++TEST_F(AssemblerWasmTest, Float64Arithmetic) {
++  struct Operands {
++    double a, b, result;
++    int32_t less;
++  };
++  struct Case {
++    WasmByte op;
++    double (*expected)(double, double);
++  };
++  const Case cases[] = {
++      {WasmByte::kF64Add, [](double a, double b) { return a + b; }},
++      {WasmByte::kF64Sub, [](double a, double b) { return a - b; }},
++      {WasmByte::kF64Mul, [](double a, double b) { return a * b; }},
++      {WasmByte::kF64Div, [](double a, double b) { return a / b; }},
++      {WasmByte::kF64Min, [](double a, double b) { return JSMin(a, b); }},
++      {WasmByte::kF64Max, [](double a, double b) { return JSMax(a, b); }},
++      {WasmByte::kF64Copysign,
++       [](double a, double b) { return std::copysign(a, b); }},
++  };
++  for (const Case& each : cases) {
++    Assembled code(isolate(), [&](MacroAssembler& masm) {
++      __ LoadFp(d1, w0, offsetof(Operands, a), WasmByte::kF64Load, 3);
++      __ LoadFp(d2, w0, offsetof(Operands, b), WasmByte::kF64Load, 3);
++      __ BinopFp(d3, d1, d2, each.op);
++      __ StoreFp(w0, offsetof(Operands, result), d3, WasmByte::kF64Store, 3);
++      __ CompareFp(w1, d1, d2, WasmByte::kF64Lt);
++      __ StoreWord(w0, offsetof(Operands, less), w1);
++    });
++    for (double a : kDoubles) {
++      for (double b : kDoubles) {
++        Operands operands = {a, b, 0, -1};
++        code.Call<FP>(static_cast<void*>(&operands));
++        CHECK(SameDouble(each.expected(a, b), operands.result));
++        CHECK_EQ(a < b, operands.less);
++      }
++    }
++  }
++}
++
++TEST_F(AssemblerWasmTest, SaturatingTruncation) {
++  Assembled code(isolate(), [](MacroAssembler& masm) {
++    __ LoadFp(d1, w0, 0, WasmByte::kF64Load, 3);
++    __ ConvertFpToIntSat(w0, d1, WasmNumericOpcode::kI32TruncSatF64S);
++  });
++  for (double value : kDoubles) {
++    CHECK_EQ(base::saturated_cast<int32_t>(value),
++             code.Call<FP>(static_cast<void*>(&value)));
++  }
++}
++
++TEST_F(AssemblerWasmTest, Simd128) {
++  if (!CpuFeatures::SupportsSimd128()) GTEST_SKIP();
++  alignas(16) int32_t lanes[12] = {1, -2, kMaxInt, 4, 10, 20, 1, -4};
++  Assembled code(isolate(), [](MacroAssembler& masm) {
++    __ LoadSimd128(d1, w0, 0);
++    __ LoadSimd128(d2, w0, kSimd128Size);
++    __ PushSimd128RegisterLocal(d1);
++    __ PushSimd128RegisterLocal(d2);
++    __ SimdOp(wasm::kExprI32x4Add & 0xff);
++    // The lanes in their opposite order, and the third of them with 7 more.
++    const uint8_t reverse[] = {12, 13, 14, 15, 8, 9, 10, 11,
++                               4,  5,  6,  7,  0, 1, 2,  3};
++    __ PushSimd128RegisterLocal(d1);
++    __ SimdShuffle(reverse);
++    const uint8_t seven[] = {0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0};
++    __ V128Const(seven);
++    __ SimdOp(wasm::kExprI32x4Add & 0xff);
++    __ PopResultToSimd128Register(d3);
++    __ StoreSimd128(w0, 2 * kSimd128Size, d3);
++    __ PushSimd128RegisterLocal(d3);
++    __ SimdLaneOp(wasm::kExprI32x4ExtractLane & 0xff, 1);
++    __ PopResultToRegister(w0);
++  });
++  CHECK_EQ(kMinInt, code.Call<FP>(static_cast<void*>(lanes)));
++  CHECK_EQ(0, lanes[8]);
++  CHECK_EQ(kMinInt, lanes[9]);
++  CHECK_EQ(18 + 7, lanes[10]);
++  CHECK_EQ(11, lanes[11]);
++}
++
++TEST_F(AssemblerWasmTest, Atomics) {
++  int32_t word = 40;
++  Assembled code(isolate(), [](MacroAssembler& masm) {
++    // The word is 40: 2 is added, then 42 is exchanged for 7, and the answer is
++    // what the two instructions found.
++    __ LocalGet(0);
++    __ I32Const(2);
++    __ AtomicMemOp(WasmAtomicOpcode::kI32AtomicAdd, 2, 0);
++    __ LocalGet(0);
++    __ I32Const(42);
++    __ I32Const(7);
++    __ AtomicMemOp(WasmAtomicOpcode::kI32AtomicCompareExchange, 2, 0);
++    __ AtomicFence();
++    __ I32Const(8);
++    __ emit_op(WasmByte::kI32Shl);
++    __ emit_op(WasmByte::kI32Or);
++    __ LocalSet(0);
++  });
++  CHECK_EQ(40 | (42 << 8), code.Call<FP>(static_cast<void*>(&word)));
++  CHECK_EQ(7, word);
++}
++
++TEST_F(AssemblerWasmTest, MemoryCopyAndFill) {
++  char bytes[] = "abcdefgh";
++  Assembled code(isolate(), [](MacroAssembler& masm) {
++    __ LocalGet(0);
++    __ I32Const(2);
++    __ emit_op(WasmByte::kI32Add);
++    __ LocalGet(0);
++    __ I32Const(4);
++    __ MemoryCopy();
++    __ LocalGet(0);
++    __ I32Const('x');
++    __ I32Const(1);
++    __ MemoryFill();
++  });
++  code.Call<FP>(static_cast<void*>(bytes));
++  CHECK_EQ(0, strcmp("xbabcdgh", bytes));
++}
++
++TEST_F(AssemblerWasmTest, BranchTable) {
++  Assembled code(isolate(), [](MacroAssembler& masm) {
++    const uint32_t depths[] = {2, 0, 1};
++    __ Block();
++    __ Block();
++    __ Block();
++    __ Block();
++    __ LocalGet(0);
++    __ BrTable(base::VectorOf(depths, 3), 3);
++    __ End();
++    __ Move(w0, 100);
++    __ Ret();
++    __ End();
++    __ Move(w0, 200);
++    __ Ret();
++    __ End();
++    __ Move(w0, 300);
++    __ Ret();
++    __ End();
++    __ Move(w0, 400);
++  });
++  CHECK_EQ(300, code.Call<F1>(0));
++  CHECK_EQ(100, code.Call<F1>(1));
++  CHECK_EQ(200, code.Call<F1>(2));
++  CHECK_EQ(400, code.Call<F1>(3));
++  CHECK_EQ(400, code.Call<F1>(-1));
++}
++
++// The buffer grows as code is added, with the relocation information at its
++// other end, and the code of a Code object is a copy of it.
++TEST_F(AssemblerWasmTest, BufferGrowsAndCodeObjectRuns) {
++  constexpr int kTimes = 20000;
++  HandleScope scope(isolate());
++  MacroAssembler masm(isolate(), CodeObjectRequired{true});
++  __ CodeEntry();
++  for (int i = 0; i < kTimes; ++i) __ AddImm(w0, w0, i);
++  __ Ret();
++  CodeDesc desc;
++  __ GetCode(isolate(), &desc);
++  CHECK_LT(AssemblerBase::kDefaultBufferSize, desc.instr_size);
++  DirectHandle<Code> code =
++      Factory::CodeBuilder(isolate(), desc, CodeKind::FOR_TESTING).Build();
++  auto f = GeneratedCode<F1>::FromCode(isolate(), *code);
++  CHECK_EQ(5 + kTimes * (kTimes - 1) / 2, f.Call(5));
++}
++
++#undef __
++
++}  // namespace internal
++}  // namespace v8
+diff --git a/deps/v8/test/unittests/assembler/disasm-wasm-unittest.cc b/deps/v8/test/unittests/assembler/disasm-wasm-unittest.cc
+new file mode 100644
+index 00000000..aed695fa
+--- /dev/null
++++ b/deps/v8/test/unittests/assembler/disasm-wasm-unittest.cc
+@@ -0,0 +1,246 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include <string>
++#include <vector>
++
++#include "src/codegen/assembler-inl.h"
++#include "src/codegen/macro-assembler-inl.h"
++#include "src/diagnostics/disasm.h"
++#include "src/diagnostics/disassembler.h"
++#include "src/wasm/wasm-opcodes-inl.h"
++#include "test/common/assembler-tester.h"
++#include "test/unittests/test-utils.h"
++
++namespace v8 {
++namespace internal {
++
++using DisasmWasmTest = TestWithIsolate;
++
++namespace {
++
++// What the disassembler says of the instruction at `pc`, and how long it is.
++std::string TextAt(uint8_t* pc, int* length) {
++  disasm::NameConverter converter;
++  disasm::Disassembler disassembler(converter);
++  base::EmbeddedVector<char, 256> text;
++  *length = disassembler.InstructionDecode(text, pc);
++  return text.begin();
++}
++
++// The instructions of `body`, each as the disassembler writes it. The bytes lie
++// in no code object, so there is no header and no list of locals.
++template <typename Assemble>
++std::vector<std::string> Disassembled(Assemble body) {
++  // What follows the last instruction is looked at too.
++  uint8_t buffer[1024] = {};
++  Assembler assm(AssemblerOptions{},
++                 ExternalAssemblerBuffer(buffer, sizeof buffer));
++  body(assm);
++  std::vector<std::string> lines;
++  int at = 0;
++  while (at < assm.pc_offset()) {
++    int length;
++    lines.push_back(TextAt(buffer + at, &length));
++    CHECK_LT(0, length);
++    at += length;
++  }
++  CHECK_EQ(at, assm.pc_offset());
++  return lines;
++}
++
++void CheckLines(const std::vector<std::string>& expected,
++                const std::vector<std::string>& lines) {
++  for (size_t i = 0; i < std::min(expected.size(), lines.size()); ++i) {
++    EXPECT_EQ(expected[i], lines[i]);
++  }
++  CHECK_EQ(expected.size(), lines.size());
++}
++
++}  // namespace
++
++#define __ assm.
++
++TEST_F(DisasmWasmTest, Variables) {
++  CheckLines({"local.get 0", "local.set 5", "local.tee 300", "global.get 1",
++              "global.set 200", "table.get 1", "drop", "select", "nop"},
++             Disassembled([](Assembler& assm) {
++               __ LocalGet(0);
++               __ LocalSet(5);
++               __ LocalTee(300);
++               __ GlobalGet(1);
++               __ GlobalSet(200);
++               __ TableGet(1);
++               __ emit_op(WasmByte::kDrop);
++               __ emit_op(WasmByte::kSelect);
++               __ nop();
++             }));
++}
++
++TEST_F(DisasmWasmTest, Constants) {
++  CheckLines(
++      {"i32.const 0", "i32.const -1", "i32.const 2147483647",
++       "i32.const -2147483648", "i32.const -5",
++       "i64.const 9223372036854775807", "i64.const -9223372036854775808",
++       "f32.const 1.5", "f64.const -0.25", "f64.const inf",
++       "v128.const 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f"},
++      Disassembled([](Assembler& assm) {
++        __ I32Const(0);
++        __ I32Const(-1);
++        __ I32Const(kMaxInt);
++        __ I32Const(kMinInt);
++        // The same number in five bytes, to be written over later.
++        __ I32ConstPadded(-5);
++        __ I64Const(std::numeric_limits<int64_t>::max());
++        __ I64Const(std::numeric_limits<int64_t>::min());
++        __ F32Const(1.5f);
++        __ F64Const(-0.25);
++        __ F64Const(V8_INFINITY);
++        const uint8_t bytes[] = {0, 1, 2,  3,  4,  5,  6,  7,
++                                 8, 9, 10, 11, 12, 13, 14, 15};
++        __ V128Const(bytes);
++      }));
++}
++
++TEST_F(DisasmWasmTest, Memory) {
++  CheckLines(
++      {"i32.load offset=0 flags=2", "i64.load32_u offset=300 flags=1",
++       "f32.load offset=4 flags=0", "f64.store offset=4294967295 flags=3",
++       "i32.store8 offset=7 flags=0", "i64.store32 offset=128 flags=2"},
++      Disassembled([](Assembler& assm) {
++        __ MemOp(WasmByte::kI32Load, 2, 0);
++        __ MemOp(WasmByte::kI64Load32U, 1, 300);
++        __ MemOp(WasmByte::kF32Load, 0, 4);
++        __ MemOp(WasmByte::kF64Store, 3, 0xffffffff);
++        __ MemOp(WasmByte::kI32Store8, 0, 7);
++        __ MemOp(WasmByte::kI64Store32, 2, 128);
++      }));
++}
++
++TEST_F(DisasmWasmTest, Control) {
++  const std::vector<std::string> lines = Disassembled([](Assembler& assm) {
++    __ Block();
++    __ Loop();
++    __ If(WasmValType::kI32);
++    __ Else();
++    __ End();
++    __ Br(1);
++    __ BrIf(200);
++    const uint32_t depths[] = {0, 1, 0};
++    __ BrTable(base::VectorOf(depths, 3), 1);
++    __ emit_op(WasmByte::kUnreachable);
++    __ End();
++    // The outermost end is padded with nops, and is not asked for here.
++    __ Return();
++    __ Throw(0);
++    __ ThrowRef();
++    __ TryTable(WasmValType::kVoid, Assembler::CatchKind::kCatchAllRef, 0, 0);
++    __ End();
++  });
++  // The first word is the instruction; how the type of a block is written is
++  // V8's, not WebAssembly's.
++  std::vector<std::string> names;
++  for (const std::string& line : lines) {
++    names.push_back(line.substr(0, line.find(' ')));
++  }
++  CheckLines({"block", "loop", "if", "else", "end", "br", "br_if", "br_table",
++              "unreachable", "end", "return", "throw", "throw_ref",
++              "try_table", "end"},
++             names);
++  CHECK_EQ("br 1", lines[5]);
++  CHECK_EQ("br_if 200", lines[6]);
++  CHECK_EQ("br_table 03 00 01 00 01", lines[7]);
++  CHECK_EQ("throw 0", lines[11]);
++}
++
++TEST_F(DisasmWasmTest, Calls) {
++  CheckLines({"call 77", "return_call 1234567", "call_indirect 3 0",
++              "return_call_indirect 0 1"},
++             Disassembled([](Assembler& assm) {
++               __ Call(77);
++               __ ReturnCall(1234567);
++               __ CallIndirect(3, 0);
++               __ ReturnCallIndirect(0, 1);
++             }));
++}
++
++TEST_F(DisasmWasmTest, Prefixed) {
++  CheckLines(
++      {"i32.trunc_sat_f64_s", "i64.trunc_sat_f64_u", "i32x4.add",
++       "i32x4.extract_lane 02",
++       "i8x16.shuffle 0f 0e 0d 0c 0b 0a 09 08 07 06 05 04 03 02 01 00",
++       "v128.load 04 10", "i32.atomic.rmw.add 02 08", "atomic.fence 00",
++       "memory.copy 00 00", "memory.fill 00"},
++      Disassembled([](Assembler& assm) {
++        __ emit_op(WasmNumericOpcode::kI32TruncSatF64S);
++        __ emit_op(WasmNumericOpcode::kI64TruncSatF64U);
++        __ SimdOp(wasm::kExprI32x4Add & 0xff);
++        __ SimdLaneOp(wasm::kExprI32x4ExtractLane & 0xff, 2);
++        const uint8_t lanes[] = {15, 14, 13, 12, 11, 10, 9, 8,
++                                 7,  6,  5,  4,  3,  2,  1, 0};
++        __ SimdShuffle(lanes);
++        __ SimdMemOp(Assembler::kSimd128LoadOpcode, 4, 16);
++        __ AtomicMemOp(WasmAtomicOpcode::kI32AtomicAdd, 2, 8);
++        __ AtomicFence();
++        __ MemoryCopy();
++        __ MemoryFill();
++      }));
++}
++
++// Every instruction without operands of its own is one byte, by its own name.
++TEST_F(DisasmWasmTest, Numeric) {
++  for (int code = static_cast<int>(WasmByte::kI32Eqz);
++       code <= static_cast<int>(WasmByte::kI64Extend32S); ++code) {
++    const auto opcode = static_cast<wasm::WasmOpcode>(code);
++    CheckLines({wasm::WasmOpcodes::OpcodeName(opcode)},
++               Disassembled([=](Assembler& assm) {
++                 __ emit_op(static_cast<WasmByte>(code));
++               }));
++  }
++}
++
++#undef __
++#define __ masm.
++
++// A function as it lies in memory: a header with its number and length, its
++// locals, its instructions, then what is not code.
++TEST_F(DisasmWasmTest, WholeFunction) {
++  HandleScope scope(isolate());
++  MacroAssembler masm(isolate(), CodeObjectRequired{true});
++  __ CodeEntry();
++  __ MoveNumber(w1, 1e100);
++  __ Add(w0, w0, w2);
++  __ Ret();
++  CodeDesc desc;
++  __ GetCode(isolate(), &desc);
++  DirectHandle<Code> code =
++      Factory::CodeBuilder(isolate(), desc, CodeKind::FOR_TESTING).Build();
++  uint8_t* start = reinterpret_cast<uint8_t*>(code->instruction_start());
++  const int instruction_size = desc.instruction_size();
++  std::vector<std::string> lines;
++  int at = 0;
++  while (at < instruction_size) {
++    int length;
++    lines.push_back(TextAt(start + at, &length));
++    CHECK_LT(0, length);
++    at += length;
++  }
++  CHECK_EQ(instruction_size, at);
++  CHECK_EQ(0u, lines[0].find("code id "));
++  CHECK_EQ(0u, lines[1].find("locals "));
++  auto has = [&](const std::string& start) {
++    return std::any_of(lines.begin(), lines.end(), [&](const auto& line) {
++      return line.compare(0, start.size(), start) == 0;
++    });
++  };
++  CHECK(has("i32.load "));
++  CHECK(has("i32.add"));
++  CHECK(has("return"));
++  CHECK(has("padding "));
++}
++
++#undef __
++
++}  // namespace internal
++}  // namespace v8
+diff --git a/deps/v8/test/unittests/assembler/macro-assembler-wasm-unittest.cc b/deps/v8/test/unittests/assembler/macro-assembler-wasm-unittest.cc
+new file mode 100644
+index 00000000..d1679699
+--- /dev/null
++++ b/deps/v8/test/unittests/assembler/macro-assembler-wasm-unittest.cc
+@@ -0,0 +1,297 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include <memory>
++#include <vector>
++
++#include "src/codegen/macro-assembler-inl.h"
++#include "src/execution/simulator.h"
++#include "src/numbers/conversions-inl.h"
++#include "src/objects/objects-inl.h"
++#include "test/common/assembler-tester.h"
++#include "test/unittests/test-utils.h"
++#include "testing/gtest-support.h"
++
++namespace v8 {
++namespace internal {
++
++#define __ masm.
++
++// Tests of the macro assembler whose code is WebAssembly: small functions are
++// assembled into a buffer and called.
++class MacroAssemblerTest : public TestWithIsolate {
++ protected:
++  // The function that `assemble` writes, which ends itself with Ret().
++  template <typename Signature, typename Assemble>
++  GeneratedCode<Signature> Make(Assemble assemble) {
++    buffers_.push_back(AllocateAssemblerBuffer(64 * KB));
++    TestingAssemblerBuffer& buffer = *buffers_.back();
++    AssemblerBufferWriteScope rw_scope(buffer);
++    MacroAssembler masm(isolate(), CodeObjectRequired{false},
++                        buffer.CreateView());
++    __ CodeEntry();
++    assemble(masm);
++    CodeDesc desc;
++    __ GetCode(isolate(), &desc);
++    return GeneratedCode<Signature>::FromBuffer(isolate(), buffer.start());
++  }
++
++  // Nothing sets the root register of a function that C++ calls.
++  void SetRoot(MacroAssembler& masm) {
++    __ set_root_array_available(false);
++    __ LoadAddress(kRootRegister, ExternalReference::isolate_root(isolate()));
++    __ set_root_array_available(true);
++  }
++
++ private:
++  std::vector<std::unique_ptr<TestingAssemblerBuffer>> buffers_;
++};
++
++TEST_F(MacroAssemblerTest, TestHardAbort) {
++  auto f = Make<void()>([this](MacroAssembler& masm) {
++    SetRoot(masm);
++    __ set_abort_hard(true);
++    __ Abort(AbortReason::kNoReason);
++  });
++  ASSERT_DEATH_IF_SUPPORTED(
++      { f.Call(); }, v8_flags.debug_code ? "abort: no reason" : "");
++}
++
++TEST_F(MacroAssemblerTest, TestCheck) {
++  auto f = Make<void(int)>([this](MacroAssembler& masm) {
++    SetRoot(masm);
++    __ set_abort_hard(true);
++    // Fail if the first parameter is 17.
++    __ SetMaglevFlag(kNotEqual, w0, Operand(intptr_t{17}));
++    __ Check(kNotEqual, AbortReason::kNoReason);
++    __ Ret();
++  });
++  f.Call(0);
++  f.Call(18);
++  ASSERT_DEATH_IF_SUPPORTED(
++      { f.Call(17); }, v8_flags.debug_code ? "abort: no reason" : "");
++}
++
++TEST_F(MacroAssemblerTest, PushAndPop) {
++  auto f = Make<int(int, int)>([](MacroAssembler& masm) {
++    __ Move(w5, kStackPointerRegister);
++    __ Push(w0);
++    __ Push(w1);
++    __ Push(Smi::FromInt(5));
++    __ Push(w0, w1);
++    __ Pop(w2, w3);
++    __ Drop(1);
++    __ Pop(w1);
++    __ Pop(w0);
++    // Popped in the other order than they were pushed, and the stack is where
++    // it was.
++    __ Sub(w4, kStackPointerRegister, w5);
++    __ Binop(w3, w3, w1, WasmByte::kI32Xor);
++    __ Binop(w2, w2, w0, WasmByte::kI32Xor);
++    __ Sub(w0, w0, w1);
++    __ Binop(w2, w2, w3, WasmByte::kI32Xor);
++    __ Add(w0, w0, w4);
++    __ Move(w3, 0);
++    __ Compare(w3, w2, w3, WasmByte::kI32Ne);
++    __ Add(w0, w0, w3);
++    __ Ret();
++  });
++  const int with = f.Call(90, 7);
++  // Whether a pair is popped in the order it was pushed or the other way round,
++  // the two hold the same bits.
++  CHECK_EQ(83, with);
++}
++
++TEST_F(MacroAssemblerTest, PushAllAndPopAll) {
++  const RegList registers = {w1, w2, w3, w7, w16, w27};
++  const DoubleRegList doubles = {d1, d4, d14};
++  auto f = Make<int()>([&](MacroAssembler& masm) {
++    int value = 1;
++    for (Register reg : registers) __ Move(reg, value++);
++    for (DoubleRegister reg : doubles) __ MoveDouble(reg, value++);
++    CHECK_EQ(6 * kSystemPointerSize, __ PushAll(registers));
++    CHECK_EQ(3 * kDoubleSize, __ PushAll(doubles));
++    for (Register reg : registers) __ Move(reg, -1);
++    for (DoubleRegister reg : doubles) __ MoveDouble(reg, -1);
++    CHECK_EQ(3 * kDoubleSize, __ PopAll(doubles));
++    CHECK_EQ(6 * kSystemPointerSize, __ PopAll(registers));
++    // The numbers as the digits of one, the first the highest.
++    __ Move(w0, 0);
++    auto digit = [&](auto push) {
++      __ PushRegisterLocal(w0);
++      __ I32Const(10);
++      __ emit_op(WasmByte::kI32Mul);
++      push();
++      __ emit_op(WasmByte::kI32Add);
++      __ PopResultToRegister(w0);
++    };
++    for (Register reg : registers) digit([&] { __ PushRegisterLocal(reg); });
++    for (DoubleRegister reg : doubles) {
++      digit([&] {
++        __ PushDoubleRegisterLocal(reg);
++        __ emit_op(WasmNumericOpcode::kI32TruncSatF64S);
++      });
++    }
++    __ Ret();
++  });
++  CHECK_EQ(123456789, f.Call());
++}
++
++TEST_F(MacroAssemblerTest, Switch) {
++  // More than one table's worth of cases.
++  constexpr int kCases = 150;
++  constexpr int kFirst = -20;
++  auto f = Make<int(int)>([](MacroAssembler& masm) {
++    std::vector<Label> labels(kCases);
++    std::vector<Label*> targets;
++    for (Label& label : labels) targets.push_back(&label);
++    __ BeginUniformBodyDispatch();
++    __ Switch(w1, w0, kFirst, targets.data(), kCases);
++    __ Move(w0, -1);
++    __ Ret();
++    for (int i = 0; i < kCases; ++i) {
++      __ bind(&labels[i]);
++      __ Move(w0, 3 * i);
++      __ Ret();
++    }
++    __ EndLabelDispatch();
++    __ Trap();
++  });
++  for (int i = 0; i < kCases; ++i) CHECK_EQ(3 * i, f.Call(kFirst + i));
++  CHECK_EQ(-1, f.Call(kFirst - 1));
++  CHECK_EQ(-1, f.Call(kFirst + kCases));
++  CHECK_EQ(-1, f.Call(kMinInt));
++}
++
++TEST_F(MacroAssemblerTest, Conditions) {
++  const int32_t values[] = {0, 1, -1, 2, kMaxInt, kMinInt};
++  for (int code = kEqual; code <= kUnsignedGreaterThan; ++code) {
++    const Condition cond = static_cast<Condition>(code);
++    auto f = Make<int(int, int)>([=](MacroAssembler& masm) {
++      Label yes;
++      __ BeginUniformBodyDispatch();
++      __ CompareAndBranch(cond, w0, Operand(w1), &yes);
++      __ Move(w0, 0);
++      __ Ret();
++      __ bind(&yes);
++      __ Move(w0, 1);
++      __ Ret();
++      __ EndLabelDispatch();
++      __ Trap();
++    });
++    for (int32_t a : values) {
++      for (int32_t b : values) {
++        const uint32_t ua = a, ub = b;
++        const bool expected[] = {a == b, a != b,   a < b,   a >= b,  a <= b,
++                                 a > b,  ua < ub, ua >= ub, ua <= ub, ua > ub};
++        CHECK_EQ(expected[code], f.Call(a, b));
++      }
++    }
++  }
++}
++
++TEST_F(MacroAssemblerTest, TruncateDoubleToI) {
++  auto f = Make<int(double*)>([](MacroAssembler& masm) {
++    __ LoadFp(d1, w0, 0, WasmByte::kF64Load, 3);
++    __ TruncateDoubleToI(w0, d1);
++    __ Ret();
++  });
++  for (double value :
++       {0.0, -0.9, 1.9, -2147483649.0, 4294967295.0, 4294967296.0, 1e10, -1e10,
++        9007199254740993.0, 9223372036854775808.0, -9223372036854775808.0,
++        1.8446744073709552e19, 3.6893488147419103e19 + 65536.0, 1e23, -1e23,
++        1e300, V8_INFINITY, -V8_INFINITY,
++        std::numeric_limits<double>::quiet_NaN()}) {
++    CHECK_EQ(DoubleToInt32(value), f.Call(&value));
++  }
++}
++
++TEST_F(MacroAssemblerTest, LoadRoot) {
++  auto f = Make<Address()>([this](MacroAssembler& masm) {
++    SetRoot(masm);
++    __ LoadRoot(w0, RootIndex::kUndefinedValue);
++    __ Ret();
++  });
++  CHECK_EQ(ReadOnlyRoots(isolate()).undefined_value().ptr(), f.Call());
++}
++
++int AddTimesTen(int a, int b) { return 10 * a + b; }
++
++TEST_F(MacroAssemblerTest, CallsCFunction) {
++  auto f = Make<int(int, int)>([this](MacroAssembler& masm) {
++    SetRoot(masm);
++    __ PrepareCallCFunction(2);
++    // The function table's number of a C++ function is its address.
++    __ PushRegisterLocal(w0);
++    __ PushRegisterLocal(w1);
++    __ I32Const(static_cast<int32_t>(FUNCTION_ADDR(AddTimesTen)));
++    __ CallCFunction(wasm_builtin_abi::I32CallTypeIndex(2));
++    __ PopResultToRegister(w0);
++    __ Ret();
++  });
++  CHECK_EQ(47, f.Call(4, 7));
++}
++
++// The number of times each block of a graph runs, for a graph that structured
++// control flow can say and for one that it cannot.
++TEST_F(MacroAssemblerTest, BlockGraphs) {
++  using Edges = std::vector<std::pair<uint32_t, uint32_t>>;
++  struct Graph {
++    uint32_t blocks;
++    Edges edges;
++  };
++  // In each: a block with one edge goes there, one with two goes to the first
++  // while a counter lasts and then to the second, and one with none returns.
++  const Graph graphs[] = {
++      {4, {{0, 1}, {0, 2}, {1, 3}, {2, 3}}},          // A diamond.
++      {4, {{0, 1}, {1, 2}, {1, 3}, {2, 1}}},          // A loop.
++      {5, {{0, 1}, {1, 2}, {2, 2}, {2, 3}, {3, 1}, {3, 4}}},  // Two, nested.
++      {4, {{0, 1}, {0, 2}, {1, 2}, {2, 1}, {2, 3}}},  // A loop entered twice.
++  };
++  for (const Graph& graph : graphs) {
++    std::vector<std::vector<uint32_t>> after(graph.blocks);
++    for (auto [from, to] : graph.edges) after[from].push_back(to);
++    auto f = Make<int(int)>([&](MacroAssembler& masm) {
++      __ Move(w1, 0);
++      __ BeginBlockGraph(graph.blocks, graph.edges);
++      for (uint32_t block = 0; block < graph.blocks; ++block) {
++        __ BeginBlockBody(block);
++        __ PushRegisterLocal(w1);
++        __ I32Const(5);
++        __ emit_op(WasmByte::kI32Mul);
++        __ I32Const(static_cast<int32_t>(block) + 1);
++        __ emit_op(WasmByte::kI32Add);
++        __ PopResultToRegister(w1);
++        if (after[block].empty()) {
++          __ Move(w0, w1);
++          __ Ret();
++        } else if (after[block].size() == 1) {
++          __ BranchToBlock(after[block][0]);
++        } else {
++          __ SubImm(w0, w0, 1);
++          __ PushRegisterLocal(w0);
++          __ I32Const(0);
++          __ emit_op(WasmByte::kI32GtS);
++          __ BranchToBlockIfElse(after[block][0], after[block][1]);
++        }
++      }
++      __ FinishBlockGraph();
++    });
++    for (int count = 0; count < 8; ++count) {
++      uint32_t expected = 0, block = 0;
++      for (int left = count;;) {
++        expected = expected * 5 + block + 1;
++        if (after[block].empty()) break;
++        block = after[block].size() == 1 || --left > 0 ? after[block][0]
++                                                       : after[block][1];
++      }
++      CHECK_EQ(static_cast<int>(expected), f.Call(count));
++    }
++  }
++}
++
++#undef __
++
++}  // namespace internal
++}  // namespace v8

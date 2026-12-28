@@ -1,0 +1,100 @@
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index c08b0377..a0c58679 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -4875,6 +4875,15 @@ size_t Heap::HeapSizeToSemiSpaceRatio(uint64_t physical_memory) {
+   return 32;  // DefaultMaxSemiSpaceSize() = 32MB
+ }
+ 
++namespace {
++// Where size_t has 32 bits a flag may ask for more than it can say, as --max-old-space-size=8192 does: the product would
++// wrap to 0, a heap that cannot hold the snapshot. The most it gets leaves the sums with the young generation in 32 bits.
++size_t MegabytesOfFlag(size_t megabytes) {
++  if constexpr (kSystemPointerSize == 4) megabytes = std::min(megabytes, size_t{3584});
++  return megabytes * MB;
++}
++}  // namespace
++
+ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+                          v8::CppHeap& cpp_heap) {
+   CHECK(!configured_);
+@@ -4890,13 +4899,13 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+     }
+     if (v8_flags.max_semi_space_size > 0) {
+       max_semi_space_size_ =
+-          static_cast<size_t>(v8_flags.max_semi_space_size) * MB;
++          MegabytesOfFlag(v8_flags.max_semi_space_size);
+     } else if (v8_flags.max_heap_size > 0) {
+-      size_t max_heap_size = static_cast<size_t>(v8_flags.max_heap_size) * MB;
++      size_t max_heap_size = MegabytesOfFlag(v8_flags.max_heap_size);
+       size_t young_generation_size, old_generation_size;
+       if (v8_flags.max_old_space_size > 0) {
+         old_generation_size =
+-            static_cast<size_t>(v8_flags.max_old_space_size) * MB;
++            MegabytesOfFlag(v8_flags.max_old_space_size);
+         young_generation_size = max_heap_size > old_generation_size
+                                     ? max_heap_size - old_generation_size
+                                     : 0;
+@@ -4953,7 +4962,7 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+     DCHECK_GE(min_semi_space_size_, DefaultMinSemiSpaceSize());
+     if (v8_flags.min_semi_space_size > 0) {
+       min_semi_space_size_ =
+-          static_cast<size_t>(v8_flags.min_semi_space_size) * MB;
++          MegabytesOfFlag(v8_flags.min_semi_space_size);
+     }
+     min_semi_space_size_ = std::min(min_semi_space_size_, max_semi_space_size_);
+     min_semi_space_size_ =
+@@ -4971,7 +4980,7 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+       size_t young_generation, old_generation;
+       Heap::GenerationSizesFromHeapSize(
+           constraints.physical_memory_size_in_bytes(),
+-          static_cast<size_t>(v8_flags.initial_heap_size) * MB,
++          MegabytesOfFlag(v8_flags.initial_heap_size),
+           &young_generation, &old_generation);
+       initial_semispace_size_ =
+           SemiSpaceSizeFromYoungGenerationSize(young_generation);
+@@ -4999,9 +5008,9 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+     }
+     if (v8_flags.max_old_space_size > 0) {
+       max_old_generation_size =
+-          static_cast<size_t>(v8_flags.max_old_space_size) * MB;
++          MegabytesOfFlag(v8_flags.max_old_space_size);
+     } else if (v8_flags.max_heap_size > 0) {
+-      size_t max_heap_size = static_cast<size_t>(v8_flags.max_heap_size) * MB;
++      size_t max_heap_size = MegabytesOfFlag(v8_flags.max_heap_size);
+       size_t young_generation_size =
+           YoungGenerationSizeFromSemiSpaceSize(max_semi_space_size_);
+       max_old_generation_size = max_heap_size > young_generation_size
+@@ -5018,11 +5027,11 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+     std::optional<size_t> initial_old_generation_size =
+         [&]() -> std::optional<size_t> {
+       if (v8_flags.initial_old_space_size > 0) {
+-        return static_cast<size_t>(v8_flags.initial_old_space_size) * MB;
++        return MegabytesOfFlag(v8_flags.initial_old_space_size);
+       }
+       if (v8_flags.initial_heap_size > 0) {
+         size_t initial_heap_size =
+-            static_cast<size_t>(v8_flags.initial_heap_size) * MB;
++            MegabytesOfFlag(v8_flags.initial_heap_size);
+         size_t young_generation_size =
+             YoungGenerationSizeFromSemiSpaceSize(initial_semispace_size_);
+         return initial_heap_size > young_generation_size
+@@ -5037,7 +5046,7 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+     } else if (v8_flags.preconfigured_old_space_size > 0) {
+       initial_size_overwritten_ = true;
+       initial_old_generation_size =
+-          static_cast<size_t>(v8_flags.preconfigured_old_space_size) * MB;
++          MegabytesOfFlag(v8_flags.preconfigured_old_space_size);
+       preconfigured_old_generation_size_ = true;
+     } else {
+       initial_old_generation_size = Heap::DefaultInitialOldGenerationSize(
+@@ -7260,7 +7269,8 @@ bool Heap::GetObjectTypeName(size_t index, const char** object_type,
+ size_t Heap::NumberOfNativeContexts() {
+   int result = 0;
+   Tagged<Object> context = native_contexts_list();
+-  while (!IsUndefined(context)) {
++  // The list is a Smi until the snapshot is read: running out of memory before that counts them too.
++  while (!IsSmi(context) && !IsUndefined(context)) {
+     ++result;
+     Tagged<Context> native_context = Cast<Context>(context);
+     context = native_context->next_context_link();

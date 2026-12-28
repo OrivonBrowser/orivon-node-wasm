@@ -1,0 +1,246 @@
+diff --git a/deps/v8/src/baseline/baseline-assembler.h b/deps/v8/src/baseline/baseline-assembler.h
+index d5aebea6..1a8d95fa 100644
+--- a/deps/v8/src/baseline/baseline-assembler.h
++++ b/deps/v8/src/baseline/baseline-assembler.h
+@@ -269,11 +269,11 @@ class BaselineAssembler {
+   inline void LoadFeedbackCell(Register output);
+   inline void AssertFeedbackCell(Register object);
+ 
+-#ifdef V8_ENABLE_CET_SHADOW_STACK
++#if defined(V8_ENABLE_CET_SHADOW_STACK) || V8_TARGET_ARCH_WASM
+   // If CET shadow stack is enabled, reserves a few bytes as NOP that can be
+-  // patched later.
++  // patched later. On wasm, leaves the code if the debugger has discarded it.
+   inline void MaybeEmitPlaceHolderForDeopt();
+-#endif  // V8_ENABLE_CET_SHADOW_STACK
++#endif  // V8_ENABLE_CET_SHADOW_STACK || V8_TARGET_ARCH_WASM
+ 
+   inline static void EmitReturn(MacroAssembler* masm);
+ 
+diff --git a/deps/v8/src/baseline/baseline-compiler.cc b/deps/v8/src/baseline/baseline-compiler.cc
+index f16d8ab4..b4984218 100644
+--- a/deps/v8/src/baseline/baseline-compiler.cc
++++ b/deps/v8/src/baseline/baseline-compiler.cc
+@@ -713,7 +713,8 @@ Label* BaselineCompiler::BuildForwardJumpLabel() {
+   return EnsureLabel(target_offset);
+ }
+ 
+-#if defined(DEBUG) || defined(V8_ENABLE_CET_SHADOW_STACK)
++#if defined(DEBUG) || defined(V8_ENABLE_CET_SHADOW_STACK) || \
++    V8_TARGET_ARCH_WASM
+ // Allowlist to mark builtin calls during which it is impossible that the
+ // sparkplug frame would have to be deoptimized. Either because they don't
+ // execute any user code, or because they would anyway replace the current
+@@ -749,7 +750,7 @@ constexpr static bool RuntimeFunctionMayDeopt(Runtime::FunctionId function) {
+   }
+ }
+ 
+-#endif  // DEBUG || V8_ENABLE_CET_SHADOW_STACK
++#endif  // DEBUG || V8_ENABLE_CET_SHADOW_STACK || V8_TARGET_ARCH_WASM
+ 
+ template <Builtin kBuiltin, typename... Args>
+ void BaselineCompiler::CallBuiltin(Args... args) {
+@@ -762,11 +763,11 @@ void BaselineCompiler::CallBuiltin(Args... args) {
+   ASM_CODE_COMMENT(&masm_);
+   detail::MoveArgumentsForBuiltin<kBuiltin>(&basm_, args...);
+   __ CallBuiltin(kBuiltin);
+-#ifdef V8_ENABLE_CET_SHADOW_STACK
++#if defined(V8_ENABLE_CET_SHADOW_STACK) || V8_TARGET_ARCH_WASM
+   if (BuiltinMayDeopt(kBuiltin)) {
+     __ MaybeEmitPlaceHolderForDeopt();
+   }
+-#endif  // V8_ENABLE_CET_SHADOW_STACK
++#endif  // V8_ENABLE_CET_SHADOW_STACK || V8_TARGET_ARCH_WASM
+ }
+ 
+ template <Builtin kBuiltin, typename... Args>
+@@ -789,11 +790,11 @@ void BaselineCompiler::CallRuntime(Runtime::FunctionId function, Args... args) {
+   __ LoadContext(kContextRegister);
+   int nargs = __ Push(args...);
+   __ CallRuntime(function, nargs);
+-#ifdef V8_ENABLE_CET_SHADOW_STACK
++#if defined(V8_ENABLE_CET_SHADOW_STACK) || V8_TARGET_ARCH_WASM
+   if (RuntimeFunctionMayDeopt(function)) {
+     __ MaybeEmitPlaceHolderForDeopt();
+   }
+-#endif  // V8_ENABLE_CET_SHADOW_STACK
++#endif  // V8_ENABLE_CET_SHADOW_STACK || V8_TARGET_ARCH_WASM
+ }
+ 
+ // Returns into kInterpreterAccumulatorRegister
+diff --git a/deps/v8/src/baseline/wasm/baseline-assembler-wasm-inl.h b/deps/v8/src/baseline/wasm/baseline-assembler-wasm-inl.h
+index 31a5ac18..1595e749 100644
+--- a/deps/v8/src/baseline/wasm/baseline-assembler-wasm-inl.h
++++ b/deps/v8/src/baseline/wasm/baseline-assembler-wasm-inl.h
+@@ -254,6 +254,10 @@ void BaselineAssembler::CallBuiltin(Builtin builtin) {
+   }
+ }
+ 
++void BaselineAssembler::MaybeEmitPlaceHolderForDeopt() {
++  __ LeaveBaselineCodeIfDiscarded();
++}
++
+ void BaselineAssembler::TailCallBuiltin(Builtin builtin) {
+   __ ReleaseHostFrame();
+   __ PushBuiltinArgs(builtin);
+diff --git a/deps/v8/src/baseline/wasm/baseline-compiler-wasm-inl.h b/deps/v8/src/baseline/wasm/baseline-compiler-wasm-inl.h
+index f4cbe911..9d6750e4 100644
+--- a/deps/v8/src/baseline/wasm/baseline-compiler-wasm-inl.h
++++ b/deps/v8/src/baseline/wasm/baseline-compiler-wasm-inl.h
+@@ -29,6 +29,7 @@ void BaselineCompiler::Prologue() {
+   __ masm()->GlobalGet(wasm_builtin_abi::kPairReturnGlobalIndex);
+   __ masm()->PopResultToRegister(kJavaScriptCallNewTargetRegister);
+   PrologueFillFrame();
++  __ MaybeEmitPlaceHolderForDeopt();
+ }
+ 
+ void BaselineCompiler::PrologueFillFrame() {
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 368dd8d9..6a6b1016 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -2648,7 +2648,29 @@ void MacroAssembler::EnterBaselineFrame() {
+   Move(kFramePointerRegister, w15);
+ }
+ 
++// Debug::DiscardBaselineCode writes where the function is in its bytecode over
++// the frame's feedback cell. Elsewhere it also sends the call's return address
++// to the interpreter; the engine returns to this code whatever the frame says.
++void MacroAssembler::LeaveBaselineCodeIfDiscarded() {
++  static_assert(BaselineFrameConstants::kFeedbackCellFromFp ==
++                InterpreterFrameConstants::kBytecodeOffsetFromFp);
++  MemOp(WasmByte::kI32Load, 2,
++        PushAddress(kFramePointerRegister,
++                    BaselineFrameConstants::kFeedbackCellFromFp));
++  I32Const(kSmiTagMask);
++  emit_op(WasmByte::kI32And);
++  emit_op(WasmByte::kI32Eqz);
++  BranchIfUnlikely(&baseline_discarded_);
++}
++
+ void MacroAssembler::FinishBaselineDispatch(int frame_size) {
++  if (baseline_discarded_.is_linked()) {
++    bind(&baseline_discarded_);
++    ReleaseHostFrame();
++    ChargeCallHostFrame();
++    PushUniformBuiltinArgs();
++    TailCallBuiltin(Builtin::kInterpreterEnterAtNextBytecode);
++  }
+   EndLabelDispatch();
+   End();
+   Trap();
+@@ -2711,6 +2733,15 @@ void MacroAssembler::FinishBaselineDispatch(int frame_size) {
+            StandardFrameConstants::kContextOffset);
+   SmiUntag(kReturnRegister1);
+   PushRegisterLocal(kReturnRegister1);
++  I32Const(-1);
++  emit_op(WasmByte::kI32Eq);
++  If();
++  ReleaseHostFrame();
++  ChargeCallHostFrame();
++  PushUniformBuiltinArgs();
++  TailCallBuiltin(Builtin::kInterpreterEnterAtBytecode);
++  End();
++  PushRegisterLocal(kReturnRegister1);
+   LocalSet(kStateLocal);
+   Br(0);
+   End();
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index a1ce2e62..550a0a14 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -458,6 +458,9 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+               Label** labels, int num_labels);
+   void BeginBaselineDispatch();
+   void EnterBaselineFrame();
++  // For after a call: goes on in the interpreter if the debugger has discarded
++  // this function's baseline code meanwhile. Changes no register.
++  void LeaveBaselineCodeIfDiscarded();
+   void FinishBaselineDispatch(int frame_size);
+   void BeginMaglevCode();
+   void FinishMaglevCode(int total_frame_slots);
+@@ -717,6 +720,7 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+ 
+   Label stack_frame_check_;
+   Label stack_frame_done_;
++  Label baseline_discarded_;
+   int stack_frame_size_position_ = -1;
+   int call_site_handler_position_ = -1;
+   bool has_call_site_handlers_ = false;
+diff --git a/deps/v8/src/execution/frames.cc b/deps/v8/src/execution/frames.cc
+index f0f77c34..23baecc0 100644
+--- a/deps/v8/src/execution/frames.cc
++++ b/deps/v8/src/execution/frames.cc
+@@ -3578,6 +3578,15 @@ void InterpretedFrame::PatchBytecodeArray(
+ }
+ 
+ int BaselineFrame::GetBytecodeOffset() const {
++#if V8_TARGET_ARCH_WASM
++  // The debugger discarded this code, and wrote where the function is over the
++  // feedback cell. Its bytecode may be another array by now.
++  if (IsDiscarded()) {
++    Tagged<Object> offset(
++        Memory<Address>(fp() + BaselineFrameConstants::kFeedbackCellFromFp));
++    return Smi::ToInt(offset) - BytecodeArray::kHeaderSize + kHeapObjectTag;
++  }
++#endif
+   Tagged<Code> code = LookupCode();
+   return code->GetBytecodeOffsetForBaselinePC(this->pc(), GetBytecodeArray());
+ }
+@@ -3588,6 +3597,21 @@ intptr_t BaselineFrame::GetPCForBytecodeOffset(int bytecode_offset) const {
+                                                    GetBytecodeArray());
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++bool BaselineFrame::IsDiscarded() const {
++  return IsSmi(Tagged<Object>(
++      Memory<Address>(fp() + BaselineFrameConstants::kFeedbackCellFromFp)));
++}
++
++void BaselineFrame::PatchBytecodeOffset(int new_offset) {
++  DCHECK(IsDiscarded());
++  const int raw_offset =
++      BytecodeArray::kHeaderSize - kHeapObjectTag + new_offset;
++  Memory<Address>(fp() + BaselineFrameConstants::kFeedbackCellFromFp) =
++      Smi::FromInt(raw_offset).ptr();
++}
++#endif
++
+ void BaselineFrame::PatchContext(Tagged<Context> value) {
+   Memory<Address>(fp() + BaselineFrameConstants::kContextOffset) = value.ptr();
+ }
+diff --git a/deps/v8/src/execution/frames.h b/deps/v8/src/execution/frames.h
+index f7662c65..2bba8f0f 100644
+--- a/deps/v8/src/execution/frames.h
++++ b/deps/v8/src/execution/frames.h
+@@ -1294,6 +1294,13 @@ class BaselineFrame : public UnoptimizedJSFrame {
+ 
+   void PatchContext(Tagged<Context> value);
+ 
++#if V8_TARGET_ARCH_WASM
++  // Whether the debugger discarded the code while this frame was in a call. The
++  // engine returns to it all the same, and it goes on in the interpreter then.
++  bool IsDiscarded() const;
++  void PatchBytecodeOffset(int new_offset);
++#endif
++
+   static BaselineFrame* cast(StackFrame* frame) {
+     DCHECK(frame->is_baseline());
+     return static_cast<BaselineFrame*>(frame);
+diff --git a/deps/v8/src/runtime/runtime-internal.cc b/deps/v8/src/runtime/runtime-internal.cc
+index db5346d8..f912c525 100644
+--- a/deps/v8/src/runtime/runtime-internal.cc
++++ b/deps/v8/src/runtime/runtime-internal.cc
+@@ -156,6 +156,12 @@ RUNTIME_FUNCTION_RETURN_PAIR(Runtime_BaselineFindExceptionHandler) {
+   frame->PatchContext(context);
+   isolate->set_context(context);
+   isolate->clear_internal_exception();
++  // The debugger discarded this code while the function was in the call that
++  // threw: the interpreter runs the handler.
++  if (frame->IsDiscarded()) {
++    frame->PatchBytecodeOffset(handler_offset);
++    return MakePair(exception, Smi::FromInt(-1));
++  }
+   Tagged<Code> code = frame->LookupCode();
+   intptr_t pc_offset = frame->GetPCForBytecodeOffset(handler_offset);
+   uint32_t segment =

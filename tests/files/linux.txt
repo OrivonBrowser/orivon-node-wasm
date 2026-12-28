@@ -1,0 +1,33 @@
+birth, change and content in order [ true, true, true ]
+utimes to the microsecond [ 1000000999n, 4000000000250000000n ]
+mode, links, blocks [ '104751', 2, true, true, 4096 ]
+hole [ 1000000, true ]
+a name that is not UTF-8 [ [ '66fffe20' ], 1, 'x' ]
+its removal false
+a long name ENAMETOOLONG open
+the longest true
+O_EXCL EEXIST open
+O_NOFOLLOW ELOOP open
+O_DIRECTORY ENOTDIR open
+O_APPEND ignores the position onetwo
+a loop of links ELOOP open
+realpath f f
+rename over [ '2', '1', false ]
+rename a folder over a full one ENOTEMPTY rename
+rename into itself EINVAL rename
+rmdir of a full one ENOTEMPTY rmdir
+unlink of a folder EISDIR unlink
+removed while open [ 'still', 0 ]
+access EACCES access
+open what the mode forbids EACCES open
+copy, reflink asked onetwo
+copy, not over EEXIST copyfile
+cp with links [ 'in/a', true ]
+cp keeps the times 1234500
+opendir [ 'abs,true,false', 'in,false,true', 'rel,true,false' ]
+statfs [ true, true, true, true ]
+writev, readv [ 5, 'bcde' ]
+a position past 4 GB [ 2, 5000000000 ]
+two hundred handles at once [ true, 1 ]
+watch rename 1, change 1, |, change 1, |, rename 1, rename 2, |, change 2, |, rename 2
+all gone false

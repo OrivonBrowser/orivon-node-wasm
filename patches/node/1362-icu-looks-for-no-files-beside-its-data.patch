@@ -1,0 +1,27 @@
+diff --git a/src/node_i18n.cc b/src/node_i18n.cc
+index 9724f59..cc60b13 100644
+--- a/src/node_i18n.cc
++++ b/src/node_i18n.cc
+@@ -58,6 +58,9 @@
+ #include <unicode/putil.h>
+ #include <unicode/timezone.h>
+ #include <unicode/uchar.h>
++#ifdef __orivon__
++#include <unicode/udata.h>
++#endif
+ #include <unicode/uclean.h>
+ #include <unicode/ucnv.h>
+ #include <unicode/ulocdata.h>
+@@ -594,6 +597,12 @@ bool InitializeICUDirectory(const std::string& path, std::string* error) {
+   } else {
+     u_setDataDirectory(path.c_str());
+ #ifdef __orivon__
++    // For each language it is asked for, ICU looks for files of its own beside the
++    // data before it looks in the data: a thousand calls to the kernel's thread
++    // where a program makes a list of languages. They would lie in this folder.
++    if (access((path + "/" + U_ICUDATA_NAME).c_str(), F_OK) != 0) {
++      udata_setFileAccess(UDATA_ONLY_PACKAGES, &status);
++    }
+     // u_init() reads the data's list of converters to learn that it is there:
+     // ten calls to the kernel's thread, for what most programs never use.
+     if (access((path + "/icudt.dat").c_str(), R_OK) == 0) return true;

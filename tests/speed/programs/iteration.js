@@ -1,0 +1,2 @@
+const a = Array.from({ length: 1000 }, (_, i) => i), o = Object.fromEntries(a.slice(0, 100).map(i => ['k' + i, i])), t = 'some text with ünïcode ✓'.repeat(20);
+globalThis.run = () => { let s = 0; for (let k = 0; k < 100; k++) { for (const x of a) s = s + x | 0; for (const [i, x] of a.entries()) s = s + i * x | 0; for (const n in o) s = s + o[n] | 0; for (const c of t) s = s + c.length | 0; } return s; };

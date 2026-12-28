@@ -1,0 +1,11 @@
+# Tests whose native answer on a cloud machine says something of the machine, not of the program: run them on a computer with IPv6 and the open internet, and record them there
+# (`tests/run.sh <suite> 1 1 --record --only <test>`), which takes them out of this list. Until then what they answer here is printed and does not count.
+# suite	test, a pattern	what the machine lacks
+node	internet/*	the open internet (DNS, UDP, a refused address that does not answer at once)
+node	doctool/*	the documentation built (make doc-only, which installs packages from npm)
+node	tick-processor/test-tick-processor-builtin	unknown: the profile never shows what it looks for, 120 s
+node	tick-processor/test-tick-processor-unknown	unknown: the profile never shows what it looks for, 120 s
+node	test-runner/test-output-test-runner-watch-spec	unknown: a second, empty run is reported
+uv	tcp*connect_timeout	a network where an address nobody has does not answer at once
+uv	tcp_close_while_connecting	a network where an address nobody has does not answer at once
+uv	udp_recvmsg_unreachable_error6	IPv6

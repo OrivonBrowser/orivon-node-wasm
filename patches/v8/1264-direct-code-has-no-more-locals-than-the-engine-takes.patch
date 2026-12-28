@@ -1,0 +1,42 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index e9a2429..2214388 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -1861,6 +1861,12 @@ bool BodyWriter::Write() {
+   }
+   locals_->Finish();
+   f_->constructs += out_.constructs;
++  // It has some beside its own, and the engine's limit is V8's.
++  if (locals_->next() > kV8MaxWasmFunctionLocals) {
++    reason_ = "its locals";
++    f_->eligible = false;
++    return true;
++  }
+   if (!f_->framed) return true;
+   return FinishFrame();
+ }
+@@ -2828,8 +2834,12 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+         BodyWriter writer(this, imported + i, &functions_[i],
+                           body_of(imported + i), way);
+         functions_[i].eligible = writer.Scan();
++        const bool is_written = !functions_[i].eligible || writer.Write();
+         reason = writer.reason();
+-        if (!functions_[i].eligible || writer.Write()) return true;
++        if (is_written) {
++          if (!functions_[i].eligible) functions_[i] = {};
++          return true;
++        }
+         if (writer.gave_up()) return false;
+         const int length = functions_[i].frame_number_length;
+         functions_[i] = {};
+@@ -2839,7 +2849,9 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+     write(Way::kPlain);
+     if (functions_[i].constructs > v8_flags.wasm_code_max_whole_joins) {
+       const size_t helpers = helpers_.size();
+-      if (!write(Way::kForParts)) write(Way::kPlain);
++      if (!write(Way::kForParts) || !functions_[i].eligible) {
++        write(Way::kPlain);
++      }
+       const bool split = Split(imported + i);
+       if (!split) write(Way::kOutlinedChecks);
+       if (v8_flags.trace_wasm_direct) {

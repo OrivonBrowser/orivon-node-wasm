@@ -1,0 +1,19 @@
+arrow 18003000
+the caught error of the bottom low 11
+who called 1
+half 7 5999
+held 6000
+constructed 4001
+arguments 20
+map 1200
+apply 2500
+maglev 6000
+turbofan 6000
+deopt 12000
+boundary 66564
+true Maximum call stack size exceeded
+true Maximum call stack size exceeded
+true Maximum call stack size exceeded
+after 18003000
+generator 500
+later 18003000

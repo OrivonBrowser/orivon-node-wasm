@@ -1,0 +1,544 @@
+diff --git a/deps/uv/include/uv/errno.h b/deps/uv/include/uv/errno.h
+index ac00778..eedbc24 100644
+--- a/deps/uv/include/uv/errno.h
++++ b/deps/uv/include/uv/errno.h
+@@ -23,7 +23,10 @@
+ #define UV_ERRNO_H_
+ 
+ #include <errno.h>
+-#if EDOM > 0
++#if defined(__orivon__)
++# include "uv/linux-errno.h"
++# define UV__ERR(x) (-UV__LINUX_ERRNO(x))
++#elif EDOM > 0
+ # define UV__ERR(x) (-(x))
+ #else
+ # define UV__ERR(x) (x)
+diff --git a/deps/uv/include/uv/linux-errno.h b/deps/uv/include/uv/linux-errno.h
+new file mode 100644
+index 0000000..2500e1c
+--- /dev/null
++++ b/deps/uv/include/uv/linux-errno.h
+@@ -0,0 +1,417 @@
++/* The C library of this system numbers errors its own way (ENOENT is 44), Linux says 2: what libuv and Node hand out is Linux's, so that a program that compares numbers
++ * reads what it reads there. UV__LINUX_ERRNO takes the C library's errno to Linux's, and is a constant where its argument is one; uv__c_errno takes a Linux number back. */
++#ifndef UV_LINUX_ERRNO_H_
++#define UV_LINUX_ERRNO_H_
++#include <errno.h>
++#define UV__ERRNO_PAIRS(X) \
++  X(E2BIG, 7) \
++  X(EACCES, 13) \
++  X(EADDRINUSE, 98) \
++  X(EADDRNOTAVAIL, 99) \
++  X(EAFNOSUPPORT, 97) \
++  X(EAGAIN, 11) \
++  X(EALREADY, 114) \
++  X(EBADF, 9) \
++  X(EBADMSG, 74) \
++  X(EBUSY, 16) \
++  X(ECANCELED, 125) \
++  X(ECHILD, 10) \
++  X(ECONNABORTED, 103) \
++  X(ECONNREFUSED, 111) \
++  X(ECONNRESET, 104) \
++  X(EDEADLK, 35) \
++  X(EDESTADDRREQ, 89) \
++  X(EDOM, 33) \
++  X(EDQUOT, 122) \
++  X(EEXIST, 17) \
++  X(EFAULT, 14) \
++  X(EFBIG, 27) \
++  X(EHOSTUNREACH, 113) \
++  X(EIDRM, 43) \
++  X(EILSEQ, 84) \
++  X(EINPROGRESS, 115) \
++  X(EINTR, 4) \
++  X(EINVAL, 22) \
++  X(EIO, 5) \
++  X(EISCONN, 106) \
++  X(EISDIR, 21) \
++  X(ELOOP, 40) \
++  X(EMFILE, 24) \
++  X(EMLINK, 31) \
++  X(EMSGSIZE, 90) \
++  X(EMULTIHOP, 72) \
++  X(ENAMETOOLONG, 36) \
++  X(ENETDOWN, 100) \
++  X(ENETRESET, 102) \
++  X(ENETUNREACH, 101) \
++  X(ENFILE, 23) \
++  X(ENOBUFS, 105) \
++  X(ENODEV, 19) \
++  X(ENOENT, 2) \
++  X(ENOEXEC, 8) \
++  X(ENOLCK, 37) \
++  X(ENOLINK, 67) \
++  X(ENOMEM, 12) \
++  X(ENOMSG, 42) \
++  X(ENOPROTOOPT, 92) \
++  X(ENOSPC, 28) \
++  X(ENOSYS, 38) \
++  X(ENOTCONN, 107) \
++  X(ESHUTDOWN, 108) \
++  X(ENOTDIR, 20) \
++  X(ENOTEMPTY, 39) \
++  X(ENOTRECOVERABLE, 131) \
++  X(ENOTSOCK, 88) \
++  X(ENOTSUP, 95) \
++  X(ENOTTY, 25) \
++  X(ENXIO, 6) \
++  X(EOVERFLOW, 75) \
++  X(EOWNERDEAD, 130) \
++  X(EPERM, 1) \
++  X(EPIPE, 32) \
++  X(EPROTO, 71) \
++  X(EPROTONOSUPPORT, 93) \
++  X(EPROTOTYPE, 91) \
++  X(ERANGE, 34) \
++  X(EROFS, 30) \
++  X(ESPIPE, 29) \
++  X(ESRCH, 3) \
++  X(ESTALE, 116) \
++  X(ETIMEDOUT, 110) \
++  X(ETXTBSY, 26) \
++  X(EXDEV, 18) \
++  X(ENOTCAPABLE, 1) \
++  X(EMEMVIOLATION, 14) \
++  X(EUNKNOWN, 5) \
++  X(EPENDING, 115) \
++  X(ENOTBLK, 15) \
++  X(EADV, 68) \
++  X(EBADE, 52) \
++  X(EBADFD, 77) \
++  X(EBADR, 53) \
++  X(EBADRQC, 56) \
++  X(EBADSLT, 57) \
++  X(EBFONT, 59) \
++  X(ECHRNG, 44) \
++  X(ECOMM, 70) \
++  X(EDOTDOT, 73) \
++  X(EHOSTDOWN, 112) \
++  X(EISNAM, 120) \
++  X(EKEYEXPIRED, 127) \
++  X(EKEYREJECTED, 129) \
++  X(EKEYREVOKED, 128) \
++  X(EL2HLT, 51) \
++  X(EL2NSYNC, 45) \
++  X(EL3HLT, 46) \
++  X(EL3RST, 47) \
++  X(ELIBACC, 79) \
++  X(ELIBBAD, 80) \
++  X(ELIBEXEC, 83) \
++  X(ELIBMAX, 82) \
++  X(ELIBSCN, 81) \
++  X(ELNRNG, 48) \
++  X(EMEDIUMTYPE, 124) \
++  X(ENAVAIL, 119) \
++  X(ENOANO, 55) \
++  X(ENOCSI, 50) \
++  X(ENODATA, 61) \
++  X(ENOKEY, 126) \
++  X(ENOMEDIUM, 123) \
++  X(ENONET, 64) \
++  X(ENOPKG, 65) \
++  X(ENOSR, 63) \
++  X(ENOSTR, 60) \
++  X(ENOTNAM, 118) \
++  X(ENOTUNIQ, 76) \
++  X(EPFNOSUPPORT, 96) \
++  X(EREMCHG, 78) \
++  X(EREMOTE, 66) \
++  X(EREMOTEIO, 121) \
++  X(ERESTART, 85) \
++  X(ERFKILL, 132) \
++  X(ESOCKTNOSUPPORT, 94) \
++  X(ESRMNT, 69) \
++  X(ESTRPIPE, 86) \
++  X(ETIME, 62) \
++  X(ETOOMANYREFS, 109) \
++  X(EUCLEAN, 117) \
++  X(EUNATCH, 49) \
++  X(EUSERS, 87) \
++  X(EXFULL, 54)
++
++#define UV__ERRNO_CHAIN(n, v) x == (n) ? (v) :
++static inline int uv__linux_errno_of(int x) { return UV__ERRNO_PAIRS(UV__ERRNO_CHAIN) x; }
++#undef UV__ERRNO_CHAIN
++#define UV__ERRNO_C(x) __builtin_choose_expr(__builtin_constant_p(x), (\
++  (x) == (E2BIG) ? 7 : \
++  (x) == (EACCES) ? 13 : \
++  (x) == (EADDRINUSE) ? 98 : \
++  (x) == (EADDRNOTAVAIL) ? 99 : \
++  (x) == (EAFNOSUPPORT) ? 97 : \
++  (x) == (EAGAIN) ? 11 : \
++  (x) == (EALREADY) ? 114 : \
++  (x) == (EBADF) ? 9 : \
++  (x) == (EBADMSG) ? 74 : \
++  (x) == (EBUSY) ? 16 : \
++  (x) == (ECANCELED) ? 125 : \
++  (x) == (ECHILD) ? 10 : \
++  (x) == (ECONNABORTED) ? 103 : \
++  (x) == (ECONNREFUSED) ? 111 : \
++  (x) == (ECONNRESET) ? 104 : \
++  (x) == (EDEADLK) ? 35 : \
++  (x) == (EDESTADDRREQ) ? 89 : \
++  (x) == (EDOM) ? 33 : \
++  (x) == (EDQUOT) ? 122 : \
++  (x) == (EEXIST) ? 17 : \
++  (x) == (EFAULT) ? 14 : \
++  (x) == (EFBIG) ? 27 : \
++  (x) == (EHOSTUNREACH) ? 113 : \
++  (x) == (EIDRM) ? 43 : \
++  (x) == (EILSEQ) ? 84 : \
++  (x) == (EINPROGRESS) ? 115 : \
++  (x) == (EINTR) ? 4 : \
++  (x) == (EINVAL) ? 22 : \
++  (x) == (EIO) ? 5 : \
++  (x) == (EISCONN) ? 106 : \
++  (x) == (EISDIR) ? 21 : \
++  (x) == (ELOOP) ? 40 : \
++  (x) == (EMFILE) ? 24 : \
++  (x) == (EMLINK) ? 31 : \
++  (x) == (EMSGSIZE) ? 90 : \
++  (x) == (EMULTIHOP) ? 72 : \
++  (x) == (ENAMETOOLONG) ? 36 : \
++  (x) == (ENETDOWN) ? 100 : \
++  (x) == (ENETRESET) ? 102 : \
++  (x) == (ENETUNREACH) ? 101 : \
++  (x) == (ENFILE) ? 23 : \
++  (x) == (ENOBUFS) ? 105 : \
++  (x) == (ENODEV) ? 19 : \
++  (x) == (ENOENT) ? 2 : \
++  (x) == (ENOEXEC) ? 8 : \
++  (x) == (ENOLCK) ? 37 : \
++  (x) == (ENOLINK) ? 67 : \
++  (x) == (ENOMEM) ? 12 : \
++  (x) == (ENOMSG) ? 42 : \
++  (x) == (ENOPROTOOPT) ? 92 : \
++  (x) == (ENOSPC) ? 28 : \
++  (x) == (ENOSYS) ? 38 : \
++  (x) == (ENOTCONN) ? 107 : \
++  (x) == (ESHUTDOWN) ? 108 : \
++  (x) == (ENOTDIR) ? 20 : \
++  (x) == (ENOTEMPTY) ? 39 : \
++  (x) == (ENOTRECOVERABLE) ? 131 : \
++  (x) == (ENOTSOCK) ? 88 : \
++  (x) == (ENOTSUP) ? 95 : \
++  (x) == (ENOTTY) ? 25 : \
++  (x) == (ENXIO) ? 6 : \
++  (x) == (EOVERFLOW) ? 75 : \
++  (x) == (EOWNERDEAD) ? 130 : \
++  (x) == (EPERM) ? 1 : \
++  (x) == (EPIPE) ? 32 : \
++  (x) == (EPROTO) ? 71 : \
++  (x) == (EPROTONOSUPPORT) ? 93 : \
++  (x) == (EPROTOTYPE) ? 91 : \
++  (x) == (ERANGE) ? 34 : \
++  (x) == (EROFS) ? 30 : \
++  (x) == (ESPIPE) ? 29 : \
++  (x) == (ESRCH) ? 3 : \
++  (x) == (ESTALE) ? 116 : \
++  (x) == (ETIMEDOUT) ? 110 : \
++  (x) == (ETXTBSY) ? 26 : \
++  (x) == (EXDEV) ? 18 : \
++  (x) == (ENOTCAPABLE) ? 1 : \
++  (x) == (EMEMVIOLATION) ? 14 : \
++  (x) == (EUNKNOWN) ? 5 : \
++  (x) == (EPENDING) ? 115 : \
++  (x) == (ENOTBLK) ? 15 : \
++  (x) == (EADV) ? 68 : \
++  (x) == (EBADE) ? 52 : \
++  (x) == (EBADFD) ? 77 : \
++  (x) == (EBADR) ? 53 : \
++  (x) == (EBADRQC) ? 56 : \
++  (x) == (EBADSLT) ? 57 : \
++  (x) == (EBFONT) ? 59 : \
++  (x) == (ECHRNG) ? 44 : \
++  (x) == (ECOMM) ? 70 : \
++  (x) == (EDOTDOT) ? 73 : \
++  (x) == (EHOSTDOWN) ? 112 : \
++  (x) == (EISNAM) ? 120 : \
++  (x) == (EKEYEXPIRED) ? 127 : \
++  (x) == (EKEYREJECTED) ? 129 : \
++  (x) == (EKEYREVOKED) ? 128 : \
++  (x) == (EL2HLT) ? 51 : \
++  (x) == (EL2NSYNC) ? 45 : \
++  (x) == (EL3HLT) ? 46 : \
++  (x) == (EL3RST) ? 47 : \
++  (x) == (ELIBACC) ? 79 : \
++  (x) == (ELIBBAD) ? 80 : \
++  (x) == (ELIBEXEC) ? 83 : \
++  (x) == (ELIBMAX) ? 82 : \
++  (x) == (ELIBSCN) ? 81 : \
++  (x) == (ELNRNG) ? 48 : \
++  (x) == (EMEDIUMTYPE) ? 124 : \
++  (x) == (ENAVAIL) ? 119 : \
++  (x) == (ENOANO) ? 55 : \
++  (x) == (ENOCSI) ? 50 : \
++  (x) == (ENODATA) ? 61 : \
++  (x) == (ENOKEY) ? 126 : \
++  (x) == (ENOMEDIUM) ? 123 : \
++  (x) == (ENONET) ? 64 : \
++  (x) == (ENOPKG) ? 65 : \
++  (x) == (ENOSR) ? 63 : \
++  (x) == (ENOSTR) ? 60 : \
++  (x) == (ENOTNAM) ? 118 : \
++  (x) == (ENOTUNIQ) ? 76 : \
++  (x) == (EPFNOSUPPORT) ? 96 : \
++  (x) == (EREMCHG) ? 78 : \
++  (x) == (EREMOTE) ? 66 : \
++  (x) == (EREMOTEIO) ? 121 : \
++  (x) == (ERESTART) ? 85 : \
++  (x) == (ERFKILL) ? 132 : \
++  (x) == (ESOCKTNOSUPPORT) ? 94 : \
++  (x) == (ESRMNT) ? 69 : \
++  (x) == (ESTRPIPE) ? 86 : \
++  (x) == (ETIME) ? 62 : \
++  (x) == (ETOOMANYREFS) ? 109 : \
++  (x) == (EUCLEAN) ? 117 : \
++  (x) == (EUNATCH) ? 49 : \
++  (x) == (EUSERS) ? 87 : \
++  (x) == (EXFULL) ? 54 : \
++  (x)), uv__linux_errno_of(x))
++#define UV__LINUX_ERRNO(x) UV__ERRNO_C(x)
++
++static inline int uv__c_errno(int x) {
++  if (x == 7) return E2BIG;
++  if (x == 13) return EACCES;
++  if (x == 98) return EADDRINUSE;
++  if (x == 99) return EADDRNOTAVAIL;
++  if (x == 97) return EAFNOSUPPORT;
++  if (x == 11) return EAGAIN;
++  if (x == 114) return EALREADY;
++  if (x == 9) return EBADF;
++  if (x == 74) return EBADMSG;
++  if (x == 16) return EBUSY;
++  if (x == 125) return ECANCELED;
++  if (x == 10) return ECHILD;
++  if (x == 103) return ECONNABORTED;
++  if (x == 111) return ECONNREFUSED;
++  if (x == 104) return ECONNRESET;
++  if (x == 35) return EDEADLK;
++  if (x == 89) return EDESTADDRREQ;
++  if (x == 33) return EDOM;
++  if (x == 122) return EDQUOT;
++  if (x == 17) return EEXIST;
++  if (x == 14) return EFAULT;
++  if (x == 27) return EFBIG;
++  if (x == 113) return EHOSTUNREACH;
++  if (x == 43) return EIDRM;
++  if (x == 84) return EILSEQ;
++  if (x == 115) return EINPROGRESS;
++  if (x == 4) return EINTR;
++  if (x == 22) return EINVAL;
++  if (x == 5) return EIO;
++  if (x == 106) return EISCONN;
++  if (x == 21) return EISDIR;
++  if (x == 40) return ELOOP;
++  if (x == 24) return EMFILE;
++  if (x == 31) return EMLINK;
++  if (x == 90) return EMSGSIZE;
++  if (x == 72) return EMULTIHOP;
++  if (x == 36) return ENAMETOOLONG;
++  if (x == 100) return ENETDOWN;
++  if (x == 102) return ENETRESET;
++  if (x == 101) return ENETUNREACH;
++  if (x == 23) return ENFILE;
++  if (x == 105) return ENOBUFS;
++  if (x == 19) return ENODEV;
++  if (x == 2) return ENOENT;
++  if (x == 8) return ENOEXEC;
++  if (x == 37) return ENOLCK;
++  if (x == 67) return ENOLINK;
++  if (x == 12) return ENOMEM;
++  if (x == 42) return ENOMSG;
++  if (x == 92) return ENOPROTOOPT;
++  if (x == 28) return ENOSPC;
++  if (x == 38) return ENOSYS;
++  if (x == 107) return ENOTCONN;
++  if (x == 108) return ESHUTDOWN;
++  if (x == 20) return ENOTDIR;
++  if (x == 39) return ENOTEMPTY;
++  if (x == 131) return ENOTRECOVERABLE;
++  if (x == 88) return ENOTSOCK;
++  if (x == 95) return ENOTSUP;
++  if (x == 25) return ENOTTY;
++  if (x == 6) return ENXIO;
++  if (x == 75) return EOVERFLOW;
++  if (x == 130) return EOWNERDEAD;
++  if (x == 1) return EPERM;
++  if (x == 32) return EPIPE;
++  if (x == 71) return EPROTO;
++  if (x == 93) return EPROTONOSUPPORT;
++  if (x == 91) return EPROTOTYPE;
++  if (x == 34) return ERANGE;
++  if (x == 30) return EROFS;
++  if (x == 29) return ESPIPE;
++  if (x == 3) return ESRCH;
++  if (x == 116) return ESTALE;
++  if (x == 110) return ETIMEDOUT;
++  if (x == 26) return ETXTBSY;
++  if (x == 18) return EXDEV;
++  if (x == 15) return ENOTBLK;
++  if (x == 68) return EADV;
++  if (x == 52) return EBADE;
++  if (x == 77) return EBADFD;
++  if (x == 53) return EBADR;
++  if (x == 56) return EBADRQC;
++  if (x == 57) return EBADSLT;
++  if (x == 59) return EBFONT;
++  if (x == 44) return ECHRNG;
++  if (x == 70) return ECOMM;
++  if (x == 73) return EDOTDOT;
++  if (x == 112) return EHOSTDOWN;
++  if (x == 120) return EISNAM;
++  if (x == 127) return EKEYEXPIRED;
++  if (x == 129) return EKEYREJECTED;
++  if (x == 128) return EKEYREVOKED;
++  if (x == 51) return EL2HLT;
++  if (x == 45) return EL2NSYNC;
++  if (x == 46) return EL3HLT;
++  if (x == 47) return EL3RST;
++  if (x == 79) return ELIBACC;
++  if (x == 80) return ELIBBAD;
++  if (x == 83) return ELIBEXEC;
++  if (x == 82) return ELIBMAX;
++  if (x == 81) return ELIBSCN;
++  if (x == 48) return ELNRNG;
++  if (x == 124) return EMEDIUMTYPE;
++  if (x == 119) return ENAVAIL;
++  if (x == 55) return ENOANO;
++  if (x == 50) return ENOCSI;
++  if (x == 61) return ENODATA;
++  if (x == 126) return ENOKEY;
++  if (x == 123) return ENOMEDIUM;
++  if (x == 64) return ENONET;
++  if (x == 65) return ENOPKG;
++  if (x == 63) return ENOSR;
++  if (x == 60) return ENOSTR;
++  if (x == 118) return ENOTNAM;
++  if (x == 76) return ENOTUNIQ;
++  if (x == 96) return EPFNOSUPPORT;
++  if (x == 78) return EREMCHG;
++  if (x == 66) return EREMOTE;
++  if (x == 121) return EREMOTEIO;
++  if (x == 85) return ERESTART;
++  if (x == 132) return ERFKILL;
++  if (x == 94) return ESOCKTNOSUPPORT;
++  if (x == 69) return ESRMNT;
++  if (x == 86) return ESTRPIPE;
++  if (x == 62) return ETIME;
++  if (x == 109) return ETOOMANYREFS;
++  if (x == 117) return EUCLEAN;
++  if (x == 49) return EUNATCH;
++  if (x == 87) return EUSERS;
++  if (x == 54) return EXFULL;
++  return x;
++}
++
++#endif
+diff --git a/deps/uv/src/unix/core.c b/deps/uv/src/unix/core.c
+index 73027cb..befc2e5 100644
+--- a/deps/uv/src/unix/core.c
++++ b/deps/uv/src/unix/core.c
+@@ -1517,7 +1517,7 @@ int uv_os_get_passwd2(uv_passwd_t* pwd, uv_uid_t uid) {
+ 
+ int uv_translate_sys_error(int sys_errno) {
+   /* If < 0 then it's already a libuv error. */
+-  return sys_errno <= 0 ? sys_errno : -sys_errno;
++  return sys_errno <= 0 ? sys_errno : UV__ERR(sys_errno);
+ }
+ 
+ 
+diff --git a/deps/uv/src/unix/fs.c b/deps/uv/src/unix/fs.c
+index 6220898..868dc71 100644
+--- a/deps/uv/src/unix/fs.c
++++ b/deps/uv/src/unix/fs.c
+@@ -1430,7 +1430,11 @@ out:
+   if (result == 0)
+     return 0;
+ 
++#if defined(__orivon__)
++  errno = uv__c_errno(-result);
++#else
+   errno = UV__ERR(result);
++#endif
+   return -1;
+ }
+ 
+@@ -2303,5 +2307,9 @@ int uv_fs_statfs(uv_loop_t* loop,
+ }
+ 
+ int uv_fs_get_system_error(const uv_fs_t* req) {
++#if defined(__orivon__)
++  return uv__c_errno(-req->result);
++#else
+   return -req->result;
++#endif
+ }
+diff --git a/src/api/exceptions.cc b/src/api/exceptions.cc
+index 4396dc1..91978d5 100644
+--- a/src/api/exceptions.cc
++++ b/src/api/exceptions.cc
+@@ -92,7 +92,11 @@ Local<Value> ErrnoException(Isolate* isolate,
+   Local<Object> obj = e.As<Object>();
+   obj->Set(context,
+            env->errno_string(),
++#ifdef __orivon__
++           Integer::New(isolate, UV__LINUX_ERRNO(errorno))).Check();
++#else
+            Integer::New(isolate, errorno)).Check();
++#endif
+   obj->Set(context, env->code_string(), estring).Check();
+ 
+   if (path_string.IsEmpty() == false) {
+diff --git a/src/node_constants.cc b/src/node_constants.cc
+index fb0d749..03c862d 100644
+--- a/src/node_constants.cc
++++ b/src/node_constants.cc
+@@ -1351,6 +1351,32 @@ void CreatePerContextProperties(Local<Object> target,
+       Object::New(isolate, Null(isolate), nullptr, nullptr, 0);
+ 
+   DefineErrnoConstants(err_constants);
++#ifdef __orivon__
++  // The numbers above are this C library's; libuv and ErrnoException hand out
++  // Linux's, so these say them too.
++  {
++    Local<Context> context = env->context();
++    Local<Object> linux_numbers =
++        Object::New(isolate, Null(isolate), nullptr, nullptr, 0);
++    Local<v8::Array> names =
++        err_constants->GetOwnPropertyNames(context).ToLocalChecked();
++    for (uint32_t i = 0; i < names->Length(); i++) {
++      Local<Value> name = names->Get(context, i).ToLocalChecked();
++      int value = err_constants->Get(context, name)
++                      .ToLocalChecked()
++                      ->Int32Value(context)
++                      .FromJust();
++      linux_numbers
++          ->DefineOwnProperty(context,
++                              name.As<v8::Name>(),
++                              v8::Integer::New(isolate, UV__LINUX_ERRNO(value)),
++                              static_cast<PropertyAttribute>(v8::ReadOnly |
++                                                             v8::DontDelete))
++          .Check();
++    }
++    err_constants = linux_numbers;
++  }
++#endif
+   DefineWindowsErrorConstants(err_constants);
+   DefineSignalConstants(sig_constants);
+   DefinePriorityConstants(priority_constants);
+diff --git a/src/node_file.cc b/src/node_file.cc
+index d9937c4..1b53c55 100644
+--- a/src/node_file.cc
++++ b/src/node_file.cc
+@@ -4834,7 +4834,7 @@ static void CpSyncCheckPaths(const FunctionCallbackInfo<Value>& args) {
+     int errorno = uv_translate_sys_error(error_code.value());
+ #else
+     int errorno =
+-        error_code.value() > 0 ? -error_code.value() : error_code.value();
++        uv_translate_sys_error(error_code.value());
+ #endif
+     return env->ThrowUVException(
+         errorno, dereference ? "stat" : "lstat", nullptr, src.out());

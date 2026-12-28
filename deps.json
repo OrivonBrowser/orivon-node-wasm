@@ -1,0 +1,53 @@
+{
+  "sources": {
+    "node": {
+      "what": "Node.js 27.0.0-alpha.0.5.0, V8 15.6.75.60",
+      "commit": "e2e18f1361c00075edd0f4e5865ac8ac9cb28803",
+      "url": "https://codeload.github.com/nodejs/node/tar.gz/e2e18f1361c00075edd0f4e5865ac8ac9cb28803",
+      "sha256": "fde0e273cb7a1e636462b75a509f7f06ab5a80f9478a2680371a44a07ba7975f",
+      "licence": "MIT, and the licences of deps/ in its LICENSE"
+    },
+    "kit": {
+      "what": "orivon-wasix 0.1.1, the compiler",
+      "url": "https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-linux-x64.tar.xz",
+      "sha256": "4a7524206dcb8202df83e019e5bba135ad5c94b8b2e67667745b6f1073d11ea5",
+      "licence": "MIT for the kit's own; LLVM's, musl's and the others' texts are in its licenses/"
+    },
+    "host": {
+      "what": "orivon-shim 0.12.1, which runs the programs: the build's own, and node with --jitless, since this release has no code_keep (INTERFACES.md, N1)",
+      "url": "https://registry.npmjs.org/orivon-shim/-/orivon-shim-0.12.1.tgz",
+      "sha256": "0d0a866146bd813d2f88dc7df4b05f3a2b8c777900b20e5748b30f23a604667f",
+      "source": "https://github.com/OrivonBrowser/orivon-shim/archive/refs/tags/v0.12.1.tar.gz",
+      "licence": "MIT"
+    },
+    "node24": {
+      "what": "Node.js 24.24.0 for Linux: runs the host",
+      "licence": "MIT, and those of its LICENSE",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+      "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
+    },
+    "ninja": {
+      "what": "ninja 1.12.1",
+      "licence": "Apache-2.0",
+      "url": "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip",
+      "sha256": "6f98805688d19672bd699fbbfa2c2cf0fc054ac3df1f0e6a47664d963d530255"
+    },
+    "googletest": {
+      "what": "googletest at the commit V8's DEPS names: its googlemock, which Node leaves out and 93 of V8's unit test files need",
+      "commit": "4fe3307fb2d9f86d19777c7eb0e4809e9694dde7",
+      "url": "https://codeload.github.com/google/googletest/tar.gz/4fe3307fb2d9f86d19777c7eb0e4809e9694dde7",
+      "sha256": "f6a5fa03ae05d5cfd6f928051fd62eaa05e59b4efd49605395dcb2bd8cd4c67d",
+      "licence": "BSD-3-Clause; in tests alone, never in what ships"
+    }
+  },
+  "origins": {
+    "v8-wasm": {
+      "repo": "https://github.com/BrowserPorts/v8-wasm",
+      "commit": "eabb669acc",
+      "archive_sha256": "92911754083073fc60473ff97ce2d8e2d0e9787b4f661ade67ed4c3aaef5fcf2",
+      "base": "V8 15.4.80.11",
+      "licence": "AGPL-3.0-or-later (its NOTICE is patches/v8/NOTICE); what comes from V8 keeps V8's BSD licence",
+      "what": "patches/v8/0001-wasm-target.patch: V8's WebAssembly target, moved to V8 15.6.75.60"
+    }
+  }
+}

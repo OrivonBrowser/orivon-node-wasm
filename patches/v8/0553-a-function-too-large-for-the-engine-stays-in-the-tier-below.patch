@@ -1,0 +1,312 @@
+diff --git a/deps/v8/src/baseline/baseline-compiler.cc b/deps/v8/src/baseline/baseline-compiler.cc
+index 2a0278f..ccb32a6 100644
+--- a/deps/v8/src/baseline/baseline-compiler.cc
++++ b/deps/v8/src/baseline/baseline-compiler.cc
+@@ -363,6 +363,9 @@ MaybeHandle<Code> BaselineCompiler::Build() {
+   RCS_BASELINE_SCOPE(Build);
+   CodeDesc desc;
+   __ GetCode(local_isolate_, &desc);
++#if V8_TARGET_ARCH_WASM
++  if (masm_.IsTooLargeForEngine()) return {};
++#endif
+ 
+   // Allocate the bytecode offset table.
+   Handle<TrustedByteArray> bytecode_offset_table =
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index e39d0ba..ef250c6 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -1234,6 +1234,7 @@ void Assembler::Block(WasmValType type) {
+   emit(WasmByte::kBlock);
+   emit_valtype(type);
+   ++control_depth_;
++  CountJoin();
+   BeginOperandFrame(type);
+ }
+ 
+@@ -1242,6 +1243,7 @@ void Assembler::Loop(WasmValType type) {
+   emit(WasmByte::kLoop);
+   emit_valtype(type);
+   ++control_depth_;
++  CountJoin();
+   BeginOperandFrame(type);
+ }
+ 
+@@ -1250,6 +1252,7 @@ void Assembler::If(WasmValType type) {
+   emit(WasmByte::kIf);
+   emit_valtype(type);
+   ++control_depth_;
++  CountJoin();
+   PopOperands(1);
+   BeginOperandFrame(type);
+ }
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.h b/deps/v8/src/codegen/wasm/assembler-wasm.h
+index 9e7d203..6e0cf5b 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.h
+@@ -505,6 +505,11 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   void TableSize(uint32_t table_index);
+ 
+   uint32_t control_depth() const { return control_depth_; }
++  // Whether the engine could not bear to optimize the function made here.
++  bool IsTooLargeForEngine() const {
++    return joins_ > wasm_builtin_abi::kMaxGeneratedFunctionJoins ||
++           pc_offset() > wasm_builtin_abi::kMaxGeneratedFunctionSize;
++  }
+   bool has_code_header() const { return has_code_header_; }
+   uint32_t function_type_index() const { return function_type_index_; }
+   bool is_js_abi() const {
+@@ -617,6 +622,10 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   static constexpr uint32_t kFirstDispatchChunkCapacity = 64;
+   static constexpr uint32_t kMaxDispatchChunkCapacityShift = 9;
+ 
++  void CountJoin() {
++    static_assert(wasm_builtin_abi::kMaxGeneratedFunctionJoins < kMaxUInt16);
++    if (joins_ < kMaxUInt16) ++joins_;
++  }
+   void OpenDispatchChunk(uint32_t first_segment);
+   uint32_t EmitDispatchTarget(Label* label);
+   void ResolveDispatchLinks(Label* label, uint32_t segment);
+@@ -627,6 +636,7 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   uint32_t control_depth_ = 0;
+   uint32_t function_type_index_ = wasm_builtin_abi::kBuiltinTypeIndex;
+   bool has_code_header_ = false;
++  uint16_t joins_ = 0;  // Stops at its largest value.
+   std::vector<int> host_frame_charge_positions_;
+   std::vector<OperandFrame> operand_frames_;
+   uint32_t operand_depth_ = 0;
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index b8269bc..cade873 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -135,6 +135,18 @@ inline constexpr uint32_t kHostBuiltinFrameSize = 1536;
+ // frame, since a frame that one builtin enters another may leave.
+ inline constexpr uint32_t kHostCallFrameSize = 336;
+ 
++// The most that a function made while the program runs may hold. The engine
++// optimizes a function that runs often, and what that costs it grows with the
++// square of the places where control flow joins: blocks, loops and conditions.
++// 6,000 of them take 0.4 GB, 11,000 1 GB and 14 seconds, and from about 12,000
++// on it runs out of memory, which ends the process, or the tab. Code without
++// joins is cheap at any size: 660 KB take 0.14 GB. A function over the limit
++// stays in the tier below.
++inline constexpr uint32_t kMaxGeneratedFunctionJoins = 8000;
++inline constexpr int kMaxGeneratedFunctionSize = 2 * 1024 * 1024;
++// The same for a regexp, which stays with its bytecode: 30 joins to the KB.
++inline constexpr int kMaxGeneratedRegExpSize = 256 * 1024;
++
+ #ifdef V8_JITLESS
+ inline constexpr uint32_t kMaxCCallArity = 8;
+ #else
+diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
+index f4493d4..056a289 100644
+--- a/deps/v8/src/compiler/backend/code-generator.cc
++++ b/deps/v8/src/compiler/backend/code-generator.cc
+@@ -488,6 +488,13 @@ void CodeGenerator::AssembleCode() {
+   masm()->MaybeEmitOutOfLineConstantPool();
+   masm()->FinalizeJumpOptimizationInfo();
+ 
++#if V8_TARGET_ARCH_WASM
++  if (info->code_kind() == CodeKind::TURBOFAN_JS &&
++      masm()->IsTooLargeForEngine()) {
++    result_ = kCodeTooLarge;
++    return;
++  }
++#endif
+   result_ = kSuccess;
+ }
+ 
+diff --git a/deps/v8/src/compiler/backend/code-generator.h b/deps/v8/src/compiler/backend/code-generator.h
+index a664e84..82be487 100644
+--- a/deps/v8/src/compiler/backend/code-generator.h
++++ b/deps/v8/src/compiler/backend/code-generator.h
+@@ -159,7 +159,11 @@ class V8_EXPORT_PRIVATE CodeGenerator final : public GapResolver::Assembler {
+ 
+   CodeKind code_kind() const { return info_->code_kind(); }
+ 
+-  enum CodeGenResult { kSuccess, kTooManyDeoptimizationBailouts };
++  enum CodeGenResult {
++    kSuccess,
++    kTooManyDeoptimizationBailouts,
++    kCodeTooLarge
++  };
+   CodeGenResult result() const { return result_; }
+ 
+  private:
+diff --git a/deps/v8/src/diagnostics/objects-debug.cc b/deps/v8/src/diagnostics/objects-debug.cc
+index 01d15af..170b0e4 100644
+--- a/deps/v8/src/diagnostics/objects-debug.cc
++++ b/deps/v8/src/diagnostics/objects-debug.cc
+@@ -2874,6 +2874,12 @@ void IrRegExpData::IrRegExpDataVerify(Isolate* isolate) {
+       static_assert(JSRegExp::kUninitializedValue == -1);
+       CHECK_GE(max_register_count(), JSRegExp::kUninitializedValue);
+       CHECK_GE(capture_count(), 0);
++#if V8_TARGET_ARCH_WASM
++      if (TrustedCast<IrRegExpData>(this)->TierUpRefused()) {
++        CHECK_GE(backtrack_limit(), 0);
++        break;
++      }
++#endif
+       if (v8_flags.regexp_tier_up) {
+         // With tier-up enabled, ticks_until_tier_up should actually be >= 0.
+         // However FlagScopes in unittests can modify the flag and verification
+diff --git a/deps/v8/src/maglev/maglev-code-generator.cc b/deps/v8/src/maglev/maglev-code-generator.cc
+index 6bd002e..5310b20 100644
+--- a/deps/v8/src/maglev/maglev-code-generator.cc
++++ b/deps/v8/src/maglev/maglev-code-generator.cc
+@@ -2393,6 +2393,9 @@ bool MaglevCodeGenerator::EmitCode() {
+   EmitExceptionHandlerTrampolines();
+   EmitRetainedObjects();
+   __ FinishCode();
++#if V8_TARGET_ARCH_WASM
++  if (masm_.IsTooLargeForEngine()) return false;
++#endif
+ 
+   code_gen_succeeded_ = true;
+   return true;
+diff --git a/deps/v8/src/objects/js-regexp.cc b/deps/v8/src/objects/js-regexp.cc
+index dd51044..22c2645 100644
+--- a/deps/v8/src/objects/js-regexp.cc
++++ b/deps/v8/src/objects/js-regexp.cc
+@@ -270,13 +270,34 @@ bool IrRegExpData::MarkedForTierUp() {
+   return ticks_until_tier_up() == 0;
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++namespace {
++constexpr int kTierUpRefusedTicks = -2;
++static_assert(kTierUpRefusedTicks != JSRegExp::kUninitializedValue);
++}  // namespace
++
++void IrRegExpData::RefuseTierUp() {
++  set_ticks_until_tier_up(kTierUpRefusedTicks);
++}
++
++bool IrRegExpData::TierUpRefused() {
++  return ticks_until_tier_up() == kTierUpRefusedTicks;
++}
++#endif
++
+ void IrRegExpData::ResetLastTierUpTick() {
+   DCHECK(v8_flags.regexp_tier_up);
++#if V8_TARGET_ARCH_WASM
++  if (TierUpRefused()) return;
++#endif
+   int tier_up_ticks = ticks_until_tier_up();
+   set_ticks_until_tier_up(tier_up_ticks + 1);
+ }
+ 
+ void IrRegExpData::TierUpTick() {
++#if V8_TARGET_ARCH_WASM
++  if (TierUpRefused()) return;
++#endif
+   int tier_up_ticks = ticks_until_tier_up();
+   if (tier_up_ticks == 0) {
+     return;
+@@ -287,10 +308,16 @@ void IrRegExpData::TierUpTick() {
+ 
+ void IrRegExpData::MarkTierUpForNextExec() {
+   DCHECK(v8_flags.regexp_tier_up);
++#if V8_TARGET_ARCH_WASM
++  if (TierUpRefused()) return;
++#endif
+   set_ticks_until_tier_up(0);
+ }
+ 
+ bool IrRegExpData::ShouldProduceBytecode() {
++#if V8_TARGET_ARCH_WASM
++  if (TierUpRefused()) return true;
++#endif
+   return v8_flags.regexp_interpret_all ||
+          (v8_flags.regexp_tier_up && !MarkedForTierUp());
+ }
+diff --git a/deps/v8/src/objects/js-regexp.h b/deps/v8/src/objects/js-regexp.h
+index faf3018..88c87dd 100644
+--- a/deps/v8/src/objects/js-regexp.h
++++ b/deps/v8/src/objects/js-regexp.h
+@@ -356,6 +356,12 @@ V8_OBJECT class IrRegExpData : public RegExpData {
+   void ResetLastTierUpTick();
+   void TierUpTick();
+   void MarkTierUpForNextExec();
++#if V8_TARGET_ARCH_WASM
++  // The native code of this regexp is too large for the engine that runs it:
++  // it stays with bytecode.
++  void RefuseTierUp();
++  bool TierUpRefused();
++#endif
+   bool ShouldProduceBytecode();
+ 
+   void DiscardCompiledCodeForSerialization();
+diff --git a/deps/v8/src/regexp/regexp.cc b/deps/v8/src/regexp/regexp.cc
+index 0863600..7665c4d 100644
+--- a/deps/v8/src/regexp/regexp.cc
++++ b/deps/v8/src/regexp/regexp.cc
+@@ -29,6 +29,10 @@
+ #include "src/strings/string-search.h"
+ #include "src/utils/ostreams.h"
+ 
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/builtin-abi-wasm.h"
++#endif
++
+ #ifdef V8_ENABLE_REGEXP_DIAGNOSTICS
+ #if V8_OS_POSIX
+ #include <time.h>
+@@ -967,6 +971,30 @@ bool RegExpImpl::CompileIrregexpFromSource(
+     return false;
+   }
+ 
++#if V8_TARGET_ARCH_WASM
++  if (compile_data.compilation_target == CompilationTarget::kNative &&
++      SbxCast<Code>(TrustedCast<TrustedObject>(*compile_data.code))
++              ->instruction_size() > wasm_builtin_abi::kMaxGeneratedRegExpSize) {
++    // Whether it is bytecode that runs is one answer for both encodings, so
++    // the other one goes back to bytecode too.
++    re_data->RefuseTierUp();
++    for (const bool encoding : {!is_one_byte, is_one_byte}) {
++      const bool wanted = encoding == is_one_byte || re_data->has_code(encoding);
++      if (!wanted || re_data->has_bytecode(encoding)) continue;
++      if (encoding) {
++        re_data->clear_latin1_code();
++      } else {
++        re_data->clear_uc16_code();
++      }
++      if (!CompileIrregexpFromSource(isolate, re_data, sample_subject, encoding,
++                                     CompilationTarget::kBytecode)) {
++        return false;
++      }
++    }
++    return true;
++  }
++#endif
++
+   if (compile_data.compilation_target == CompilationTarget::kNative) {
+     re_data->set_code(
+         is_one_byte,
+@@ -1138,6 +1166,13 @@ bool RegExpImpl::CompileIrregexpFromBytecode(
+     DCHECK_EQ(result.error(), Error::kUnsupportedBytecode);
+     return false;
+   }
++#if V8_TARGET_ARCH_WASM
++  // The caller compiles from the source then, which keeps the bytecode.
++  if (result.code()->instruction_size() >
++      wasm_builtin_abi::kMaxGeneratedRegExpSize) {
++    return false;
++  }
++#endif
+   re_data->set_code(is_one_byte, *result.code());
+ 
+   // Reset bytecode to uninitialized. In case we use tier-up we know that
+@@ -1214,6 +1249,12 @@ int RegExpImpl::IrregexpExecRaw(Isolate* isolate,
+   if (!regexp_data->ShouldProduceBytecode()) {
+     do {
+       EnsureCompiledIrregexp(isolate, regexp_data, subject, is_one_byte);
++#if V8_TARGET_ARCH_WASM
++      if (regexp_data->TierUpRefused()) {
++        return IrregexpExecRaw(isolate, regexp_data, subject, index, output,
++                               output_size);
++      }
++#endif
+       SYNCHRONIZATION_POINT("IrregexpExecRaw_JIT");
+       // The stack is used to allocate registers for the compiled regexp code.
+       // This means that in case of failure, the output registers array is left

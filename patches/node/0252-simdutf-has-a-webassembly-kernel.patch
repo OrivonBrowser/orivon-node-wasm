@@ -1,0 +1,519 @@
+diff --git a/deps/v8/third_party/simdutf/simdutf.cpp b/deps/v8/third_party/simdutf/simdutf.cpp
+index ebada9a..e9aa20b 100644
+--- a/deps/v8/third_party/simdutf/simdutf.cpp
++++ b/deps/v8/third_party/simdutf/simdutf.cpp
+@@ -26790,6 +26790,8 @@ const char16_t *implementation::find(const char16_t *start, const char16_t *end,
+ namespace simdutf {
+ namespace fallback {
+ 
++#include "simdutf_wasm.h"
++
+ #if SIMDUTF_FEATURE_DETECT_ENCODING
+ simdutf_warn_unused int
+ implementation::detect_encodings(const char *input,
+@@ -26822,13 +26824,21 @@ implementation::detect_encodings(const char *input,
+ #if SIMDUTF_FEATURE_UTF8 || SIMDUTF_FEATURE_DETECT_ENCODING
+ simdutf_warn_unused bool
+ implementation::validate_utf8(const char *buf, size_t len) const noexcept {
++#if defined(__wasm_simd128__)
++  return wasm::validate_utf8(buf, len);
++#else
+   return scalar::utf8::validate(buf, len);
++#endif
+ }
+ #endif // SIMDUTF_FEATURE_UTF8 || SIMDUTF_FEATURE_DETECT_ENCODING
+ 
+ #if SIMDUTF_FEATURE_UTF8
+ simdutf_warn_unused result implementation::validate_utf8_with_errors(
+     const char *buf, size_t len) const noexcept {
++#if defined(__wasm_simd128__)
++  if (wasm::validate_utf8(buf, len))
++    return result(error_code::SUCCESS, len);
++#endif
+   return scalar::utf8::validate_with_errors(buf, len);
+ }
+ #endif // SIMDUTF_FEATURE_UTF8
+@@ -26836,7 +26846,11 @@ simdutf_warn_unused result implementation::validate_utf8_with_errors(
+ #if SIMDUTF_FEATURE_ASCII
+ simdutf_warn_unused bool
+ implementation::validate_ascii(const char *buf, size_t len) const noexcept {
++#if defined(__wasm_simd128__)
++  return wasm::validate_ascii(buf, len);
++#else
+   return scalar::ascii::validate(buf, len);
++#endif
+ }
+ 
+ simdutf_warn_unused result implementation::validate_ascii_with_errors(
+@@ -26958,6 +26972,10 @@ simdutf_warn_unused size_t implementation::convert_valid_utf8_to_latin1(
+ #if SIMDUTF_FEATURE_UTF8 && SIMDUTF_FEATURE_UTF16
+ simdutf_warn_unused size_t implementation::convert_utf8_to_utf16le(
+     const char *buf, size_t len, char16_t *utf16_output) const noexcept {
++#if defined(__wasm_simd128__)
++  if (wasm::validate_utf8(buf, len))
++    return wasm::valid_utf8_to_utf16le(buf, len, utf16_output);
++#endif
+   return scalar::utf8_to_utf16::convert<endianness::LITTLE>(buf, len,
+                                                             utf16_output);
+ }
+@@ -26970,6 +26988,11 @@ simdutf_warn_unused size_t implementation::convert_utf8_to_utf16be(
+ 
+ simdutf_warn_unused result implementation::convert_utf8_to_utf16le_with_errors(
+     const char *buf, size_t len, char16_t *utf16_output) const noexcept {
++#if defined(__wasm_simd128__)
++  if (wasm::validate_utf8(buf, len))
++    return result(error_code::SUCCESS,
++                  wasm::valid_utf8_to_utf16le(buf, len, utf16_output));
++#endif
+   return scalar::utf8_to_utf16::convert_with_errors<endianness::LITTLE>(
+       buf, len, utf16_output);
+ }
+@@ -26982,6 +27005,11 @@ simdutf_warn_unused result implementation::convert_utf8_to_utf16be_with_errors(
+ 
+ simdutf_warn_unused size_t implementation::convert_valid_utf8_to_utf16le(
+     const char *buf, size_t len, char16_t *utf16_output) const noexcept {
++#if defined(__wasm_simd128__)
++  // "Valid" is the caller's promise; a broken one must still not read past the end.
++  if (wasm::validate_utf8(buf, len))
++    return wasm::valid_utf8_to_utf16le(buf, len, utf16_output);
++#endif
+   return scalar::utf8_to_utf16::convert_valid<endianness::LITTLE>(buf, len,
+                                                                   utf16_output);
+ }
+@@ -27053,6 +27081,11 @@ simdutf_warn_unused size_t implementation::convert_valid_utf16be_to_latin1(
+ #if SIMDUTF_FEATURE_UTF8 && SIMDUTF_FEATURE_UTF16
+ simdutf_warn_unused size_t implementation::convert_utf16le_to_utf8(
+     const char16_t *buf, size_t len, char *utf8_output) const noexcept {
++#if defined(__wasm_simd128__)
++  size_t written;
++  if (wasm::utf16le_to_utf8(buf, len, utf8_output, written))
++    return written;
++#endif
+   return scalar::utf16_to_utf8::convert<endianness::LITTLE>(buf, len,
+                                                             utf8_output);
+ }
+@@ -27064,6 +27097,11 @@ simdutf_warn_unused size_t implementation::convert_utf16be_to_utf8(
+ 
+ simdutf_warn_unused result implementation::convert_utf16le_to_utf8_with_errors(
+     const char16_t *buf, size_t len, char *utf8_output) const noexcept {
++#if defined(__wasm_simd128__)
++  size_t written;
++  if (wasm::utf16le_to_utf8(buf, len, utf8_output, written))
++    return result(error_code::SUCCESS, written);
++#endif
+   return scalar::utf16_to_utf8::convert_with_errors<endianness::LITTLE>(
+       buf, len, utf8_output);
+ }
+@@ -27333,8 +27371,22 @@ simdutf_warn_unused size_t implementation::utf32_length_from_utf8(
+ simdutf_warn_unused result implementation::base64_to_binary(
+     const char *input, size_t length, char *output, base64_options options,
+     last_chunk_handling_options last_chunk_options) const noexcept {
++#if defined(__wasm_simd128__)
++  size_t done = 0;
++  // Only the two plain alphabets: the hybrid one is left to the scalar code.
++  if ((options & base64_default_or_url) == 0)
++    done = wasm::base64_decode(input, length, output,
++                               (options & base64_url) != 0);
++  full_result r = simdutf::scalar::base64::base64_to_binary_details_impl(
++      input + done, length - done, output + done / 4 * 3, options,
++      last_chunk_options);
++  r.input_count += done;
++  r.output_count += done / 4 * 3;
++  return r;
++#else
+   return simdutf::scalar::base64::base64_to_binary_details_impl(
+       input, length, output, options, last_chunk_options);
++#endif
+ }
+ 
+ simdutf_warn_unused result implementation::base64_to_binary(
+@@ -27347,8 +27399,22 @@ simdutf_warn_unused result implementation::base64_to_binary(
+ simdutf_warn_unused full_result implementation::base64_to_binary_details(
+     const char *input, size_t length, char *output, base64_options options,
+     last_chunk_handling_options last_chunk_options) const noexcept {
++#if defined(__wasm_simd128__)
++  size_t done = 0;
++  // Only the two plain alphabets: the hybrid one is left to the scalar code.
++  if ((options & base64_default_or_url) == 0)
++    done = wasm::base64_decode(input, length, output,
++                               (options & base64_url) != 0);
++  full_result r = simdutf::scalar::base64::base64_to_binary_details_impl(
++      input + done, length - done, output + done / 4 * 3, options,
++      last_chunk_options);
++  r.input_count += done;
++  r.output_count += done / 4 * 3;
++  return r;
++#else
+   return simdutf::scalar::base64::base64_to_binary_details_impl(
+       input, length, output, options, last_chunk_options);
++#endif
+ }
+ 
+ simdutf_warn_unused full_result implementation::base64_to_binary_details(
+@@ -27361,7 +27427,15 @@ simdutf_warn_unused full_result implementation::base64_to_binary_details(
+ size_t implementation::binary_to_base64(const char *input, size_t length,
+                                         char *output,
+                                         base64_options options) const noexcept {
++#if defined(__wasm_simd128__)
++  const size_t done = wasm::base64_encode(input, length, output,
++                                          (options & base64_url) != 0);
++  return done / 3 * 4 +
++         scalar::base64::tail_encode_base64(output + done / 3 * 4, input + done,
++                                            length - done, options);
++#else
+   return scalar::base64::tail_encode_base64(output, input, length, options);
++#endif
+ }
+ 
+ size_t implementation::binary_to_base64_with_lines(
+diff --git a/deps/v8/third_party/simdutf/simdutf_wasm.h b/deps/v8/third_party/simdutf/simdutf_wasm.h
+new file mode 100644
+index 0000000..8ce03df
+--- /dev/null
++++ b/deps/v8/third_party/simdutf/simdutf_wasm.h
+@@ -0,0 +1,330 @@
++// Copyright 2026 The orivon-node-wasm Authors. MIT licence, as simdutf.cpp offers.
++//
++// WebAssembly SIMD128 for the fallback kernel of simdutf, which upstream has no
++// kernel for: UTF-8 checking (the lookup algorithm of Keiser and Lemire, the
++// tables as in simdutf's own utf8_validation), ASCII runs of the UTF-8 and
++// UTF-16 conversions, and base64 (the field moves of Mula and Lemire). Each
++// function either does the whole job or leaves what it did not to the scalar
++// code, which alone decides about errors, whitespace and padding.
++// Included by simdutf.cpp inside namespace simdutf::fallback.
++
++#if defined(__wasm_simd128__)
++
++#include <wasm_simd128.h>
++
++namespace wasm {
++
++// Bytes of `input` shifted right by n places, filled from the end of `prev`.
++template <int n> simdutf_really_inline v128_t previous(v128_t input, v128_t prev) {
++  return wasm_i8x16_shuffle(prev, input, 16 - n, 17 - n, 18 - n, 19 - n,
++                            20 - n, 21 - n, 22 - n, 23 - n, 24 - n, 25 - n,
++                            26 - n, 27 - n, 28 - n, 29 - n, 30 - n, 31 - n);
++}
++
++// Non-zero bytes where the block breaks a rule of UTF-8.
++simdutf_really_inline v128_t utf8_errors(v128_t input, v128_t prev_input) {
++  constexpr uint8_t TOO_SHORT = 1 << 0, TOO_LONG = 1 << 1, OVERLONG_3 = 1 << 2,
++                    TOO_LARGE = 1 << 3, SURROGATE = 1 << 4,
++                    OVERLONG_2 = 1 << 5, TOO_LARGE_1000 = 1 << 6,
++                    OVERLONG_4 = 1 << 6, TWO_CONTS = 1 << 7,
++                    CARRY = TOO_SHORT | TOO_LONG | TWO_CONTS;
++  constexpr uint8_t LOW = CARRY | TOO_LARGE | TOO_LARGE_1000;
++  const v128_t byte_1_high_table = wasm_u8x16_const(
++      TOO_LONG, TOO_LONG, TOO_LONG, TOO_LONG, TOO_LONG, TOO_LONG, TOO_LONG,
++      TOO_LONG, TWO_CONTS, TWO_CONTS, TWO_CONTS, TWO_CONTS,
++      TOO_SHORT | OVERLONG_2, TOO_SHORT, TOO_SHORT | OVERLONG_3 | SURROGATE,
++      TOO_SHORT | TOO_LARGE | TOO_LARGE_1000 | OVERLONG_4);
++  const v128_t byte_1_low_table = wasm_u8x16_const(
++      CARRY | OVERLONG_3 | OVERLONG_2 | OVERLONG_4, CARRY | OVERLONG_2, CARRY,
++      CARRY, CARRY | TOO_LARGE, LOW, LOW, LOW, LOW, LOW, LOW, LOW, LOW,
++      LOW | SURROGATE, LOW, LOW);
++  constexpr uint8_t CONT = TOO_LONG | OVERLONG_2 | TWO_CONTS;
++  const v128_t byte_2_high_table = wasm_u8x16_const(
++      TOO_SHORT, TOO_SHORT, TOO_SHORT, TOO_SHORT, TOO_SHORT, TOO_SHORT,
++      TOO_SHORT, TOO_SHORT, CONT | OVERLONG_3 | TOO_LARGE_1000 | OVERLONG_4,
++      CONT | OVERLONG_3 | TOO_LARGE, CONT | SURROGATE | TOO_LARGE,
++      CONT | SURROGATE | TOO_LARGE, TOO_SHORT, TOO_SHORT, TOO_SHORT, TOO_SHORT);
++
++  const v128_t prev1 = previous<1>(input, prev_input);
++  const v128_t special = wasm_v128_and(
++      wasm_v128_and(
++          wasm_i8x16_swizzle(byte_1_high_table, wasm_u8x16_shr(prev1, 4)),
++          wasm_i8x16_swizzle(byte_1_low_table,
++                             wasm_v128_and(prev1, wasm_u8x16_splat(0x0f)))),
++      wasm_i8x16_swizzle(byte_2_high_table, wasm_u8x16_shr(input, 4)));
++  // The third byte of a three-byte character and the last two of a four-byte
++  // one must be continuations.
++  const v128_t must = wasm_v128_or(
++      wasm_u8x16_sub_sat(previous<2>(input, prev_input),
++                         wasm_u8x16_splat(0xe0 - 0x80)),
++      wasm_u8x16_sub_sat(previous<3>(input, prev_input),
++                         wasm_u8x16_splat(0xf0 - 0x80)));
++  return wasm_v128_xor(wasm_v128_and(must, wasm_u8x16_splat(0x80)), special);
++}
++
++inline bool validate_utf8(const char *buf, size_t len) {
++  v128_t prev = wasm_i64x2_const(0, 0), error = wasm_i64x2_const(0, 0),
++         incomplete = wasm_i64x2_const(0, 0);
++  const v128_t max = wasm_u8x16_const(255, 255, 255, 255, 255, 255, 255, 255,
++                                      255, 255, 255, 255, 255, 0xf0 - 1,
++                                      0xe0 - 1, 0xc0 - 1);
++  size_t i = 0;
++  uint8_t last[16] = {0};
++  while (i + 64 <= len) {
++    const v128_t a = wasm_v128_load(buf + i), b = wasm_v128_load(buf + i + 16),
++                 c = wasm_v128_load(buf + i + 32),
++                 d = wasm_v128_load(buf + i + 48);
++    if (wasm_i8x16_bitmask(wasm_v128_or(wasm_v128_or(a, b),
++                                        wasm_v128_or(c, d))) == 0) {
++      // ASCII ends any character still open, which is then an error.
++      error = wasm_v128_or(error, incomplete);
++      incomplete = wasm_i64x2_const(0, 0);
++    } else {
++      error = wasm_v128_or(error, utf8_errors(a, prev));
++      error = wasm_v128_or(error, utf8_errors(b, a));
++      error = wasm_v128_or(error, utf8_errors(c, b));
++      error = wasm_v128_or(error, utf8_errors(d, c));
++      incomplete = wasm_u8x16_sub_sat(d, max);
++    }
++    prev = d;
++    i += 64;
++  }
++  while (i < len) {
++    v128_t a;
++    if (len - i >= 16) {
++      a = wasm_v128_load(buf + i);
++      i += 16;
++    } else {
++      memcpy(last, buf + i, len - i);
++      a = wasm_v128_load(last);
++      i = len;
++    }
++    error = wasm_v128_or(error, utf8_errors(a, prev));
++    incomplete = wasm_u8x16_sub_sat(a, max);
++    prev = a;
++  }
++  return !wasm_v128_any_true(wasm_v128_or(error, incomplete));
++}
++
++inline bool validate_ascii(const char *buf, size_t len) {
++  v128_t all = wasm_i64x2_const(0, 0);
++  size_t i = 0;
++  for (; i + 16 <= len; i += 16)
++    all = wasm_v128_or(all, wasm_v128_load(buf + i));
++  uint8_t rest = 0;
++  for (; i < len; i++)
++    rest |= uint8_t(buf[i]);
++  return wasm_i8x16_bitmask(all) == 0 && rest < 0x80;
++}
++
++// UTF-8 already known to be valid, to little-endian UTF-16.
++inline size_t valid_utf8_to_utf16le(const char *buf, size_t len, char16_t *out) {
++  const uint8_t *in = reinterpret_cast<const uint8_t *>(buf);
++  char16_t *start = out;
++  size_t i = 0;
++  while (i < len) {
++    if (i + 16 <= len) {
++      const v128_t v = wasm_v128_load(in + i);
++      const uint32_t high = wasm_i8x16_bitmask(v);
++      if (high == 0) {
++        wasm_v128_store(out, wasm_u16x8_extend_low_u8x16(v));
++        wasm_v128_store(out + 8, wasm_u16x8_extend_high_u8x16(v));
++        out += 16;
++        i += 16;
++        continue;
++      }
++    }
++    // The characters that start in the next 16 bytes, one by one.
++    const size_t stop = len - i < 16 ? len : i + 16;
++    while (i < stop) {
++      uint32_t c = in[i];
++      if (c < 0x80) {
++        i += 1;
++      } else if (c < 0xe0) {
++        c = ((c & 0x1f) << 6) | (in[i + 1] & 0x3f);
++        i += 2;
++      } else if (c < 0xf0) {
++        c = ((c & 0x0f) << 12) | ((in[i + 1] & 0x3f) << 6) | (in[i + 2] & 0x3f);
++        i += 3;
++      } else {
++        c = ((c & 0x07) << 18) | ((in[i + 1] & 0x3f) << 12) |
++            ((in[i + 2] & 0x3f) << 6) | (in[i + 3] & 0x3f);
++        i += 4;
++        c -= 0x10000;
++        *out++ = char16_t(0xd800 + (c >> 10));
++        c = 0xdc00 + (c & 0x3ff);
++      }
++      *out++ = char16_t(c);
++    }
++  }
++  return size_t(out - start);
++}
++
++// Little-endian UTF-16 to UTF-8. False at an unpaired surrogate, with nothing
++// promised about the output: the scalar code then does the call again.
++inline bool utf16le_to_utf8(const char16_t *buf, size_t len, char *utf8,
++                            size_t &written) {
++  uint8_t *out = reinterpret_cast<uint8_t *>(utf8);
++  size_t i = 0;
++  while (i < len) {
++    if (i + 8 <= len) {
++      const v128_t v = wasm_v128_load(buf + i);
++      if (!wasm_v128_any_true(
++              wasm_v128_and(v, wasm_u16x8_splat(uint16_t(0xff80))))) {
++        wasm_v128_store64_lane(out, wasm_u8x16_narrow_i16x8(v, v), 0);
++        out += 8;
++        i += 8;
++        continue;
++      }
++    }
++    const size_t stop = len - i < 8 ? len : i + 8;
++    while (i < stop) {
++      uint32_t c = buf[i];
++      if (c < 0x80) {
++        *out++ = uint8_t(c);
++        i += 1;
++      } else if (c < 0x800) {
++        *out++ = uint8_t(0xc0 | (c >> 6));
++        *out++ = uint8_t(0x80 | (c & 0x3f));
++        i += 1;
++      } else if ((c & 0xf800) != 0xd800) {
++        *out++ = uint8_t(0xe0 | (c >> 12));
++        *out++ = uint8_t(0x80 | ((c >> 6) & 0x3f));
++        *out++ = uint8_t(0x80 | (c & 0x3f));
++        i += 1;
++      } else {
++        if (c >= 0xdc00 || i + 1 >= len || (buf[i + 1] & 0xfc00) != 0xdc00)
++          return false;
++        c = 0x10000 + ((c - 0xd800) << 10) + (buf[i + 1] - 0xdc00);
++        *out++ = uint8_t(0xf0 | (c >> 18));
++        *out++ = uint8_t(0x80 | ((c >> 12) & 0x3f));
++        *out++ = uint8_t(0x80 | ((c >> 6) & 0x3f));
++        *out++ = uint8_t(0x80 | (c & 0x3f));
++        i += 2;
++      }
++    }
++  }
++  written = size_t(out - reinterpret_cast<uint8_t *>(utf8));
++  return true;
++}
++
++// Whole groups of 12 bytes, while 16 can be read. Returns the bytes taken; each
++// group gave 16 characters.
++inline size_t base64_encode(const char *input, size_t length, char *out,
++                            bool url) {
++  // What to add to a 6-bit value, chosen by max(value - 51, 0), with 13 for the
++  // capital letters.
++  const v128_t shifts = wasm_i8x16_const(
++      'a' - 26, '0' - 52, '0' - 52, '0' - 52, '0' - 52, '0' - 52, '0' - 52,
++      '0' - 52, '0' - 52, '0' - 52, '0' - 52, '+' - 62, '/' - 63, 'A', 0, 0);
++  const v128_t url_shifts = wasm_i8x16_const(
++      'a' - 26, '0' - 52, '0' - 52, '0' - 52, '0' - 52, '0' - 52, '0' - 52,
++      '0' - 52, '0' - 52, '0' - 52, '0' - 52, '-' - 62, '_' - 63, 'A', 0, 0);
++  const v128_t lut = url ? url_shifts : shifts;
++  size_t i = 0;
++  for (; length - i >= 16; i += 12, out += 16) {
++    // Three bytes to each 32-bit lane, the first one highest.
++    const v128_t v = wasm_i8x16_swizzle(
++        wasm_v128_load(input + i),
++        wasm_u8x16_const(2, 1, 0, 255, 5, 4, 3, 255, 8, 7, 6, 255, 11, 10, 9, 255));
++    const v128_t sextets = wasm_v128_or(
++        wasm_v128_or(wasm_u32x4_shr(v, 18),
++                     wasm_v128_and(wasm_u32x4_shr(v, 4),
++                                   wasm_i32x4_splat(0x00003f00))),
++        wasm_v128_or(wasm_v128_and(wasm_i32x4_shl(v, 10),
++                                   wasm_i32x4_splat(0x003f0000)),
++                     wasm_v128_and(wasm_i32x4_shl(v, 24),
++                                   wasm_i32x4_splat(0x3f000000))));
++    v128_t index = wasm_u8x16_sub_sat(sextets, wasm_u8x16_splat(51));
++    index = wasm_v128_or(
++        index, wasm_v128_and(wasm_i8x16_lt(sextets, wasm_i8x16_splat(26)),
++                             wasm_i8x16_splat(13)));
++    wasm_v128_store(out,
++                    wasm_i8x16_add(sextets, wasm_i8x16_swizzle(lut, index)));
++  }
++  return i;
++}
++
++// Four values of 6 bits in each 32-bit lane to 3 bytes, the first one highest:
++// 12 bytes written for the 16 values.
++simdutf_really_inline void base64_pack(char *out, v128_t v) {
++  const v128_t w = wasm_v128_or(
++      wasm_v128_or(
++          wasm_i32x4_shl(wasm_v128_and(v, wasm_i32x4_splat(0x3f)), 18),
++          wasm_i32x4_shl(wasm_v128_and(v, wasm_i32x4_splat(0x3f00)), 4)),
++      wasm_v128_or(
++          wasm_v128_and(wasm_u32x4_shr(v, 10), wasm_i32x4_splat(0x0fc0)),
++          wasm_u32x4_shr(v, 24)));
++  const v128_t bytes = wasm_i8x16_shuffle(w, w, 2, 1, 0, 6, 5, 4, 10, 9, 8, 14,
++                                          13, 12, 3, 7, 11, 15);
++  wasm_v128_store64_lane(out, bytes, 0);
++  wasm_v128_store32_lane(out + 8, bytes, 2);
++}
++
++// Blocks of 16 characters of the alphabet, giving 12 bytes each, leaving at
++// least 32 characters to the scalar code, which so sees every end, padding and
++// rule about the last chunk. Stops at anything else. Returns characters taken.
++inline size_t base64_decode(const char *input, size_t length, char *out,
++                            bool url) {
++  const v128_t c62 = wasm_i8x16_splat(url ? '-' : '+');
++  const v128_t c63 = wasm_i8x16_splat(url ? '_' : '/');
++  size_t i = 0;
++  if (!url) {
++    // The nibble tables of Mula (as in aklomp/base64, BSD): a character is in
++    // the alphabet when the bits of its two nibbles do not meet, and what to
++    // add to it goes by its high nibble, with '/' taken apart.
++    const v128_t lut_lo = wasm_u8x16_const(0x15, 0x11, 0x11, 0x11, 0x11, 0x11,
++                                           0x11, 0x11, 0x11, 0x11, 0x13, 0x1a,
++                                           0x1b, 0x1b, 0x1b, 0x1a);
++    const v128_t lut_hi = wasm_u8x16_const(0x10, 0x10, 0x01, 0x02, 0x04, 0x08,
++                                           0x04, 0x08, 0x10, 0x10, 0x10, 0x10,
++                                           0x10, 0x10, 0x10, 0x10);
++    const v128_t roll = wasm_i8x16_const(0, 16, 19, 4, -65, -65, -71, -71, 0, 0,
++                                         0, 0, 0, 0, 0, 0);
++    for (; length >= 48 && i <= length - 48; i += 16, out += 12) {
++      const v128_t c = wasm_v128_load(input + i);
++      const v128_t hi = wasm_u8x16_shr(c, 4);
++      const v128_t lo = wasm_v128_and(c, wasm_i8x16_splat(0x0f));
++      if (wasm_v128_any_true(
++              wasm_v128_and(wasm_i8x16_swizzle(lut_lo, lo),
++                            wasm_i8x16_swizzle(lut_hi, hi))))
++        break;
++      const v128_t slash = wasm_i8x16_eq(c, wasm_i8x16_splat('/'));
++      base64_pack(out, wasm_i8x16_add(c, wasm_i8x16_swizzle(
++                                             roll, wasm_i8x16_add(slash, hi))));
++    }
++    return i;
++  }
++  for (; length >= 48 && i <= length - 48; i += 16, out += 12) {
++    const v128_t c = wasm_v128_load(input + i);
++    const v128_t upper = wasm_u8x16_lt(
++        wasm_i8x16_sub(c, wasm_i8x16_splat('A')), wasm_i8x16_splat(26));
++    const v128_t lower = wasm_u8x16_lt(
++        wasm_i8x16_sub(c, wasm_i8x16_splat('a')), wasm_i8x16_splat(26));
++    const v128_t digit = wasm_u8x16_lt(
++        wasm_i8x16_sub(c, wasm_i8x16_splat('0')), wasm_i8x16_splat(10));
++    const v128_t is62 = wasm_i8x16_eq(c, c62), is63 = wasm_i8x16_eq(c, c63);
++    const v128_t valid = wasm_v128_or(
++        wasm_v128_or(upper, lower),
++        wasm_v128_or(digit, wasm_v128_or(is62, is63)));
++    if (!wasm_i8x16_all_true(valid))
++      break;
++    // What to add to each character to get its value.
++    v128_t shift = wasm_v128_and(upper, wasm_i8x16_splat(int8_t(-'A')));
++    shift = wasm_v128_or(
++        shift, wasm_v128_and(lower, wasm_i8x16_splat(int8_t(26 - 'a'))));
++    shift = wasm_v128_or(
++        shift, wasm_v128_and(digit, wasm_i8x16_splat(int8_t(52 - '0'))));
++    shift = wasm_v128_or(
++        shift, wasm_v128_and(is62, wasm_i8x16_splat(int8_t(62 - (url ? '-' : '+')))));
++    shift = wasm_v128_or(
++        shift, wasm_v128_and(is63, wasm_i8x16_splat(int8_t(63 - (url ? '_' : '/')))));
++    const v128_t v = wasm_i8x16_add(c, shift);
++    base64_pack(out, wasm_i8x16_add(c, shift));
++  }
++  return i;
++}
++
++} // namespace wasm
++
++#endif // __wasm_simd128__
+diff --git a/tools/v8_gypfiles/simdutf.gyp b/tools/v8_gypfiles/simdutf.gyp
+index b5dc014..9b3bb4d 100644
+--- a/tools/v8_gypfiles/simdutf.gyp
++++ b/tools/v8_gypfiles/simdutf.gyp
+@@ -14,6 +14,10 @@
+         ],
+       },
+       'include_dirs': ['.'],
++      'conditions': [
++        # simdutf_wasm.h beside the source: the kernel upstream does not have.
++        ['target_arch=="wasm32"', { 'cflags': [ '-msimd128' ] }],
++      ],
+       'sources': [
+         '<(SIMDUTF_ROOT)/simdutf.cpp',
+       ],

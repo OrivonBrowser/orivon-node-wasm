@@ -1,0 +1,224 @@
+diff --git a/deps/v8/src/execution/vm-state-inl.h b/deps/v8/src/execution/vm-state-inl.h
+index 9934b55f..9a17fc3f 100644
+--- a/deps/v8/src/execution/vm-state-inl.h
++++ b/deps/v8/src/execution/vm-state-inl.h
+@@ -11,6 +11,9 @@
+ #include "src/base/logging.h"
+ #include "src/execution/isolate-inl.h"
+ #include "src/execution/simulator.h"
++#if V8_HOST_ARCH_WASM
++#include "src/libsampler/sampler.h"
++#endif
+ #include "src/logging/log.h"
+ #include "src/tracing/trace-event.h"
+ 
+@@ -72,6 +75,13 @@ ExternalCallbackScope::ExternalCallbackScope(
+ #if USE_SIMULATOR || V8_USE_ADDRESS_SANITIZER || V8_USE_SAFE_STACK
+   js_stack_comparable_address_ =
+       i::SimulatorStack::RegisterJSStackComparableAddress(isolate);
++#endif
++#if V8_HOST_ARCH_WASM
++  // Asked for before the callback began: a sample of its caller.
++  if (sampler::Sampler::AnyAsked()) {
++    VMState<JS> state(isolate);
++    sampler::Sampler::TakeAsked(reinterpret_cast<v8::Isolate*>(isolate), false);
++  }
+ #endif
+   vm_state_.isolate_->set_external_callback_scope(this);
+ #ifdef V8_RUNTIME_CALL_STATS
+@@ -87,6 +97,13 @@ ExternalCallbackScope::ExternalCallbackScope(
+ }
+ 
+ ExternalCallbackScope::~ExternalCallbackScope() {
++#if V8_HOST_ARCH_WASM
++  // No signal stops a callback: samples asked for while it ran are taken here.
++  if (sampler::Sampler::AnyAsked()) {
++    sampler::Sampler::TakeAsked(
++        reinterpret_cast<v8::Isolate*>(vm_state_.isolate_), true);
++  }
++#endif
+   vm_state_.isolate_->set_external_callback_scope(previous_scope_);
+   // JS code might have been executed by the callback and it could have changed
+   // {topmost_script_having_context}, clear it to ensure correctness of
+diff --git a/deps/v8/src/libsampler/sampler.cc b/deps/v8/src/libsampler/sampler.cc
+--- a/deps/v8/src/libsampler/sampler.cc
++++ b/deps/v8/src/libsampler/sampler.cc
+@@ -329,66 +329,114 @@
+ // sample is taken by an interrupt of V8's, which generated code looks for as it
+ // enters a function and in every loop, and which leaves an exit frame to start
+ // from. A thread that waits for events takes no interrupts and has no
+-// JavaScript on its stack: its sample is taken from the thread that asks.
++// JavaScript on its stack: its sample is taken from the thread that asks. A
++// callback of the embedder's looks for no interrupt: the samples asked for
++// while it runs are taken as it returns, before its scope ends.
+ class Sampler::PlatformData {
+  public:
+   explicit PlatformData(Sampler* sampler) : request_(new Request) {
+     request_->sampler = sampler;
++    base::MutexGuard guard(mutex());
++    requests().push_back(request_);
+   }
+ 
+   ~PlatformData() {
++    {
++      base::MutexGuard guard(mutex());
++      std::erase(requests(), request_);
++    }
+     base::MutexGuard guard(&request_->mutex);
+     request_->sampler = nullptr;
++    if (request_->asked.exchange(0) != 0) --asked_;
+   }
+ 
+   void Ask(Isolate* isolate) {
+     if (request_->sampler->ThreadRunsNoJavaScript()) {
+       // Take() may run by now: whoever adds a sample holds the mutex.
+       base::MutexGuard guard(&request_->mutex);
+-      RegisterState state;
+-      state.pc = reinterpret_cast<void*>(&Take);
+-      state.sp = __builtin_frame_address(0);
+-      request_->sampler->SampleStack(state);
++      request_->sampler->SampleStack(StateOfNoCode());
+       return;
+     }
+-    if (request_->pending.exchange(true)) {
++    const uint32_t before = request_->asked.fetch_add(1);
++    if (before == 0) {
++      ++asked_;
++    } else if (!base::bits::IsPowerOfTwo(before)) {
+       // The thread may be busy in C++, or have lost the interrupt: whoever is
+       // the first to lock an isolate starts with no interrupts, and a Worker
+       // does that after its sampler has started. Asked again, ever more rarely.
+-      if (!base::bits::IsPowerOfTwo(++unanswered_)) return;
+-    } else {
+-      unanswered_ = 0;
++      return;
++    }
++    isolate->RequestInterrupt(&TakeByInterrupt,
++                              new std::shared_ptr<Request>(request_));
++  }
++
++  static void TakeAsked(Isolate* isolate, bool each) {
++    std::vector<std::shared_ptr<Request>> requests_now;
++    {
++      base::MutexGuard guard(mutex());
++      requests_now = requests();
++    }
++    for (const auto& request : requests_now) {
++      Take(isolate, request.get(), each);
+     }
+-    isolate->RequestInterrupt(&Take, new std::shared_ptr<Request>(request_));
+   }
+ 
+  private:
+-  // Outlives the sampler for as long as an interrupt is asked for.
++  // The interrupt may run after the sampler is gone, so it holds this alone.
+   struct Request {
+     base::Mutex mutex;
+     Sampler* sampler = nullptr;
+-    std::atomic<bool> pending{false};
++    // How often since a sample was last taken.
++    std::atomic<uint32_t> asked{0};
+   };
+ 
+-  static void Take(Isolate* isolate, void* data) {
++  static void TakeByInterrupt(Isolate* isolate, void* data) {
+     std::unique_ptr<std::shared_ptr<Request>> request(
+         static_cast<std::shared_ptr<Request>*>(data));
+-    base::MutexGuard guard(&(*request)->mutex);
+-    if (!(*request)->pending.exchange(false)) return;
+-    Sampler* sampler = (*request)->sampler;
+-    if (sampler == nullptr || !sampler->IsActive()) return;
++    Take(isolate, request->get(), false);
++  }
++
++  static void Take(Isolate* isolate, Request* request, bool each) {
++    base::MutexGuard guard(&request->mutex);
++    Sampler* sampler = request->sampler;
++    if (sampler == nullptr || sampler->isolate() != isolate) return;
++    const uint32_t asked = request->asked.exchange(0);
++    if (asked == 0) return;
++    --asked_;
++    if (!sampler->IsActive()) return;
++    // The buffer of samples holds about as many.
++    const uint32_t count = each ? std::min(asked, 128u) : 1;
++    for (uint32_t i = 0; i < count; ++i) sampler->SampleStack(StateOfNoCode());
++  }
++
++  static RegisterState StateOfNoCode() {
+     RegisterState state;
+     // No code of V8's: one that says nothing is taken for an empty sample.
+-    state.pc = reinterpret_cast<void*>(&Take);
++    state.pc = reinterpret_cast<void*>(&TakeByInterrupt);
+     state.sp = __builtin_frame_address(0);
+-    sampler->SampleStack(state);
++    return state;
++  }
++
++  static base::Mutex* mutex() {
++    static base::LeakyObject<base::Mutex> mutex;
++    return mutex.get();
++  }
++
++  static std::vector<std::shared_ptr<Request>>& requests() {
++    static base::LeakyObject<std::vector<std::shared_ptr<Request>>> requests;
++    return *requests.get();
+   }
+ 
+   std::shared_ptr<Request> request_;
+-  // How often a sample was asked for since the last request, of one thread.
+-  uint32_t unanswered_ = 0;
+ };
+ 
++std::atomic<int> Sampler::asked_{0};
++
++// static
++void Sampler::TakeAsked(Isolate* isolate, bool each) {
++  PlatformData::TakeAsked(isolate, each);
++}
++
+ #endif  // USE_SIGNALS
+ 
+ #if defined(USE_SIGNALS)
+diff --git a/deps/v8/src/libsampler/sampler.h b/deps/v8/src/libsampler/sampler.h
+index 9606c644..a614f2fb 100644
+--- a/deps/v8/src/libsampler/sampler.h
++++ b/deps/v8/src/libsampler/sampler.h
+@@ -62,6 +62,13 @@ class V8_EXPORT_PRIVATE Sampler {
+ 
+   void DoSample();
+ 
++#if V8_HOST_ARCH_WASM
++  // Whether samples were asked for that no interrupt has taken yet, and takes
++  // those of `isolate`: one, or as many as were asked for.
++  static bool AnyAsked() { return asked_.load(std::memory_order_relaxed) != 0; }
++  static void TakeAsked(Isolate* isolate, bool each);
++#endif
++
+   // Used in tests to make sure that stack sampling is performed.
+   unsigned js_sample_count() const { return js_sample_count_; }
+   unsigned external_sample_count() const { return external_sample_count_; }
+@@ -92,6 +99,9 @@ class V8_EXPORT_PRIVATE Sampler {
+   std::atomic_bool active_{false};
+   std::atomic_bool record_sample_{false};
+   std::unique_ptr<PlatformData> data_;  // Platform specific data.
++#if V8_HOST_ARCH_WASM
++  static std::atomic<int> asked_;
++#endif
+   DISALLOW_IMPLICIT_CONSTRUCTORS(Sampler);
+ };
+ 
+diff --git a/deps/v8/src/profiler/tick-sample.cc b/deps/v8/src/profiler/tick-sample.cc
+index 1a1455f2..5c515739 100644
+--- a/deps/v8/src/profiler/tick-sample.cc
++++ b/deps/v8/src/profiler/tick-sample.cc
+@@ -228,6 +228,10 @@ bool TickSample::GetStackSample(Isolate* v8_isolate, RegisterState* regs,
+   i::Isolate* isolate = reinterpret_cast<i::Isolate*>(v8_isolate);
+   sample_info->frames_count = 0;
+   sample_info->vm_state = isolate->current_vm_state();
++#if V8_HOST_ARCH_WASM
++  // The interrupt that takes the sample is a callback; it stopped JavaScript.
++  if (isolate->is_executing_api_interrupt()) sample_info->vm_state = JS;
++#endif
+   sample_info->external_callback_entry = nullptr;
+   sample_info->embedder_state = EmbedderStateTag::EMPTY;
+   sample_info->embedder_context = nullptr;

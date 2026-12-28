@@ -1,0 +1,272 @@
+diff --git a/src/node_platform.cc b/src/node_platform.cc
+index 6175f9d..fb8fafa 100644
+--- a/src/node_platform.cc
++++ b/src/node_platform.cc
+@@ -65,14 +65,16 @@ static int CreateThread(uv_thread_t* thread, uv_thread_cb entry, void* data) {
+   options.stack_size = 2 * 1024 * 1024;
+   return uv_thread_create_ex(thread, &options, entry, data);
+ }
+-#else
+-constexpr auto CreateThread = uv_thread_create;
+ #endif
+ 
+ static void PlatformWorkerThread(void* data) {
+   uv_thread_setname("node-V8Worker");
++#ifdef __orivon__
++  const auto worker_data = static_cast<PlatformWorkerData*>(data);
++#else
+   std::unique_ptr<PlatformWorkerData>
+       worker_data(static_cast<PlatformWorkerData*>(data));
++#endif
+ 
+   TaskQueue<TaskQueueEntry>* pending_worker_tasks = worker_data->task_queue;
+   TRACE_EVENT_METADATA1("__metadata", "thread_name", "name",
+@@ -165,6 +167,12 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+   }
+ #endif
+ 
++#ifdef __orivon__
++  void RunOnThisThread() {
++    uv_thread_setname("DelayedTaskSchedulerWorker");
++    Run();
++  }
++#else
+   std::unique_ptr<uv_thread_t> Start() {
+     auto start_thread = [](void* data) {
+       uv_thread_setname("DelayedTaskSchedulerWorker");
+@@ -172,11 +180,12 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+     };
+     std::unique_ptr<uv_thread_t> t { new uv_thread_t() };
+     uv_sem_init(&ready_, 0);
+-    CHECK_EQ(0, CreateThread(t.get(), start_thread, this));
++    CHECK_EQ(0, uv_thread_create(t.get(), start_thread, this));
+     uv_sem_wait(&ready_);
+     uv_sem_destroy(&ready_);
+     return t;
+   }
++#endif
+ 
+   void PostDelayedTask(v8::TaskPriority priority,
+                        std::unique_ptr<Task> task,
+@@ -209,10 +218,10 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+   void Run() {
+     TRACE_EVENT_METADATA1("__metadata", "thread_name", "name",
+                           "WorkerThreadsTaskRunner::DelayedTaskScheduler");
+-#ifndef __orivon__
++#ifndef __orivon__  // Nobody waits for it, and its loop is there.
+     InitializeLoop();
+-#endif
+     uv_sem_post(&ready_);
++#endif
+ 
+     uv_run(&loop_, UV_RUN_DEFAULT);
+     CheckedUvLoopClose(&loop_);
+@@ -303,7 +312,9 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+     return task_entry;
+   }
+ 
++#ifndef __orivon__
+   uv_sem_t ready_;
++#endif
+   // Task queue in the worker thread task runner, we push the delayed task back
+   // to it when the timer expires.
+   TaskQueue<TaskQueueEntry>* pending_worker_tasks_;
+@@ -326,6 +337,44 @@ WorkerThreadsTaskRunner::WorkerThreadsTaskRunner(
+   delayed_task_scheduler_->on_due = [this]() { StartWorkerFor(1); };
+ }
+ 
++std::unique_ptr<WorkerThreadsTaskRunner::PlatformThread>
++WorkerThreadsTaskRunner::PlatformThread::Create(std::function<void()> run) {
++  std::unique_ptr<PlatformThread> thread(new PlatformThread());
++  thread->shared_->run = std::move(run);
++  const auto entry = [](void* data) {
++    const std::unique_ptr<std::shared_ptr<Shared>> held(
++        static_cast<std::shared_ptr<Shared>*>(data));
++    Shared* shared = held->get();
++    {
++      Mutex::ScopedLock lock(shared->mutex);
++      if (shared->dropped) return;
++      shared->began = true;
++    }
++    shared->run();
++  };
++  auto held = std::make_unique<std::shared_ptr<Shared>>(thread->shared_);
++  if (CreateThread(&thread->id_, entry, held.get()) != 0) return nullptr;
++  held.release();
++  return thread;
++}
++
++bool WorkerThreadsTaskRunner::PlatformThread::Drop() {
++  Mutex::ScopedLock lock(shared_->mutex);
++  if (shared_->began) return false;
++  shared_->dropped = true;
++  CHECK_EQ(0, pthread_detach(id_));
++  return true;
++}
++
++void WorkerThreadsTaskRunner::PlatformThread::Join() {
++  CHECK_EQ(0, uv_thread_join(&id_));
++}
++
++bool WorkerThreadsTaskRunner::PlatformThread::IsThisOne() const {
++  const uv_thread_t self = uv_thread_self();
++  return uv_thread_equal(&id_, &self);
++}
++
+ void WorkerThreadsTaskRunner::StartWorkerFor(int new_tasks) {
+   int unfinished = unfinished_tasks_ += new_tasks;
+   Mutex::ScopedLock lock(starting_mutex_);
+@@ -333,7 +382,7 @@ void WorkerThreadsTaskRunner::StartWorkerFor(int new_tasks) {
+       unfinished <= started_workers_) {
+     return;
+   }
+-  auto worker_data = std::make_unique<PlatformWorkerData>(
++  auto worker_data = std::make_shared<PlatformWorkerData>(
+       PlatformWorkerData{&pending_worker_tasks_,
+                          nullptr,
+                          nullptr,
+@@ -347,23 +396,23 @@ void WorkerThreadsTaskRunner::StartWorkerFor(int new_tasks) {
+                          this});
+   // They have nothing left to do but to end.
+   for (const auto& retired : retired_threads_) {
+-    CHECK_EQ(0, uv_thread_join(retired.get()));
++    retired->Join();
+   }
+   retired_threads_.clear();
+-  std::unique_ptr<uv_thread_t> t{new uv_thread_t()};
+   {
+     Mutex::ScopedLock running_lock(running_workers_mutex_);
+     running_workers_++;
+   }
+-  if (CreateThread(t.get(), PlatformWorkerThread, worker_data.get()) != 0) {
++  auto thread = PlatformThread::Create(
++      [worker_data]() { PlatformWorkerThread(worker_data.get()); });
++  if (!thread) {
+     Mutex::ScopedLock running_lock(running_workers_mutex_);
+     running_workers_--;
+     // With no worker at all the task would wait for ever.
+     CHECK_GT(started_workers_, 0);
+     return;
+   }
+-  worker_data.release();
+-  threads_.push_back(std::move(t));
++  threads_.push_back(std::move(thread));
+   started_workers_++;
+ }
+ 
+@@ -373,9 +422,8 @@ bool WorkerThreadsTaskRunner::Retire() {
+   // whether there are as many workers.
+   if (has_shut_down_ || unfinished_tasks_ >= started_workers_) return false;
+   if (started_workers_ == 1 && !per_process::main_thread_waits) return false;
+-  const uv_thread_t self = uv_thread_self();
+   for (auto it = threads_.begin(); it != threads_.end(); ++it) {
+-    if (!uv_thread_equal(it->get(), &self)) continue;
++    if (!(*it)->IsThisOne()) continue;
+     retired_threads_.push_back(std::move(*it));
+     threads_.erase(it);
+     started_workers_--;
+@@ -445,9 +493,10 @@ void WorkerThreadsTaskRunner::PostDelayedTask(
+   {
+     Mutex::ScopedLock lock(starting_mutex_);
+     if (has_shut_down_) return;
+-    if (!delayed_task_scheduler_started_) {
+-      threads_.push_back(delayed_task_scheduler_->Start());
+-      delayed_task_scheduler_started_ = true;
++    if (!delayed_task_thread_) {
++      delayed_task_thread_ = PlatformThread::Create(
++          [this]() { delayed_task_scheduler_->RunOnThisThread(); });
++      CHECK(delayed_task_thread_);
+     }
+   }
+ #endif
+@@ -462,17 +511,22 @@ void WorkerThreadsTaskRunner::BlockingDrain() {
+ void WorkerThreadsTaskRunner::Shutdown(
+     const std::function<void()>& on_stalled) {
+ #ifdef __orivon__
+-  bool scheduler_runs;
+   {
+     Mutex::ScopedLock lock(starting_mutex_);
+     has_shut_down_ = true;
+-    scheduler_runs = delayed_task_scheduler_started_;
+   }
+   pending_worker_tasks_.Lock().Stop();
+-  if (scheduler_runs) {
++  if (delayed_task_thread_ && !delayed_task_thread_->Drop()) {
+     delayed_task_scheduler_->Stop();
+   } else {
+     delayed_task_scheduler_->StopUnstarted();
++    delayed_task_thread_.reset();
++  }
++  const size_t dropped = std::erase_if(
++      threads_, [](const auto& thread) { return thread->Drop(); });
++  {
++    Mutex::ScopedLock lock(running_workers_mutex_);
++    running_workers_ -= dropped;
+   }
+ #else
+   pending_worker_tasks_.Lock().Stop();
+@@ -493,10 +547,13 @@ void WorkerThreadsTaskRunner::Shutdown(
+ #ifdef __orivon__
+   // No worker is started or retires any more.
+   for (auto& retired : retired_threads_) threads_.push_back(std::move(retired));
+-#endif
++  if (delayed_task_thread_) threads_.push_back(std::move(delayed_task_thread_));
++  for (const auto& thread : threads_) thread->Join();
++#else
+   for (size_t i = 0; i < threads_.size(); i++) {
+     CHECK_EQ(0, uv_thread_join(threads_[i].get()));
+   }
++#endif
+ }
+ 
+ int WorkerThreadsTaskRunner::NumberOfWorkerThreads() const {
+diff --git a/src/node_platform.h b/src/node_platform.h
+index c38d801..f2dd57b 100644
+--- a/src/node_platform.h
++++ b/src/node_platform.h
+@@ -235,7 +235,33 @@ class WorkerThreadsTaskRunner {
+   class DelayedTaskScheduler;
+   std::unique_ptr<DelayedTaskScheduler> delayed_task_scheduler_;
+ 
++#ifdef __orivon__
++  // A thread begins tens of milliseconds after it was made. Whoever ends the
++  // platform waits for those that run, and gives up those that never began.
++  class PlatformThread {
++   public:
++    // nullptr where there can be no more threads.
++    static std::unique_ptr<PlatformThread> Create(std::function<void()> run);
++    // True: it has not begun, and `run` is never called. Nothing is left to do.
++    bool Drop();
++    void Join();
++    bool IsThisOne() const;
++
++   private:
++    struct Shared {
++      Mutex mutex;
++      bool began = false;
++      bool dropped = false;
++      std::function<void()> run;
++    };
++    std::shared_ptr<Shared> shared_ = std::make_shared<Shared>();
++    uv_thread_t id_;
++  };
++  std::vector<std::unique_ptr<PlatformThread>> threads_;
++  std::unique_ptr<PlatformThread> delayed_task_thread_;
++#else
+   std::vector<std::unique_ptr<uv_thread_t>> threads_;
++#endif
+   // Number of platform worker threads that have not exited yet.
+   Mutex running_workers_mutex_;
+   ConditionVariable worker_exited_;
+@@ -248,10 +274,9 @@ class WorkerThreadsTaskRunner {
+   void StartWorkerFor(int new_tasks);
+   Mutex starting_mutex_;
+   // Those that ended by themselves, to be joined.
+-  std::vector<std::unique_ptr<uv_thread_t>> retired_threads_;
++  std::vector<std::unique_ptr<PlatformThread>> retired_threads_;
+   const int thread_pool_size_;
+   int started_workers_ = 0;
+-  bool delayed_task_scheduler_started_ = false;
+   bool has_shut_down_ = false;
+   // The tasks that are queued or running.
+   std::atomic<int> unfinished_tasks_{0};

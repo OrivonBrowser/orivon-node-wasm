@@ -1,0 +1,16 @@
+diff --git a/deps/v8/src/base/platform/time.cc b/deps/v8/src/base/platform/time.cc
+index 8c824e3a..211a7a1d 100644
+--- a/deps/v8/src/base/platform/time.cc
++++ b/deps/v8/src/base/platform/time.cc
+@@ -765,6 +765,11 @@ bool TimeTicks::IsHighResolution() {
+   return true;
+ #elif V8_OS_FUCHSIA
+   return true;
++#elif defined(__orivon__)
++  // It counts parts of a millisecond. What the loop below would measure is how
++  // long the first calls of the clock take: microseconds, as they leave
++  // WebAssembly through code the engine has not compiled yet.
++  return true;
+ #elif V8_OS_POSIX
+   static const bool is_high_resolution = IsHighResolutionTimer(CLOCK_MONOTONIC);
+   return is_high_resolution;

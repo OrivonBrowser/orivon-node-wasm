@@ -1,0 +1,100 @@
+diff --git a/deps/openssl/openssl/crypto/ec/ecp_nistp224.c b/deps/openssl/openssl/crypto/ec/ecp_nistp224.c
+index e39dabe..6503a63 100644
+--- a/deps/openssl/openssl/crypto/ec/ecp_nistp224.c
++++ b/deps/openssl/openssl/crypto/ec/ecp_nistp224.c
+@@ -43,6 +43,7 @@
+ #include <openssl/err.h>
+ #include "ec_local.h"
+ 
++#include "internal/constant_time.h"
+ #include "internal/numbers.h"
+ 
+ #ifndef INT128_MAX
+@@ -1098,7 +1099,11 @@ static void select_point(const uint64_t idx, unsigned int size,
+         mask |= mask >> 2;
+         mask |= mask >> 1;
+         mask &= 1;
+-        mask--;
++        /*
++         * clang makes "if (i == idx)" of this mask for WebAssembly, a branch and
++         * loads that the scalar decides: hide what it is from it.
++         */
++        mask = value_barrier_64(mask - 1);
+         for (j = 0; j < 4 * 3; j++)
+             outlimbs[j] |= inlimbs[j] & mask;
+     }
+diff --git a/deps/openssl/openssl/crypto/ec/ecp_nistp256.c b/deps/openssl/openssl/crypto/ec/ecp_nistp256.c
+index ae5c838..a4cfc89 100644
+--- a/deps/openssl/openssl/crypto/ec/ecp_nistp256.c
++++ b/deps/openssl/openssl/crypto/ec/ecp_nistp256.c
+@@ -44,6 +44,7 @@
+ #include <openssl/err.h>
+ #include "ec_local.h"
+ 
++#include "internal/constant_time.h"
+ #include "internal/numbers.h"
+ 
+ #ifndef INT128_MAX
+@@ -1639,7 +1640,11 @@ static void select_point(const uint64_t idx, unsigned int size,
+         mask |= mask >> 2;
+         mask |= mask >> 1;
+         mask &= 1;
+-        mask--;
++        /*
++         * clang makes "if (i == idx)" of this mask for WebAssembly, a branch and
++         * loads that the scalar decides: hide what it is from it.
++         */
++        mask = value_barrier_64(mask - 1);
+         for (j = 0; j < NLIMBS * 3; j++)
+             outlimbs[j] |= inlimbs[j] & mask;
+     }
+diff --git a/deps/openssl/openssl/crypto/ec/ecp_nistp384.c b/deps/openssl/openssl/crypto/ec/ecp_nistp384.c
+index 7113993..200eeeb 100644
+--- a/deps/openssl/openssl/crypto/ec/ecp_nistp384.c
++++ b/deps/openssl/openssl/crypto/ec/ecp_nistp384.c
+@@ -35,6 +35,7 @@
+ #include <openssl/err.h>
+ #include "ec_local.h"
+ 
++#include "internal/constant_time.h"
+ #include "internal/numbers.h"
+ 
+ #ifndef INT128_MAX
+@@ -1378,7 +1379,11 @@ static void select_point(const limb idx, unsigned int size,
+         mask |= mask >> 2;
+         mask |= mask >> 1;
+         mask &= 1;
+-        mask--;
++        /*
++         * clang makes "if (i == idx)" of this mask for WebAssembly, a branch and
++         * loads that the scalar decides: hide what it is from it.
++         */
++        mask = value_barrier_64(mask - 1);
+         for (j = 0; j < NLIMBS * 3; j++)
+             outlimbs[j] |= inlimbs[j] & mask;
+     }
+diff --git a/deps/openssl/openssl/crypto/ec/ecp_nistp521.c b/deps/openssl/openssl/crypto/ec/ecp_nistp521.c
+index c624295..884008b 100644
+--- a/deps/openssl/openssl/crypto/ec/ecp_nistp521.c
++++ b/deps/openssl/openssl/crypto/ec/ecp_nistp521.c
+@@ -43,6 +43,7 @@
+ #include <openssl/err.h>
+ #include "ec_local.h"
+ 
++#include "internal/constant_time.h"
+ #include "internal/numbers.h"
+ 
+ #ifndef INT128_MAX
+@@ -1471,7 +1472,11 @@ static void select_point(const limb idx, unsigned int size,
+         mask |= mask >> 2;
+         mask |= mask >> 1;
+         mask &= 1;
+-        mask--;
++        /*
++         * clang makes "if (i == idx)" of this mask for WebAssembly, a branch and
++         * loads that the scalar decides: hide what it is from it.
++         */
++        mask = value_barrier_64(mask - 1);
+         for (j = 0; j < NLIMBS * 3; j++)
+             outlimbs[j] |= inlimbs[j] & mask;
+     }

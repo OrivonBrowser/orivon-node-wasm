@@ -1,0 +1,19 @@
+diff --git a/deps/v8/src/execution/execution.cc b/deps/v8/src/execution/execution.cc
+index 958da51e..3569dc5a 100644
+--- a/deps/v8/src/execution/execution.cc
++++ b/deps/v8/src/execution/execution.cc
+@@ -527,6 +527,14 @@ V8_WARN_UNUSED_RESULT MaybeHandle<Object> Invoke(Isolate* isolate,
+     // {params} lies in a caller's frame, above every frame this call made.
+     isolate->materialized_object_store()->RemoveBelow(
+         reinterpret_cast<Address>(&params));
++    // What Isolate::UnwindAndFindHandler does elsewhere for an exception that
++    // passes every handler: Array.prototype.join did not take off what it was
++    // at, and would find a cycle in it the next time.
++    if (!isolate->context().is_null() &&
++        !isolate->is_catchable_by_javascript(isolate->exception())) {
++      isolate->raw_native_context()->set_array_join_stack(
++          ReadOnlyRoots(isolate).undefined_value());
++    }
+ #endif
+     isolate->ReportPendingMessages(params.message_handling ==
+                                    Execution::MessageHandling::kReport);

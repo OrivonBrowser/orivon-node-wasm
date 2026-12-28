@@ -1,0 +1,44 @@
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index a0c5867..9ac18fa 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -4956,8 +4956,14 @@ void Heap::ConfigureHeap(const v8::ResourceConstraints& constraints,
+     min_semi_space_size_ = DefaultMinSemiSpaceSize();
+     if (!v8_flags.optimize_for_size) {
+       // Start with at least 1*MB semi-space on machines with a lot of memory.
+-      min_semi_space_size_ =
+-          std::max(min_semi_space_size_, static_cast<size_t>(1 * MB));
++#if V8_HOST_ARCH_WASM
++      // A collection takes half a millisecond however little survives it: ten
++      // times what it takes where threads and pages come from a processor.
++      constexpr size_t kLeast = 2 * MB;
++#else
++      constexpr size_t kLeast = 1 * MB;
++#endif
++      min_semi_space_size_ = std::max(min_semi_space_size_, kLeast);
+     }
+     DCHECK_GE(min_semi_space_size_, DefaultMinSemiSpaceSize());
+     if (v8_flags.min_semi_space_size > 0) {
+diff --git a/deps/v8/src/heap/scavenger.cc b/deps/v8/src/heap/scavenger.cc
+index 64d996f..f8a395e 100644
+--- a/deps/v8/src/heap/scavenger.cc
++++ b/deps/v8/src/heap/scavenger.cc
+@@ -1584,10 +1584,17 @@ int NumberOfScavengeTasks(Heap* heap) {
+   if (!v8_flags.parallel_scavenge) {
+     return 1;
+   }
++#if V8_HOST_ARCH_WASM
++  // To wake another thread and to wait for it takes longer than a few megabytes
++  // that hold little that survives.
++  static constexpr int kBytesPerTask = 8 * MB;
++#else
++  static constexpr int kBytesPerTask = MB;
++#endif
+   const int num_scavenge_tasks =
+       static_cast<int>(
+           SemiSpaceNewSpace::From(heap->new_space())->TotalCapacity()) /
+-          MB +
++          kBytesPerTask +
+       1;
+   static int num_cores = V8::GetCurrentPlatform()->NumberOfWorkerThreads() + 1;
+   int tasks = std::max(

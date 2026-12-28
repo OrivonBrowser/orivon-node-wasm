@@ -1,0 +1,110 @@
+diff --git a/test/ffi/fixture_library/ffi_test_library.c b/test/ffi/fixture_library/ffi_test_library.c
+index d04b55a2..9c1910b4 100644
+--- a/test/ffi/fixture_library/ffi_test_library.c
++++ b/test/ffi/fixture_library/ffi_test_library.c
+@@ -446,7 +446,7 @@ FFI_EXPORT int32_t divide_i32(int32_t a, int32_t b) {
+   return a / b;
+ }
+ 
+-FFI_EXPORT void* allocate_memory(size_t size) {
++FFI_EXPORT void* allocate_memory(uint64_t size) {
+   return malloc(size);
+ }
+ 
+@@ -526,7 +526,7 @@ FFI_EXPORT const char* CONSTANT_STRING = "Hello from FFI addon";
+ 
+ // Array/pointer indexing.
+ 
+-FFI_EXPORT int32_t array_get_i32(const int32_t* arr, size_t index) {
++FFI_EXPORT int32_t array_get_i32(const int32_t* arr, uint64_t index) {
+   if (!arr) {
+     return 0;
+   }
+@@ -534,7 +534,7 @@ FFI_EXPORT int32_t array_get_i32(const int32_t* arr, size_t index) {
+   return arr[index];
+ }
+ 
+-FFI_EXPORT void array_set_i32(int32_t* arr, size_t index, int32_t value) {
++FFI_EXPORT void array_set_i32(int32_t* arr, uint64_t index, int32_t value) {
+   if (!arr) {
+     return;
+   }
+@@ -542,7 +542,7 @@ FFI_EXPORT void array_set_i32(int32_t* arr, size_t index, int32_t value) {
+   arr[index] = value;
+ }
+ 
+-FFI_EXPORT double array_get_f64(const double* arr, size_t index) {
++FFI_EXPORT double array_get_f64(const double* arr, uint64_t index) {
+   if (!arr) {
+     return 0.0;
+   }
+@@ -550,7 +550,7 @@ FFI_EXPORT double array_get_f64(const double* arr, size_t index) {
+   return arr[index];
+ }
+ 
+-FFI_EXPORT void array_set_f64(double* arr, size_t index, double value) {
++FFI_EXPORT void array_set_f64(double* arr, uint64_t index, double value) {
+   if (!arr) {
+     return;
+   }
+diff --git a/test/ffi/test-ffi-calls.js b/test/ffi/test-ffi-calls.js
+index 3dbd1a90..484427d4 100644
+--- a/test/ffi/test-ffi-calls.js
++++ b/test/ffi/test-ffi-calls.js
+@@ -407,7 +407,7 @@ test('ffi validates invalid arguments', () => {
+     assert.throws(() => symbols.string_length('hello\0ffi'), /Argument 0 must not contain null bytes/);
+     assert.throws(() => symbols.string_length(Symbol('x')), /must be a buffer, an ArrayBuffer, a string, or a bigint/);
+ 
+-    if (process.arch === 'ia32' || process.arch === 'arm') {
++    if (['ia32', 'arm', 'wasm32'].includes(process.arch)) {
+       assert.throws(() => symbols.identity_pointer(2n ** 32n), /platform pointer range|non-negative pointer bigint/);
+     }
+   } finally {
+diff --git a/test/ffi/test-ffi-memory.js b/test/ffi/test-ffi-memory.js
+index 3bcda27e..926a8b27 100644
+--- a/test/ffi/test-ffi-memory.js
++++ b/test/ffi/test-ffi-memory.js
+@@ -271,7 +271,7 @@ test('ffi accepts zero-length copies through a null pointer', () => {
+ test('ffi validates memory access arguments', () => {
+   withAllocations(common.mustCall((alloc) => {
+     const ptr = alloc(8);
+-    const maxPointer = process.arch === 'ia32' || process.arch === 'arm' ?
++    const maxPointer = ['ia32', 'arm', 'wasm32'].includes(process.arch) ?
+       0xfffffffcn :
+       0xfffffffffffffffcn;
+ 
+@@ -359,7 +359,7 @@ test('ffi validates memory access arguments', () => {
+       assert.throws(() => ffi.toArrayBuffer(1n, bufferConstants.MAX_LENGTH + 1), { code: 'ERR_BUFFER_TOO_LARGE' });
+     }
+ 
+-    if (process.arch === 'ia32' || process.arch === 'arm') {
++    if (['ia32', 'arm', 'wasm32'].includes(process.arch)) {
+       assert.throws(() => ffi.toBuffer(2n ** 32n, 0), /platform pointer range/);
+     }
+   }));
+diff --git a/test/ffi/test-ffi-shared-buffer.js b/test/ffi/test-ffi-shared-buffer.js
+index 81f905bc..57f30633 100644
+--- a/test/ffi/test-ffi-shared-buffer.js
++++ b/test/ffi/test-ffi-shared-buffer.js
+@@ -531,17 +531,18 @@ test('SB metadata is Symbol-keyed, attribute-hardened, and not leaked onto the w
+   }
+ });
+ 
+-test('pointer fast-path range check: [0, 2^64 - 1]', () => {
++test('pointer fast-path range check: [0, 2^64 - 1], or [0, 2^32 - 1]', () => {
++  const past = 1n << (['ia32', 'arm', 'wasm32'].includes(process.arch) ? 32n : 64n);
+   const { lib, functions } = ffi.dlopen(libraryPath, {
+     identity_pointer: { return: 'pointer', arguments: ['pointer'] },
+   });
+   try {
+     assert.strictEqual(functions.identity_pointer(0n), 0n);
+-    assert.strictEqual(functions.identity_pointer((1n << 64n) - 1n), (1n << 64n) - 1n);
++    assert.strictEqual(functions.identity_pointer(past - 1n), past - 1n);
+ 
+     const expect = { code: 'ERR_INVALID_ARG_VALUE' };
+     assert.throws(() => functions.identity_pointer(-1n), expect);
+-    assert.throws(() => functions.identity_pointer(1n << 64n), expect);
++    assert.throws(() => functions.identity_pointer(past), expect);
+   } finally {
+     lib.close();
+   }

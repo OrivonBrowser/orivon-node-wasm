@@ -1,0 +1,16 @@
+flat 1,-1,1 RuntimeError: float unrepresentable in integer range wasm-function[2]:0x1acdc -8031669607333696053 3
+flat 2,-5,8191 8193 3 3
+flat 3,-9,12345 RuntimeError: float unrepresentable in integer range wasm-function[2]:0x1acdc 6728116912374482147 3
+flat 4,4998,-1 1 3 3
+flat 5,6,8191 8193 3 3
+flat 63,-7,677 RuntimeError: float unrepresentable in integer range wasm-function[2]:0x1acdc -5662302530569151885 3
+flat 0,0,0 1 3 3
+grow 1
+under 1,-1,1 RuntimeError: float unrepresentable in integer range wasm-function[3]:0x35958 -7290446332294514469 3
+under 2,-5,8191 8200 3 3
+under 3,-9,12345 RuntimeError: float unrepresentable in integer range wasm-function[3]:0x35958 4252127726027837819 3
+under 4,4998,-1 10 3 3
+under 5,6,8191 8203 3 3
+under 63,-7,677 RuntimeError: float unrepresentable in integer range wasm-function[3]:0x35958 4782967344723342051 3
+under 0,0,0 6 3 3
+grow 2

@@ -1,0 +1,1 @@
+globalThis.run = () => { let a = 1n; for (let i = 1n; i < 300n; i++) a *= i; let h = 0xcbf29ce484222325n; for (let i = 0; i < 20000; i++) h = BigInt.asUintN(64, (h ^ BigInt(i & 255)) * 0x100000001b3n); let g = 3n; for (let i = 0; i < 200; i++) g = g * g % 1000000007000000000007n; return String(a % 1000003n + h + g) + a.toString().length; };

@@ -1,0 +1,436 @@
+diff --git a/deps/uv/src/threadpool.c b/deps/uv/src/threadpool.c
+index a099709..dc7d6f6 100644
+--- a/deps/uv/src/threadpool.c
++++ b/deps/uv/src/threadpool.c
+@@ -46,7 +46,9 @@ static struct uv__queue slow_io_pending_wq;
+ /* A thread here is a worker of the browser: some 15 MB, and tens of
+  * milliseconds to start. They are started when there is more work, waiting and
+  * running, than threads, so work never waits for a thread that could be there.
++ * One that has had none for a while ends.
+  */
++#define UV__IDLE_NS (10ull * 1000 * 1000 * 1000)
+ static unsigned int started_threads;
+ static unsigned int unfinished_work;
+ #endif
+@@ -60,6 +62,31 @@ static void uv__cancelled(struct uv__work* w) {
+ }
+ 
+ 
++#if defined(__orivon__)
++/* Called by a worker with `mutex` locked. True: it is counted and joined no more,
++ * and ends. */
++static int retire(void) {
++  uv_thread_t self;
++  unsigned int i;
++
++  if (unfinished_work >= started_threads)
++    return 0;
++
++  self = uv_thread_self();
++  for (i = 0; i < started_threads; i++) {
++    if (!uv_thread_equal(threads + i, &self))
++      continue;
++    if (pthread_detach(self))
++      return 0;
++    threads[i] = threads[--started_threads];
++    return 1;
++  }
++
++  return 0;
++}
++#endif
++
++
+ /* To avoid deadlock with uv_cancel() it's crucial that the worker
+  * never holds the global mutex and the loop-local mutex at the same time.
+  */
+@@ -83,9 +110,21 @@ static void worker(void* arg) {
+            (uv__queue_head(&wq) == &run_slow_work_message &&
+             uv__queue_next(&run_slow_work_message) == &wq &&
+             slow_io_work_running >= slow_work_thread_threshold())) {
++#if defined(__orivon__)
++      int err;
++
++      idle_threads += 1;
++      err = uv_cond_timedwait(&cond, &mutex, UV__IDLE_NS);
++      idle_threads -= 1;
++      if (err == UV_ETIMEDOUT && uv__queue_empty(&wq) && retire()) {
++        uv_mutex_unlock(&mutex);
++        return;
++      }
++#else
+       idle_threads += 1;
+       uv_cond_wait(&cond, &mutex);
+       idle_threads -= 1;
++#endif
+     }
+ 
+     q = uv__queue_head(&wq);
+diff --git a/src/env.cc b/src/env.cc
+index e704f11..7e6707e 100644
+--- a/src/env.cc
++++ b/src/env.cc
+@@ -1567,10 +1567,23 @@ void Environment::StartProfilerIdleNotifier() {
+   uv_prepare_start(&idle_prepare_handle_, [](uv_prepare_t* handle) {
+     Environment* env = ContainerOf(&Environment::idle_prepare_handle_, handle);
+     env->isolate()->SetIdle(true);
++#ifdef __orivon__
++    if (env->is_main_thread()) {
++      inspector::StartSignalThreadIfWanted();
++      per_process::main_thread_waits = true;
++      per_process::in_a_wait = true;
++    }
++#endif
+   });
+   uv_check_start(&idle_check_handle_, [](uv_check_t* handle) {
+     Environment* env = ContainerOf(&Environment::idle_check_handle_, handle);
+     env->isolate()->SetIdle(false);
++#ifdef __orivon__
++    if (env->is_main_thread()) {
++      per_process::in_a_wait = false;
++      per_process::main_thread_waits = false;
++    }
++#endif
+   });
+ }
+ 
+diff --git a/src/inspector_agent.cc b/src/inspector_agent.cc
+index 95165ca..509a248 100644
+--- a/src/inspector_agent.cc
++++ b/src/inspector_agent.cc
+@@ -90,10 +90,24 @@ static void RequestIoThreadStartOnAgents() {
+ }
+ 
+ #ifdef __POSIX__
++#ifdef __orivon__
++// The thread that waits for the semaphore costs a program some 20 MB, and few
++// are ever sent SIGUSR1: it is started once the signal has come.
++static std::atomic<bool> signal_thread_started{false};
++static std::atomic<bool> signal_thread_wanted{false};
++static int StartSignalThread();
++#endif  // __orivon__
++
+ static void StartIoThreadWakeup(int signo, siginfo_t* info, void* ucontext) {
+   uv_sem_post(&start_io_thread_semaphore);
++#ifdef __orivon__
++  if (signal_thread_started) return;
++  signal_thread_wanted = true;
++  if (per_process::in_a_wait) StartSignalThreadIfWanted();
++#endif  // __orivon__
+ }
+ 
++
+ #ifdef __MVS__
+ // On z/OS, zosCreateSignalHandler() blocks all signals on the main thread, and
+ // the signal handler thread in node_zos.cc keeps SIGUSR1 blocked (see
+@@ -138,6 +152,15 @@ static int StartWatchdogThread() {
+   // it's not safe to call directly from the signal handler, it can
+   // deadlock with the thread it interrupts.
+   CHECK_EQ(0, uv_sem_init(&start_io_thread_semaphore, 0));
++#ifdef __orivon__
++  RegisterSignalHandler(SIGUSR1, StartIoThreadWakeup);
++  if (per_process::loops_have_workers) return 0;
++  signal_thread_started = true;
++  return StartSignalThread();
++}
++
++static int StartSignalThread() {
++#endif  // __orivon__
+   pthread_attr_t attr;
+   CHECK_EQ(0, pthread_attr_init(&attr));
+ #if defined(PTHREAD_STACK_MIN) && !defined(__FreeBSD__)
+@@ -168,7 +191,9 @@ static int StartWatchdogThread() {
+     fprintf(stderr, "node[%u]: pthread_create: %s\n",
+             uv_os_getpid(), strerror(err));
+     fflush(stderr);
++#ifndef __orivon__  // The handler posts to it.
+     uv_sem_destroy(&start_io_thread_semaphore);
++#endif
+     return -err;
+   }
+ #ifdef __MVS__
+@@ -193,7 +218,7 @@ static int StartWatchdogThread() {
+     fflush(stderr);
+     return -thr_err;
+   }
+-#else
++#elif !defined(__orivon__)
+   RegisterSignalHandler(SIGUSR1, StartIoThreadWakeup);
+ #endif  // __MVS__
+   // Restore original mask
+@@ -584,6 +609,15 @@ void ThrowUninitializedInspectorError(Environment* env) {
+ 
+ }  // namespace
+ 
++#ifdef __orivon__
++void StartSignalThreadIfWanted() {
++  if (signal_thread_wanted.exchange(false) &&
++      !signal_thread_started.exchange(true)) {
++    StartSignalThread();
++  }
++}
++#endif  // __orivon__
++
+ class NodeInspectorClient : public V8InspectorClient {
+  public:
+   explicit NodeInspectorClient(node::Environment* env, bool is_main)
+diff --git a/src/node.cc b/src/node.cc
+index 9ba9ef3..ab4e1d4 100644
+--- a/src/node.cc
++++ b/src/node.cc
+@@ -172,6 +172,11 @@ unsigned int reverted_cve = 0;
+ // Tells whether the per-process V8::Initialize() is called and
+ // if it is safe to call v8::Isolate::TryGetCurrent().
+ bool v8_initialized = false;
++#ifdef __orivon__
++std::atomic<bool> main_thread_waits{false};
++bool loops_have_workers = true;
++thread_local bool in_a_wait = false;
++#endif
+ 
+ // node_internals.h
+ // process-relative uptime base in nanoseconds, initialized in node::Start()
+@@ -861,6 +866,17 @@ static ExitCode ProcessGlobalArgsInternal(std::vector<std::string>* args,
+   }
+ #endif
+ 
++#ifdef __orivon__
++  per_process::loops_have_workers =
++      std::ranges::none_of(v8_args, [](const std::string& arg) {
++        for (const char* part :
++             {"jitless", "single", "opt", "sparkplug", "maglev", "lite"}) {
++          if (arg.find(part) != std::string::npos) return true;
++        }
++        return false;
++      });
++#endif
++
+   std::vector<char*> v8_args_as_char_ptr(v8_args.size());
+   if (v8_args.size() > 0) {
+     for (size_t i = 0; i < v8_args.size(); ++i)
+diff --git a/src/node_internals.h b/src/node_internals.h
+index 4288915..a48f5ff 100644
+--- a/src/node_internals.h
++++ b/src/node_internals.h
+@@ -34,6 +34,7 @@
+ #include "uv.h"
+ #include "v8.h"
+ 
++#include <atomic>
+ #include <cstdint>
+ #include <cstdlib>
+ 
+@@ -57,8 +58,28 @@ class BuiltinLoader;
+ namespace per_process {
+ extern Mutex env_var_mutex;
+ extern uint64_t node_start_time;
++#ifdef __orivon__
++// A signal is taken by a thread that waits, or, by the one that computes, no
++// sooner than it calls the system. For SIGUSR1 to reach a program whose main
++// thread is in an endless loop another thread has to be there. A worker of the
++// platform is, since a loop has V8 compile it: so the last of them does not end
++// while the main thread is at work, and a program that waits needs no other.
++extern std::atomic<bool> main_thread_waits;
++// False where V8's options may leave such a loop without a worker.
++extern bool loops_have_workers;
++// Whether this thread is in a wait where a handler finds no lock of the C
++// library held, so that the handler may start a thread.
++extern thread_local bool in_a_wait;
++#endif  // __orivon__
+ }  // namespace per_process
+ 
++#ifdef __orivon__
++namespace inspector {
++// SIGUSR1 came where no thread could be started: starts the one it needs.
++void StartSignalThreadIfWanted();
++}  // namespace inspector
++#endif  // __orivon__
++
+ // Forward declaration
+ class Environment;
+ 
+diff --git a/src/node_platform.cc b/src/node_platform.cc
+index 61434aa..6175f9d 100644
+--- a/src/node_platform.cc
++++ b/src/node_platform.cc
+@@ -29,6 +29,7 @@ struct PlatformWorkerData {
+   PlatformDebugLogLevel debug_log_level;
+ #ifdef __orivon__
+   std::atomic<int>* unfinished_tasks;
++  WorkerThreadsTaskRunner* runner;
+ #endif
+ };
+ 
+@@ -54,6 +55,20 @@ static void PrintSourceLocation(const v8::SourceLocation& location) {
+   }
+ }
+ 
++#ifdef __orivon__
++// V8 keeps its tasks within --stack-size, 1 MB. The 8 MB a thread has by
++// default are part of the program's memory from its start to its end, and of
++// what process.memoryUsage.rss() says.
++static int CreateThread(uv_thread_t* thread, uv_thread_cb entry, void* data) {
++  uv_thread_options_t options;
++  options.flags = UV_THREAD_HAS_STACK_SIZE;
++  options.stack_size = 2 * 1024 * 1024;
++  return uv_thread_create_ex(thread, &options, entry, data);
++}
++#else
++constexpr auto CreateThread = uv_thread_create;
++#endif
++
+ static void PlatformWorkerThread(void* data) {
+   uv_thread_setname("node-V8Worker");
+   std::unique_ptr<PlatformWorkerData>
+@@ -75,8 +90,25 @@ static void PlatformWorkerThread(void* data) {
+   bool debug_log_enabled =
+       worker_data->debug_log_level != PlatformDebugLogLevel::kNone;
+   int id = worker_data->id;
++#ifdef __orivon__
++  // Longer than the pauses of a program that is at work.
++  constexpr uint64_t kIdleNs = 10ull * 1000 * 1000 * 1000;
++  const auto next = [&]() {
++    for (;;) {
++      bool timed_out;
++      inspector::StartSignalThreadIfWanted();
++      per_process::in_a_wait = true;
++      std::unique_ptr<TaskQueueEntry> found =
++          pending_worker_tasks->Lock().BlockingPop(kIdleNs, &timed_out);
++      per_process::in_a_wait = false;
++      if (!timed_out || worker_data->runner->Retire()) return found;
++    }
++  };
++  while (std::unique_ptr<TaskQueueEntry> entry = next()) {
++#else
+   while (std::unique_ptr<TaskQueueEntry> entry =
+              pending_worker_tasks->Lock().BlockingPop()) {
++#endif
+     if (debug_log_enabled) {
+       fprintf(stderr,
+               "\nPlatformWorkerThread %d running task %p %s\n",
+@@ -140,7 +172,7 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+     };
+     std::unique_ptr<uv_thread_t> t { new uv_thread_t() };
+     uv_sem_init(&ready_, 0);
+-    CHECK_EQ(0, uv_thread_create(t.get(), start_thread, this));
++    CHECK_EQ(0, CreateThread(t.get(), start_thread, this));
+     uv_sem_wait(&ready_);
+     uv_sem_destroy(&ready_);
+     return t;
+@@ -311,13 +343,19 @@ void WorkerThreadsTaskRunner::StartWorkerFor(int new_tasks) {
+                          &running_workers_,
+                          started_workers_,
+                          debug_log_level_,
+-                         &unfinished_tasks_});
++                         &unfinished_tasks_,
++                         this});
++  // They have nothing left to do but to end.
++  for (const auto& retired : retired_threads_) {
++    CHECK_EQ(0, uv_thread_join(retired.get()));
++  }
++  retired_threads_.clear();
+   std::unique_ptr<uv_thread_t> t{new uv_thread_t()};
+   {
+     Mutex::ScopedLock running_lock(running_workers_mutex_);
+     running_workers_++;
+   }
+-  if (uv_thread_create(t.get(), PlatformWorkerThread, worker_data.get()) != 0) {
++  if (CreateThread(t.get(), PlatformWorkerThread, worker_data.get()) != 0) {
+     Mutex::ScopedLock running_lock(running_workers_mutex_);
+     running_workers_--;
+     // With no worker at all the task would wait for ever.
+@@ -328,6 +366,23 @@ void WorkerThreadsTaskRunner::StartWorkerFor(int new_tasks) {
+   threads_.push_back(std::move(t));
+   started_workers_++;
+ }
++
++bool WorkerThreadsTaskRunner::Retire() {
++  Mutex::ScopedLock lock(starting_mutex_);
++  // Whoever posts a task counts it first and then looks, under this lock,
++  // whether there are as many workers.
++  if (has_shut_down_ || unfinished_tasks_ >= started_workers_) return false;
++  if (started_workers_ == 1 && !per_process::main_thread_waits) return false;
++  const uv_thread_t self = uv_thread_self();
++  for (auto it = threads_.begin(); it != threads_.end(); ++it) {
++    if (!uv_thread_equal(it->get(), &self)) continue;
++    retired_threads_.push_back(std::move(*it));
++    threads_.erase(it);
++    started_workers_--;
++    return true;
++  }
++  return false;
++}
+ #else
+     : debug_log_level_(debug_log_level) {
+   Mutex platform_workers_mutex;
+@@ -435,6 +490,10 @@ void WorkerThreadsTaskRunner::Shutdown(
+       }
+     }
+   }
++#ifdef __orivon__
++  // No worker is started or retires any more.
++  for (auto& retired : retired_threads_) threads_.push_back(std::move(retired));
++#endif
+   for (size_t i = 0; i < threads_.size(); i++) {
+     CHECK_EQ(0, uv_thread_join(threads_[i].get()));
+   }
+@@ -966,6 +1025,22 @@ std::unique_ptr<T> TaskQueue<T>::Locked::BlockingPop() {
+   return queue_->PopTask();
+ }
+ 
++#ifdef __orivon__
++template <class T>
++std::unique_ptr<T> TaskQueue<T>::Locked::BlockingPop(uint64_t timeout_ns,
++                                                     bool* timed_out) {
++  *timed_out = false;
++  while (queue_->task_queue_.empty() && !queue_->stopped_) {
++    if (queue_->tasks_available_.TimedWait(lock_, timeout_ns) == 0) continue;
++    if (!queue_->task_queue_.empty() || queue_->stopped_) break;
++    *timed_out = true;
++    return nullptr;
++  }
++  if (queue_->stopped_) return nullptr;
++  return queue_->PopTask();
++}
++#endif
++
+ template <class T>
+ void TaskQueue<T>::Locked::NotifyOfOutstandingCompletion() {
+   if (--queue_->outstanding_tasks_ == 0) {
+diff --git a/src/node_platform.h b/src/node_platform.h
+index 8097f02..c38d801 100644
+--- a/src/node_platform.h
++++ b/src/node_platform.h
+@@ -33,6 +33,10 @@ class TaskQueue {
+     void Push(std::unique_ptr<T> task, bool outstanding = false);
+     std::unique_ptr<T> Pop();
+     std::unique_ptr<T> BlockingPop();
++#ifdef __orivon__
++    // As BlockingPop(), but answers nothing after `timeout_ns` too, and says so.
++    std::unique_ptr<T> BlockingPop(uint64_t timeout_ns, bool* timed_out);
++#endif
+     void NotifyOfOutstandingCompletion();
+     void BlockingDrain();
+     void Stop();
+@@ -211,6 +215,12 @@ class WorkerThreadsTaskRunner {
+ 
+   int NumberOfWorkerThreads() const;
+ 
++#ifdef __orivon__
++  // Called by a worker that has had nothing to do for a while. True: it ends,
++  // and is counted no more.
++  bool Retire();
++#endif
++
+  private:
+   // A queue shared by all threads. The consumers are the worker threads which
+   // take tasks from it to run in PlatformWorkerThread(). The producers can be
+@@ -237,6 +247,8 @@ class WorkerThreadsTaskRunner {
+   // task that finds the ones before it busy.
+   void StartWorkerFor(int new_tasks);
+   Mutex starting_mutex_;
++  // Those that ended by themselves, to be joined.
++  std::vector<std::unique_ptr<uv_thread_t>> retired_threads_;
+   const int thread_pool_size_;
+   int started_workers_ = 0;
+   bool delayed_task_scheduler_started_ = false;

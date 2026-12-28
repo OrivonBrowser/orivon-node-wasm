@@ -1,0 +1,19 @@
+# libuv tests that pass on Linux and not here: test, why. run.sh prints what differs from this list.
+fork_close_signal_in_child	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_fs_events_child	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_fs_events_child_dir	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_fs_events_file_parent_child	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_signal_to_child	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_signal_to_child_closed	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_socketpair	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_socketpair_started	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_threadpool_queue_work_simple	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fork_timer	the test itself calls fork(), which a program with C++ exceptions does not have; uv_spawn uses vfork
+fs_fstat	statx gives the birth time in whole milliseconds, fstat the change time in nanoseconds
+fs_fstat_iouring	statx gives the birth time in whole milliseconds, fstat the change time in nanoseconds
+poll_oob	no urgent data: send with MSG_OOB answers ENOTSUP
+tcp_oob	no urgent data: send with MSG_OOB answers ENOTSUP
+udp_recv_cb_close_pollerr	a datagram to a closed port is lost in silence: no ECONNREFUSED and no error queue
+udp_recvmsg_unreachable_error	a datagram to a closed port is lost in silence: no ECONNREFUSED and no error queue
+tcp_write_in_a_row	the big write may end with the socket full to the last byte, so the small one waits for the next turn of the loop, where the test wants it gone in the same one
+thread_name_threadpool	the test queues one work at a time until four threads have run; threads are started when work waits, so one runs all (deps/uv/src/threadpool.c)

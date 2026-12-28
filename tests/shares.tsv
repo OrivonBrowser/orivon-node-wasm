@@ -1,0 +1,15 @@
+# suite	tests	native seconds (default variant, one after another)	shares native	shares wasm (1.5 s a start, 5 times slower)
+mjsunit	9729	377	2	65
+intl	315	21	1	3
+webkit	544	3	1	4
+message	386	14	1	3
+inspector	462	9	1	4
+wasm-js	139	41	1	2
+cctest	5755	145	1	37
+unittests	4399	123	1	31
+test262	103849	492	3	656
+wasm-spec-tests	280	8	1	2
+debugger	319	15	1	3
+node	8074	3642	16	127
+node-cctest	319	20	1	3
+uv	507	40	1	16

@@ -1,0 +1,29 @@
+diff --git a/deps/v8/src/regexp/regexp-compiler.cc b/deps/v8/src/regexp/regexp-compiler.cc
+index 404f977..001d0d6 100644
+--- a/deps/v8/src/regexp/regexp-compiler.cc
++++ b/deps/v8/src/regexp/regexp-compiler.cc
+@@ -2366,14 +2366,23 @@ void LoopChoiceNode::FillInBMInfo(Isolate* isolate, int offset, int budget,
+   SaveBMInfo(bm, not_at_start, offset);
+ }
+ 
++namespace {
++// How many choices in a row are still looked into once the budget is used up.
++constexpr int kMaxChoicesWithoutBudget = 8;
++}  // namespace
++
+ void ChoiceNode::GetQuickCheckDetails(QuickCheckDetails* details,
+                                       Compiler* compiler,
+                                       int characters_filled_in,
+                                       bool not_at_start, int budget) {
++  // Of choices in a row that may each take no character, as in (?:x?){400}, the
++  // ways through grow with the power of the characters that are looked for. What
++  // is not filled in may be any character.
++  if (budget <= -kMaxChoicesWithoutBudget) return;
+   not_at_start = (not_at_start || not_at_start_);
+   int choice_count = alternatives_->length();
+   DCHECK_LT(0, choice_count);
+-  budget /= choice_count;
++  budget = budget > 0 ? budget / choice_count : budget - 1;
+   alternatives_->at(0).node()->GetQuickCheckDetails(
+       details, compiler, characters_filled_in, not_at_start, budget);
+   for (int i = 1; i < choice_count; i++) {

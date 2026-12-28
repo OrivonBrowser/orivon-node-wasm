@@ -1,0 +1,364 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 370e39a7..bfa7bcb3 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -109,9 +109,16 @@ constexpr uint8_t kI32Code = 0x7f, kI64Code = 0x7e, kF32Code = 0x7d,
+                   kF64Code = 0x7c, kS128Code = 0x7b;
+ 
+ // What the frames of the functions that go between the two conventions take on
+-// the engine's stack.
++// the engine's stack, without the parameters and results themselves.
+ constexpr int32_t kEntryCharge = 512;
+ constexpr int32_t kExitCharge = 512;
++
++// A frame of so many bytes or more has its room looked for before the function
++// begins (LargeFrameGate). A smaller one is made and then looked at, for which
++// there is room below either limit. The number of bytes takes this many in the
++// code then.
++constexpr int kLargeFrameNumberLength = 3;
++constexpr int32_t kLargeFrame = 1 << (7 * (kLargeFrameNumberLength - 1) - 1);
+ constexpr int32_t kMarker = StackFrame::TypeToMarker(StackFrame::WASM);
+ constexpr int32_t kPtr = kSystemPointerSize;
+ static_assert(kSystemPointerSize == 4 && kTaggedSize == 4);
+@@ -308,7 +315,8 @@ struct DirectFunction {
+   bool outlined_checks = false;
+   bool may_be_large = false;
+   // How many bytes the numbers take that depend on the size of its frame.
+-  int frame_number_length = 2;
++  int frame_number_length = kLargeFrameNumberLength - 1;
++  int32_t frame_size = 0;
+   uint32_t function_type = 0;
+ 
+   Function code;
+@@ -329,6 +337,7 @@ struct DirectFunction {
+   // The position in the function of each place that can be on the stack.
+   std::vector<uint32_t> sites;
+ 
++  bool has_large_frame() const { return frame_size >= kLargeFrame; }
+   size_t size() const { return code.locals.size() + code.body.size(); }
+ };
+ 
+@@ -398,6 +407,7 @@ class ModuleMaker {
+ 
+   uint32_t TrapHelper(BuiltinImport trap, bool framed);
+   uint32_t GuardHelper();
++  uint32_t FramelessGuardHelper();
+   uint32_t GrowHelper();
+   uint32_t CheckHelper();
+   uint32_t ExitHelper(const FunctionSig* sig);
+@@ -437,7 +447,8 @@ class ModuleMaker {
+   void CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+               uint32_t stack, uint32_t implicit, uint32_t entry);
+   void EmitCallBuiltin(Function* f, BuiltinImport import, uint32_t stack,
+-                       const std::map<int, uint32_t>& registers);
++                       const std::map<int, uint32_t>& registers,
++                       std::optional<uint32_t> more_used = {});
+   compiler::CallDescriptor* Descriptor(const FunctionSig* sig) {
+     return compiler::GetI32WasmCallDescriptor(
+         &zone_, compiler::GetWasmCallDescriptor(&zone_, sig));
+@@ -445,6 +456,9 @@ class ModuleMaker {
+   // Gives the engine a large function as several (function-split-wasm.h), whose
+   // others are helpers. False where it stays whole.
+   bool Split(uint32_t func_index);
++  // Makes the function another's, which looks for the room of its large frame
++  // first and then goes on in it.
++  void LargeFrameGate(uint32_t func_index);
+   // Which functions go this way, in order, their bodies written.
+   std::vector<uint32_t> Translate();
+   CodeDispatch::DirectModule Build(base::Vector<const uint32_t> direct,
+@@ -461,7 +475,8 @@ class ModuleMaker {
+   std::vector<DirectFunction> functions_;
+   std::vector<Function> helpers_;
+   std::map<std::pair<uint32_t, bool>, uint32_t> trap_helpers_;
+-  std::optional<uint32_t> guard_helper_, grow_helper_, check_helper_;
++  std::optional<uint32_t> guard_helper_, grow_helper_, check_helper_,
++      frameless_guard_helper_;
+   std::map<uint32_t, uint32_t> exit_helpers_, entry_helpers_;
+   std::map<std::pair<uint32_t, uint32_t>, uint32_t> indirect_helpers_;
+ };
+@@ -821,6 +836,10 @@ class BodyWriter {
+   void CallIndirect(uint32_t sig_index, uint32_t table_index);
+   void CopyMemory();
+   void FillMemory();
++  void Passes(const FunctionSig* sig) {
++    most_passed_ = std::max(most_passed_, sig->all().size());
++    for (ValueType type : sig->all()) has_vectors_ |= type == kWasmS128;
++  }
+   void EffectOf(const FunctionSig* sig) {
+     Drop(sig->parameter_count());
+     for (size_t i = 0; i < sig->return_count(); ++i) Push();
+@@ -869,6 +888,9 @@ class BodyWriter {
+   // Where a number is that the size of the frame is to be added to.
+   std::vector<std::pair<uint32_t, int32_t>> frame_numbers_;
+   size_t most_operands_ = 0;
++  // The most parameters and results of a call: the engine copies them to where
++  // the function called looks for them.
++  size_t most_passed_ = 0;
+   uint32_t vector_locals_ = 0;
+   bool has_vectors_ = false;
+   bool uses_memory_ = false;
+@@ -1090,8 +1112,10 @@ bool BodyWriter::Scan() {
+   std::sort(large_blocks_.begin(), large_blocks_.end());
+   // No instruction makes more than two conditions beside its own block.
+   f_->may_be_large = instructions > v8_flags.wasm_code_max_whole_joins / 3;
+-  // The check is a function that needs the frame.
+-  f_->framed = calls || f_->has_loop || f_->outlined_checks;
++  // The check is a function that needs the frame. And a function that calls
++  // nothing may have so many locals that there is no room for them.
++  f_->framed = calls || f_->has_loop || f_->outlined_checks ||
++               f_->frame_number_length >= kLargeFrameNumberLength;
+   return true;
+ }
+ 
+@@ -1485,6 +1509,7 @@ void BodyWriter::GlobalAccess(bool is_set, uint32_t index) {
+ 
+ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+   const WasmFunction& function = module_->functions[index];
++  Passes(function.sig);
+   EnsureInstance();
+   if (is_tail_call) {
+     // The function called gets the frame of this one, and answers to its caller.
+@@ -1527,6 +1552,7 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+ void BodyWriter::CallIndirect(uint32_t sig_index, uint32_t table_index) {
+   const ModuleTypeIndex type{sig_index};
+   const FunctionSig* sig = module_->signature(type);
++  Passes(sig);
+   EnsureInstance();
+   out_.Get(stack());
+   PushSiteAddress();
+@@ -1870,11 +1896,11 @@ bool BodyWriter::Write() {
+     f_->eligible = false;
+     return true;
+   }
+-  if (!f_->framed) return true;
+   return FinishFrame();
+ }
+ 
+ bool BodyWriter::FinishFrame() {
++  for (ValueType type : sig_->parameters()) vector_locals_ += type == kWasmS128;
+   has_vectors_ |= vector_locals_ > 0;
+   const size_t code_size = out_.size();
+   // One that may go to the engine in parts passes all of its locals on. With
+@@ -1891,7 +1917,7 @@ bool BodyWriter::FinishFrame() {
+           vector_locals_ +
+       (has_vectors_ ? abi::kHostSimd128LocalSlotSize
+                     : abi::kHostLocalSlotSize) *
+-          most_operands_ +
++          (most_operands_ + most_passed_) +
+       std::min(code_size, kV8MaxWasmFunctionSize) /
+           abi::kHostCodeSizePerFrameByte)));
+   const int length = f_->frame_number_length;
+@@ -1900,6 +1926,7 @@ bool BodyWriter::FinishFrame() {
+     f_->frame_number_length = length + 1;
+     return false;
+   }
++  f_->frame_size = size;
+   for (const auto& [at, more] : frame_numbers_) {
+     uint32_t value = size + more;
+     for (int i = 0; i < length; ++i, value >>= 7) {
+@@ -1916,13 +1943,18 @@ bool BodyWriter::FinishFrame() {
+ // four more locals from `saved` on, for what a call out may leave behind.
+ void ModuleMaker::EmitCallBuiltin(Function* f, BuiltinImport import,
+                                   uint32_t stack,
+-                                  const std::map<int, uint32_t>& registers) {
++                                  const std::map<int, uint32_t>& registers,
++                                  std::optional<uint32_t> more_used) {
+   Bytes& out = f->body;
+   out.GlobalGet(kStackBase);
+   out.Get(stack);
+   out.Byte(kExprI32Sub);
+   out.I32(kExitCharge);
+   out.Byte(kExprI32Add);
++  if (more_used) {
++    out.Get(*more_used);
++    out.Byte(kExprI32Add);
++  }
+   out.GlobalSet(kHostUsed);
+   // Below the return address and the frame pointer: a builtin that ends in a
+   // call pushes what it passes on where its own frame was, and the function's
+@@ -1949,6 +1981,45 @@ void ModuleMaker::EmitCallBuiltin(Function* f, BuiltinImport import,
+   out.Call(import);
+ }
+ 
++namespace {
++
++// What the frame of a function between the two conventions takes for what it
++// passes on: a parameter is a local of it and an operand of its call, and a
++// result is an operand, a local, and what it is returned in.
++int32_t ChargeOf(const FunctionSig* sig) {
++  uint32_t charge = 0;
++  const auto add = [&](base::Vector<const ValueType> types, uint32_t copies) {
++    for (ValueType type : types) {
++      charge += copies * (type == kWasmS128 ? abi::kHostSimd128LocalSlotSize
++                                            : abi::kHostLocalSlotSize);
++    }
++  };
++  add(sig->parameters(), 2);
++  add(sig->returns(), 3);
++  return static_cast<int32_t>(charge);
++}
++
++// The least that a frame has, for a function that has none of its own: its
++// frame pointer is in the local `stack`, and S is there afterwards.
++void MakeSmallFrame(Bytes* out, uint32_t stack, uint32_t instance) {
++  out->Get(stack);
++  out->I32(4 * kPtr);
++  out->Byte(kExprI32Sub);
++  out->Get(stack);
++  out->Store(0);
++  out->Get(stack);
++  out->I32(4 * kPtr);
++  out->Byte(kExprI32Sub);
++  out->Tee(stack);
++  out->I32(kMarker);
++  out->Store(3 * kPtr);
++  out->Get(stack);
++  out->Get(instance);
++  out->Store(2 * kPtr);
++}
++
++}  // namespace
++
+ uint32_t ModuleMaker::TrapHelper(BuiltinImport trap, bool framed) {
+   auto [it, is_new] = trap_helpers_.emplace(std::pair{trap, framed}, 0);
+   if (!is_new) return it->second;
+@@ -1957,20 +2028,7 @@ uint32_t ModuleMaker::TrapHelper(BuiltinImport trap, bool framed) {
+   f.type = TypeIndex(std::string(framed ? 2 : 3, kI32Code), "");
+   if (!framed) {
+     // The function has no frame yet. `stack` is where it would begin.
+-    f.body.Get(stack);
+-    f.body.I32(4 * kPtr);
+-    f.body.Byte(kExprI32Sub);
+-    f.body.Get(stack);
+-    f.body.Store(0);
+-    f.body.Get(stack);
+-    f.body.I32(4 * kPtr);
+-    f.body.Byte(kExprI32Sub);
+-    f.body.Tee(stack);
+-    f.body.I32(kMarker);
+-    f.body.Store(3 * kPtr);
+-    f.body.Get(stack);
+-    f.body.Get(instance);
+-    f.body.Store(2 * kPtr);
++    MakeSmallFrame(&f.body, stack, instance);
+   }
+   f.body.Get(stack);
+   f.body.Get(address);
+@@ -2023,6 +2081,91 @@ uint32_t ModuleMaker::GuardHelper() {
+   return *(guard_helper_ = AddHelper(std::move(f)));
+ }
+ 
++// (fp, instance, size of the frame, address) -> instance
++//
++// Before a function with a large frame begins. What the function has below `fp`
++// may be the end of the stack or of the memory, so nothing is written there but
++// a small frame.
++uint32_t ModuleMaker::FramelessGuardHelper() {
++  if (frameless_guard_helper_) return *frameless_guard_helper_;
++  Function f;
++  f.type = TypeIndex(std::string(4, kI32Code), std::string(1, kI32Code));
++  constexpr uint32_t kStack = 0, kInstance = 1, kSize = 2, kAddress = 3;
++  Locals locals(&f, 4);
++  const uint32_t saved = SavePerEntry(&f.body, &locals);
++  locals.Finish();
++  MakeSmallFrame(&f.body, kStack, kInstance);
++  f.body.Get(kStack);
++  f.body.Get(kAddress);
++  f.body.Store(kPtr);
++  const Register gap = WasmStackGuardDescriptor{}.GetRegisterParameter(0);
++  EmitCallBuiltin(&f, kStackGuard, kStack, {{gap.code(), kSize}}, kSize);
++  f.body.Byte(kExprDrop);
++  RestorePerEntry(&f.body, saved);
++  // A collection may have moved it.
++  f.body.Get(kStack);
++  f.body.Load(2 * kPtr);
++  f.body.End();
++  return *(frameless_guard_helper_ = AddHelper(std::move(f)));
++}
++
++void ModuleMaker::LargeFrameGate(uint32_t func_index) {
++  DirectFunction& f = functions_[func_index - module_->num_imported_functions];
++  const FunctionSig* sig = module_->functions[func_index].sig;
++  const uint32_t stack = static_cast<uint32_t>(sig->parameter_count());
++  const uint32_t instance = stack + 1;
++
++  Function gate;
++  Locals locals(&gate, stack + 2);
++  const uint32_t limit = locals.Add(kI32Code);
++  locals.Finish();
++  Bytes& out = gate.body;
++  // The higher of the two limits. V8's is above all of the stack while an
++  // interrupt waits.
++  out.GlobalGet(kRoot);
++  out.Load(IsolateData::jslimit_offset());
++  out.Tee(limit);
++  out.GlobalGet(kStackLimit);
++  out.Get(limit);
++  out.GlobalGet(kStackLimit);
++  out.Byte(kExprI32GtU);
++  out.Byte(kExprSelect);
++  out.Set(limit);
++  // The frame may be larger than all of the memory below the stack.
++  out.Get(stack);
++  out.Get(limit);
++  out.Byte(kExprI32LtU);
++  out.Get(stack);
++  out.Get(limit);
++  out.Byte(kExprI32Sub);
++  out.I32(f.frame_size);
++  out.Byte(kExprI32LtU);
++  out.Byte(kExprI32Ior);
++  out.If();
++  out.Get(stack);
++  out.Get(instance);
++  out.I32(f.frame_size);
++  const DirectFunction::AddressPatch address{
++      DirectFunction::kNoHelper, static_cast<uint32_t>(out.PaddedI32()),
++      static_cast<uint32_t>(f.sites.size())};
++  // Where the function begins, as V8 says it.
++  f.sites.push_back(0);
++  out.Call(FramelessGuardHelper());
++  out.Set(instance);
++  out.End();
++  for (uint32_t i = 0; i <= instance; ++i) out.Get(i);
++  out.Byte(kExprReturnCall);
++  const int own = static_cast<int>(helpers_.size());
++  f.code.type = DirectType(sig);
++  out.U32(AddHelper(std::move(f.code)));
++  out.End();
++  f.code = std::move(gate);
++  for (DirectFunction::AddressPatch& patch : f.address_patches) {
++    if (patch.helper == DirectFunction::kNoHelper) patch.helper = own;
++  }
++  f.address_patches.push_back(address);
++}
++
+ // (pages, S, address) -> pages before, or -1
+ uint32_t ModuleMaker::GrowHelper() {
+   if (grow_helper_) return *grow_helper_;
+@@ -2152,7 +2295,7 @@ void ModuleMaker::CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+   out->Get(saved);
+   out->Get(sp);
+   out->Byte(kExprI32Sub);
+-  out->I32(kExitCharge);
++  out->I32(kExitCharge + ChargeOf(sig));
+   out->Byte(kExprI32Add);
+   out->GlobalSet(kHostUsed);
+   out->Get(sp);
+@@ -2366,7 +2509,7 @@ uint32_t ModuleMaker::EntryHelper(const FunctionSig* sig) {
+   out.Store(0);
+   out.GlobalGet(kHostUsed);
+   out.Tee(used);
+-  out.I32(kEntryCharge);
++  out.I32(kEntryCharge + ChargeOf(sig));
+   out.Byte(kExprI32Add);
+   out.Get(sp);
+   out.Byte(kExprI32Add);
+@@ -2882,6 +3025,7 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+         reason = "the size of what was made";
+       }
+     }
++    if (functions_[i].has_large_frame()) LargeFrameGate(imported + i);
+     if (functions_[i].eligible) {
+       functions_[i].code.type = DirectType(module_->functions[imported + i].sig);
+       direct.push_back(imported + i);

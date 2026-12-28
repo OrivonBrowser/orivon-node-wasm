@@ -1,0 +1,96 @@
+diff --git a/deps/v8/src/codegen/wasm/deopt-stress-wasm.h b/deps/v8/src/codegen/wasm/deopt-stress-wasm.h
+new file mode 100644
+index 00000000..861adfe2
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/deopt-stress-wasm.h
+@@ -0,0 +1,36 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef V8_CODEGEN_WASM_DEOPT_STRESS_WASM_H_
++#define V8_CODEGEN_WASM_DEOPT_STRESS_WASM_H_
++
++#include "src/codegen/external-reference.h"
++#include "src/codegen/wasm/macro-assembler-wasm.h"
++#include "src/flags/flags.h"
++
++namespace v8::internal {
++
++// --deopt-every-n-times: counts this deopt point and pushes an i32, 1 where it
++// is the n-th, which begins the count anew. Only w15 changes, so the condition
++// that is asked next may be on the operand stack or in its local already.
++inline void PushDeoptStress(MacroAssembler* masm) {
++  const MemOperand counter = masm->ExternalReferenceAsOperand(
++      ExternalReference::Create(IsolateFieldId::kStressDeoptCount), w15);
++  const uint32_t to = masm->PushAddress(counter.base(), counter.offset());
++  const uint32_t from = masm->PushAddress(counter.base(), counter.offset());
++  masm->MemOp(WasmByte::kI32Load, 2, from);
++  masm->I32Const(1);
++  masm->emit_op(WasmByte::kI32Sub);
++  masm->TeeRegisterLocal(w15);
++  masm->I32Const(v8_flags.deopt_every_n_times);
++  masm->PushRegisterLocal(w15);
++  masm->emit_op(WasmByte::kSelect);
++  masm->MemOp(WasmByte::kI32Store, 2, to);
++  masm->PushRegisterLocal(w15);
++  masm->emit_op(WasmByte::kI32Eqz);
++}
++
++}  // namespace v8::internal
++
++#endif  // V8_CODEGEN_WASM_DEOPT_STRESS_WASM_H_
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index b86705ab..412ca258 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -13,6 +13,7 @@
+ #include "src/codegen/interface-descriptors-inl.h"
+ #include "src/codegen/macro-assembler.h"
+ #include "src/codegen/optimized-compilation-info.h"
++#include "src/codegen/wasm/deopt-stress-wasm.h"
+ #include "src/codegen/wasm/builtin-abi-wasm.h"
+ #include "src/codegen/wasm/float32-local-wasm.h"
+ #include "src/compiler/backend/code-generator-impl.h"
+@@ -2383,6 +2384,10 @@ void CodeGenerator::AssembleArchDeoptBranch(Instruction* instr,
+   DeoptimizationExit* exit = deoptimization_exits_.back();
+   DCHECK_EQ(exit->label(), branch->true_label);
+   PushConditionValue(this, instr, branch->condition);
++  if (v8_flags.deopt_every_n_times > 0) {
++    PushDeoptStress(masm());
++    __ emit_op(WasmByte::kI32Or);
++  }
+   __ RecordBranchHint(false);
+   __ If();
+   AssembleDeoptimizationEntryCall(masm(), exit,
+diff --git a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+index 5f2c2565..a14d8cb0 100644
+--- a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
++++ b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+@@ -7,6 +7,7 @@
+ 
+ #include <ranges>
+ 
++#include "src/codegen/wasm/deopt-stress-wasm.h"
+ #include "src/base/iterator.h"
+ #include "src/base/numbers/double.h"
+ #include "src/codegen/interface-descriptors-inl.h"
+@@ -1533,10 +1534,17 @@ inline void MaglevAssembler::JumpToDeopt(Label* target) {
+   jmp(target);
+ }
+ 
+-inline void MaglevAssembler::EmitEagerDeoptStress(Label* target) {}
++inline void MaglevAssembler::EmitEagerDeoptStress(Label* target) {
++  if (V8_LIKELY(v8_flags.deopt_every_n_times <= 0)) return;
++  PushDeoptStress(this);
++  BranchIf(target);
++}
+ 
+ inline void MaglevAssembler::JumpIf(Condition cond, Label* target,
+                                     Label::Distance) {
++  if (V8_UNLIKELY(v8_flags.deopt_every_n_times > 0) && IsDeoptLabel(target)) {
++    EmitEagerDeoptStress(target);
++  }
+   PushMaglevFlagCondition(cond);
+   BranchIf(target);
+ }

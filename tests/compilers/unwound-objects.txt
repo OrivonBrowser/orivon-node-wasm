@@ -1,0 +1,8 @@
+interpreter next 7 a13 a13
+interpreter none 7 a1 a1
+maglev next 7 a13 a13
+maglev none 7 a1 a1
+turbofan next 7 a13 a13
+turbofan none 7 a1 a1
+builtin next 7 a13 a13
+builtin none 7 a1 a1

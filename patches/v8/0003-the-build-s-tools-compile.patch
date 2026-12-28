@@ -1,0 +1,88 @@
+diff --git a/deps/v8/third_party/abseil-cpp/absl/base/internal/direct_mmap.h b/deps/v8/third_party/abseil-cpp/absl/base/internal/direct_mmap.h
+index 855f51e..64027aa 100644
+--- a/deps/v8/third_party/abseil-cpp/absl/base/internal/direct_mmap.h
++++ b/deps/v8/third_party/abseil-cpp/absl/base/internal/direct_mmap.h
+@@ -24,7 +24,8 @@
+ 
+ #include <sys/mman.h>
+ 
+-#ifdef __linux__
++// WebAssembly has no system call instruction: mmap is the C library's.
++#if defined(__linux__) && !defined(__wasm__)
+ 
+ #include <sys/types.h>
+ #ifdef __BIONIC__
+diff --git a/deps/v8/third_party/abseil-cpp/absl/debugging/internal/examine_stack.cc b/deps/v8/third_party/abseil-cpp/absl/debugging/internal/examine_stack.cc
+index 9869c18..1e0510f 100644
+--- a/deps/v8/third_party/abseil-cpp/absl/debugging/internal/examine_stack.cc
++++ b/deps/v8/third_party/abseil-cpp/absl/debugging/internal/examine_stack.cc
+@@ -199,6 +199,9 @@ void* GetProgramCounter(void* const vuc) {
+     return reinterpret_cast<void*>(context->uc_mcontext.cr0_hi);
+ #elif defined(__loongarch__)
+     return reinterpret_cast<void*>(context->uc_mcontext.__pc);
++#elif defined(__wasm__)
++    // A WebAssembly program does not know where it is.
++    return nullptr;
+ #else
+ #error "Undefined Architecture."
+ #endif
+diff --git a/deps/v8/src/base/platform/platform-posix.cc b/deps/v8/src/base/platform/platform-posix.cc
+index a0a1de4..7c0da80 100644
+--- a/deps/v8/src/base/platform/platform-posix.cc
++++ b/deps/v8/src/base/platform/platform-posix.cc
+@@ -768,6 +768,10 @@ std::optional<SharedMemoryHandle> OS::CreateSharedMemoryHandleForTesting(
+     size_t size) {
+ #if V8_OS_LINUX && !V8_OS_ANDROID
+   // Use memfd_create if available, otherwise mkstemp.
++#if V8_HOST_ARCH_WASM
++  // The program is linked statically: there is no dlsym to ask.
++  int fd = -1;
++#else
+   using memfd_create_t = int (*)(const char*, unsigned int);
+   memfd_create_t memfd_create =
+       reinterpret_cast<memfd_create_t>(dlsym(RTLD_DEFAULT, "memfd_create"));
+@@ -775,6 +779,7 @@ std::optional<SharedMemoryHandle> OS::CreateSharedMemoryHandleForTesting(
+   if (memfd_create) {
+     fd = memfd_create("V8MemFDForTesting", 0);
+   }
++#endif
+   if (fd == -1) {
+     char filename[] = "/tmp/v8_tmp_file_for_testing_XXXXXX";
+     fd = mkstemp(filename);
+@@ -883,18 +888,6 @@ class PosixMemoryMappedFile final : public OS::MemoryMappedFile {
+   size_t const size_;
+ };
+ 
+-namespace {
+-
+-void* MemoryMappedFileHint() {
+-#if V8_OS_EMSCRIPTEN
+-  return nullptr;
+-#else
+-  return OS::GetRandomMmapAddr();
+-#endif
+-}
+-
+-}  // namespace
+-
+ // static
+ OS::MemoryMappedFile* OS::MemoryMappedFile::open(const char* name,
+                                                  FileMode mode) {
+@@ -914,7 +907,7 @@ OS::MemoryMappedFile* OS::MemoryMappedFile::open(const char* name,
+             flags = MAP_SHARED;
+           }
+           void* const memory =
+-              mmap(MemoryMappedFileHint(), size, prot, flags, fileno(file), 0);
++              mmap(OS::GetRandomMmapAddr(), size, prot, flags, fileno(file), 0);
+           if (memory != MAP_FAILED) {
+             return new PosixMemoryMappedFile(file, memory, size);
+           }
+@@ -933,7 +926,7 @@ OS::MemoryMappedFile* OS::MemoryMappedFile::create(const char* name,
+     if (size == 0) return new PosixMemoryMappedFile(file, nullptr, 0);
+     size_t result = fwrite(initial, 1, size, file);
+     if (result == size && !ferror(file)) {
+-      void* memory = mmap(MemoryMappedFileHint(), result,
++      void* memory = mmap(OS::GetRandomMmapAddr(), result,
+                           PROT_READ | PROT_WRITE, MAP_SHARED, fileno(file), 0);
+       if (memory != MAP_FAILED) {
+         return new PosixMemoryMappedFile(file, memory, result);

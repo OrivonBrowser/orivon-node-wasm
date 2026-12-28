@@ -1,0 +1,37 @@
+diff --git a/deps/v8/src/execution/stack-guard.cc b/deps/v8/src/execution/stack-guard.cc
+index 88bf10c..5a7a442 100644
+--- a/deps/v8/src/execution/stack-guard.cc
++++ b/deps/v8/src/execution/stack-guard.cc
+@@ -299,9 +299,32 @@ void StackGuard::FreeThreadResources() {
+ #endif
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++namespace {
++
++// --stack-size may say more than this thread's stack has: 65500 is a habit of
++// programs that recurse deep, and natively it does no harm before they do. Here
++// the main thread's stack ends at address 0. A limit below that would be at the
++// other end of the address space, where every call is one too many. What is
++// left below the limit is for C++ that does not check.
++uintptr_t StackSizeOfThisThread(uintptr_t wanted) {
++  constexpr uintptr_t kLeftForCpp = 128 * KB;
++  const uintptr_t start = base::Stack::GetStackStart();
++  const uintptr_t end = base::Stack::GetReservedStackLimit();
++  if (start <= end || start - end <= 2 * kLeftForCpp) return wanted;
++  return std::min(wanted, start - end - kLeftForCpp);
++}
++
++}  // namespace
++#endif
++
+ void StackGuard::ThreadLocal::Initialize(Isolate* isolate,
+                                          const ExecutionAccess& lock) {
++#if V8_TARGET_ARCH_WASM
++  const uintptr_t kLimitSize = StackSizeOfThisThread(v8_flags.stack_size * KB);
++#else
+   const uintptr_t kLimitSize = v8_flags.stack_size * KB;
++#endif
+   DCHECK_GT(base::Stack::GetStackStart(), kLimitSize);
+   uintptr_t limit = base::Stack::GetStackStart() - kLimitSize;
+   real_jslimit_ = SimulatorStack::JsLimitFromCLimit(isolate, limit);

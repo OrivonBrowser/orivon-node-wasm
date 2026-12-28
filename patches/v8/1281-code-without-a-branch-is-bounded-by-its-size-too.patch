@@ -1,0 +1,45 @@
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index 1cd5cffd..5cc418df 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -515,7 +515,7 @@ void Assembler::TrackOperandEffect(WasmByte opcode) {
+ bool Assembler::IsTooLargeForEngine() const {
+   if (pc_offset() > wasm_builtin_abi::kMaxGeneratedFunctionSize) return true;
+   if (joins_ <= wasm_builtin_abi::kMaxGeneratedFunctionJoins &&
+-      pc_offset() <= static_cast<int>(wasm::kV8MaxWasmFunctionSize)) {
++      pc_offset() <= static_cast<int>(kMaxPartSize)) {
+     return false;
+   }
+   DCHECK(has_code_header_);
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.cc b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+index 7a0848cc..057d42f1 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.cc
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+@@ -1389,7 +1389,7 @@ uint32_t CountJoins(base::Vector<const uint8_t> body) {
+ 
+ bool FitsEngineInParts(const SplitInput& input, uint32_t max_joins) {
+   const auto fits = [&](base::Vector<const uint8_t> body) {
+-    return body.size() <= wasm::kV8MaxWasmFunctionSize &&
++    return body.size() <= kMaxPartSize &&
+            CountJoins(body) <= max_joins;
+   };
+   SplitFunction result;
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.h b/deps/v8/src/codegen/wasm/function-split-wasm.h
+index b4463ebe..af89e8c7 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.h
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.h
+@@ -61,8 +61,13 @@ inline constexpr size_t kMinSplitBytesPerJoin = 8;
+ // Whether `input` was worth splitting and could be.
+ bool SplitForEngine(const SplitInput& input, SplitFunction* result);
+ 
++// What the optimizing compiler of the engine needs also grows with the square of
++// the calls in one function, and cuts are made where control flow joins: code
++// that only calls has none. 0.5 MB of it takes 620 MB, and 3 MB end the process.
++inline constexpr size_t kMaxPartSize = 1024 * 1024;
++
+ // Whether no part of `input` has more than `max_joins` blocks, loops and
+-// conditions, or more bytes than the engine takes for a function.
++// conditions, or more than kMaxPartSize bytes.
+ bool FitsEngineInParts(const SplitInput& input, uint32_t max_joins);
+ 
+ // The blocks, loops and conditions of a function body.

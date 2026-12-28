@@ -1,0 +1,58 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 661b4ed..601137d 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -106,7 +106,7 @@ enum Table : uint32_t {
+ };
+ 
+ constexpr uint8_t kI32Code = 0x7f, kI64Code = 0x7e, kF32Code = 0x7d,
+-                  kF64Code = 0x7c, kS128Code = 0x7b, kVoid = 0x40;
++                  kF64Code = 0x7c, kS128Code = 0x7b, kVoidCode = 0x40;
+ 
+ // An engine's optimizer needs time and memory that grow with the square of the
+ // places where control flow joins. A function with more blocks, loops and
+@@ -233,7 +233,7 @@ class Bytes {
+     data_[at + 4] = value & 0x7f;
+   }
+   void Call(uint32_t function) { Byte(kExprCallFunction), U32(function); }
+-  void If(uint8_t type = kVoid) { Byte(kExprIf), Byte(type), ++constructs; }
++  void If(uint8_t type = kVoidCode) { Byte(kExprIf), Byte(type), ++constructs; }
+   void Else() { Byte(kExprElse); }
+   void End() { Byte(kExprEnd); }
+ 
+@@ -789,7 +789,7 @@ class BodyWriter {
+     reachable_ = false;
+   }
+   std::pair<uint32_t, uint32_t> BlockArity(const uint8_t* pc) {
+-    if (*pc == kVoid) return {0, 0};
++    if (*pc == kVoidCode) return {0, 0};
+     if (*pc >= 0x40 && *pc < 0x80) return {0, 1};
+     const FunctionSig* sig = module_->signature(ModuleTypeIndex{
+         static_cast<uint32_t>(decoder_.read_i33v<NoCheck>(pc).first)});
+@@ -894,7 +894,7 @@ class BodyWriter {
+ };
+ 
+ bool BodyWriter::BlockTypeIsNumeric(const uint8_t* pc) {
+-  if (*pc == kVoid) return true;
++  if (*pc == kVoidCode) return true;
+   if (*pc >= 0x40 && *pc < 0x80) return *pc >= kS128Code;
+   const uint32_t index =
+       static_cast<uint32_t>(decoder_.read_i33v<NoCheck>(pc).first);
+@@ -1302,7 +1302,7 @@ void BodyWriter::FlatBlock(Control* control, const uint8_t* pc) {
+   const auto begin = [&](WasmOpcode opcode) {
+     ++f_->constructs;
+     out_.Byte(opcode);
+-    out_.Byte(kVoid);
++    out_.Byte(kVoidCode);
+   };
+   if (control->opcode != kExprIf) return begin(control->opcode);
+   const uint32_t condition = Temp(kI32Code, kConditionTemp);
+@@ -2468,7 +2468,7 @@ Function ModuleMaker::StartFunction(uint32_t count) {
+   const uint32_t at = locals.Add(kI32Code), id = locals.Add(kI32Code);
+   Bytes& out = f.body;
+   out.Byte(kExprLoop);
+-  out.Byte(kVoid);
++  out.Byte(kVoidCode);
+   out.GlobalGet(kInstallList);
+   out.Get(at);
+   out.I32(2);

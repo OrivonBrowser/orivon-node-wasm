@@ -1,0 +1,18 @@
+diff --git a/src/js_native_api_types.h b/src/js_native_api_types.h
+index 1de8e29..aa53af6 100644
+--- a/src/js_native_api_types.h
++++ b/src/js_native_api_types.h
+@@ -120,7 +120,13 @@ typedef enum {
+   napi_bigint,
+ } napi_valuetype;
+ 
++#ifdef __cplusplus
++// node-addon-api before version 7 has a constant of this type that is -1, which
++// clang takes only where the type is said to hold it.
++typedef enum : int {
++#else
+ typedef enum {
++#endif
+   napi_int8_array,
+   napi_uint8_array,
+   napi_uint8_clamped_array,

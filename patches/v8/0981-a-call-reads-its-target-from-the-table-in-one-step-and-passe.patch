@@ -1,0 +1,81 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 39027c9..b18ca54 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -1873,8 +1873,13 @@ void GenerateThrowCalledNonCallable(
+   __ Trap();
+ }
+ 
++// `call_function` is the whole of CallFunction(mode), generated in place: a tail
++// call between two builtins passes fourteen parameters, most of them through
++// memory.
+ void GenerateCall(MacroAssembler* masm, ConvertReceiverMode mode,
+-                  std::optional<RootIndex> error_string_root) {
++                  std::optional<RootIndex> error_string_root,
++                  void (*call_function)(MacroAssembler*,
++                                        ConvertReceiverMode) = nullptr) {
+   Register target = kJSFunctionRegister;
+   Register map = w5;
+   Register instance_type = w6;
+@@ -1889,7 +1894,11 @@ void GenerateCall(MacroAssembler* masm, ConvertReceiverMode mode,
+   TestInRange(masm, instance_type, FIRST_CALLABLE_JS_FUNCTION_TYPE,
+               LAST_CALLABLE_JS_FUNCTION_TYPE);
+   __ If(WasmValType::kVoid);
+-  TailCallBuiltin(masm, Builtins::CallFunction(mode));
++  if (call_function != nullptr) {
++    call_function(masm, mode);
++  } else {
++    TailCallBuiltin(masm, Builtins::CallFunction(mode));
++  }
+   __ End();
+   TestCondition(masm, instance_type, WasmByte::kI32Eq, JS_BOUND_FUNCTION_TYPE);
+   __ If(WasmValType::kVoid);
+@@ -2204,7 +2213,7 @@ void Builtins::Generate_CallBoundFunctionImpl(MacroAssembler* masm) {
+ }
+ 
+ void Builtins::Generate_Call(MacroAssembler* masm, ConvertReceiverMode mode) {
+-  GenerateCall(masm, mode, std::nullopt);
++  GenerateCall(masm, mode, std::nullopt, &Builtins::Generate_CallFunction);
+ }
+ 
+ void Builtins::Generate_ConstructFunction(MacroAssembler* masm) {
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 368dd8d..f78a30f 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -1342,13 +1342,13 @@ void MacroAssembler::CallEntryFast(Register target, bool js_call) {
+     if (use_js_abi_fast) {
+       PushJsFunctionArgsWithEntry(w15);
+       PushRegisterLocal(w14);
+-      TableGet(wasm_builtin_abi::kJsCodeTableIndex);
+-      CallRef(wasm_builtin_abi::kJsFunctionTypeIndex);
++      CallIndirect(wasm_builtin_abi::kJsFunctionTypeIndex,
++                   wasm_builtin_abi::kJsCodeTableIndex);
+     } else {
+       push_args_with_entry();
+       PushRegisterLocal(w14);
+-      TableGet(wasm_builtin_abi::kGeneratedCodeTableIndex);
+-      CallRef(wasm_builtin_abi::kBuiltinTypeIndex);
++      CallIndirect(wasm_builtin_abi::kBuiltinTypeIndex,
++                   wasm_builtin_abi::kGeneratedCodeTableIndex);
+     }
+     Else();
+     push_args();
+@@ -1461,13 +1461,13 @@ void MacroAssembler::TailCallEntryFast(Register target, bool js_call) {
+   if (use_js_abi_fast) {
+     PushJsFunctionArgsWithEntry(w15);
+     PushRegisterLocal(w14);
+-    TableGet(wasm_builtin_abi::kJsCodeTableIndex);
+-    ReturnCallRef(wasm_builtin_abi::kJsFunctionTypeIndex);
++    ReturnCallIndirect(wasm_builtin_abi::kJsFunctionTypeIndex,
++                       wasm_builtin_abi::kJsCodeTableIndex);
+   } else {
+     push_args_with_entry();
+     PushRegisterLocal(w14);
+-    TableGet(wasm_builtin_abi::kGeneratedCodeTableIndex);
+-    ReturnCallRef(wasm_builtin_abi::kBuiltinTypeIndex);
++    ReturnCallIndirect(wasm_builtin_abi::kBuiltinTypeIndex,
++                       wasm_builtin_abi::kGeneratedCodeTableIndex);
+   }
+   Else();
+   push_args();

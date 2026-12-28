@@ -1,0 +1,40 @@
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index ff24c9b..3795ba1 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -2483,6 +2483,19 @@ void CodeGenerator::AssembleConstructFrame() {
+   auto call_descriptor = linkage()->GetIncomingDescriptor();
+   int required_slots =
+       frame()->GetTotalFrameSlotCount() - frame()->GetFixedSlotCount();
++  // Every safepoint of the function has the tagged stack slots of its fast API
++  // calls, so a collection before the first of those calls reads them.
++  auto clear_tagged_slots = [&]() {
++    for (int spill_slot : frame()->tagged_slots()) {
++      FrameOffset offset = frame_access_state()->GetFrameOffset(spill_slot);
++      DCHECK(offset.from_frame_pointer());
++      __ PushRegisterLocal(kFramePointerRegister);
++      __ I32Const(offset.offset());
++      __ emit_op(WasmByte::kI32Add);
++      __ I32Const(0);
++      __ MemOp(WasmByte::kI32Store, 2, 0);
++    }
++  };
+   if (frame_access_state()->has_frame()) {
+     if (call_descriptor->IsJSFunctionCall()) {
+       if (info()->is_osr()) {
+@@ -2529,6 +2542,7 @@ void CodeGenerator::AssembleConstructFrame() {
+ #else
+         __ ChargeHostFrame();
+ #endif
++        clear_tagged_slots();
+         return;
+       }
+     } else if (call_descriptor->IsCFunctionCall()) {
+@@ -2597,6 +2611,7 @@ void CodeGenerator::AssembleConstructFrame() {
+     __ SubImm(kStackPointerRegister, kStackPointerRegister,
+               required_slots * kSystemPointerSize);
+   }
++  clear_tagged_slots();
+ }
+ 
+ void CodeGenerator::AssembleReturn(InstructionOperand* additional_pop_count) {

@@ -1,0 +1,22 @@
+diff --git a/deps/v8/test/mjsunit/mjsunit.status b/deps/v8/test/mjsunit/mjsunit.status
+index b3bfd5f..177a10a 100644
+--- a/deps/v8/test/mjsunit/mjsunit.status
++++ b/deps/v8/test/mjsunit/mjsunit.status
+@@ -199,7 +199,7 @@
+   # collator check under --enable-slow-asserts.
+   'regress/regress-539212794': [PASS, SLOW],
+   'regress/regress-381390367': [PASS, SLOW, ['(arch == arm or arch == arm64) and simulator_run', SKIP]],
+-  'regress/regress-crbug-808192': [PASS, SLOW, NO_VARIANTS, ['arch not in (ia32, x64)', SKIP], ['tsan', SKIP]],
++  'regress/regress-crbug-808192': [PASS, SLOW, NO_VARIANTS, ['arch not in (ia32, x64, wasm)', SKIP], ['tsan', SKIP]],
+   'regress/regress-crbug-918301': [PASS, SLOW, NO_VARIANTS, ['mode != release or dcheck_always_on', SKIP], ['(arch == arm or arch == arm64) and simulator_run', SKIP]],
+   'regress/regress-crbug-1276923': [PASS, SLOW],
+   # Builds a chain of 80000 functions, which takes minutes with dchecks.
+@@ -3011,7 +3011,7 @@
+ ##############################################################################
+ ['arch != arm64 and arch != x64 and arch != arm and arch != ia32 and arch != loong64 and arch != riscv64 and arch != ppc64 and arch != s390x', {
+   # Growable stacks are not supported on all platforms..
+-  'wasm/growable-stacks': [SKIP]
++  'wasm/growable-stacks': [PASS, ['arch != wasm', SKIP]]
+ }],  # (arch != arm64 and arch != x64 and arch != arm and arch != ia32 and arch != loong64 and arch != riscv64 and arch != ppc64 and arch != s390x)
+ 
+ ##############################################################################

@@ -1,0 +1,20 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 6a6b1016..20df4b47 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -1732,8 +1732,14 @@ void MacroAssembler::ConvertFpToFp(DoubleRegister dst, DoubleRegister src,
+ }
+ 
+ void MacroAssembler::Float64SilenceNaN(DoubleRegister dst, DoubleRegister src) {
++  // The sign and the payload stay, as where a processor quiets it.
++  constexpr int64_t kQuietNaNBit = int64_t{1} << 51;
+   PushDoubleRegisterLocal(src);
+-  F64Const(std::numeric_limits<double>::quiet_NaN());
++  PushDoubleRegisterLocal(src);
++  emit_op(WasmByte::kI64ReinterpretF64);
++  I64Const(kQuietNaNBit);
++  emit_op(WasmByte::kI64Or);
++  emit_op(WasmByte::kF64ReinterpretI64);
+   PushDoubleRegisterLocal(src);
+   PushDoubleRegisterLocal(src);
+   emit_op(WasmByte::kF64Eq);

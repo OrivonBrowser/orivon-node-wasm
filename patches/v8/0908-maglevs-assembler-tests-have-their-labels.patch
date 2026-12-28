@@ -1,0 +1,225 @@
+diff --git a/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc b/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc
+index 5698ae1a..945884e0 100644
+--- a/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc
++++ b/deps/v8/test/unittests/maglev/maglev-assembler-unittest.cc
+@@ -27,12 +27,22 @@ class MaglevAssemblerTest : public MaglevTest {
+ #endif
+   }
+ 
++  void Begin() {
++    as.CodeEntry();
++#if V8_TARGET_ARCH_WASM
++    // A label is a case of a switch around the code.
++    as.BeginUniformBodyDispatch();
++#endif
++  }
++
+   void FinalizeAndRun(Label* pass, Label* fail) {
+     as.bind(pass);
+     as.Ret();
+     as.bind(fail);
+ #if V8_TARGET_ARCH_WASM
+     as.Trap();
++    as.EndLabelDispatch();
++    as.Trap();
+ #else
+     as.AssertUnreachable(AbortReason::kNoReason);
+ #endif
+@@ -61,7 +71,7 @@ class MaglevAssemblerTest : public MaglevTest {
+ };
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32One) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, 1.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+@@ -72,7 +82,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32One) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Zero) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, 0.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+@@ -83,7 +93,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Zero) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Large) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, std::numeric_limits<uint32_t>::max());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+@@ -94,7 +104,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Large) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32TooLarge) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0,
+           static_cast<double>(std::numeric_limits<uint32_t>::max()) + 1.0);
+   Label can_convert, cannot_convert;
+@@ -105,7 +115,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32TooLarge) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Negative) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, -1.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+@@ -115,7 +125,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32Negative) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32NegativeZero) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, -0.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+@@ -125,7 +135,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32NegativeZero) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32NotItegral) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, 1.1);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToUint32(kReturnRegister0, kFPReturnRegister0,
+@@ -135,7 +145,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToUint32NotItegral) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32One) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, 1.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -146,7 +156,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32One) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32MinusOne) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, -1.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -157,7 +167,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32MinusOne) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Zero) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, 0.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -168,7 +178,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Zero) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Large) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, std::numeric_limits<int32_t>::max());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -179,7 +189,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Large) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Small) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, std::numeric_limits<int32_t>::min());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -190,7 +200,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Small) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32NegativeZero) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, -0.0);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -200,7 +210,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32NegativeZero) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32NotItegral) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, 1.1);
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -210,7 +220,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32NotItegral) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32TooLarge) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0,
+           static_cast<double>(std::numeric_limits<int32_t>::max()) + 1);
+   Label can_convert, cannot_convert;
+@@ -221,7 +231,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32TooLarge) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32TooSmall) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0,
+           static_cast<double>(std::numeric_limits<int32_t>::min()) - 1);
+   Label can_convert, cannot_convert;
+@@ -232,7 +242,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32TooSmall) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Denormal) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, std::numeric_limits<double>::denorm_min());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -242,7 +252,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Denormal) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32DenormalNegative) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, -std::numeric_limits<double>::denorm_min());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -252,7 +262,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32DenormalNegative) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32NaN) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, std::numeric_limits<double>::quiet_NaN());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -262,7 +272,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32NaN) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Inf) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, std::numeric_limits<double>::infinity());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -272,7 +282,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32Inf) {
+ }
+ 
+ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32InfNegative) {
+-  as.CodeEntry();
++  Begin();
+   as.Move(kFPReturnRegister0, -std::numeric_limits<double>::infinity());
+   Label can_convert, cannot_convert;
+   as.TryTruncateDoubleToInt32(kReturnRegister0, kFPReturnRegister0,
+@@ -283,7 +293,7 @@ TEST_F(MaglevAssemblerTest, TryTruncateDoubleToInt32InfNegative) {
+ 
+ #if V8_TARGET_ARCH_LOONG64 || V8_TARGET_ARCH_RISCV64
+ TEST_F(MaglevAssemblerTest, SetSlotAddressForFixedArrayElementLargeIndex) {
+-  as.CodeEntry();
++  Begin();
+   intptr_t base = intptr_t{0x300000000};
+   uint32_t index = static_cast<uint32_t>(std::numeric_limits<int32_t>::min());
+   as.Move(kReturnRegister1, base);

@@ -1,0 +1,58 @@
+diff --git a/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc b/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc
+index ff887c0..8129e5d 100644
+--- a/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc
++++ b/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc
+@@ -312,13 +312,18 @@ class MaglevConcurrentDispatcher::JobTask final : public v8::JobTask {
+         CHECK_NE(status, CompilationJob::RETRY_ON_MAIN_THREAD);
+         outgoing_queue()->Enqueue(std::move(job));
+ #if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
+-        if (!dispatcher_->ShouldInstallNow(delegate)) continue;
++        bool told_to_yield = false;
++        if (!dispatcher_->ShouldInstallNow(delegate, &told_to_yield)) continue;
+ #endif
+         // Requests the interrupt that finalizes the job on the main thread,
+         // which happens even in case of failure.
+         // TODO(victorgomes): Consider renaming this to
+         // RequestMaglevJobFinalization.
+         isolate()->stack_guard()->RequestInstallMaglevCode();
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++        // A delegate that has said so is not asked again.
++        if (told_to_yield) return;
++#endif
+       } else if (destruction_queue()->Dequeue(&job)) {
+         // Maglev jobs aren't cheap to destruct, so destroy them here in the
+         // background thread rather than on the main thread.
+@@ -396,7 +401,8 @@ void MaglevConcurrentDispatcher::EnqueueJob(
+ // millisecond of the main thread. So while others wait to be compiled, or the
+ // last request is a moment ago, the finished ones wait too. A thread that finds
+ // more to compile does that first; whoever finishes the last job asks.
+-bool MaglevConcurrentDispatcher::ShouldInstallNow(JobDelegate* delegate) {
++bool MaglevConcurrentDispatcher::ShouldInstallNow(JobDelegate* delegate,
++                                                  bool* told_to_yield) {
+   constexpr size_t kModuleFunctions = 16;
+   constexpr int64_t kInterval = 4000, kStep = 500;  // microseconds
+   while (outgoing_queue_.size() < kModuleFunctions) {
+@@ -404,7 +410,9 @@ bool MaglevConcurrentDispatcher::ShouldInstallNow(JobDelegate* delegate) {
+     const int64_t since =
+         (base::TimeTicks::Now() - base::TimeTicks()).InMicroseconds() -
+         last_install_request_.load(std::memory_order_relaxed);
+-    if (since >= kInterval || delegate->ShouldYield()) break;
++    if (since >= kInterval) break;
++    *told_to_yield = delegate->ShouldYield();
++    if (*told_to_yield) break;
+     // Another thread asked for these as well.
+     if (outgoing_queue_.IsEmpty()) return false;
+     base::OS::Sleep(base::TimeDelta::FromMicroseconds(kStep));
+diff --git a/deps/v8/src/maglev/maglev-concurrent-dispatcher.h b/deps/v8/src/maglev/maglev-concurrent-dispatcher.h
+index a9c67e6..9186c79 100644
+--- a/deps/v8/src/maglev/maglev-concurrent-dispatcher.h
++++ b/deps/v8/src/maglev/maglev-concurrent-dispatcher.h
+@@ -106,7 +106,7 @@ class V8_EXPORT_PRIVATE MaglevConcurrentDispatcher final {
+   QueueT incoming_queue_;
+   QueueT outgoing_queue_;
+ #if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
+-  bool ShouldInstallNow(JobDelegate* delegate);
++  bool ShouldInstallNow(JobDelegate* delegate, bool* told_to_yield);
+   std::atomic<int64_t> last_install_request_{0};
+ #endif
+   QueueT destruction_queue_;

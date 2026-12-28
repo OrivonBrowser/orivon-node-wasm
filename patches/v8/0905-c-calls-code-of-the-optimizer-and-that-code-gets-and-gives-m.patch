@@ -1,0 +1,448 @@
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index 16e79848..fbc0a2e9 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -173,6 +173,9 @@ enum class FpBuiltinAbi : uint8_t {
+   kPureD0 = 1,
+   kGeneralD0 = 2,
+   kGeneralD1 = 3,
++  // More than a function type of the program takes: for code of
++  // CodeKind::FOR_TESTING alone, which finds them on the stack.
++  kOnStack = 4,
+ };
+ 
+ inline constexpr uint32_t kCodeIdOffset = 0;
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index 550a0a14..de81d624 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -143,7 +143,12 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   void PushHostStackAvailable();
+ 
+   void MaybeEmitOutOfLineConstantPool() {}
+-  void InitializeRootRegister() { UNREACHABLE(); }
++  // For code that C++ calls, which gives it no root register.
++  void InitializeRootRegister() {
++    PointerConstRelocated(ExternalReference::isolate_root(isolate()).address(),
++                          RelocInfo::EXTERNAL_REFERENCE);
++    PopResultToRegister(kRootRegister);
++  }
+   void BindExceptionHandler(Label* label) { bind(label); }
+   void ExceptionHandler();
+   void CallForDeoptimization(Builtin target, int deopt_id, Label* exit,
+diff --git a/deps/v8/src/compiler/backend/code-generator.h b/deps/v8/src/compiler/backend/code-generator.h
+index 82be487e..66a68d0e 100644
+--- a/deps/v8/src/compiler/backend/code-generator.h
++++ b/deps/v8/src/compiler/backend/code-generator.h
+@@ -283,6 +283,13 @@ class V8_EXPORT_PRIVATE CodeGenerator final : public GapResolver::Assembler {
+   // Generates code to manipulate the stack in preparation for a tail call.
+   void AssemblePrepareTailCall();
+ 
++#if V8_TARGET_ARCH_WASM
++  // Takes the parameters that code of CodeKind::FOR_TESTING is given on the
++  // stack into their registers, once.
++  void AssembleTestCodeParameters();
++  bool test_code_parameters_taken_ = false;
++#endif
++
+   enum PushTypeFlag {
+     kImmediatePush = 0x1,
+     kRegisterPush = 0x2,
+diff --git a/deps/v8/src/compiler/backend/instruction-selector.cc b/deps/v8/src/compiler/backend/instruction-selector.cc
+index be30f72e..192f2a81 100644
+--- a/deps/v8/src/compiler/backend/instruction-selector.cc
++++ b/deps/v8/src/compiler/backend/instruction-selector.cc
+@@ -55,9 +55,11 @@ wasm_builtin_abi::FpBuiltinAbi EncodeWasmFpBuiltinAbi(
+       ++non_fp_inputs;
+     }
+   }
+-  CHECK_LE(fp_count, 1);
+   if (fp_count == 0) return wasm_builtin_abi::FpBuiltinAbi::kNone;
+-  CHECK(fp_reg_code == 0 || fp_reg_code == 1);
++  // The code generator takes these for calls of CodeKind::FOR_TESTING only.
++  if (fp_count > 1 || fp_reg_code > 1) {
++    return wasm_builtin_abi::FpBuiltinAbi::kOnStack;
++  }
+   const bool single_non_fp_return =
+       call_descriptor->ReturnCount() == 1 &&
+       !IsFloatingPoint(
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index ff24c9b5..2bf43ea1 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -824,19 +824,62 @@ uint32_t FPReturnGlobalIndex(DoubleRegister reg) {
+   UNIMPLEMENTED();
+ }
+ 
++// Two general and two floating point registers come back from a call as the
++// result and in globals. Whatever else a call returns, which only V8's tests of
++// call descriptors do, the callee leaves below the stack pointer, where the
++// caller looks before anything else runs.
++constexpr int kExtraResultGpBytes = kNumRegs * kSystemPointerSize;
++constexpr int kExtraRegisterBytes =
++    kExtraResultGpBytes + kNumDoubleRegs * kSimd128Size;
++
++constexpr int ExtraResultOffset(Register reg) {
++  return -(reg.code() + 1) * kSystemPointerSize;
++}
++
++constexpr int ExtraResultOffset(DoubleRegister reg) {
++  return -kExtraResultGpBytes - (reg.code() + 1) * kSimd128Size;
++}
++
++bool HasReturnGlobal(DoubleRegister reg) { return reg == d0 || reg == d1; }
++
++void StoreFpRegisterRaw(MacroAssembler* masm, int offset, DoubleRegister reg,
++                        MachineRepresentation rep) {
++  if (rep == MachineRepresentation::kSimd128) {
++    masm->StoreSimd128(kStackPointerRegister, offset, reg);
++  } else {
++    masm->StoreFp(kStackPointerRegister, offset, reg, WasmByte::kF64Store, 3);
++  }
++}
++
++void LoadFpRegisterRaw(MacroAssembler* masm, int offset, DoubleRegister reg,
++                       MachineRepresentation rep) {
++  if (rep == MachineRepresentation::kSimd128) {
++    masm->LoadSimd128(reg, kStackPointerRegister, offset);
++  } else {
++    masm->LoadFp(reg, kStackPointerRegister, offset, WasmByte::kF64Load, 3);
++  }
++}
++
+ void AssembleCallResults(MacroAssembler* masm, Instruction* instr) {
+   masm->PopResultToRegister(kReturnRegister0);
+   for (size_t index = 0; index < instr->OutputCount(); ++index) {
+     LocationOperand* output = LocationOperand::cast(instr->OutputAt(index));
+     if (output->IsFPRegister()) {
+-      DoubleRegister reg = output->GetDoubleRegister();
+-      masm->GlobalGet(FPReturnGlobalIndex(reg));
+-      masm->PopResultToDoubleRegister(reg);
++      const MachineRepresentation rep = output->representation();
++      DoubleRegister reg =
++          DoubleRegister::from_code(output->register_code());
++      if (HasReturnGlobal(reg) && rep != MachineRepresentation::kSimd128) {
++        masm->GlobalGet(FPReturnGlobalIndex(reg));
++        masm->PopResultToDoubleRegister(reg);
++      } else {
++        LoadFpRegisterRaw(masm, ExtraResultOffset(reg), reg, rep);
++      }
+     } else if (output->GetRegister() == kReturnRegister1) {
+       masm->GlobalGet(wasm_builtin_abi::kPairReturnGlobalIndex);
+       masm->PopResultToRegister(kReturnRegister1);
+     } else if (output->GetRegister() != kReturnRegister0) {
+-      UNIMPLEMENTED();
++      masm->LoadWord(output->GetRegister(), kStackPointerRegister,
++                     ExtraResultOffset(output->GetRegister()));
+     }
+   }
+ }
+@@ -846,21 +889,88 @@ void AssembleReturnValues(MacroAssembler* masm,
+   for (size_t index = 0; index < call_descriptor->ReturnCount(); ++index) {
+     LinkageLocation location = call_descriptor->GetReturnLocation(index);
+     if (!location.IsRegister()) continue;
+-    if (IsFloatingPoint(location.GetType().representation())) {
++    const MachineRepresentation rep = location.GetType().representation();
++    if (IsFloatingPoint(rep) || rep == MachineRepresentation::kSimd128) {
+       DoubleRegister reg = DoubleRegister::from_code(location.AsRegister());
+-      masm->PushDoubleRegisterLocal(reg);
+-      masm->GlobalSet(FPReturnGlobalIndex(reg));
+-    } else if (Register::from_code(location.AsRegister()) == kReturnRegister1) {
++      if (HasReturnGlobal(reg) && rep != MachineRepresentation::kSimd128) {
++        masm->PushDoubleRegisterLocal(reg);
++        masm->GlobalSet(FPReturnGlobalIndex(reg));
++      } else {
++        StoreFpRegisterRaw(masm, ExtraResultOffset(reg), reg, rep);
++      }
++      continue;
++    }
++    Register reg = Register::from_code(location.AsRegister());
++    if (reg == kReturnRegister1) {
+       masm->PushRegisterLocal(kReturnRegister1);
+       masm->GlobalSet(wasm_builtin_abi::kPairReturnGlobalIndex);
+-    } else if (Register::from_code(location.AsRegister()) != kReturnRegister0) {
+-      UNIMPLEMENTED();
++    } else if (reg != kReturnRegister0) {
++      masm->StoreWord(kStackPointerRegister, ExtraResultOffset(reg), reg);
+     }
+   }
+   masm->PushRegisterLocal(kReturnRegister0);
+   masm->Return();
+ }
+ 
++// A function type of the program takes no floating point registers and only the
++// first of the general ones. Code of CodeKind::FOR_TESTING is given the others
++// on the stack: the caller makes room under the other arguments, and the callee
++// takes them off before all else.
++bool IsPassedOnStack(Register reg) {
++  return reg.code() >= V8_WASM_UNIFORM_GP_PARAMETER_COUNT;
++}
++
++void AssembleTestCodeArguments(MacroAssembler* masm, Instruction* instr) {
++  bool any = false;
++  for (size_t index = 1; index < instr->InputCount(); ++index) {
++    if (!instr->InputAt(index)->IsAnyRegister()) continue;
++    LocationOperand* input = LocationOperand::cast(instr->InputAt(index));
++    if (input->IsFPRegister()) {
++      DoubleRegister reg = DoubleRegister::from_code(input->register_code());
++      StoreFpRegisterRaw(masm, ExtraResultOffset(reg), reg,
++                         input->representation());
++      any = true;
++    } else if (IsPassedOnStack(input->GetRegister())) {
++      masm->StoreWord(kStackPointerRegister,
++                      ExtraResultOffset(input->GetRegister()),
++                      input->GetRegister());
++      any = true;
++    }
++  }
++  if (!any) return;
++  masm->SubImm(kStackPointerRegister, kStackPointerRegister,
++               kExtraRegisterBytes);
++}
++
++void AssembleTestCodeParameters(MacroAssembler* masm,
++                                const CallDescriptor* call_descriptor) {
++  bool any = false;
++  auto for_each = [&](auto fp, auto gp) {
++    for (size_t index = 1; index < call_descriptor->InputCount(); ++index) {
++      LinkageLocation location = call_descriptor->GetInputLocation(index);
++      if (!location.IsRegister()) continue;
++      const MachineRepresentation rep = location.GetType().representation();
++      if (IsFloatingPoint(rep) || rep == MachineRepresentation::kSimd128) {
++        fp(DoubleRegister::from_code(location.AsRegister()), rep);
++      } else if (IsPassedOnStack(Register::from_code(location.AsRegister()))) {
++        gp(Register::from_code(location.AsRegister()));
++      }
++    }
++  };
++  for_each([&](DoubleRegister, MachineRepresentation) { any = true; },
++           [&](Register) { any = true; });
++  if (!any) return;
++  masm->AddImm(kStackPointerRegister, kStackPointerRegister,
++               kExtraRegisterBytes);
++  for_each(
++      [&](DoubleRegister reg, MachineRepresentation rep) {
++        LoadFpRegisterRaw(masm, ExtraResultOffset(reg), reg, rep);
++      },
++      [&](Register reg) {
++        masm->LoadWord(reg, kStackPointerRegister, ExtraResultOffset(reg));
++      });
++}
++
+ int DeoptimizationExitSize(DeoptimizeKind kind) {
+   return kind == DeoptimizeKind::kEager ? Deoptimizer::kEagerDeoptExitSize
+                                         : Deoptimizer::kLazyDeoptExitSize;
+@@ -1169,6 +1279,17 @@ void CodeGenerator::AssembleDispatchHandleRegisterCheck() {}
+ 
+ void CodeGenerator::AssertNotDeoptimized() { __ AssertNotDeoptimized(); }
+ 
++void CodeGenerator::AssembleTestCodeParameters() {
++  if (info()->code_kind() != CodeKind::FOR_TESTING ||
++      !linkage()->GetIncomingDescriptor()->IsCodeObjectCall() ||
++      test_code_parameters_taken_) {
++    return;
++  }
++  test_code_parameters_taken_ = true;
++  compiler::AssembleTestCodeParameters(masm(),
++                                       linkage()->GetIncomingDescriptor());
++}
++
+ void CodeGenerator::AssembleBlockEntry(const InstructionBlock* block) {
+   if (block == instructions()->ao_blocks().front()) {
+     uint32_t block_count = 0;
+@@ -1217,6 +1338,7 @@ void CodeGenerator::AssembleBlockEntry(const InstructionBlock* block) {
+         __ EmitUniformPrologue();
+       }
+     }
++    AssembleTestCodeParameters();
+ #ifndef V8_JITLESS
+     if (info()->IsOptimizing()) {
+       __ BeginRestartFrameCatch();
+@@ -1386,9 +1508,17 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     __ End();
+   };
+ 
+-  auto builtin_target = [&]() {
++  // Any other code that is known here is code of a test, in {entry}.
++  auto builtin_target = [&](Register entry) {
+     Builtin builtin = Builtin::kNoBuiltinId;
+-    CHECK(isolate()->builtins()->IsBuiltinHandle(i.InputCode(0), &builtin));
++    Handle<Code> code = i.InputCode(0);
++    if (!isolate()->builtins()->IsBuiltinHandle(code, &builtin)) {
++      CHECK_EQ(CodeKind::FOR_TESTING, code->kind());
++      AssembleTestCodeArguments(masm(), instr);
++      __ Move(entry, code);
++      __ LoadSystemPointer(entry, entry,
++                           Code::kInstructionStartOffset - kHeapObjectTag);
++    }
+     return builtin;
+   };
+ 
+@@ -1396,9 +1526,15 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     case kArchCallCodeObject: {
+       RpoNumber handler = begin_call();
+       if (HasImmediateInput(instr, 0)) {
+-        Builtin builtin = builtin_target();
+-        __ PushBuiltinArgs(builtin);
+-        __ CallBuiltin(builtin);
++        Builtin builtin = builtin_target(w15);
++        if (Builtins::IsBuiltinId(builtin)) {
++          __ PushBuiltinArgs(builtin);
++          __ CallBuiltin(builtin);
++        } else {
++          const int return_address = __ PublishReturnAddress();
++          __ CallEntryFast(w15);
++          __ BindReturnAddress(return_address);
++        }
+       } else {
+         LoadCodeEntrypoint(masm(), i.InputRegister(0), w15);
+         const auto fp_abi = static_cast<wasm_builtin_abi::FpBuiltinAbi>(
+@@ -1427,6 +1563,12 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+             __ BindReturnAddress(return_address);
+             break;
+           }
++          case wasm_builtin_abi::FpBuiltinAbi::kOnStack:
++            // One test hands its caller the code it calls.
++            CHECK(info()->code_kind() == CodeKind::FOR_TESTING ||
++                  info()->code_kind() == CodeKind::FOR_TESTING_JS);
++            AssembleTestCodeArguments(masm(), instr);
++            [[fallthrough]];
+           case wasm_builtin_abi::FpBuiltinAbi::kNone: {
+             const int return_address = __ PublishReturnAddress();
+             __ CallEntryFast(w15);
+@@ -1472,6 +1614,8 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+           __ BindReturnAddress(return_address);
+           break;
+         }
++        case wasm_builtin_abi::FpBuiltinAbi::kOnStack:
++          UNIMPLEMENTED();
+         case wasm_builtin_abi::FpBuiltinAbi::kNone: {
+           __ PushUniformBuiltinArgs();
+           __ CallBuiltinEntry(w15);
+@@ -1487,9 +1631,13 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     }
+     case kArchTailCallCodeObject: {
+       if (HasImmediateInput(instr, 0)) {
+-        Builtin builtin = builtin_target();
+-        __ PushBuiltinArgs(builtin);
+-        __ TailCallBuiltin(builtin);
++        Builtin builtin = builtin_target(w15);
++        if (Builtins::IsBuiltinId(builtin)) {
++          __ PushBuiltinArgs(builtin);
++          __ TailCallBuiltin(builtin);
++        } else {
++          __ TailCallEntryFast(w15);
++        }
+       } else {
+         LoadCodeEntrypoint(masm(), i.InputRegister(0), w15);
+         const auto fp_abi = static_cast<wasm_builtin_abi::FpBuiltinAbi>(
+@@ -1514,6 +1662,10 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+                 wasm_builtin_abi::kFunctionTableIndex);
+             break;
+           }
++          case wasm_builtin_abi::FpBuiltinAbi::kOnStack:
++            CHECK_EQ(CodeKind::FOR_TESTING, info()->code_kind());
++            AssembleTestCodeArguments(masm(), instr);
++            [[fallthrough]];
+           case wasm_builtin_abi::FpBuiltinAbi::kNone:
+             __ TailCallEntryFast(w15);
+             break;
+@@ -2754,16 +2906,40 @@ void CodeGenerator::FinishCode() {
+ void CodeGenerator::PrepareForDeoptimizationExits(
+     ZoneDeque<DeoptimizationExit*>* exits) {}
+ 
++// Stack slots of two words may overlap in a way that a move by way of one
++// scratch register cannot untie: the gap resolver then puts sources aside here.
+ AllocatedOperand CodeGenerator::Push(InstructionOperand* source) {
+-  UNREACHABLE();
++  auto rep = LocationOperand::cast(source)->representation();
++  const int new_slots = ElementSizeInPointers(rep);
++  __ SubImm(kStackPointerRegister, kStackPointerRegister,
++            new_slots * kSystemPointerSize);
++  frame_access_state()->IncreaseSPDelta(new_slots);
++  AllocatedOperand stack_slot(LocationOperand::STACK_SLOT, rep,
++                              frame_access_state()->GetSPSlotCount() - 1);
++  AssembleMove(source, &stack_slot);
++  temp_slots_ += new_slots;
++  return stack_slot;
+ }
+ 
+ void CodeGenerator::Pop(InstructionOperand* dest, MachineRepresentation rep) {
+-  UNREACHABLE();
++  const int dropped_slots = ElementSizeInPointers(rep);
++  AllocatedOperand stack_slot(LocationOperand::STACK_SLOT, rep,
++                              frame_access_state()->GetSPSlotCount() - 1);
++  AssembleMove(&stack_slot, dest);
++  frame_access_state()->IncreaseSPDelta(-dropped_slots);
++  __ AddImm(kStackPointerRegister, kStackPointerRegister,
++            dropped_slots * kSystemPointerSize);
++  temp_slots_ -= dropped_slots;
++}
++
++void CodeGenerator::PopTempStackSlots() {
++  if (temp_slots_ == 0) return;
++  frame_access_state()->IncreaseSPDelta(-temp_slots_);
++  __ AddImm(kStackPointerRegister, kStackPointerRegister,
++            temp_slots_ * kSystemPointerSize);
++  temp_slots_ = 0;
+ }
+ 
+-void CodeGenerator::PopTempStackSlots() {}
+-
+ void CodeGenerator::MoveToTempLocation(InstructionOperand* source,
+                                        MachineRepresentation rep) {
+   AllocatedOperand scratch(
+diff --git a/deps/v8/test/cctest/compiler/test-code-generator.cc b/deps/v8/test/cctest/compiler/test-code-generator.cc
+index bf91b4ca..c999c4d5 100644
+--- a/deps/v8/test/cctest/compiler/test-code-generator.cc
++++ b/deps/v8/test/cctest/compiler/test-code-generator.cc
+@@ -1179,6 +1179,10 @@ class CodeGeneratorTester {
+         kMaxPushedArgumentCount);
+ 
+     generator_->masm()->CodeEntry();
++#if V8_TARGET_ARCH_WASM
++    generator_->AssembleTestCodeParameters();
++    teardown_descriptor_ = environment->TeardownCallDescriptor();
++#endif
+ 
+     // Force a frame to be created.
+     generator_->frame_access_state()->MarkHasFrame(true);
+@@ -1336,9 +1340,28 @@ class CodeGeneratorTester {
+         ImmediateOperand(ImmediateOperand::INLINE_INT32, optional_padding_slot),
+         ImmediateOperand(ImmediateOperand::INLINE_INT32,
+                          first_unused_stack_slot)};
++#if V8_TARGET_ARCH_WASM
++    // The registers that a function type does not take go on the stack.
++    std::vector<InstructionOperand> inputs = {callee[0]};
++    for (size_t i = 1; i < teardown_descriptor_->InputCount(); ++i) {
++      LinkageLocation location = teardown_descriptor_->GetInputLocation(i);
++      if (!location.IsRegister()) continue;
++      inputs.push_back(AllocatedOperand(LocationOperand::REGISTER,
++                                        location.GetType().representation(),
++                                        location.AsRegister()));
++    }
++    inputs.insert(inputs.end(), callee + 1, callee + arraysize(callee));
++    Instruction* tail_call = Instruction::New(
++        zone_,
++        kArchTailCallCodeObject |
++            AddressingModeField::encode(static_cast<AddressingMode>(
++                wasm_builtin_abi::FpBuiltinAbi::kOnStack)),
++        0, nullptr, inputs.size(), inputs.data(), 0, nullptr);
++#else
+     Instruction* tail_call =
+         Instruction::New(zone_, kArchTailCallCodeObject, 0, nullptr,
+                          arraysize(callee), callee, 0, nullptr);
++#endif
+     sequence->AddInstruction(tail_call);
+     sequence->EndBlock(RpoNumber::FromInt(0));
+ 
+@@ -1359,6 +1382,9 @@ class CodeGeneratorTester {
+   // List of operands to be moved from stack parameters to spill slots.
+   std::vector<std::pair<LocationOperand, LocationOperand>> spill_slots_;
+   int first_scratch_spill_slot_ = 0;
++#if V8_TARGET_ARCH_WASM
++  CallDescriptor* teardown_descriptor_ = nullptr;
++#endif
+ };
+ 
+ // The following fuzz tests will assemble a lot of moves, wrap them in

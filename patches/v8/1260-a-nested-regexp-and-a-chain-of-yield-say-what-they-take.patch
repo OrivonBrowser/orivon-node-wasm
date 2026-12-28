@@ -1,0 +1,30 @@
+diff --git a/deps/v8/src/parsing/parser-base.h b/deps/v8/src/parsing/parser-base.h
+index b51cc15..01b7486 100644
+--- a/deps/v8/src/parsing/parser-base.h
++++ b/deps/v8/src/parsing/parser-base.h
+@@ -3464,6 +3464,11 @@ ParserBase<Impl>::ParseAssignmentExpressionCoverGrammarContinuation(
+ template <typename Impl>
+ typename ParserBase<Impl>::ExpressionT
+ ParserBase<Impl>::ParseYieldExpression() {
++#if V8_TARGET_ARCH_WASM
++  // One more for ParseAssignmentExpressionCoverGrammar, which calls this again
++  // for each yield of a chain.
++  HostStackFrame host_stack[2];
++#endif
+   // YieldExpression ::
+   //   'yield' ([no line terminator] '*'? AssignmentExpression)?
+   int pos = peek_position();
+diff --git a/deps/v8/src/regexp/regexp-compiler.cc b/deps/v8/src/regexp/regexp-compiler.cc
+index 001d0d6..6253c8c 100644
+--- a/deps/v8/src/regexp/regexp-compiler.cc
++++ b/deps/v8/src/regexp/regexp-compiler.cc
+@@ -6217,6 +6217,9 @@ class Analysis : public NodeVisitor {
+ 
+   void EnsureAnalyzed(Node* that) {
+ #if V8_TARGET_ARCH_WASM
++    // For Accept() and the Visit function of the node, which keep nothing in
++    // memory.
++    HostStackFrame host_stack[2];
+     if (FreshHostStack::IsWanted(isolate()) &&
+         FreshHostStack::Call([this, that]() { EnsureAnalyzed(that); })) {
+       return;

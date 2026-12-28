@@ -1,0 +1,400 @@
+diff --git a/deps/v8/src/wasm/baseline/liftoff-compiler.cc b/deps/v8/src/wasm/baseline/liftoff-compiler.cc
+index fbd2a235..856d4a2e 100644
+--- a/deps/v8/src/wasm/baseline/liftoff-compiler.cc
++++ b/deps/v8/src/wasm/baseline/liftoff-compiler.cc
+@@ -1796,6 +1796,23 @@ class LiftoffCompiler {
+         [this](Address counter_addr) { __ emit_inc_i32_at(counter_addr); });
+   }
+ 
++#if V8_TARGET_ARCH_WASM
++  static bool ReadsOrWritesMemory(WasmOpcode opcode) {
++    // The opcode is the first byte alone. What else has these prefixes is seldom
++    // in a module with a shared memory, and the check does no harm there.
++    return (opcode >= kExprI32LoadMem && opcode <= kExprMemorySize) ||
++           opcode == static_cast<WasmOpcode>(kAtomicPrefix) ||
++           opcode == static_cast<WasmOpcode>(kSimdPrefix) ||
++           opcode == static_cast<WasmOpcode>(kNumericPrefix);
++  }
++  static bool HasMemoryThatGrowsElsewhere(const WasmModule* module) {
++    for (const WasmMemory& memory : module->memories) {
++      if (memory.is_shared && memory.can_grow()) return true;
++    }
++    return false;
++  }
++#endif
++
+   void NextInstruction(FullDecoder* decoder, WasmOpcode opcode) {
+     TraceCacheState(decoder);
+     SLOW_DCHECK(__ ValidateCacheState());
+@@ -1811,6 +1828,17 @@ class LiftoffCompiler {
+                 __ cache_state()->stack_state.size());
+     }
+ 
++#if V8_TARGET_ARCH_WASM
++    // No access beyond the memory raises a signal here: each is compared with
++    // the size that this thread knows. Another thread may have made the memory
++    // larger and said so in a word of it, which this one has read; the new size
++    // waits as an interrupt then.
++    if (memory_grows_elsewhere_ && !has_outstanding_op() &&
++        decoder->control_at(0)->reachable() && ReadsOrWritesMemory(opcode)) {
++      StackCheck(decoder, decoder->position());
++    }
++#endif
++
+     // Add a single check, so that the fast path can be inlined while
+     // {EmitDebuggingInfo} stays outlined.
+     if (V8_UNLIKELY(for_debugging_)) {
+@@ -11459,6 +11487,10 @@ class LiftoffCompiler {
+   base::EnumSet<ValueKind> supported_types_ = kUnconditionallySupported;
+   compiler::CallDescriptor* const descriptor_;
+   CompilationEnv* const env_;
++#if V8_TARGET_ARCH_WASM
++  // Whether another thread may make a memory of the module larger.
++  const bool memory_grows_elsewhere_ = HasMemoryThatGrowsElsewhere(env_->module);
++#endif
+   DebugSideTableBuilder* const debug_sidetable_builder_;
+   base::OwnedVector<ValueType> stack_value_types_for_debugging_;
+   const ForDebugging for_debugging_;
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 2df102a5..8088798b 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -410,6 +410,7 @@ class ModuleMaker {
+   uint32_t FramelessGuardHelper();
+   uint32_t GrowHelper();
+   uint32_t CheckHelper();
++  uint32_t SecondCheckHelper(bool framed);
+   uint32_t ExitHelper(const FunctionSig* sig);
+   uint32_t IndirectHelper(const FunctionSig* sig, uint32_t table_index,
+                           CanonicalTypeIndex canonical_index);
+@@ -476,7 +477,7 @@ class ModuleMaker {
+   std::vector<Function> helpers_;
+   std::map<std::pair<uint32_t, bool>, uint32_t> trap_helpers_;
+   std::optional<uint32_t> guard_helper_, grow_helper_, check_helper_,
+-      frameless_guard_helper_;
++      frameless_guard_helper_, second_check_helpers_[2];
+   std::map<uint32_t, uint32_t> exit_helpers_, entry_helpers_;
+   std::map<std::pair<uint32_t, uint32_t>, uint32_t> indirect_helpers_;
+ };
+@@ -843,6 +844,13 @@ class BodyWriter {
+   void CallIndirect(uint32_t sig_index, uint32_t table_index);
+   void CopyMemory();
+   void FillMemory();
++  // Traps if what `push_condition` leaves on the stack is not 0: an access is
++  // beyond the memory.
++  template <typename Push>
++  void TrapIfBeyondMemory(Push push_condition);
++  // The same for an access in a memory that other threads make larger, of which
++  // a program has many thousands: in a helper.
++  void SecondCheck(uint32_t index, uint32_t end);
+   void Passes(const FunctionSig* sig) {
+     most_passed_ = std::max(most_passed_, sig->all().size());
+     for (ValueType type : sig->all()) has_vectors_ |= type == kWasmS128;
+@@ -1115,11 +1123,15 @@ bool BodyWriter::Scan() {
+   }
+   obstacle_.reset();
+   reason_ = "its size";
+-  if (f_->outlined_checks && joins > abi::kMaxGeneratedFunctionJoins) {
++  if (f_->outlined_checks &&
++      (joins > abi::kMaxGeneratedFunctionJoins ||
++       // The helper cannot look at the memory again (TrapIfBeyondMemory).
++       (uses_memory_ && module_->memories[0].is_shared &&
++        module_->memories[0].can_grow()))) {
+     return false;
+   }
+   std::sort(large_blocks_.begin(), large_blocks_.end());
+-  // No instruction makes more than two conditions beside its own block.
++  // No instruction makes more than three blocks and conditions.
+   f_->may_be_large = instructions > v8_flags.wasm_code_max_whole_joins / 3;
+   // The check is a function that needs the frame. And a function that calls
+   // nothing may have so many locals that there is no room for them.
+@@ -1181,6 +1193,58 @@ void BodyWriter::CheckStack(bool in_loop) {
+   out_.End();
+ }
+ 
++template <typename Push>
++void BodyWriter::TrapIfBeyondMemory(Push push_condition) {
++  push_condition();
++  const WasmMemory& memory = module_->memories[0];
++  if (!memory.is_shared || !memory.can_grow()) return TrapIf(kMemOutOfBounds);
++  // Another thread may have made the memory larger and said so in a word of it
++  // that this one has read. How large it is comes to this thread as an
++  // interrupt, which waits by then.
++  out_.If();
++  const State state = CurrentState();
++  out_.Get(stack());
++  if (f_->framed) {
++    PushSiteAddress();
++    out_.Call(maker_->GuardHelper());
++    instance_is_fresh_ = false;
++  } else {
++    out_.Get(instance());
++    out_.I32(0);
++    PushSiteAddress();
++    out_.Call(maker_->FramelessGuardHelper());
++    out_.Set(instance());
++  }
++  // Where nothing waited all of it is as before.
++  EnsureInstance();
++  if (state.globals) {
++    globals_are_fresh_ = false;
++    GlobalsBuffer();
++  }
++  size_is_fresh_ = false;
++  push_condition();
++  TrapIf(kMemOutOfBounds);
++  out_.End();
++  SetState(state);
++}
++
++void BodyWriter::SecondCheck(uint32_t index, uint32_t end) {
++  out_.Get(index);
++  out_.I32(static_cast<int32_t>(end));
++  out_.Get(stack());
++  if (!f_->framed) out_.Get(instance());
++  PushSiteAddress();
++  out_.Call(maker_->SecondCheckHelper(f_->framed));
++  // Of these the rest of the function may hold each for right.
++  if (globals_are_fresh_) {
++    out_.Set(globals_local_);
++  } else {
++    out_.Byte(kExprDrop);
++  }
++  out_.Set(size_local_);
++  out_.Set(instance());
++}
++
+ void BodyWriter::Address(const Value& index, uint64_t offset, uint32_t size,
+                          bool aligned) {
+   const WasmMemory& memory = module_->memories[0];
+@@ -1222,30 +1286,39 @@ void BodyWriter::Address(const Value& index, uint64_t offset, uint32_t size,
+       out_.I32(1);
+       TrapIf(kMemOutOfBounds);
+     } else {
+-      // No more than the memory has at least, so the difference is no less
+-      // than 0.
+-      if (end > memory.min_memory_size) {
+-        PushMemorySize();
+-        out_.I32(static_cast<int32_t>(end));
+-        out_.Byte(kExprI32LtU);
+-        out_.Get(t);
+-        PushMemorySize();
+-        out_.I32(static_cast<int32_t>(end));
+-        out_.Byte(kExprI32Sub);
+-        out_.Byte(kExprI32GtU);
+-        out_.Byte(kExprI32Ior);
+-      } else {
+-        out_.Get(t);
+-        if (memory.can_grow()) {
++      const auto is_beyond = [&] {
++        // No more than the memory has at least, so the difference is no less
++        // than 0.
++        if (end > memory.min_memory_size) {
++          PushMemorySize();
++          out_.I32(static_cast<int32_t>(end));
++          out_.Byte(kExprI32LtU);
++          out_.Get(t);
+           PushMemorySize();
+           out_.I32(static_cast<int32_t>(end));
+           out_.Byte(kExprI32Sub);
++          out_.Byte(kExprI32GtU);
++          out_.Byte(kExprI32Ior);
+         } else {
+-          out_.I32(static_cast<int32_t>(memory.min_memory_size - end));
++          out_.Get(t);
++          if (memory.can_grow()) {
++            PushMemorySize();
++            out_.I32(static_cast<int32_t>(end));
++            out_.Byte(kExprI32Sub);
++          } else {
++            out_.I32(static_cast<int32_t>(memory.min_memory_size - end));
++          }
++          out_.Byte(kExprI32GtU);
+         }
+-        out_.Byte(kExprI32GtU);
++      };
++      if (memory.is_shared && memory.can_grow()) {
++        is_beyond();
++        out_.If();
++        SecondCheck(t, static_cast<uint32_t>(end));
++        out_.End();
++      } else {
++        TrapIfBeyondMemory(is_beyond);
+       }
+-      TrapIf(kMemOutOfBounds);
+     }
+     out_.Get(t);
+   }
+@@ -1582,16 +1655,17 @@ void BodyWriter::FillMemory() {
+   out_.Set(length);
+   out_.Set(value);
+   out_.Set(to);
+-  out_.Get(length);
+-  PushMemorySize();
+-  out_.Byte(kExprI32GtU);
+-  out_.Get(to);
+-  PushMemorySize();
+-  out_.Get(length);
+-  out_.Byte(kExprI32Sub);
+-  out_.Byte(kExprI32GtU);
+-  out_.Byte(kExprI32Ior);
+-  TrapIf(kMemOutOfBounds);
++  TrapIfBeyondMemory([&] {
++    out_.Get(length);
++    PushMemorySize();
++    out_.Byte(kExprI32GtU);
++    out_.Get(to);
++    PushMemorySize();
++    out_.Get(length);
++    out_.Byte(kExprI32Sub);
++    out_.Byte(kExprI32GtU);
++    out_.Byte(kExprI32Ior);
++  });
+   out_.Get(start);
+   out_.Get(to);
+   out_.Byte(kExprI32Add);
+@@ -1608,18 +1682,19 @@ void BodyWriter::CopyMemory() {
+   out_.Set(length);
+   out_.Set(from);
+   out_.Set(to);
+-  out_.Get(length);
+-  PushMemorySize();
+-  out_.Byte(kExprI32GtU);
+-  for (uint32_t end : {to, from}) {
+-    out_.Get(end);
+-    PushMemorySize();
++  TrapIfBeyondMemory([&] {
+     out_.Get(length);
+-    out_.Byte(kExprI32Sub);
++    PushMemorySize();
+     out_.Byte(kExprI32GtU);
+-    out_.Byte(kExprI32Ior);
+-  }
+-  TrapIf(kMemOutOfBounds);
++    for (uint32_t end : {to, from}) {
++      out_.Get(end);
++      PushMemorySize();
++      out_.Get(length);
++      out_.Byte(kExprI32Sub);
++      out_.Byte(kExprI32GtU);
++      out_.Byte(kExprI32Ior);
++    }
++  });
+   for (uint32_t end : {to, from}) {
+     out_.Get(start);
+     out_.Get(end);
+@@ -2096,11 +2171,11 @@ uint32_t ModuleMaker::GuardHelper() {
+   return *(guard_helper_ = AddHelper(std::move(f)));
+ }
+ 
+-// (fp, instance, size of the frame, address) -> instance
++// (fp, instance, size, address) -> instance
+ //
+-// Before a function with a large frame begins. What the function has below `fp`
+-// may be the end of the stack or of the memory, so nothing is written there but
+-// a small frame.
++// For a function that has no frame: one that is to have `size` bytes, for which
++// there may be no room below `fp`, or that never has one. So nothing is written
++// there but a small frame.
+ uint32_t ModuleMaker::FramelessGuardHelper() {
+   if (frameless_guard_helper_) return *frameless_guard_helper_;
+   Function f;
+@@ -2225,6 +2300,66 @@ uint32_t ModuleMaker::CheckHelper() {
+   return *(check_helper_ = AddHelper(std::move(f)));
+ }
+ 
++// (index, end of the access, S, address), or for a function without a frame
++// (index, end of the access, fp, instance, address)
++// -> instance, size of the memory, buffer of the globals
++//
++// Takes note of what other threads did, and traps if the access is still beyond
++// the memory (BodyWriter::TrapIfBeyondMemory).
++uint32_t ModuleMaker::SecondCheckHelper(bool framed) {
++  std::optional<uint32_t>& helper = second_check_helpers_[framed];
++  if (helper) return *helper;
++  Function f;
++  const uint32_t parameters = framed ? 4 : 5;
++  f.type = TypeIndex(std::string(parameters, kI32Code), std::string(3, kI32Code));
++  constexpr uint32_t kIndex = 0, kEnd = 1, kStack = 2;
++  const uint32_t address = parameters - 1;
++  Locals locals(&f, parameters);
++  const uint32_t size = locals.Add(kI32Code), instance = locals.Add(kI32Code);
++  locals.Finish();
++  Bytes& out = f.body;
++  out.Get(kStack);
++  if (framed) {
++    out.Get(address);
++    out.Call(GuardHelper());
++    // The frame ends at its frame pointer, which is at S.
++    out.Get(kStack);
++    out.Load(0);
++    out.I32(2 * kPtr);
++    out.Byte(kExprI32Sub);
++    out.Load(0);
++  } else {
++    out.Get(kStack + 1);
++    out.I32(0);
++    out.Get(address);
++    out.Call(FramelessGuardHelper());
++  }
++  out.Tee(instance);
++  out.Load(InstanceOffset(WasmTrustedInstanceData::kMemory0SizeOffset));
++  out.Tee(size);
++  out.Get(kEnd);
++  out.Byte(kExprI32LtU);
++  out.Get(kIndex);
++  out.Get(size);
++  out.Get(kEnd);
++  out.Byte(kExprI32Sub);
++  out.Byte(kExprI32GtU);
++  out.Byte(kExprI32Ior);
++  out.If();
++  out.Get(kStack);
++  if (!framed) out.Get(instance);
++  out.Get(address);
++  out.Call(TrapHelper(kMemOutOfBounds, framed));
++  out.Byte(kExprUnreachable);
++  out.End();
++  out.Get(instance);
++  out.Get(size);
++  out.Get(instance);
++  out.Load(InstanceOffset(WasmTrustedInstanceData::kUntaggedGlobalsBufferOffset));
++  out.End();
++  return *(helper = AddHelper(std::move(f)));
++}
++
+ // (parameters..., S, implicit argument, entry) -> results
+ //
+ // Calls what lies at `entry`, in V8's convention.
+@@ -3174,8 +3309,13 @@ bool WantsDirectCode(const NativeModule* native_module) {
+   if (!v8_flags.wasm_direct) return false;
+   if (v8_flags.wasm_direct_eager) return true;
+   const WasmModule* module = native_module->module();
+-  return module->num_declared_functions != 0 &&
+-         module->code.length() >= v8_flags.wasm_direct_eager_size * KB;
++  if (module->num_declared_functions == 0) return false;
++  // What V8 makes for a memory that other threads make larger is slow: it looks
++  // for an interrupt before each access.
++  for (const WasmMemory& memory : module->memories) {
++    if (memory.is_shared && memory.can_grow()) return true;
++  }
++  return module->code.length() >= v8_flags.wasm_direct_eager_size * KB;
+ }
+ 
+ bool CompileDirectCode(NativeModule* native_module) {
+diff --git a/deps/v8/src/wasm/module-compiler.cc b/deps/v8/src/wasm/module-compiler.cc
+index eca14193..eb4fcf91 100644
+--- a/deps/v8/src/wasm/module-compiler.cc
++++ b/deps/v8/src/wasm/module-compiler.cc
+@@ -1556,6 +1556,11 @@ void TriggerTierUp(Isolate* isolate,
+   if (module->functions[func_index].code.length() > kMaxOptimizedBodySize) {
+     return;
+   }
++  // Liftoff looks whether another thread made the memory larger before each
++  // access (LiftoffCompiler::NextInstruction), and the optimizer does not.
++  for (const WasmMemory& memory : module->memories) {
++    if (memory.is_shared && memory.can_grow()) return;
++  }
+ #endif
+ 
+   // Before adding the tier-up unit or increasing priority, process type

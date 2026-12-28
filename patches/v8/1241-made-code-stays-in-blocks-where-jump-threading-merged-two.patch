@@ -1,0 +1,41 @@
+diff --git a/deps/v8/src/compiler/backend/jump-threading.cc b/deps/v8/src/compiler/backend/jump-threading.cc
+index efd6328c..aa3272e3 100644
+--- a/deps/v8/src/compiler/backend/jump-threading.cc
++++ b/deps/v8/src/compiler/backend/jump-threading.cc
+@@ -16,6 +16,17 @@ namespace compiler {
+ 
+ namespace {
+ 
++// Whether a block may be replaced by an earlier one that does the same. In
++// WebAssembly that saves a few bytes and costs the form of the whole function:
++// a jump back to the middle of a loop, or into it, cannot be said with blocks
++// and loops (MacroAssembler::TryAnalyzeBlockGraph), and a function that goes by
++// number instead runs several times slower.
++#if V8_TARGET_ARCH_WASM
++constexpr bool kMergesWithEarlierBlocks = false;
++#else
++constexpr bool kMergesWithEarlierBlocks = true;
++#endif
++
+ struct JumpThreadingState {
+   bool forwarded;
+   ZoneVector<RpoNumber>& result;
+@@ -157,7 +168,8 @@ bool JumpThreading::ComputeForwarding(Zone* local_zone,
+           if (instr->arch_opcode() == kArchJmp) {
+             TRACE(" jmp");
+             RpoNumber forward_to;
+-            if ((frame_at_start || !(block->must_deconstruct_frame() ||
++            if (kMergesWithEarlierBlocks &&
++                (frame_at_start || !(block->must_deconstruct_frame() ||
+                                      block->must_construct_frame())) &&
+                 record.CanForwardGapJump(instr, block->rpo_number(),
+                                          code->InputRpo(instr, 0),
+@@ -196,7 +208,7 @@ bool JumpThreading::ComputeForwarding(Zone* local_zone,
+           // they must always be the same for all returns in a function.
+           // Dynamic return values might use different registers at
+           // different return sites and therefore cannot be shared.
+-          if (instr->InputAt(0)->IsImmediate()) {
++          if (kMergesWithEarlierBlocks && instr->InputAt(0)->IsImmediate()) {
+             int32_t return_size =
+                 ImmediateOperand::cast(instr->InputAt(0))->inline_int32_value();
+             // Instructions can be shared only for blocks that share

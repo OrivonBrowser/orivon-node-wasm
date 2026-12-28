@@ -1,0 +1,631 @@
+diff --git a/node.gyp b/node.gyp
+index 3eacf4c..44a97b3 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -95,6 +95,7 @@
+       'src/builtin_info.cc',
+       'src/cares_wrap.cc',
+       'src/cleanup_queue.cc',
++      'src/code_keep.cc',
+       'src/compile_cache.cc',
+       'src/connect_wrap.cc',
+       'src/connection_wrap.cc',
+@@ -229,6 +230,7 @@
+       'src/callback_queue-inl.h',
+       'src/cleanup_queue.h',
+       'src/cleanup_queue-inl.h',
++      'src/code_keep.h',
+       'src/compile_cache.h',
+       'src/connect_wrap.h',
+       'src/connection_wrap.h',
+diff --git a/src/code_keep.cc b/src/code_keep.cc
+new file mode 100644
+index 0000000..ce71411
+--- /dev/null
++++ b/src/code_keep.cc
+@@ -0,0 +1,372 @@
++#include "code_keep.h"
++
++#include <openssl/evp.h>
++#include <algorithm>
++#include <cstring>
++#include <mutex>
++
++#include "debug_utils-inl.h"
++#include "env-inl.h"
++#include "node_file_utils.h"
++#include "node_internals.h"
++#include "util-inl.h"
++#include "zlib.h"
++
++namespace node {
++
++using v8::Function;
++using v8::HandleScope;
++using v8::Isolate;
++using v8::Local;
++using v8::Module;
++using v8::ScriptCompiler;
++using v8::String;
++
++namespace {
++constexpr size_t kSumBytes = 32;
++constexpr char kMagic[] = "ONCODE1\n";
++constexpr size_t kMagicBytes = sizeof(kMagic) - 1;
++// So long without a new module the program counts as loaded.
++constexpr uint64_t kQuietMs = 3000;
++// Of the program's thread, how long is taken at once, and how long it is left
++// alone in between.
++constexpr uint64_t kSliceNs = 8 * 1000 * 1000;
++constexpr uint64_t kPauseMs = 25;
++// A start that compiled fewer modules anew than this, or than one in
++// kFewOf of what it was given, does not write the file again.
++constexpr size_t kFew = 8;
++constexpr size_t kFewOf = 25;
++constexpr int kMostWritten = 3;
++constexpr size_t kMostBytes = 64 << 20;
++
++bool Digest(const uint8_t* data, size_t length, uint8_t* sum) {
++  unsigned int size = 0;
++  return EVP_Digest(data, length, sum, &size, EVP_sha256(), nullptr) == 1 &&
++         size == kSumBytes;
++}
++
++void Put(std::vector<uint8_t>* to, uint32_t number) {
++  const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&number);
++  to->insert(to->end(), bytes, bytes + sizeof(number));
++}
++
++// Reads one after another, and says once whether any lay past the end.
++class Reader {
++ public:
++  Reader(const std::vector<uint8_t>& bytes, size_t at)
++      : bytes_(bytes), at_(at) {}
++  uint32_t Number() {
++    const uint8_t* from = Take(sizeof(uint32_t));
++    uint32_t number = 0;
++    if (from != nullptr) memcpy(&number, from, sizeof(number));
++    return number;
++  }
++  const uint8_t* Take(size_t length) {
++    if (!good_ || length > bytes_.size() - at_) {
++      good_ = false;
++      return nullptr;
++    }
++    const uint8_t* from = bytes_.data() + at_;
++    at_ += length;
++    return from;
++  }
++  void Align() { Take((8 - at_ % 8) % 8); }
++  bool good() const { return good_; }
++
++ private:
++  const std::vector<uint8_t>& bytes_;
++  size_t at_;
++  bool good_ = true;
++};
++
++std::string Text(const uint8_t* bytes, size_t length) {
++  return std::string(reinterpret_cast<const char*>(bytes), length);
++}
++}  // namespace
++
++std::shared_ptr<CodeKeep::Pack> CodeKeep::Pack::Read(const char* path) {
++  auto pack = std::make_shared<Pack>();
++  if (ReadFileSync(path, &pack->bytes) != 0) return nullptr;
++  const auto& bytes = pack->bytes;
++  uint8_t sum[kSumBytes];
++  if (bytes.size() < kSumBytes + kMagicBytes ||
++      !Digest(bytes.data() + kSumBytes, bytes.size() - kSumBytes, sum) ||
++      memcmp(sum, bytes.data(), kSumBytes) != 0 ||
++      memcmp(bytes.data() + kSumBytes, kMagic, kMagicBytes) != 0) {
++    return nullptr;
++  }
++  Reader reader(bytes, kSumBytes + kMagicBytes);
++  const uint32_t name = reader.Number();
++  const uint8_t* text = reader.Take(name);
++  if (text != nullptr) pack->name = Text(text, name);
++  if (reader.Number() != ScriptCompiler::CachedDataVersionTag()) return nullptr;
++  const uint32_t count = reader.Number();
++  for (uint32_t i = 0; i < count && reader.good(); i++) {
++    const uint32_t kind = reader.Number();
++    Entry entry;
++    entry.length = reader.Number();
++    entry.sum = reader.Number();
++    const uint32_t length = reader.Number();
++    entry.size = reader.Number();
++    const uint8_t* key = reader.Take(length);
++    reader.Align();
++    entry.code = reader.Take(entry.size);
++    if (!reader.good()) return nullptr;
++    pack->entries.emplace(std::to_string(kind) + Text(key, length), entry);
++  }
++  return reader.good() ? pack : nullptr;
++}
++
++std::unique_ptr<CodeKeep> CodeKeep::Open(Environment* env) {
++#ifndef __orivon__
++  return nullptr;
++#else
++  // One copy for all the threads of the program.
++  static std::mutex mutex;
++  static std::weak_ptr<Pack> shared;
++  static bool read = false;
++  std::unique_ptr<CodeKeep> keep(new CodeKeep(env));
++  {
++    std::lock_guard<std::mutex> lock(mutex);
++    keep->pack_ = shared.lock();
++    if (keep->pack_ == nullptr && (!read || env->is_main_thread())) {
++      read = true;
++      keep->pack_ = Pack::Read(kPack);
++      shared = keep->pack_;
++    }
++  }
++  std::string order;
++  // A thread's modules are most often the program's own, and it may end soon.
++  if (env->is_main_thread() && ReadFileSync(kOrder, &order) == 0) {
++    const size_t line = order.find('\n');
++    if (line != std::string::npos) {
++      keep->to_ = order.substr(0, line);
++      keep->name_ = order.substr(line + 1);
++      if (!keep->name_.empty() && keep->name_.back() == '\n') {
++        keep->name_.pop_back();
++      }
++    }
++  }
++  if (keep->pack_ != nullptr && !keep->to_.empty() &&
++      keep->pack_->name != keep->name_) {
++    keep->pack_.reset();
++  }
++  if (keep->pack_ == nullptr && keep->to_.empty()) return nullptr;
++  return keep;
++#endif
++}
++
++CodeKeep::~CodeKeep() {
++  // The timer was closed as the environment ended.
++  CHECK_NULL(timer_);
++}
++
++ScriptCompiler::CachedData* CodeKeep::Find(Kind kind,
++                                           Local<String> path,
++                                           Local<String> code,
++                                           Source* source) {
++  Isolate* isolate = env_->isolate();
++  Utf8Value key(isolate, path);
++  source->key = std::to_string(kind) + key.ToString();
++  {
++    String::ValueView view(isolate, code);
++    const bool narrow = view.is_one_byte();
++    const uint8_t* data = narrow
++                              ? view.data8()
++                              : reinterpret_cast<const uint8_t*>(view.data16());
++    source->length = view.length();
++    // The two forms of one text differ, as their code may.
++    source->sum = crc32(narrow ? 0 : 1, data, view.length() * (narrow ? 1 : 2));
++  }
++  if (pack_ == nullptr) return nullptr;
++  const auto found = pack_->entries.find(source->key);
++  if (found == pack_->entries.end() ||
++      found->second.length != source->length ||
++      found->second.sum != source->sum) {
++    return nullptr;
++  }
++  return new ScriptCompiler::CachedData(
++      found->second.code,
++      static_cast<int>(found->second.size),
++      ScriptCompiler::CachedData::BufferNotOwned);
++}
++
++void CodeKeep::Compiled(Source&& source,
++                        bool accepted,
++                        Local<Function> function) {
++  if (accepted) accepted_++;
++  if (accepted || to_.empty() || written_ >= kMostWritten) return;
++  Fresh fresh;
++  fresh.source = std::move(source);
++  fresh.function.Reset(env_->isolate(), function);
++  Take(std::move(fresh));
++}
++
++void CodeKeep::Compiled(Source&& source, bool accepted, Local<Module> module) {
++  if (accepted) accepted_++;
++  if (accepted || to_.empty() || written_ >= kMostWritten) return;
++  Fresh fresh;
++  fresh.source = std::move(source);
++  fresh.script.Reset(env_->isolate(), module->GetUnboundModuleScript());
++  Take(std::move(fresh));
++}
++
++void CodeKeep::Take(Fresh&& fresh) {
++  fresh_.push_back(std::move(fresh));
++  Wait(kQuietMs);
++}
++
++void CodeKeep::Wait(uint64_t ms) {
++  if (env_->is_stopping()) return;
++  if (timer_ == nullptr) {
++    timer_ = new uv_timer_t;
++    CHECK_EQ(0, uv_timer_init(env_->event_loop(), timer_));
++    timer_->data = this;
++    // Nothing waits for it: a program ends when it would.
++    uv_unref(reinterpret_cast<uv_handle_t*>(timer_));
++    env_->AddCleanupHook(
++        [](void* data) {
++          auto* keep = static_cast<CodeKeep*>(data);
++          uv_timer_t* timer = keep->timer_;
++          keep->timer_ = nullptr;
++          keep->to_.clear();
++          timer->data = nullptr;
++          keep->env_->CloseHandle(timer, [](uv_timer_t* each) { delete each; });
++        },
++        this);
++  }
++  uv_timer_start(
++      timer_,
++      [](uv_timer_t* timer) {
++        if (timer->data != nullptr) static_cast<CodeKeep*>(timer->data)->Step();
++      },
++      ms,
++      0);
++}
++
++// What is written, on a thread of the pool: the program's goes on.
++struct CodeKeep::Writing {
++  uv_work_t request;
++  Environment* env;
++  std::shared_ptr<Pack> pack;
++  std::vector<Kept> kept;
++  std::string to;
++  std::string name;
++
++  void Run() {
++    // Another process of the program may have kept its own meanwhile.
++    std::shared_ptr<Pack> there = Pack::Read(to.c_str());
++    if (there != nullptr && there->name != name) there.reset();
++    // Where it holds all of this already, it stays as it is: a program that is
++    // started anew when a file of its folder changes would be so for ever.
++    if (there != nullptr &&
++        std::all_of(kept.begin(), kept.end(), [&](const Kept& each) {
++          const auto found = there->entries.find(each.source.key);
++          return found != there->entries.end() &&
++                 found->second.length == each.source.length &&
++                 found->second.sum == each.source.sum;
++        })) {
++      return;
++    }
++    std::unordered_map<std::string, Entry> all;
++    if (pack != nullptr) all = pack->entries;
++    if (there != nullptr) {
++      for (const auto& [key, entry] : there->entries) all[key] = entry;
++    }
++    for (const Kept& each : kept) {
++      all[each.source.key] = {each.source.length,
++                              each.source.sum,
++                              each.code->data,
++                              static_cast<uint32_t>(each.code->length)};
++    }
++    std::vector<uint8_t> bytes(kSumBytes);
++    bytes.insert(bytes.end(), kMagic, kMagic + kMagicBytes);
++    Put(&bytes, name.size());
++    bytes.insert(bytes.end(), name.begin(), name.end());
++    Put(&bytes, ScriptCompiler::CachedDataVersionTag());
++    Put(&bytes, all.size());
++    for (const auto& [key, entry] : all) {
++      Put(&bytes, key[0] - '0');
++      Put(&bytes, entry.length);
++      Put(&bytes, entry.sum);
++      Put(&bytes, key.size() - 1);
++      Put(&bytes, entry.size);
++      bytes.insert(bytes.end(), key.begin() + 1, key.end());
++      bytes.resize((bytes.size() + 7) / 8 * 8);
++      bytes.insert(bytes.end(), entry.code, entry.code + entry.size);
++      if (bytes.size() > kMostBytes) return;
++    }
++    if (!Digest(bytes.data() + kSumBytes,
++                bytes.size() - kSumBytes,
++                bytes.data())) {
++      return;
++    }
++    // Under another name first: who finds it finds all of it.
++    const std::string part = to + "." + std::to_string(uv_os_getpid());
++    uv_fs_t req;
++    int err = WriteFileSync(
++        part.c_str(),
++        uv_buf_init(reinterpret_cast<char*>(bytes.data()), bytes.size()));
++    if (err == 0) {
++      err = uv_fs_rename(nullptr, &req, part.c_str(), to.c_str(), nullptr);
++      uv_fs_req_cleanup(&req);
++    }
++    if (err != 0) {
++      uv_fs_unlink(nullptr, &req, part.c_str(), nullptr);
++      uv_fs_req_cleanup(&req);
++    }
++  }
++};
++
++void CodeKeep::Step() {
++  if (kept_.empty() &&
++      fresh_.size() < std::max(kFew, (accepted_ + kFewOf - 1) / kFewOf)) {
++    return;
++  }
++  const uint64_t end = uv_hrtime() + kSliceNs;
++  Isolate* isolate = env_->isolate();
++  while (!fresh_.empty()) {
++    HandleScope handle_scope(isolate);
++    v8::Context::Scope context_scope(env_->context());
++    Fresh fresh = std::move(fresh_.back());
++    fresh_.pop_back();
++    Kept kept;
++    kept.code.reset(
++        fresh.script.IsEmpty()
++            ? ScriptCompiler::CreateCodeCacheForFunction(
++                  fresh.function.Get(isolate))
++            : ScriptCompiler::CreateCodeCache(fresh.script.Get(isolate)));
++    kept.source = std::move(fresh.source);
++    if (kept.code != nullptr) kept_.push_back(std::move(kept));
++    if (!fresh_.empty() && uv_hrtime() >= end) return Wait(kPauseMs);
++  }
++  written_++;
++  auto* writing = new Writing;
++  writing->env = env_;
++  writing->pack = std::move(pack_);
++  pack_ = writing->pack;
++  writing->kept = std::move(kept_);
++  kept_.clear();
++  writing->to = to_;
++  writing->name = name_;
++  writing->request.data = writing;
++  // The environment ends once the file is written.
++  env_->IncreaseWaitingRequestCounter();
++  const int err = uv_queue_work(
++      env_->event_loop(),
++      &writing->request,
++      [](uv_work_t* request) {
++        static_cast<Writing*>(request->data)->Run();
++      },
++      [](uv_work_t* request, int) {
++        auto* writing = static_cast<Writing*>(request->data);
++        writing->env->DecreaseWaitingRequestCounter();
++        delete writing;
++      });
++  if (err != 0) {
++    env_->DecreaseWaitingRequestCounter();
++    delete writing;
++  }
++}
++
++}  // namespace node
+diff --git a/src/code_keep.h b/src/code_keep.h
+new file mode 100644
+index 0000000..86b0ac2
+--- /dev/null
++++ b/src/code_keep.h
+@@ -0,0 +1,105 @@
++#ifndef SRC_CODE_KEEP_H_
++#define SRC_CODE_KEEP_H_
++
++#if defined(NODE_WANT_INTERNALS) && NODE_WANT_INTERNALS
++
++#include <cstdint>
++#include <memory>
++#include <string>
++#include <unordered_map>
++#include <vector>
++
++#include "uv.h"
++#include "v8.h"
++
++namespace node {
++class Environment;
++
++// The bytecode of the modules a program loads, all of them in one file that is
++// kept between its starts. The compile cache of node:module makes a file for
++// each module, as it compiles it, when none of the functions inside has been
++// called: here the code is taken once the program has loaded, with the
++// functions it called.
++//
++// Whoever starts the program says so with two files, neither of which it has to
++// lay: kPack, what an earlier start kept, and kOrder, whose two lines are where
++// this one is to keep it and a name of what it belongs to, which is in the file
++// for them to compare. Without them nothing here does anything.
++//
++// The file: its SHA-256 from the 32nd byte on, "ONCODE1\n", the length of that
++// name and the name, V8's version tag, the number of modules, and for each its
++// kind, the length and CRC-32 of its source, the length of its path, of its
++// code, the path and, from the next 8th byte on, the code. Numbers are 32 bits.
++class CodeKeep {
++ public:
++  static constexpr const char* kPack = "/usr/lib/node/code.pack";
++  static constexpr const char* kOrder = "/usr/lib/node/code.order";
++  enum Kind : uint32_t { kFunction = 0, kModule = 1 };
++
++  struct Entry {
++    uint32_t length = 0;
++    uint32_t sum = 0;
++    const uint8_t* code = nullptr;
++    uint32_t size = 0;
++  };
++  // A file, read and checked.
++  struct Pack {
++    std::vector<uint8_t> bytes;
++    std::string name;
++    std::unordered_map<std::string, Entry> entries;
++    static std::shared_ptr<Pack> Read(const char* path);
++  };
++  // What a module is found by, and what it was compiled of.
++  struct Source {
++    std::string key;
++    uint32_t length = 0;
++    uint32_t sum = 0;
++  };
++
++  // Null where this start neither has code nor is to keep any.
++  static std::unique_ptr<CodeKeep> Open(Environment* env);
++  ~CodeKeep();
++
++  // The kept code of a module, or null. Its bytes are the pack's.
++  v8::ScriptCompiler::CachedData* Find(Kind kind,
++                                       v8::Local<v8::String> path,
++                                       v8::Local<v8::String> code,
++                                       Source* source);
++  void Compiled(Source&& source,
++                bool accepted,
++                v8::Local<v8::Function> function);
++  void Compiled(Source&& source, bool accepted, v8::Local<v8::Module> module);
++
++ private:
++  struct Fresh {
++    Source source;
++    v8::Global<v8::Function> function;
++    v8::Global<v8::UnboundModuleScript> script;
++  };
++  struct Kept {
++    Source source;
++    std::unique_ptr<v8::ScriptCompiler::CachedData> code;
++  };
++  struct Writing;
++
++  explicit CodeKeep(Environment* env) : env_(env) {}
++  void Wait(uint64_t ms);
++  void Step();
++  void Take(Fresh&& fresh);
++
++  Environment* env_;
++  std::shared_ptr<Pack> pack_;
++  std::string to_;
++  std::string name_;
++  std::vector<Fresh> fresh_;
++  std::vector<Kept> kept_;
++  size_t accepted_ = 0;
++  int written_ = 0;
++  uv_timer_t* timer_ = nullptr;
++};
++
++}  // namespace node
++
++#endif  // defined(NODE_WANT_INTERNALS) && NODE_WANT_INTERNALS
++
++#endif  // SRC_CODE_KEEP_H_
+diff --git a/src/env.cc b/src/env.cc
+index 7e6707e..939012e 100644
+--- a/src/env.cc
++++ b/src/env.cc
+@@ -1486,6 +1486,20 @@ CompileCacheEnableResult Environment::EnableCompileCache(
+   return result;
+ }
+ 
++CodeKeep* Environment::code_keep() {
++  if (use_compile_cache()) return nullptr;
++#if HAVE_INSPECTOR
++  // Whoever counts what runs, as NODE_V8_COVERAGE does, needs it compiled for
++  // that, and what is compiled so is of no use to the next start.
++  if (inspector_agent()->IsActive()) return nullptr;
++#endif
++  if (!code_keep_opened_) {
++    code_keep_opened_ = true;
++    code_keep_ = CodeKeep::Open(this);
++  }
++  return code_keep_.get();
++}
++
+ void Environment::FlushCompileCache() {
+   if (!compile_cache_handler_ || compile_cache_handler_->cache_dir().empty()) {
+     return;
+diff --git a/src/env.h b/src/env.h
+index ae60cce..7c290ce 100644
+--- a/src/env.h
++++ b/src/env.h
+@@ -31,6 +31,7 @@
+ #endif
+ #include "callback_queue.h"
+ #include "cleanup_queue-inl.h"
++#include "code_keep.h"
+ #include "compile_cache.h"
+ #include "debug_utils.h"
+ #include "env_properties.h"
+@@ -1230,6 +1231,9 @@ class Environment final : public MemoryRetainer {
+ 
+   inline CompileCacheHandler* compile_cache_handler();
+   inline bool use_compile_cache() const;
++  // Null where no code of modules is kept between starts, or the program has
++  // a compile cache of its own.
++  CodeKeep* code_keep();
+   void InitializeCompileCache();
+   // Enable built-in compile cache if it has not yet been enabled.
+   // The cache will be persisted to disk on exit.
+@@ -1380,6 +1384,8 @@ class Environment final : public MemoryRetainer {
+ #endif  // HAVE_INSPECTOR
+ 
+   std::unique_ptr<CompileCacheHandler> compile_cache_handler_;
++  std::unique_ptr<CodeKeep> code_keep_;
++  bool code_keep_opened_ = false;
+   std::shared_ptr<EnvironmentOptions> options_;
+   // options_ contains debug options parsed from CLI arguments,
+   // while inspector_host_port_ stores the actual inspector host
+diff --git a/src/module_wrap.cc b/src/module_wrap.cc
+index 10df55f..2ba7745 100644
+--- a/src/module_wrap.cc
++++ b/src/module_wrap.cc
+@@ -525,6 +525,13 @@ MaybeLocal<Module> ModuleWrap::CompileSourceTextModule(
+     cached_data = cache_entry->CopyCache();
+   }
+ 
++  CodeKeep* const keep =
++      user_cached_data.has_value() ? nullptr : realm->env()->code_keep();
++  CodeKeep::Source kept;
++  if (keep != nullptr) {
++    cached_data = keep->Find(CodeKeep::kModule, url, source_text, &kept);
++  }
++
+   ScriptCompiler::Source source(source_text, origin, cached_data);
+   ScriptCompiler::CompileOptions options;
+   if (cached_data == nullptr) {
+@@ -539,7 +546,13 @@ MaybeLocal<Module> ModuleWrap::CompileSourceTextModule(
+     return scope.EscapeMaybe(MaybeLocal<Module>());
+   }
+ 
+-  if (options == ScriptCompiler::kConsumeCodeCache) {
++  if (keep != nullptr) {
++    // Refused code is nobody's concern: the source was compiled.
++    keep->Compiled(std::move(kept),
++                   options == ScriptCompiler::kConsumeCodeCache &&
++                       !source.GetCachedData()->rejected,
++                   module);
++  } else if (options == ScriptCompiler::kConsumeCodeCache) {
+     *cache_rejected = source.GetCachedData()->rejected;
+   }
+ 
+diff --git a/src/node_contextify.cc b/src/node_contextify.cc
+index ed76490..c921ee3 100644
+--- a/src/node_contextify.cc
++++ b/src/node_contextify.cc
+@@ -1680,6 +1680,13 @@ static MaybeLocal<Function> CompileFunctionForCJSLoader(
+     cached_data = cache_entry->CopyCache();
+   }
+ 
++  CodeKeep* const keep =
++      cached_data == nullptr && is_cjs_scope ? env->code_keep() : nullptr;
++  CodeKeep::Source kept;
++  if (keep != nullptr) {
++    cached_data = keep->Find(CodeKeep::kFunction, filename, code, &kept);
++  }
++
+   ScriptCompiler::Source source(code, origin, cached_data);
+   ScriptCompiler::CompileOptions options;
+   if (cached_data == nullptr) {
+@@ -1707,7 +1714,13 @@ static MaybeLocal<Function> CompileFunctionForCJSLoader(
+     return scope.EscapeMaybe(MaybeLocal<Function>());
+   }
+ 
+-  if (options == ScriptCompiler::kConsumeCodeCache) {
++  if (keep != nullptr) {
++    // Refused code is nobody's concern: the source was compiled.
++    keep->Compiled(std::move(kept),
++                   options == ScriptCompiler::kConsumeCodeCache &&
++                       !source.GetCachedData()->rejected,
++                   fn);
++  } else if (options == ScriptCompiler::kConsumeCodeCache) {
+     *cache_rejected = source.GetCachedData()->rejected;
+   }
+   if (cache_entry != nullptr) {

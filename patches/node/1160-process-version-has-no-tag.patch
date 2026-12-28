@@ -1,0 +1,40 @@
+diff --git a/src/node_metadata.cc b/src/node_metadata.cc
+index 44d9de8..1e2bb82 100644
+--- a/src/node_metadata.cc
++++ b/src/node_metadata.cc
+@@ -207,8 +207,17 @@ Metadata::Release::Release() : name(NODE_RELEASE) {
+ #endif  // NODE_VERSION_IS_LTS
+ 
+ #ifdef NODE_HAS_RELEASE_URLS
+-#define NODE_RELEASE_URLPFX NODE_RELEASE_URLBASE "v" NODE_VERSION_STRING "/"
+-#define NODE_RELEASE_URLFPFX NODE_RELEASE_URLPFX "node-v" NODE_VERSION_STRING
++#if defined(__orivon__) && defined(NODE_ALPHA_MAJOR_VERSION)
++// The sources lie under the whole name, which process.version does not say.
++#define NODE_RELEASE_VERSION                                                   \
++  NODE_VERSION_STRING "-alpha." NODE_STRINGIFY(NODE_ALPHA_MAJOR_VERSION) "."   \
++      NODE_STRINGIFY(NODE_ALPHA_MINOR_VERSION) "." NODE_STRINGIFY(             \
++          NODE_ALPHA_PATCH_VERSION)
++#else
++#define NODE_RELEASE_VERSION NODE_VERSION_STRING
++#endif
++#define NODE_RELEASE_URLPFX NODE_RELEASE_URLBASE "v" NODE_RELEASE_VERSION "/"
++#define NODE_RELEASE_URLFPFX NODE_RELEASE_URLPFX "node-v" NODE_RELEASE_VERSION
+ 
+   source_url = NODE_RELEASE_URLFPFX ".tar.gz";
+   headers_url = NODE_RELEASE_URLFPFX "-headers.tar.gz";
+diff --git a/src/node_version.h b/src/node_version.h
+index a2e17e7..cb5ef83 100644
+--- a/src/node_version.h
++++ b/src/node_version.h
+@@ -46,7 +46,10 @@
+ 
+ #ifndef NODE_TAG
+ #if NODE_VERSION_IS_RELEASE
+-#ifdef NODE_ALPHA_MAJOR_VERSION
++// Programs ask whether process.version satisfies ">=22", and by the rules of
++// semver no version with a tag does: Node-RED and Verdaccio end at their start.
++// deps.json of the build says which release this is.
++#if defined(NODE_ALPHA_MAJOR_VERSION) && !defined(__orivon__)
+ #define NODE_TAG                                                               \
+   "-alpha." NODE_STRINGIFY(NODE_ALPHA_MAJOR_VERSION) "." NODE_STRINGIFY(       \
+       NODE_ALPHA_MINOR_VERSION) "." NODE_STRINGIFY(NODE_ALPHA_PATCH_VERSION)

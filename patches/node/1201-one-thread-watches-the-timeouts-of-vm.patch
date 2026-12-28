@@ -1,0 +1,189 @@
+diff --git a/src/node_watchdog.cc b/src/node_watchdog.cc
+index f01d019..f1c6aad 100644
+--- a/src/node_watchdog.cc
++++ b/src/node_watchdog.cc
+@@ -26,6 +26,7 @@
+ #include <string>
+ #include <unordered_set>
+ #include <utility>
++#include <vector>
+ 
+ #include "async_wrap-inl.h"
+ #include "debug_utils-inl.h"
+@@ -50,64 +51,104 @@ using v8::StackFrame;
+ using v8::StackTrace;
+ using v8::Value;
+ 
+-Watchdog::Watchdog(v8::Isolate* isolate, uint64_t ms, bool* timed_out)
+-    : isolate_(isolate), timed_out_(timed_out) {
++namespace {
+ 
+-  int rc;
+-  rc = uv_loop_init(&loop_);
+-  if (rc != 0) {
+-    UNREACHABLE("Failed to initialize uv loop.");
++// Watches every Watchdog of the process from one thread, so that a timeout does
++// not end late by the time that a thread takes to start. The thread starts with
++// the first Watchdog, whose time counts from when the thread runs, and ends
++// after it had nothing to watch for a while.
++class WatchdogThread {
++ public:
++  // Never destroyed: the thread may outlive static destructors.
++  static WatchdogThread* Get() {
++    static WatchdogThread* const instance = new WatchdogThread();
++    return instance;
+   }
+ 
+-  rc = uv_async_init(&loop_, &async_, [](uv_async_t* signal) {
+-    Watchdog* w = ContainerOf(&Watchdog::async_, signal);
+-    uv_stop(&w->loop_);
+-  });
+-
+-  CHECK_EQ(0, rc);
+-
+-  rc = uv_timer_init(&loop_, &timer_);
+-  CHECK_EQ(0, rc);
++  void Add(Watchdog* watchdog, uint64_t ms) {
++    Mutex::ScopedLock lock(mutex_);
++    while (state_ != State::kRunning) {
++      if (state_ == State::kNone) {
++        uv_thread_t thread;
++        CHECK_EQ(0, uv_thread_create(&thread, &WatchdogThread::Run, this));
++        CHECK_EQ(0, uv_thread_detach(&thread));
++        state_ = State::kStarting;
++      }
++      cond_.Wait(lock);
++    }
++    const uint64_t now = uv_hrtime();
++    const uint64_t deadline =
++        ms < (UINT64_MAX - now) / 1000000 ? now + ms * 1000000 : UINT64_MAX;
++    entries_.push_back({deadline, watchdog});
++    cond_.Broadcast(lock);
++  }
+ 
+-  rc = uv_timer_start(&timer_, &Watchdog::Timer, ms, 0);
+-  CHECK_EQ(0, rc);
++  // Once this returns, the thread does not touch the watchdog or its isolate.
++  void Remove(Watchdog* watchdog) {
++    Mutex::ScopedLock lock(mutex_);
++    std::erase_if(entries_,
++                  [&](const Entry& entry) { return entry.second == watchdog; });
++  }
+ 
+-  rc = uv_thread_create(&thread_, &Watchdog::Run, this);
+-  CHECK_EQ(0, rc);
+-}
++ private:
++  using Entry = std::pair<uint64_t, Watchdog*>;
++  enum class State { kNone, kStarting, kRunning };
++  static constexpr uint64_t kIdleNs = 10ull * 1000 * 1000 * 1000;
+ 
++  static void Run(void* arg) {
++    uv_thread_setname("Watchdog");
++    static_cast<WatchdogThread*>(arg)->Watch();
++  }
+ 
+-Watchdog::~Watchdog() {
+-  uv_async_send(&async_);
+-  uv_thread_join(&thread_);
++  void Watch() {
++    Mutex::ScopedLock lock(mutex_);
++    state_ = State::kRunning;
++    cond_.Broadcast(lock);
++    uint64_t idle_since = uv_hrtime();
++    while (true) {
++      const uint64_t now = uv_hrtime();
++      uint64_t next = UINT64_MAX;
++      if (!entries_.empty()) idle_since = now;
++      std::erase_if(entries_, [&](const Entry& entry) {
++        if (entry.first <= now) {
++          entry.second->Expire();
++          return true;
++        }
++        next = std::min(next, entry.first);
++        return false;
++      });
++      if (entries_.empty()) {
++        if (now - idle_since >= kIdleNs) {
++          state_ = State::kNone;
++          return;
++        }
++        next = idle_since + kIdleNs;
++      }
++      // An hour at most: what the clock of the system takes has an end.
++      cond_.TimedWait(lock, std::min<uint64_t>(next - now, 360 * kIdleNs));
++    }
++  }
+ 
+-  uv_close(reinterpret_cast<uv_handle_t*>(&async_), nullptr);
++  Mutex mutex_;
++  ConditionVariable cond_;
++  State state_ = State::kNone;
++  std::vector<Entry> entries_;
++};
+ 
+-  // UV_RUN_DEFAULT so that libuv has a chance to clean up.
+-  uv_run(&loop_, UV_RUN_DEFAULT);
++}  // namespace
+ 
+-  CheckedUvLoopClose(&loop_);
++Watchdog::Watchdog(v8::Isolate* isolate, uint64_t ms, bool* timed_out)
++    : isolate_(isolate), timed_out_(timed_out) {
++  WatchdogThread::Get()->Add(this, ms);
+ }
+ 
+-
+-void Watchdog::Run(void* arg) {
+-  uv_thread_setname("Watchdog");
+-  Watchdog* wd = static_cast<Watchdog*>(arg);
+-
+-  // UV_RUN_DEFAULT the loop will be stopped either by the async or the
+-  // timer handle.
+-  uv_run(&wd->loop_, UV_RUN_DEFAULT);
+-
+-  // Loop ref count reaches zero when both handles are closed.
+-  // Close the timer handle on this side and let ~Watchdog() close async_
+-  uv_close(reinterpret_cast<uv_handle_t*>(&wd->timer_), nullptr);
++Watchdog::~Watchdog() {
++  WatchdogThread::Get()->Remove(this);
+ }
+ 
+-void Watchdog::Timer(uv_timer_t* timer) {
+-  Watchdog* w = ContainerOf(&Watchdog::timer_, timer);
+-  *w->timed_out_ = true;
+-  w->isolate()->TerminateExecution();
+-  uv_stop(&w->loop_);
++void Watchdog::Expire() {
++  if (timed_out_ != nullptr) *timed_out_ = true;
++  isolate_->TerminateExecution();
+ }
+ 
+ namespace {
+diff --git a/src/node_watchdog.h b/src/node_watchdog.h
+index f37831c..704f486 100644
+--- a/src/node_watchdog.h
++++ b/src/node_watchdog.h
+@@ -51,6 +51,8 @@ class Watchdog {
+                     bool* timed_out = nullptr);
+   ~Watchdog();
+   v8::Isolate* isolate() { return isolate_; }
++  // Called by the thread that watches, once the time is over.
++  void Expire();
+ 
+  private:
+   Watchdog(const Watchdog&) = delete;
+@@ -58,14 +60,7 @@ class Watchdog {
+   Watchdog(Watchdog&&) = delete;
+   Watchdog& operator=(Watchdog&&) = delete;
+ 
+-  static void Run(void* arg);
+-  static void Timer(uv_timer_t* timer);
+-
+   v8::Isolate* isolate_;
+-  uv_thread_t thread_;
+-  uv_loop_t loop_;
+-  uv_async_t async_;
+-  uv_timer_t timer_;
+   bool* timed_out_;
+ };
+ 

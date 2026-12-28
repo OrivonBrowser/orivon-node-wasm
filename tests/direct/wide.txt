@@ -1,0 +1,4 @@
+wide 1000l RangeError
+wide 1000d RangeError
+wide 990v RangeError
+wide 1000i RangeError

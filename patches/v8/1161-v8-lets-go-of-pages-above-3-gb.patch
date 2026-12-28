@@ -1,0 +1,24 @@
+diff --git a/deps/v8/src/base/platform/platform-posix.cc b/deps/v8/src/base/platform/platform-posix.cc
+index f03fdb5..6c2923b 100644
+--- a/deps/v8/src/base/platform/platform-posix.cc
++++ b/deps/v8/src/base/platform/platform-posix.cc
+@@ -707,6 +707,11 @@ bool OS::DiscardSystemPages(void* address, size_t size) {
+ bool OS::DecommitPages(void* address, size_t size) {
+   DCHECK_EQ(0, reinterpret_cast<uintptr_t>(address) % CommitPageSize());
+   DCHECK_EQ(0, size % CommitPageSize());
++#if V8_HOST_ARCH_WASM
++  // There is no protection to take away, and the C library maps nothing anew at
++  // an address above 3 GB. Memory that was dropped reads as zero as well.
++  return DiscardSystemPages(address, size);
++#else
+   // From https://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html:
+   // "If a MAP_FIXED request is successful, then any previous mappings [...] for
+   // those whole pages containing any part of the address range [pa,pa+len)
+@@ -722,6 +727,7 @@ bool OS::DecommitPages(void* address, size_t size) {
+   }
+   CHECK_EQ(ret, address);
+   return true;
++#endif  // V8_HOST_ARCH_WASM
+ }
+ #endif  // !defined(_AIX)
+ #endif  // !V8_OS_ZOS

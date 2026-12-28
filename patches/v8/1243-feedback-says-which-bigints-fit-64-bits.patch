@@ -1,0 +1,239 @@
+diff --git a/deps/v8/src/codegen/code-stub-assembler.cc b/deps/v8/src/codegen/code-stub-assembler.cc
+index 180facb5..aaa4f4ff 100644
+--- a/deps/v8/src/codegen/code-stub-assembler.cc
++++ b/deps/v8/src/codegen/code-stub-assembler.cc
+@@ -9213,20 +9213,40 @@ TNode<BoolT> CodeStubAssembler::IsBigInt(TNode<HeapObject> object) {
+   return IsBigIntInstanceType(LoadInstanceType(object));
+ }
+ 
++void CodeStubAssembler::CombineBigIntCompareFeedback(
++    TVariable<Smi>* var_type_feedback, TNode<BigInt> lhs, TNode<BigInt> rhs) {
++  if (Is64() || !HasBigInt64Feedback() || var_type_feedback == nullptr) {
++    // Small ones were compared as words before.
++    CombineFeedback(var_type_feedback, CompareOperationFeedback::kBigInt);
++    return;
++  }
++  Label if_large(this), done(this);
++  GotoIfLargeBigInt(lhs, &if_large);
++  GotoIfLargeBigInt(rhs, &if_large);
++  CombineFeedback(var_type_feedback, CompareOperationFeedback::kBigInt64);
++  Goto(&done);
++  BIND(&if_large);
++  CombineFeedback(var_type_feedback, CompareOperationFeedback::kBigInt);
++  Goto(&done);
++  BIND(&done);
++}
++
+ void CodeStubAssembler::GotoIfLargeBigInt(TNode<BigInt> bigint,
+                                           Label* true_label) {
+   // Small BigInts are BigInts in the range [-2^63 + 1, 2^63 - 1] so that they
+   // can fit in 64-bit registers. Excluding -2^63 from the range makes the check
+   // simpler and faster. The other BigInts are seen as "large".
+   // TODO(panq): We might need to reevaluate of the range of small BigInts.
+-  DCHECK(Is64());
++  DCHECK(HasBigInt64Feedback());
+   Label false_label(this);
+   TNode<Uint32T> length =
+       DecodeWord32<BigIntBase::LengthBits>(LoadBigIntBitfield(bigint));
+   GotoIf(Word32Equal(length, Uint32Constant(0)), &false_label);
+-  GotoIfNot(Word32Equal(length, Uint32Constant(1)), true_label);
++  if (!Is64()) GotoIf(Word32Equal(length, Uint32Constant(1)), &false_label);
++  const int most_digits = Is64() ? 1 : 2;
++  GotoIfNot(Word32Equal(length, Uint32Constant(most_digits)), true_label);
+   Branch(WordEqual(UintPtrConstant(0),
+-                   WordAnd(LoadBigIntDigit(bigint, 0),
++                   WordAnd(LoadBigIntDigit(bigint, most_digits - 1),
+                            UintPtrConstant(static_cast<uintptr_t>(
+                                1ULL << (sizeof(uintptr_t) * 8 - 1))))),
+          &false_label, true_label);
+@@ -16104,8 +16124,8 @@ TNode<Boolean> CodeStubAssembler::RelationalComparison(
+               BIND(&if_both_bigint);
+             }
+ 
+-            CombineFeedback(var_type_feedback,
+-                            CompareOperationFeedback::kBigInt);
++            CombineBigIntCompareFeedback(var_type_feedback, CAST(left),
++                                         CAST(right));
+             var_result = CAST(CallBuiltin(BigIntComparisonBuiltinOf(op),
+                                           NoContextConstant(), left, right));
+             Goto(&end);
+@@ -17635,7 +17655,8 @@ TNode<Boolean> CodeStubAssembler::Equal(TNode<Object> left, TNode<Object> right,
+             BIND(&if_both_bigint);
+           }
+ 
+-          CombineFeedback(var_type_feedback, CompareOperationFeedback::kBigInt);
++          CombineBigIntCompareFeedback(var_type_feedback, CAST(left),
++                                       CAST(right));
+           result = CAST(CallBuiltin(Builtin::kBigIntEqual, NoContextConstant(),
+                                     left, right));
+           Goto(&end);
+@@ -18089,8 +18110,8 @@ TNode<Boolean> CodeStubAssembler::StrictEqual(
+                   BIND(&if_both_bigint);
+                 }
+ 
+-                CombineFeedback(var_type_feedback,
+-                                CompareOperationFeedback::kBigInt);
++                CombineBigIntCompareFeedback(var_type_feedback, CAST(lhs),
++                                             CAST(rhs));
+                 result = CAST(CallBuiltin(Builtin::kBigIntEqual,
+                                           NoContextConstant(), lhs, rhs));
+                 Goto(&end);
+diff --git a/deps/v8/src/codegen/code-stub-assembler.h b/deps/v8/src/codegen/code-stub-assembler.h
+index 004d38e8..7541f038 100644
+--- a/deps/v8/src/codegen/code-stub-assembler.h
++++ b/deps/v8/src/codegen/code-stub-assembler.h
+@@ -625,6 +625,18 @@ class V8_EXPORT_PRIVATE CodeStubAssembler
+   TNode<Number> SmiToNumber(TNode<Smi> v) { return v; }
+ 
+   // BigInt operations.
++  // Whether the optimizing compiler makes words of 64 bits of BigInts that fit
++  // them, and wants to know which do. Where a pointer has 32 bits, only the
++  // feedback says so and the operation itself is that of every BigInt.
++  static constexpr bool HasBigInt64Feedback() {
++#if V8_TARGET_ARCH_WASM
++    return true;
++#else
++    return kSystemPointerSize == kInt64Size;
++#endif
++  }
++  void CombineBigIntCompareFeedback(TVariable<Smi>* var_type_feedback,
++                                    TNode<BigInt> lhs, TNode<BigInt> rhs);
+   void GotoIfLargeBigInt(TNode<BigInt> bigint, Label* true_label);
+   void GotoIfLazyClosure(TNode<JSAnyOrSharedFunctionInfo> value,
+                          Label* if_true);
+diff --git a/deps/v8/src/ic/binary-op-assembler.cc b/deps/v8/src/ic/binary-op-assembler.cc
+index 880a988b..ce4f9345 100644
+--- a/deps/v8/src/ic/binary-op-assembler.cc
++++ b/deps/v8/src/ic/binary-op-assembler.cc
+@@ -24,6 +24,33 @@ inline bool IsBigInt64OpSupported(BinaryOpAssembler* assembler, Operation op) {
+ 
+ }  // namespace
+ 
++// Where a pointer has 32 bits: an operation is one of 64 bits if nothing of it
++// is larger, the result included, whose overflow would end the optimized code.
++TNode<Smi> BinaryOpAssembler::BigIntFeedback(TNode<BigInt> lhs,
++                                             TNode<BigInt> rhs,
++                                             TNode<BigInt> result) {
++  if (Is64() || !HasBigInt64Feedback()) {
++    return SmiConstant(BinaryOperationFeedback::kBigInt);
++  }
++  TVARIABLE(Smi, var_feedback, SmiConstant(BinaryOperationFeedback::kBigInt));
++  Label done(this);
++  GotoIfLargeBigInt(lhs, &done);
++  GotoIfLargeBigInt(rhs, &done);
++  GotoIfLargeBigInt(result, &done);
++  var_feedback = SmiConstant(BinaryOperationFeedback::kBigInt64);
++  Goto(&done);
++  BIND(&done);
++  return var_feedback.value();
++}
++
++void BinaryOpAssembler::UpdateBigIntFeedback(
++    const FeedbackUpdater& feedback_updater, TVariable<Smi>* var_type_feedback,
++    TNode<BigInt> lhs, TNode<BigInt> rhs, TNode<BigInt> result) {
++  if (Is64() || !HasBigInt64Feedback()) return;
++  *var_type_feedback = BigIntFeedback(lhs, rhs, result);
++  feedback_updater(var_type_feedback->value());
++}
++
+ TNode<Object> BinaryOpAssembler::Generate_AddWithFeedback(
+     const LazyNode<Context>& context, TNode<Object> lhs, TNode<Object> rhs,
+     const FeedbackUpdater& feedback_updater, bool rhs_known_smi) {
+@@ -309,7 +336,8 @@ TNode<Object> BinaryOpAssembler::Generate_AddWithFeedback(
+     // Check for sentinel that signals BigIntTooBig exception.
+     GotoIf(TaggedIsSmi(var_result.value()), &bigint_too_big);
+ 
+-    var_type_feedback = SmiConstant(BinaryOperationFeedback::kBigInt);
++    var_type_feedback =
++        BigIntFeedback(CAST(lhs), CAST(rhs), CAST(var_result.value()));
+     feedback_updater(var_type_feedback.value());
+     Goto(&end);
+ 
+@@ -705,15 +733,23 @@ TNode<Object> BinaryOpAssembler::Generate_BinaryOperationWithFeedback(
+   BIND(&if_both_bigint);
+   {
+     var_type_feedback = SmiConstant(BinaryOperationFeedback::kBigInt);
+-    feedback_updater(var_type_feedback.value());
++    // Else known with the result (UpdateBigIntFeedback).
++    if (Is64() || !HasBigInt64Feedback() || op == Operation::kExponentiate) {
++      feedback_updater(var_type_feedback.value());
++    }
+     switch (op) {
+       case Operation::kSubtract: {
+         var_result =
+             CallBuiltin(Builtin::kBigIntSubtractNoThrow, context(), lhs, rhs);
+ 
+         // Check for sentinel that signals BigIntTooBig exception.
+-        GotoIfNot(TaggedIsSmi(var_result.value()), &end);
++        Label too_big(this, Label::kDeferred);
++        GotoIf(TaggedIsSmi(var_result.value()), &too_big);
++        UpdateBigIntFeedback(feedback_updater, &var_type_feedback, CAST(lhs),
++                             CAST(rhs), CAST(var_result.value()));
++        Goto(&end);
+ 
++        BIND(&too_big);
+         // Update feedback to prevent deopt loop.
+         feedback_updater(SmiConstant(BinaryOperationFeedback::kAny));
+         ThrowRangeError(context(), MessageTemplate::kBigIntTooBig);
+@@ -724,7 +760,13 @@ TNode<Object> BinaryOpAssembler::Generate_BinaryOperationWithFeedback(
+         var_result =
+             CallBuiltin(Builtin::kBigIntMultiplyNoThrow, context(), lhs, rhs);
+ 
+-        GotoIfNot(TaggedIsSmi(var_result.value()), &end);
++        Label no_result(this, Label::kDeferred);
++        GotoIf(TaggedIsSmi(var_result.value()), &no_result);
++        UpdateBigIntFeedback(feedback_updater, &var_type_feedback, CAST(lhs),
++                             CAST(rhs), CAST(var_result.value()));
++        Goto(&end);
++
++        BIND(&no_result);
+ 
+         // Check for sentinel that signals TerminationRequested exception.
+         GotoIf(TaggedEqual(var_result.value(), SmiConstant(1)),
+@@ -744,7 +786,13 @@ TNode<Object> BinaryOpAssembler::Generate_BinaryOperationWithFeedback(
+         var_result =
+             CallBuiltin(Builtin::kBigIntDivideNoThrow, context(), lhs, rhs);
+ 
+-        GotoIfNot(TaggedIsSmi(var_result.value()), &end);
++        Label no_result(this, Label::kDeferred);
++        GotoIf(TaggedIsSmi(var_result.value()), &no_result);
++        UpdateBigIntFeedback(feedback_updater, &var_type_feedback, CAST(lhs),
++                             CAST(rhs), CAST(var_result.value()));
++        Goto(&end);
++
++        BIND(&no_result);
+ 
+         // Check for sentinel that signals TerminationRequested exception.
+         GotoIf(TaggedEqual(var_result.value(), SmiConstant(1)),
+@@ -764,7 +812,13 @@ TNode<Object> BinaryOpAssembler::Generate_BinaryOperationWithFeedback(
+         var_result =
+             CallBuiltin(Builtin::kBigIntModulusNoThrow, context(), lhs, rhs);
+ 
+-        GotoIfNot(TaggedIsSmi(var_result.value()), &end);
++        Label no_result(this, Label::kDeferred);
++        GotoIf(TaggedIsSmi(var_result.value()), &no_result);
++        UpdateBigIntFeedback(feedback_updater, &var_type_feedback, CAST(lhs),
++                             CAST(rhs), CAST(var_result.value()));
++        Goto(&end);
++
++        BIND(&no_result);
+ 
+         // Check for sentinel that signals TerminationRequested exception.
+         GotoIf(TaggedEqual(var_result.value(), SmiConstant(1)),
+diff --git a/deps/v8/src/ic/binary-op-assembler.h b/deps/v8/src/ic/binary-op-assembler.h
+index f563fa78..4fc4a2ed 100644
+--- a/deps/v8/src/ic/binary-op-assembler.h
++++ b/deps/v8/src/ic/binary-op-assembler.h
+@@ -158,6 +158,12 @@ class BinaryOpAssembler : public CodeStubAssembler {
+   }
+ 
+  private:
++  TNode<Smi> BigIntFeedback(TNode<BigInt> lhs, TNode<BigInt> rhs,
++                            TNode<BigInt> result);
++  void UpdateBigIntFeedback(const FeedbackUpdater& feedback_updater,
++                            TVariable<Smi>* var_type_feedback,
++                            TNode<BigInt> lhs, TNode<BigInt> rhs,
++                            TNode<BigInt> result);
+   using SmiOperation =
+       std::function<TNode<Object>(TNode<Smi>, TNode<Smi>, TVariable<Smi>*)>;
+   using FloatOperation =

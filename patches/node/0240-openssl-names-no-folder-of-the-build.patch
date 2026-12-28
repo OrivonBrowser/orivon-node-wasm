@@ -1,0 +1,22 @@
+diff --git a/deps/openssl/openssl.gyp b/deps/openssl/openssl.gyp
+index d11f72a..c696ece 100644
+--- a/deps/openssl/openssl.gyp
++++ b/deps/openssl/openssl.gyp
+@@ -46,9 +46,14 @@
+           'includes': ['./openssl_asm_avx2.gypi'],
+         }],
+         ['node_shared_openssl=="false"', {
+-          'defines': [
+-            'MODULESDIR="<(modules_dir)"',
+-          ]
++          'conditions': [
++            # A program for a tab loads no module, and names no folder of the machine that built it.
++            ['target_arch=="wasm32"', {
++              'defines': [ 'MODULESDIR="/usr/lib/node/openssl-modules"' ],
++            }, {
++              'defines': [ 'MODULESDIR="<(modules_dir)"' ],
++            }],
++          ],
+         }],
+         ['node_shared_zlib=="false"', {
+           'dependencies': [ '../zlib/zlib.gyp:zlib' ],

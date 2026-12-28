@@ -1,0 +1,10 @@
+objects right x00,x10.5,x21,x31.5,x42,x52.5,x63,x73.5,x84,x94.5,x105,x115.5
+closures right 73
+strings right 2-63-94-125-166-207-248-289-3210-3611-40<2>6<3>9<4>12<5>16<6>20<7>24<8>28<9>321<0>361<1>40
+bigints right 125359188
+collections right 257
+spread right 141
+throws right 0.e1.2.e3.4.e5.6.e7.8.e9.10.e11.
+destructured right 204
+generators right 138.600
+code right

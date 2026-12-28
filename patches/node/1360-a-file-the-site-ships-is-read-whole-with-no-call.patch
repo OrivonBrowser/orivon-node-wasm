@@ -1,0 +1,133 @@
+diff --git a/src/node_file.cc b/src/node_file.cc
+index 1b53c55f..dab04d97 100644
+--- a/src/node_file.cc
++++ b/src/node_file.cc
+@@ -3671,6 +3671,20 @@ static void ReadFileUtf8(const FunctionCallbackInfo<Value>& args) {
+     ToNamespacedPath(env, &path);
+     if (CheckOpenPermissions(env, path, flags).IsNothing()) return;
+ 
++    const int64_t size =
++        flags == O_RDONLY ? ReadFileWhole(*path, nullptr, 0) : -1;
++    if (size >= 0) {
++      std::string whole(static_cast<size_t>(size), '\0');
++      Local<Value> val;
++      if (ReadFileWhole(*path, whole.data(), whole.size()) == size) {
++        if (ToV8Value(env->context(), std::string_view(whole), isolate)
++                .ToLocal(&val)) {
++          args.GetReturnValue().Set(val);
++        }
++        return;
++      }
++    }
++
+     FS_SYNC_TRACE_BEGIN(open);
+     file = uv_fs_open(nullptr, &req, *path, flags, 0666, nullptr);
+     FS_SYNC_TRACE_END(open);
+@@ -3844,6 +3858,19 @@ class ReadFileJob final : public AsyncWrap, public ThreadPoolWork {
+   }
+ 
+   void DoThreadPoolWork() override {
++    const int64_t whole =
++        flags_ == O_RDONLY ? ReadFileWhole(path_.c_str(), nullptr, 0) : -1;
++    if (whole > 0 && static_cast<uint64_t>(whole) <= limit_) {
++      data_ = UncheckedMalloc<char>(static_cast<size_t>(whole));
++      if (data_ != nullptr &&
++          ReadFileWhole(path_.c_str(), data_, static_cast<size_t>(whole)) ==
++              whole) {
++        len_ = static_cast<size_t>(whole);
++        return;
++      }
++      free(data_);
++      data_ = nullptr;
++    }
+     uv_fs_t req;
+     int fd = uv_fs_open(nullptr, &req, path_.c_str(), flags_, 0666, nullptr);
+     uv_fs_req_cleanup(&req);
+diff --git a/src/node_file_utils.cc b/src/node_file_utils.cc
+index 6c62fcee..ba88d35f 100644
+--- a/src/node_file_utils.cc
++++ b/src/node_file_utils.cc
+@@ -19,8 +19,53 @@
+ #endif  // S_IWUSR
+ #endif
+ 
++#ifdef __orivon__
++#include <errno.h>
++#include <atomic>
++// The host's call, by a number of its own: orivon-shim, src/shim/wasix/README.md.
++extern "C" __attribute__((import_module("orivon_32v1"),
++                          import_name("syscall"))) long long
++orivon_host_call(int number,
++                 long long a,
++                 long long b,
++                 long long c,
++                 long long d,
++                 long long e,
++                 long long f);
++#endif
++
+ namespace node {
+ 
++int64_t ReadFileWhole(const char* path, void* buffer, size_t room) {
++#ifdef __orivon__
++  constexpr int kReadWhole = 10200;
++  // An older host is asked what it has, since it says a line on the console for
++  // a call it does not know.
++  constexpr int kCapabilities = 1000000;
++  constexpr int kWholeFiles = 64;
++  static std::atomic<bool> missing{[] {
++    const long long has =  // NOLINT(runtime/int)
++        orivon_host_call(kCapabilities, 0, 0, 0, 0, 0, 0);
++    return has < 0 || (has & kWholeFiles) == 0;
++  }()};
++  if (path[0] != '/' || missing.load(std::memory_order_relaxed)) return -1;
++  const long long size = orivon_host_call(  // NOLINT(runtime/int)
++      kReadWhole,
++      reinterpret_cast<uintptr_t>(path),
++      reinterpret_cast<uintptr_t>(buffer),
++      static_cast<uint32_t>(room),
++      0,
++      0,
++      0);
++  // A host with no such files: it is not asked again.
++  if (size == -ENOSYS) missing.store(true, std::memory_order_relaxed);
++  // What is wrong with a path the open says.
++  return size < 0 ? -1 : size;
++#else
++  return -1;
++#endif
++}
++
+ int WriteFileSync(const char* path, uv_buf_t buf) {
+   return WriteFileSync(path, &buf, 1);
+ }
+@@ -211,6 +256,12 @@ int ReadFileSyncImpl(const char* path, ResizeBuffer resize_buffer) {
+ }
+ 
+ int ReadFileSync(const char* path, std::string* result) {
++  const int64_t size = ReadFileWhole(path, nullptr, 0);
++  if (size >= 0) {
++    result->resize(static_cast<size_t>(size));
++    if (ReadFileWhole(path, result->data(), result->size()) == size) return 0;
++    result->clear();
++  }
+   return ReadFileSyncImpl(path, [result](size_t size) {
+     result->resize(size);
+     return result->data();
+diff --git a/src/node_file_utils.h b/src/node_file_utils.h
+index d998c59a..2687abd8 100644
+--- a/src/node_file_utils.h
++++ b/src/node_file_utils.h
+@@ -22,6 +22,12 @@ int WriteFileSync(v8::Isolate* isolate,
+                   v8::Local<v8::String> string);
+ 
+ // Synchronously reads the entire contents of a file.
++// How many bytes the file at `path` has, all of them in `buffer` where `room` is
++// enough, or -1 where it has to be opened and read. On Orivon what a site ships
++// lies in memory that a thread reads by itself: a program that loads a thousand
++// modules would else wait for each file to be opened, and to be closed.
++int64_t ReadFileWhole(const char* path, void* buffer, size_t room);
++
+ int ReadFileSync(const char* path, std::string* result);
+ int ReadFileSync(const char* path, std::vector<uint8_t>* result);
+ 

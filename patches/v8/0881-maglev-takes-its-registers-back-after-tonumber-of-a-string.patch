@@ -1,0 +1,45 @@
+diff --git a/deps/v8/src/maglev/maglev-ir.cc b/deps/v8/src/maglev/maglev-ir.cc
+index 3dc8be38..f684e7fc 100644
+--- a/deps/v8/src/maglev/maglev-ir.cc
++++ b/deps/v8/src/maglev/maglev-ir.cc
+@@ -7994,22 +7994,25 @@ void ToNumberOrNumeric::GenerateCode(MaglevAssembler* masm,
+     __ RecordBranchHint(false);
+     __ If();
+     {
+-      RegisterSnapshot snapshot = register_snapshot();
+-      snapshot.live_registers.clear(result_reg);
+-      SaveRegisterStateForCall save_register_state(masm, snapshot);
+-      switch (mode()) {
+-        case Object::Conversion::kToNumber:
+-          __ CallBuiltin<Builtin::kToNumber>(masm->native_context().object(),
+-                                             object);
+-          break;
+-        case Object::Conversion::kToNumeric:
+-          __ CallBuiltin<Builtin::kToNumeric>(masm->native_context().object(),
+-                                              object);
+-          break;
++      {
++        // The registers come back as this scope ends, so the jump is after it.
++        RegisterSnapshot snapshot = register_snapshot();
++        snapshot.live_registers.clear(result_reg);
++        SaveRegisterStateForCall save_register_state(masm, snapshot);
++        switch (mode()) {
++          case Object::Conversion::kToNumber:
++            __ CallBuiltin<Builtin::kToNumber>(masm->native_context().object(),
++                                               object);
++            break;
++          case Object::Conversion::kToNumeric:
++            __ CallBuiltin<Builtin::kToNumeric>(masm->native_context().object(),
++                                                object);
++            break;
++        }
++        masm->DefineExceptionHandlerPoint(this);
++        save_register_state.DefineSafepointWithLazyDeopt(lazy_deopt_info());
++        __ Move(result_reg, kReturnRegister0);
+       }
+-      masm->DefineExceptionHandlerPoint(this);
+-      save_register_state.DefineSafepointWithLazyDeopt(lazy_deopt_info());
+-      __ Move(result_reg, kReturnRegister0);
+       __ Jump(*done);
+     }
+     __ End();

@@ -1,0 +1,2014 @@
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index b6e3d1eb..0c8e05f4 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -1328,6 +1328,7 @@ void Assembler::TryTable(WasmValType type, CatchKind kind, uint32_t tag,
+ }
+ 
+ void Assembler::Throw(uint32_t tag) {
++  PrepareCall(wasm_builtin_abi::kExceptionTagTypeIndex, true);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kThrow);
+   emit_relocatable_u32v(WasmRelocation::Kind::kTagIndex, tag);
+@@ -1379,6 +1380,7 @@ void Assembler::Return() {
+ }
+ 
+ void Assembler::Call(uint32_t function_index, uint32_t type_index) {
++  PrepareCall(type_index, true);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kCall);
+   emit_relocatable_u32v(WasmRelocation::Kind::kFunctionIndex, function_index);
+@@ -1387,6 +1389,7 @@ void Assembler::Call(uint32_t function_index, uint32_t type_index) {
+ }
+ 
+ void Assembler::CallIndirect(uint32_t type_index, uint32_t table_index) {
++  PrepareCall(type_index, true);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kCallIndirect);
+   emit_relocatable_u32v(WasmRelocation::Kind::kTypeIndex, type_index);
+@@ -1396,6 +1399,7 @@ void Assembler::CallIndirect(uint32_t type_index, uint32_t table_index) {
+ }
+ 
+ void Assembler::ReturnCall(uint32_t function_index, uint32_t type_index) {
++  PrepareCall(type_index, false);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kReturnCall);
+   emit_relocatable_u32v(WasmRelocation::Kind::kFunctionIndex, function_index);
+@@ -1404,6 +1408,7 @@ void Assembler::ReturnCall(uint32_t function_index, uint32_t type_index) {
+ }
+ 
+ void Assembler::ReturnCallIndirect(uint32_t type_index, uint32_t table_index) {
++  PrepareCall(type_index, false);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kReturnCallIndirect);
+   emit_relocatable_u32v(WasmRelocation::Kind::kTypeIndex, type_index);
+@@ -1413,6 +1418,7 @@ void Assembler::ReturnCallIndirect(uint32_t type_index, uint32_t table_index) {
+ }
+ 
+ void Assembler::CallRef(uint32_t type_index) {
++  PrepareCall(type_index, true);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kCallRef);
+   emit_relocatable_u32v(WasmRelocation::Kind::kTypeIndex, type_index);
+@@ -1421,6 +1427,7 @@ void Assembler::CallRef(uint32_t type_index) {
+ }
+ 
+ void Assembler::ReturnCallRef(uint32_t type_index) {
++  PrepareCall(type_index, false);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kReturnCallRef);
+   emit_relocatable_u32v(WasmRelocation::Kind::kTypeIndex, type_index);
+@@ -1429,6 +1436,7 @@ void Assembler::ReturnCallRef(uint32_t type_index) {
+ }
+ 
+ void Assembler::CallSelf() {
++  PrepareCall(function_type_index_, true);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kCall);
+   emit_relocatable_u32v(WasmRelocation::Kind::kSelfFunctionIndex, 0);
+@@ -1437,6 +1445,7 @@ void Assembler::CallSelf() {
+ }
+ 
+ void Assembler::CallCallEntry() {
++  PrepareCall(wasm_builtin_abi::kCallEntryTypeIndex, true);
+   if (V8_UNLIKELY(buffer_overflow())) GrowBuffer();
+   emit(WasmByte::kCall);
+   emit_relocatable_u32v(WasmRelocation::Kind::kCallEntryFunctionIndex, 0);
+@@ -1445,6 +1454,7 @@ void Assembler::CallCallEntry() {
+ }
+ 
+ void Assembler::ReturnCallCallEntry() {
++  PrepareCall(wasm_builtin_abi::kCallEntryTypeIndex, false);
+   if (V8_UNLIKELY(buffer_overflow())) GrowBuffer();
+   emit(WasmByte::kReturnCall);
+   emit_relocatable_u32v(WasmRelocation::Kind::kCallEntryFunctionIndex, 0);
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.h b/deps/v8/src/codegen/wasm/assembler-wasm.h
+index bae4bda9..47f90a29 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.h
+@@ -512,9 +512,8 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   }
+   bool has_code_header() const { return has_code_header_; }
+   uint32_t function_type_index() const { return function_type_index_; }
+-  bool is_js_abi() const {
+-    return function_type_index_ == wasm_builtin_abi::kJsFunctionTypeIndex;
+-  }
++  // With the receiver, of a function that has a lean entry.
++  uint32_t lean_parameter_count() const { return lean_parameter_count_; }
+ 
+  protected:
+   struct DeoptSpillSite {
+@@ -534,6 +533,8 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+                                     WasmByte store_op, uint32_t align_log2,
+                                     uint32_t offset);
+   virtual void CompactLocals() {}
++  // Runs before every call, with its arguments on the stack of operands.
++  virtual void PrepareCall(uint32_t type_index, bool returns) {}
+   void RecordHostFrameCharge(int position) {
+     host_frame_charge_positions_.push_back(position);
+   }
+@@ -561,6 +562,7 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+     return false;
+   }
+ 
++  uint32_t lean_parameter_count_ = 0;
+   bool local_compaction_enabled_ = false;
+   int local_decl_start_ = -1;
+   int local_decl_size_ = 0;
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index e91eae5c..219cae79 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -19,7 +19,12 @@
+ #define V8_WASM_JS_CODE_ENTRY_PARAMETER 7
+ #define V8_WASM_JS_INSTALLER_ID_LOCAL 8
+ #define V8_WASM_JS_CODE_ID_BIT 0x40000000
+-#define V8_WASM_JS_CODE_ID_MASK 0x3fffffff
++// The function has a lean entry too (kLeanFunctionTypeIndex), under the same id.
++#define V8_WASM_LEAN_CODE_ID_BIT 0x20000000
++#define V8_WASM_JS_CODE_ID_MASK 0x1fffffff
++#define V8_WASM_LEAN_PARAMETER_COUNT 6
++#define V8_WASM_LEAN_CODE_ENTRY_PARAMETER 3
++#define V8_WASM_LEAN_INSTALLER_ID_LOCAL 6
+ #define V8_WASM_STACK_POINTER_PARAMETER 12
+ #define V8_WASM_CALL_ENTRY_TARGET_PARAMETER 14
+ #define V8_WASM_CALL_ENTRY_ID_LOCAL 15
+@@ -97,6 +102,7 @@ namespace wasm_builtin_abi {
+ inline constexpr uint32_t kFunctionTableIndex = 0;
+ inline constexpr uint32_t kGeneratedCodeTableIndex = 1;
+ inline constexpr uint32_t kJsCodeTableIndex = 2;
++inline constexpr uint32_t kLeanCodeTableIndex = 3;
+ inline constexpr uint32_t kFunctionTableBase = 1024;
+ inline constexpr uint32_t kExceptionTagIndex = 0;
+ 
+@@ -145,6 +151,8 @@ inline constexpr uint32_t kHostBytecodeHandlerFrameSize = 336;
+ // takes 795 in all, for three of these. The number goes with the type of the
+ // frame, since a frame that one builtin enters another may leave.
+ inline constexpr uint32_t kHostCallFrameSize = 336;
++// The function through which everybody else calls one with a lean entry.
++inline constexpr uint32_t kHostLeanWrapperFrameSize = 176;
+ 
+ // The most that a function made while the program runs may hold. The engine
+ // optimizes a function that runs often, and what that costs it grows with the
+@@ -181,7 +189,15 @@ inline constexpr uint32_t kFp1BuiltinTypeIndex = kBytecodeHandlerTypeIndex + 1;
+ inline constexpr uint32_t kPureFp1BuiltinTypeIndex = kFp1BuiltinTypeIndex + 1;
+ inline constexpr uint32_t kWriteBarrierTypeIndex = kPureFp1BuiltinTypeIndex + 1;
+ inline constexpr uint32_t kJsFunctionTypeIndex = kWriteBarrierTypeIndex + 1;
+-inline constexpr uint32_t kTypeCount = kJsFunctionTypeIndex + 1;
++// What the optimizing compilers call their functions by, and nobody else: the
++// callee, the number of its arguments, fp, where its code is, sp, and what is in
++// use of the engine's stack. The caller has the arguments and, below them, the
++// address it returns to on V8's stack, as ever. The context is the function's
++// own, new.target is undefined. Neither the stack pointer in its global nor the
++// count of the engine's stack is right when it is called or returns: the caller
++// knows both. A function that wants new.target has no such entry.
++inline constexpr uint32_t kLeanFunctionTypeIndex = kJsFunctionTypeIndex + 1;
++inline constexpr uint32_t kTypeCount = kLeanFunctionTypeIndex + 1;
+ 
+ // Encoded in AddressingModeField for indirect builtin calls with an FP input.
+ enum class FpBuiltinAbi : uint8_t {
+@@ -202,7 +218,9 @@ inline constexpr uint32_t kRedispatchCodeId = V8_WASM_REDISPATCH_CODE_ID;
+ inline constexpr uint32_t kFirstAssignedCodeId = kRedispatchCodeId + 1;
+ inline constexpr uint32_t kUnregisteredCodeId = 0xffffffff;
+ inline constexpr uint32_t kJsCodeIdBit = V8_WASM_JS_CODE_ID_BIT;
++inline constexpr uint32_t kLeanCodeIdBit = V8_WASM_LEAN_CODE_ID_BIT;
+ inline constexpr uint32_t kCodeIdMask = V8_WASM_JS_CODE_ID_MASK;
++static_assert((kCodeIdMask & (kJsCodeIdBit | kLeanCodeIdBit)) == 0);
+ 
+ constexpr uint32_t I32CallTypeIndex(uint32_t arity) {
+   return kFirstI32CallTypeIndex + arity;
+@@ -258,6 +276,15 @@ inline constexpr std::array<Register, V8_WASM_JS_PARAMETER_COUNT - 1>
+ };
+ // param 7 is code_entry (kJsCodeEntryParameter).
+ 
++// The parameters of a lean entry.
++inline constexpr uint32_t kLeanTargetParameter = 0;
++inline constexpr uint32_t kLeanArgCountParameter = 1;
++inline constexpr uint32_t kLeanFramePointerParameter = 2;
++inline constexpr uint32_t kLeanCodeEntryParameter =
++    V8_WASM_LEAN_CODE_ENTRY_PARAMETER;
++inline constexpr uint32_t kLeanStackPointerParameter = 4;
++inline constexpr uint32_t kLeanHostStackUsedParameter = 5;
++
+ static_assert([]() {
+   for (Register r : kBytecodeHandlerParamRegs) {
+     if (r.code() >= V8_WASM_UNIFORM_GP_PARAMETER_COUNT) return false;
+@@ -426,6 +453,10 @@ inline void ForEachType(EmitType emit_type) {
+   emit_type(base::VectorOf(kWriteBarrierParameters), {});
+   emit_type(base::VectorOf(kJsFunctionParameters),
+             base::VectorOf(kUniformResults));
++  static_assert(V8_WASM_LEAN_PARAMETER_COUNT <= V8_WASM_JS_PARAMETER_COUNT);
++  emit_type(base::VectorOf(kJsFunctionParameters)
++                .SubVector(0, V8_WASM_LEAN_PARAMETER_COUNT),
++            base::VectorOf(kUniformResults));
+ }
+ 
+ inline void EmitTypeSection(std::vector<uint8_t>* bytes) {
+diff --git a/deps/v8/src/codegen/wasm/call-entry-wasm.S b/deps/v8/src/codegen/wasm/call-entry-wasm.S
+index bec104a1..ab1769ff 100644
+--- a/deps/v8/src/codegen/wasm/call-entry-wasm.S
++++ b/deps/v8/src/codegen/wasm/call-entry-wasm.S
+@@ -44,6 +44,10 @@
+   local.get 10; local.get 11; local.get 13;                               \
+   local.get V8_WASM_CALL_ENTRY_TARGET_PARAMETER;
+ 
++#define V8_WASM_LEAN_TYPES                                                 \
++  V8_WASM_POINTER, V8_WASM_POINTER, V8_WASM_POINTER, V8_WASM_POINTER,     \
++  V8_WASM_POINTER, V8_WASM_POINTER
++
+ #define V8_WASM_UNIFORM_FORWARD_FROM_JS                                    \
+   local.get 0; V8_WASM_POINTER_CONST 0; V8_WASM_POINTER_CONST 0;          \
+   local.get 1; local.get 2;                                               \
+@@ -54,9 +58,11 @@
+ 
+ .globl v8_wasm_generated_code_table
+ .globl v8_wasm_js_code_table
++.globl v8_wasm_lean_code_table
+ .globl v8_wasm_call_entry
+ .globl v8_wasm_install_generated_code
+ .globl v8_wasm_install_js_code
++.globl v8_wasm_install_lean_code
+ .globl v8_wasm_function_table_size
+ .globl v8_wasm_reset_generated_code_table
+ .globl v8_wasm_reset_generated_code
+@@ -67,6 +73,12 @@ v8_wasm_generated_code_table:
+ .tabletype v8_wasm_js_code_table, funcref, 0
+ v8_wasm_js_code_table:
+ 
++.tabletype v8_wasm_lean_code_table, funcref, 0
++v8_wasm_lean_code_table:
++
++.globaltype __stack_pointer, V8_WASM_POINTER
++.globaltype v8_wasm_host_stack_used, i32
++
+ .tabletype __indirect_function_table, funcref
+ 
+ .section .text,"",@
+@@ -115,8 +127,8 @@ v8_wasm_call_entry:
+   i32.and
+   if
+   local.get V8_WASM_CALL_ENTRY_ID_LOCAL
+-  i32.const V8_WASM_JS_CODE_ID_BIT
+-  i32.xor
++  i32.const V8_WASM_JS_CODE_ID_MASK
++  i32.and
+   local.tee V8_WASM_CALL_ENTRY_ID_LOCAL
+   table.size v8_wasm_js_code_table
+   i32.ge_u
+@@ -182,8 +194,8 @@ v8_wasm_install_js_code:
+   return_call v8_wasm_call_entry
+   end_if
+   local.get V8_WASM_JS_INSTALLER_ID_LOCAL
+-  i32.const V8_WASM_JS_CODE_ID_BIT
+-  i32.xor
++  i32.const V8_WASM_JS_CODE_ID_MASK
++  i32.and
+   local.tee V8_WASM_JS_INSTALLER_ID_LOCAL
+   call v8_wasm_install_aligned
+   V8_WASM_JS_FORWARD
+@@ -191,6 +203,44 @@ v8_wasm_install_js_code:
+   return_call_indirect v8_wasm_js_code_table, (V8_WASM_JS_TYPES) -> (V8_WASM_POINTER)
+   end_function
+ 
++# The caller of a lean function (kLeanFunctionTypeIndex in builtin-abi-wasm.h)
++# has set neither global that C++ needs. The address to return to lies just
++# below the stack pointer it passes.
++v8_wasm_install_lean_code:
++  .functype v8_wasm_install_lean_code (V8_WASM_LEAN_TYPES) -> (V8_WASM_POINTER)
++  .local i32
++  local.get 4
++  V8_WASM_POINTER_CONST 32
++  i32.sub
++  V8_WASM_POINTER_CONST -16
++  i32.and
++  global.set __stack_pointer
++  local.get 5
++  global.set v8_wasm_host_stack_used
++  local.get V8_WASM_LEAN_CODE_ENTRY_PARAMETER
++  i32.load 0
++  local.tee V8_WASM_LEAN_INSTALLER_ID_LOCAL
++  i32.const V8_WASM_LEAN_CODE_ID_BIT
++  i32.and
++  i32.eqz
++  if
++  unreachable
++  end_if
++  local.get V8_WASM_LEAN_INSTALLER_ID_LOCAL
++  i32.const V8_WASM_JS_CODE_ID_MASK
++  i32.and
++  local.tee V8_WASM_LEAN_INSTALLER_ID_LOCAL
++  call v8_wasm_install_generated_code_on_this_thread
++  local.get 0
++  local.get 1
++  local.get 2
++  local.get 3
++  local.get 4
++  local.get 5
++  local.get V8_WASM_LEAN_INSTALLER_ID_LOCAL
++  return_call_indirect v8_wasm_lean_code_table, (V8_WASM_LEAN_TYPES) -> (V8_WASM_POINTER)
++  end_function
++
+ v8_wasm_reset_generated_code_table:
+   .functype v8_wasm_reset_generated_code_table () -> ()
+   i32.const 0
+@@ -203,6 +253,11 @@ v8_wasm_reset_generated_code_table:
+   table.get __indirect_function_table
+   table.size v8_wasm_js_code_table
+   table.fill v8_wasm_js_code_table
++  i32.const 0
++  V8_WASM_POINTER_CONST v8_wasm_install_lean_code
++  table.get __indirect_function_table
++  table.size v8_wasm_lean_code_table
++  table.fill v8_wasm_lean_code_table
+   end_function
+ 
+ v8_wasm_reset_generated_code:
+@@ -225,6 +280,15 @@ v8_wasm_reset_generated_code:
+   table.get __indirect_function_table
+   table.set v8_wasm_js_code_table
+   end_if
++  local.get 0
++  table.size v8_wasm_lean_code_table
++  i32.lt_u
++  if
++  local.get 0
++  V8_WASM_POINTER_CONST v8_wasm_install_lean_code
++  table.get __indirect_function_table
++  table.set v8_wasm_lean_code_table
++  end_if
+   end_function
+ 
+ v8_wasm_function_table_size:
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index e09e9e62..e8b2671d 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -54,6 +54,8 @@ intptr_t v8_wasm_install_generated_code(
+ intptr_t v8_wasm_install_js_code(intptr_t p0, intptr_t p1, intptr_t p2,
+                                  intptr_t p3, intptr_t p4, intptr_t p5,
+                                  intptr_t p6, intptr_t p7);
++intptr_t v8_wasm_install_lean_code(intptr_t p0, intptr_t p1, intptr_t p2,
++                                   intptr_t p3, intptr_t p4, intptr_t p5);
+ uint32_t v8_wasm_function_table_size();
+ void v8_wasm_reset_generated_code_table();
+ void v8_wasm_reset_generated_code(uint32_t id);
+@@ -79,6 +81,7 @@ using wasm_builtin_abi::kFirstAssignedCodeId;
+ using wasm_builtin_abi::kInvalidCodeId;
+ using wasm_builtin_abi::kJsCodeEntryParameter;
+ using wasm_builtin_abi::kJsCodeIdBit;
++using wasm_builtin_abi::kLeanCodeIdBit;
+ using wasm_builtin_abi::kRedispatchCodeId;
+ using wasm_builtin_abi::kUnregisteredCodeId;
+ 
+@@ -90,7 +93,40 @@ constexpr uint32_t kMaxCodeIds =
+     static_cast<uint32_t>(wasm::kV8MaxWasmTableSize);
+ constexpr size_t kMaxSlabFunctions = 64;
+ static_assert(wasm::kV8MaxWasmTableSize < kUnregisteredCodeId);
+-static_assert(kMaxCodeIds < kJsCodeIdBit);
++static_assert(kMaxCodeIds < kLeanCodeIdBit);
++
++// How a function made while the program runs is called.
++struct CodeAbi {
++  // Its type (wasm_builtin_abi::kBuiltinTypeIndex and others).
++  uint32_t type;
++  // The number of its parameters with the receiver, for a lean one alone.
++  uint32_t parameter_count = 0;
++
++  static CodeAbi Of(const Assembler* assembler) {
++    if (assembler == nullptr) return {wasm_builtin_abi::kBuiltinTypeIndex};
++    return {assembler->function_type_index(),
++            assembler->lean_parameter_count()};
++  }
++  bool is_lean() const {
++    return type == wasm_builtin_abi::kLeanFunctionTypeIndex;
++  }
++  // Whether builtins call it by the type of functions of JavaScript.
++  bool is_js() const {
++    return is_lean() || type == wasm_builtin_abi::kJsFunctionTypeIndex;
++  }
++  uint32_t code_entry_parameter() const {
++    return is_lean()  ? wasm_builtin_abi::kLeanCodeEntryParameter
++           : is_js() ? kJsCodeEntryParameter
++                     : wasm_builtin_abi::kCodeEntryParameter;
++  }
++  // The type under which its body is a function of a module.
++  uint32_t body_type() const {
++    return is_js() ? type : wasm_builtin_abi::kBuiltinTypeIndex;
++  }
++  uint32_t id_bits() const {
++    return (is_js() ? kJsCodeIdBit : 0) | (is_lean() ? kLeanCodeIdBit : 0);
++  }
++};
+ 
+ uint32_t LoadCodeId(Address start) {
+   return static_cast<uint32_t>(base::Relaxed_Load(
+@@ -133,7 +169,8 @@ std::vector<WasmRelocation> GeneratedCodeRelocations(
+ 
+ void ResolveCodeOffsetInBody(uint8_t* body, size_t body_size,
+                              const WasmRelocation& relocation, Address start,
+-                             CodeDispatch::Mobility mobility, bool is_js_abi) {
++                             CodeDispatch::Mobility mobility,
++                             const CodeAbi& abi) {
+   constexpr size_t kEntryLoadSize = 2;
+   constexpr size_t kConstantSize = kWasmPointerOps.padded_constant_size;
+   CHECK_LT(relocation.value, body_size + kCodeHeaderSize);
+@@ -143,8 +180,7 @@ void ResolveCodeOffsetInBody(uint8_t* body, size_t body_size,
+   uint8_t* const constant = body + rel_off;
+   uint8_t* const entry_load = constant - 1 - kEntryLoadSize;
+   uint8_t* const add = constant + kConstantSize;
+-  const uint32_t expected_entry_param =
+-      is_js_abi ? kJsCodeEntryParameter : wasm_builtin_abi::kCodeEntryParameter;
++  const uint32_t expected_entry_param = abi.code_entry_parameter();
+   CHECK_EQ(entry_load[0], static_cast<uint8_t>(WasmByte::kLocalGet));
+   CHECK_EQ(entry_load[1], static_cast<uint8_t>(expected_entry_param));
+   CHECK_EQ(constant[-1], static_cast<uint8_t>(kWasmPointerOps.constant));
+@@ -169,13 +205,13 @@ struct CodeSlab;
+ 
+ struct CodeRecord {
+   CodeRecord(Address start, size_t size, size_t instruction_size,
+-             CodeDispatch::Mobility mobility, bool is_js_abi,
++             CodeDispatch::Mobility mobility, const CodeAbi& abi,
+              std::vector<WasmRelocation> relocations)
+       : start(start),
+         size(size),
+         instruction_size(instruction_size),
+         mobility(mobility),
+-        is_js_abi(is_js_abi),
++        abi(abi),
+         relocations(std::move(relocations)) {
+     for (const WasmRelocation& relocation : this->relocations) {
+       if (relocation.kind == WasmRelocation::Kind::kSegmentStart) {
+@@ -188,7 +224,7 @@ struct CodeRecord {
+   const size_t size;
+   const size_t instruction_size;
+   const CodeDispatch::Mobility mobility;
+-  const bool is_js_abi;
++  const CodeAbi abi;
+   const std::vector<WasmRelocation> relocations;
+   std::vector<uint32_t> segment_offsets;
+   base::Mutex module_mutex;
+@@ -301,17 +337,21 @@ struct StaticModuleFragments {
+     prefix_imports.push_back(1);  // mutable
+     ++static_import_count;
+ 
+-    // Suffix imports: tables 0 to 4, the memory, the exception tag.
++    // Suffix imports: tables 0 to 6, the memory, the exception tag.
+     AddTableImport(CodeHost::kNumberedModule, CodeHost::kFunctionTableName,
+                    std::nullopt);
+     AddTableImport(CodeHost::kNamedModule, "v8_wasm_typed_code_table",
+                    wasm_builtin_abi::kBuiltinTypeIndex);
+     AddTableImport(CodeHost::kNamedModule, "v8_wasm_typed_js_code_table",
+                    wasm_builtin_abi::kJsFunctionTypeIndex);
++    AddTableImport(CodeHost::kNamedModule, "v8_wasm_typed_lean_code_table",
++                   wasm_builtin_abi::kLeanFunctionTypeIndex);
+     AddTableImport(CodeHost::kNamedModule, "v8_wasm_generated_code_table",
+                    std::nullopt);
+     AddTableImport(CodeHost::kNamedModule, "v8_wasm_js_code_table",
+                    std::nullopt);
++    AddTableImport(CodeHost::kNamedModule, "v8_wasm_lean_code_table",
++                   std::nullopt);
+ 
+     EmitString(&suffix_imports, CodeHost::kNumberedModule);
+     EmitString(&suffix_imports, CodeHost::kMemoryName);
+@@ -352,16 +392,18 @@ struct StaticModuleFragments {
+ 
+ constexpr uint32_t kInstallListGlobalIndex = kAbiGlobalCount;
+ constexpr uint32_t kUntypedCodeTableIndex =
+-    wasm_builtin_abi::kJsCodeTableIndex + 1;
++    wasm_builtin_abi::kLeanCodeTableIndex + 1;
+ constexpr uint32_t kUntypedJsCodeTableIndex = kUntypedCodeTableIndex + 1;
++constexpr uint32_t kUntypedLeanCodeTableIndex = kUntypedJsCodeTableIndex + 1;
+ constexpr uint32_t kStartTypeIndex = wasm_builtin_abi::I32VoidCallTypeIndex(0);
+ 
+ // The body of the function a generated module starts with: it reads one code id
+ // for each of the module's functions from the list the thread is at, and puts
+-// the function under that id into the typed and the untyped table.
++// the function under that id into the typed and the untyped table. One with a
++// lean entry goes into the tables of those, and its wrapper into the others'.
+ void EmitStartBody(std::vector<uint8_t>* out,
+                    base::Vector<const ModuleInput> inputs,
+-                   uint32_t first_function) {
++                   uint32_t first_function, uint32_t first_wrapper) {
+   const auto op = [out](WasmByte byte) {
+     out->push_back(static_cast<uint8_t>(byte));
+   };
+@@ -375,7 +417,17 @@ void EmitStartBody(std::vector<uint8_t>* out,
+   op(WasmByte::kLocalSet);
+   EmitU32V(out, kList);
+   for (uint32_t index = 0; index < inputs.size(); ++index) {
+-    const bool is_js_abi = inputs[index].record->is_js_abi;
++    const CodeAbi& abi = inputs[index].record->abi;
++    const auto put = [&](uint32_t function, uint32_t typed, uint32_t untyped) {
++      for (uint32_t table : {typed, untyped}) {
++        op(WasmByte::kLocalGet);
++        EmitU32V(out, kId);
++        out->push_back(wasm::kExprRefFunc);
++        EmitU32V(out, function);
++        out->push_back(wasm::kExprTableSet);
++        EmitU32V(out, table);
++      }
++    };
+     op(WasmByte::kLocalGet);
+     EmitU32V(out, kList);
+     op(WasmByte::kI32Load);
+@@ -389,22 +441,81 @@ void EmitStartBody(std::vector<uint8_t>* out,
+     op(WasmByte::kI32Ne);
+     op(WasmByte::kIf);
+     out->push_back(static_cast<uint8_t>(WasmValType::kVoid));
+-    for (uint32_t table :
+-         {is_js_abi ? wasm_builtin_abi::kJsCodeTableIndex
+-                    : wasm_builtin_abi::kGeneratedCodeTableIndex,
+-          is_js_abi ? kUntypedJsCodeTableIndex : kUntypedCodeTableIndex}) {
+-      op(WasmByte::kLocalGet);
+-      EmitU32V(out, kId);
+-      out->push_back(wasm::kExprRefFunc);
+-      EmitU32V(out, first_function + index);
+-      out->push_back(wasm::kExprTableSet);
+-      EmitU32V(out, table);
++    if (abi.is_lean()) {
++      put(first_function + index, wasm_builtin_abi::kLeanCodeTableIndex,
++          kUntypedLeanCodeTableIndex);
++      put(first_wrapper++, wasm_builtin_abi::kJsCodeTableIndex,
++          kUntypedJsCodeTableIndex);
++    } else if (abi.is_js()) {
++      put(first_function + index, wasm_builtin_abi::kJsCodeTableIndex,
++          kUntypedJsCodeTableIndex);
++    } else {
++      put(first_function + index, wasm_builtin_abi::kGeneratedCodeTableIndex,
++          kUntypedCodeTableIndex);
+     }
+     op(WasmByte::kEnd);
+   }
+   op(WasmByte::kEnd);
+ }
+ 
++// The body of the function through which code that knows nothing of lean entries
++// calls {function}: it takes the stack pointer, the address to return to and
++// what is in use of the engine's stack out of their globals, and leaves them
++// there as a function of JavaScript does, with its arguments off the stack.
++void EmitLeanWrapperBody(std::vector<uint8_t>* out, uint32_t function,
++                         uint32_t parameter_count) {
++  const auto op = [out](WasmByte byte, std::optional<uint32_t> operand = {}) {
++    out->push_back(static_cast<uint8_t>(byte));
++    if (operand.has_value()) EmitU32V(out, *operand);
++  };
++  // Of small numbers above 0 alone.
++  const auto constant = [out](uint32_t value) {
++    out->push_back(static_cast<uint8_t>(WasmByte::kI32Const));
++    const size_t at = out->size();
++    out->resize(at + wasm::LEBHelper::sizeof_i32v(static_cast<int32_t>(value)));
++    uint8_t* cursor = out->data() + at;
++    wasm::LEBHelper::write_i32v(&cursor, static_cast<int32_t>(value));
++  };
++  // Of kJsFunctionParamRegs.
++  constexpr uint32_t kArgCount = 0, kTarget = 1, kFp = 5;
++  constexpr uint32_t kSp = V8_WASM_JS_PARAMETER_COUNT, kUsed = kSp + 1;
++  EmitU32V(out, 1);
++  EmitU32V(out, 2);
++  out->push_back(static_cast<uint8_t>(WasmValType::kI32));
++  op(WasmByte::kGlobalGet, wasm_builtin_abi::kStackPointerGlobalIndex);
++  op(WasmByte::kLocalTee, kSp);
++  constant(kPCOnStackSize);
++  op(WasmByte::kI32Sub);
++  op(WasmByte::kGlobalGet, wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
++  op(WasmByte::kI32Store, 2);
++  EmitU32V(out, 0);
++  op(WasmByte::kGlobalGet, wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  op(WasmByte::kLocalSet, kUsed);
++  op(WasmByte::kLocalGet, kTarget);
++  op(WasmByte::kLocalGet, kArgCount);
++  op(WasmByte::kLocalGet, kFp);
++  op(WasmByte::kLocalGet, kJsCodeEntryParameter);
++  op(WasmByte::kLocalGet, kSp);
++  op(WasmByte::kLocalGet, kUsed);
++  constant(wasm_builtin_abi::kHostLeanWrapperFrameSize);
++  op(WasmByte::kI32Add);
++  op(WasmByte::kCall, function);
++  op(WasmByte::kLocalGet, kUsed);
++  op(WasmByte::kGlobalSet, wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  op(WasmByte::kLocalGet, kSp);
++  op(WasmByte::kLocalGet, kArgCount);
++  constant(parameter_count);
++  op(WasmByte::kLocalGet, kArgCount);
++  constant(parameter_count);
++  op(WasmByte::kI32GtU);
++  op(WasmByte::kSelect);
++  constant(kSystemPointerSizeLog2);
++  op(WasmByte::kI32Shl);
++  op(WasmByte::kI32Add);
++  op(WasmByte::kGlobalSet, wasm_builtin_abi::kStackPointerGlobalIndex);
++  op(WasmByte::kEnd);
++}
++
+ DEFINE_LAZY_LEAKY_OBJECT_GETTER(StaticModuleFragments, GetStaticModuleFragments)
+ 
+ // In order, one for each place.
+@@ -431,9 +542,7 @@ std::vector<std::pair<uint32_t, uint8_t>> BranchHintsOf(
+ }
+ 
+ base::Vector<const uint8_t> ParametersOf(const CodeRecord& record) {
+-  const uint32_t wanted = record.is_js_abi
+-                              ? wasm_builtin_abi::kJsFunctionTypeIndex
+-                              : wasm_builtin_abi::kBuiltinTypeIndex;
++  const uint32_t wanted = record.abi.body_type();
+   base::Vector<const uint8_t> found;
+   uint32_t index = 0;
+   wasm_builtin_abi::ForEachType([&](base::Vector<const uint8_t> parameters,
+@@ -534,7 +643,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+         }
+         case WasmRelocation::Kind::kCodeOffset:
+           ResolveCodeOffsetInBody(body, body_size, relocation, start,
+-                                  record.mobility, record.is_js_abi);
++                                  record.mobility, record.abi);
+           break;
+         case WasmRelocation::Kind::kHeapBase:
+           UNREACHABLE();
+@@ -581,6 +690,15 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+     }
+   }
+ 
++  // Last come the functions through which everybody else calls the lean ones.
++  std::vector<uint32_t> lean;
++  for (uint32_t index = 0; index < inputs.size(); ++index) {
++    if (inputs[index].record->abi.is_lean()) lean.push_back(index);
++  }
++  const uint32_t first_wrapper = start_function + 1 + part_count;
++  const uint32_t function_count = static_cast<uint32_t>(
++      inputs.size() + 1 + part_count + lean.size());
++
+   std::vector<uint8_t> out;
+   out.reserve(fragments->type_section.size() +
+               fragments->prefix_imports.size() +
+@@ -640,11 +758,9 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   {
+     std::vector<uint8_t> payload;
+     payload.reserve(inputs.size() * 2 + 6);
+-    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + 1 + part_count));
++    EmitU32V(&payload, function_count);
+     for (const ModuleInput& input : inputs) {
+-      EmitU32V(&payload, input.record->is_js_abi
+-                             ? wasm_builtin_abi::kJsFunctionTypeIndex
+-                             : wasm_builtin_abi::kBuiltinTypeIndex);
++      EmitU32V(&payload, input.record->abi.body_type());
+     }
+     EmitU32V(&payload, kStartTypeIndex);
+     uint32_t part_type = wasm_builtin_abi::kTypeCount;
+@@ -655,6 +771,9 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+       }
+       ++part_type;
+     }
++    for (size_t index = 0; index < lean.size(); ++index) {
++      EmitU32V(&payload, wasm_builtin_abi::kJsFunctionTypeIndex);
++    }
+     EmitSection(&out, wasm::kFunctionSectionCode, payload);
+   }
+ 
+@@ -672,10 +791,13 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+     EmitU32V(&payload, 1);
+     payload.push_back(0x03);  // declarative
+     payload.push_back(0x00);  // functions
+-    EmitU32V(&payload, static_cast<uint32_t>(inputs.size()));
++    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + lean.size()));
+     for (uint32_t index = 0; index < inputs.size(); ++index) {
+       EmitU32V(&payload, total_function_imports + index);
+     }
++    for (uint32_t index = 0; index < lean.size(); ++index) {
++      EmitU32V(&payload, first_wrapper + index);
++    }
+     EmitSection(&out, wasm::kElementSectionCode, payload);
+   }
+ 
+@@ -721,7 +843,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   {
+     std::vector<uint8_t> payload;
+     payload.reserve(total_body_bytes + inputs.size() * 48 + 32);
+-    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + 1 + part_count));
++    EmitU32V(&payload, function_count);
+     for (size_t index = 0; index < inputs.size(); ++index) {
+       if (!splits[index].parts.empty()) {
+         const std::vector<uint8_t>& body = splits[index].parts[0].body;
+@@ -736,7 +858,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+       write_body(index, payload.data() + body_pos);
+     }
+     std::vector<uint8_t> start_body;
+-    EmitStartBody(&start_body, inputs, total_function_imports);
++    EmitStartBody(&start_body, inputs, total_function_imports, first_wrapper);
+     EmitU32V(&payload, static_cast<uint32_t>(start_body.size()));
+     payload.insert(payload.end(), start_body.begin(), start_body.end());
+     for (const SplitFunction& split : splits) {
+@@ -746,6 +868,13 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+         payload.insert(payload.end(), body.begin(), body.end());
+       }
+     }
++    for (uint32_t index : lean) {
++      std::vector<uint8_t> body;
++      EmitLeanWrapperBody(&body, total_function_imports + index,
++                          inputs[index].record->abi.parameter_count);
++      EmitU32V(&payload, static_cast<uint32_t>(body.size()));
++      payload.insert(payload.end(), body.begin(), body.end());
++    }
+     EmitSection(&out, wasm::kCodeSectionCode, payload);
+   }
+ 
+@@ -770,14 +899,14 @@ class Registry {
+   std::pair<uint32_t, std::shared_ptr<CodeRecord>> Install(
+       Address start, size_t instruction_size,
+       base::Vector<const uint8_t> relocation_info,
+-      CodeDispatch::Mobility mobility, bool is_js_abi) {
++      CodeDispatch::Mobility mobility, const CodeAbi& abi) {
+     base::MutexGuard guard(&mutex_);
+     if (mobility == CodeDispatch::Mobility::kFixed) {
+       CHECK(!HasEmbeddedObjects(start, instruction_size, relocation_info));
+     }
+     const size_t size = GeneratedCodeSize(start, instruction_size);
+     auto record = std::make_shared<CodeRecord>(
+-        start, size, instruction_size, mobility, is_js_abi,
++        start, size, instruction_size, mobility, abi,
+         GeneratedCodeRelocations(start, size, instruction_size,
+                                  relocation_info));
+     const uint32_t id = Insert(record);
+@@ -819,7 +948,8 @@ class Registry {
+     for (const CodeDispatch::DirectFunction& function : functions) {
+       auto record = std::make_shared<CodeRecord>(
+           function.start, function.size, function.size,
+-          CodeDispatch::Mobility::kFixed, false, std::vector<WasmRelocation>{});
++          CodeDispatch::Mobility::kFixed, CodeAbi::Of(nullptr),
++          std::vector<WasmRelocation>{});
+       record->direct_size = function.engine_size;
+       record->slab = slab;
+       base::WriteUnalignedValue<uint32_t>(
+@@ -886,7 +1016,7 @@ class Registry {
+     const uint32_t raw_id = LoadCodeId(to);
+     CHECK_NE(raw_id, kUnregisteredCodeId);
+     CHECK_EQ(raw_id & kCodeIdMask, id);
+-    CHECK_EQ((raw_id & kJsCodeIdBit) != 0, record->is_js_abi);
++    CHECK_EQ(raw_id & ~kCodeIdMask, record->abi.id_bits());
+     ids_by_start_.erase(it);
+     RetireOverlapping(to, record->size);
+     record->start = to;
+@@ -1055,7 +1185,7 @@ class Registry {
+     RetireOverlapping(record->start, record->size);
+     const uint32_t id = AssignId();
+     ids_by_start_.emplace(record->start, id);
+-    StoreCodeId(record->start, id | (record->is_js_abi ? kJsCodeIdBit : 0));
++    StoreCodeId(record->start, id | record->abi.id_bits());
+     records_[id] = std::move(record);
+     PublishRegisteredCount();
+     return id;
+@@ -1154,9 +1284,9 @@ BatchState& CurrentBatchState() {
+ 
+ void InstallCode(Address start, size_t instruction_size,
+                  base::Vector<const uint8_t> relocation_info,
+-                 CodeDispatch::Mobility mobility, bool is_js_abi) {
++                 CodeDispatch::Mobility mobility, const CodeAbi& abi) {
+   auto installed = GetRegistry()->Install(start, instruction_size,
+-                                          relocation_info, mobility, is_js_abi);
++                                          relocation_info, mobility, abi);
+   BatchState& batch = CurrentBatchState();
+   if (batch.depth == 0) return;
+   batch.pending.push_back(std::move(installed));
+@@ -1319,12 +1449,11 @@ void CodeDispatch::JoinBatch(Address start) {
+ }
+ 
+ void CodeDispatch::RegisterInPlaceCode(const CodeDesc& desc) {
+-  const bool is_js_abi = desc.origin != nullptr && desc.origin->is_js_abi();
+   InstallCode(reinterpret_cast<Address>(desc.buffer),
+               static_cast<size_t>(desc.instruction_size()),
+               base::Vector<const uint8_t>(desc.buffer + desc.reloc_offset,
+                                           desc.reloc_size),
+-              Mobility::kFixed, is_js_abi);
++              Mobility::kFixed, CodeAbi::Of(desc.origin));
+ }
+ 
+ void CodeDispatch::RegisterHeapCode(const CodeDesc& desc, Address start) {
+@@ -1332,14 +1461,14 @@ void CodeDispatch::RegisterHeapCode(const CodeDesc& desc, Address start) {
+   InstallCode(start, static_cast<size_t>(desc.instruction_size()),
+               base::Vector<const uint8_t>(desc.buffer + desc.reloc_offset,
+                                           desc.reloc_size),
+-              Mobility::kMovable, desc.origin->is_js_abi());
++              Mobility::kMovable, CodeAbi::Of(desc.origin));
+ }
+ 
+ void CodeDispatch::RegisterInstalledCode(
+     Address start, size_t instruction_size,
+     base::Vector<const uint8_t> relocation_info, Mobility mobility) {
+   InstallCode(start, instruction_size, relocation_info, mobility,
+-              /*is_js_abi=*/false);
++              CodeAbi::Of(nullptr));
+ }
+ 
+ void CodeDispatch::RegisterDirectModule(
+@@ -1436,7 +1565,7 @@ bool CodeDispatch::IsLazyCompileSlot(Address target) {
+ 
+ extern "C" void v8_wasm_grow_generated_code_table(uint32_t id) {
+   if (id == v8::internal::kUnregisteredCodeId ||
+-      id == (v8::internal::kUnregisteredCodeId ^ v8::internal::kJsCodeIdBit)) {
++      id == (v8::internal::kUnregisteredCodeId & v8::internal::kCodeIdMask)) {
+     FATAL("Call into Wasm generated code that was never registered");
+   }
+   if (id >= v8::internal::kMaxCodeIds) {
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index fa374d25..d45a1cbd 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -74,6 +74,7 @@ namespace {
+ using wasm::LEBHelper;
+ using wasm_builtin_abi::kBuiltinTypeIndex;
+ using wasm_builtin_abi::kJsFunctionTypeIndex;
++using wasm_builtin_abi::kLeanFunctionTypeIndex;
+ using wasm_builtin_abi::kTypeCount;
+ 
+ // What syscall(kCapabilities) answers has a bit for each group of calls.
+@@ -81,12 +82,24 @@ constexpr int kCapabilities = 1000000;
+ constexpr int64_t kHasCodeKeep = 16;
+ constexpr int64_t kHasCodeInstall = 8;
+ 
+-constexpr char kInstallerName[] = "v8_wasm_install_generated_code";
+-constexpr char kJsInstallerName[] = "v8_wasm_install_js_code";
+-constexpr char kTableName[] = "v8_wasm_generated_code_table";
+-constexpr char kJsTableName[] = "v8_wasm_js_code_table";
+-constexpr char kTypedTableName[] = "v8_wasm_typed_code_table";
+-constexpr char kTypedJsTableName[] = "v8_wasm_typed_js_code_table";
++// The kinds of generated functions: a type, a function of that type that installs
++// one, and two tables, an untyped one for the program and a typed one.
++struct KindOfCode {
++  uint32_t type;
++  const char* installer;
++  const char* table;
++  const char* typed_table;
++};
++constexpr KindOfCode kKinds[] = {
++    {kBuiltinTypeIndex, "v8_wasm_install_generated_code",
++     "v8_wasm_generated_code_table", "v8_wasm_typed_code_table"},
++    {kJsFunctionTypeIndex, "v8_wasm_install_js_code", "v8_wasm_js_code_table",
++     "v8_wasm_typed_js_code_table"},
++    {kLeanFunctionTypeIndex, "v8_wasm_install_lean_code",
++     "v8_wasm_lean_code_table", "v8_wasm_typed_lean_code_table"},
++};
++constexpr uint8_t kKindCount = 3;
++static_assert(std::size(kKinds) == kKindCount);
+ 
+ class ModuleBytes {
+  public:
+@@ -151,8 +164,8 @@ enum Opcode : uint8_t {
+ constexpr uint8_t kVoidBlock = 0x40;
+ constexpr uint8_t kTableGrow = 0x0f, kTableSize = 0x10, kTableFill = 0x11;
+ 
+-// The two typed tables, empty, each filled with its installer as it grows; and
+-// that of direct code, which has nothing where nothing is installed.
++// The typed tables, empty, each filled with its installer as it grows; and that
++// of direct code, which has nothing where nothing is installed.
+ std::vector<uint8_t> BuildTypedTables() {
+   ModuleBytes module, imports, tables, exports, elements;
+   module.Header();
+@@ -162,44 +175,46 @@ std::vector<uint8_t> BuildTypedTables() {
+   for (uint8_t byte : types) type_section.Byte(byte);
+   module.Section(wasm::kTypeSectionCode, type_section);
+ 
+-  imports.U32(2);
+-  imports.ImportFunction(kInstallerName, kBuiltinTypeIndex);
+-  imports.ImportFunction(kJsInstallerName, kJsFunctionTypeIndex);
++  imports.U32(kKindCount);
++  for (const KindOfCode& kind : kKinds) {
++    imports.ImportFunction(kind.installer, kind.type);
++  }
+   module.Section(wasm::kImportSectionCode, imports);
+ 
+   // 0x40 0x00: a table with a value to begin with, as one that holds no null
+   // must have.
+-  tables.U32(3);
+-  for (uint8_t function = 0; function < 2; ++function) {
++  tables.U32(kKindCount + 1);
++  for (uint8_t function = 0; function < kKindCount; ++function) {
+     tables.Bytes({0x40, 0x00, wasm::kRefCode});
+-    tables.U32(function == 0 ? kBuiltinTypeIndex : kJsFunctionTypeIndex);
++    tables.U32(kKinds[function].type);
+     tables.Bytes({wasm::kNoMaximum, 0, kRefFunc, function, kEnd});
+   }
+   tables.Bytes({wasm::kFuncRefCode, wasm::kNoMaximum, 0});
+   module.Section(wasm::kTableSectionCode, tables);
+ 
+-  exports.U32(3);
++  exports.U32(kKindCount + 1);
+   exports.Name(CodeHost::kDirectTable);
+-  exports.Bytes({wasm::kExternalTable, 2});
+-  exports.Name(kTypedTableName);
+-  exports.Bytes({wasm::kExternalTable, 0});
+-  exports.Name(kTypedJsTableName);
+-  exports.Bytes({wasm::kExternalTable, 1});
++  exports.Bytes({wasm::kExternalTable, kKindCount});
++  for (uint8_t table = 0; table < kKindCount; ++table) {
++    exports.Name(kKinds[table].typed_table);
++    exports.Bytes({wasm::kExternalTable, table});
++  }
+   module.Section(wasm::kExportSectionCode, exports);
+   return module.bytes();
+ }
+ 
+-// "0" grows all four tables to a size, "1" fills the typed ones with their
++// "0" grows all the tables to a size, "1" fills the typed ones with their
+ // installers, "2" does that to one entry.
+ std::vector<uint8_t> BuildHelpers() {
+   constexpr uint32_t kHelpers = 3;
+-  constexpr uint32_t kImported = 2;
++  constexpr uint32_t kImported = kKindCount;
+   constexpr uint32_t kGrowType = kTypeCount;
+   constexpr uint32_t kResetType = kTypeCount + 1;
+   constexpr uint32_t kResetOneType = kTypeCount + 2;
+-  constexpr uint8_t kInstallerOfTable[] = {0, 1, 0, 1};
+-  constexpr uint8_t kFirstTyped = 2;
+-  constexpr uint8_t kDirectTableIndex = 4;
++  // The untyped tables come first. Table t is of kind t % kKindCount.
++  constexpr uint8_t kFirstTyped = kKindCount;
++  constexpr uint8_t kTables = 2 * kKindCount;
++  constexpr uint8_t kDirectTableIndex = kTables;
+ 
+   ModuleBytes module, imports, functions, exports, elements, code;
+   module.Header();
+@@ -217,13 +232,14 @@ std::vector<uint8_t> BuildHelpers() {
+   type_section.Bytes({0x60, 1, i32, 1, i32, 0x60, 0, 0, 0x60, 1, i32, 0});
+   module.Section(wasm::kTypeSectionCode, type_section);
+ 
+-  imports.U32(kImported + 5);
+-  imports.ImportFunction(kInstallerName, kBuiltinTypeIndex);
+-  imports.ImportFunction(kJsInstallerName, kJsFunctionTypeIndex);
+-  imports.ImportTable(kTableName);
+-  imports.ImportTable(kJsTableName);
+-  imports.ImportTypedTable(kTypedTableName, kBuiltinTypeIndex);
+-  imports.ImportTypedTable(kTypedJsTableName, kJsFunctionTypeIndex);
++  imports.U32(kImported + kTables + 1);
++  for (const KindOfCode& kind : kKinds) {
++    imports.ImportFunction(kind.installer, kind.type);
++  }
++  for (const KindOfCode& kind : kKinds) imports.ImportTable(kind.table);
++  for (const KindOfCode& kind : kKinds) {
++    imports.ImportTypedTable(kind.typed_table, kind.type);
++  }
+   imports.ImportTable(CodeHost::kDirectTable);
+   module.Section(wasm::kImportSectionCode, imports);
+ 
+@@ -242,22 +258,24 @@ std::vector<uint8_t> BuildHelpers() {
+   module.Section(wasm::kExportSectionCode, exports);
+ 
+   // Declares the functions a ref.func may name.
+-  elements.Bytes({1, 0x03, 0x00, 2, 0, 1});
++  static_assert(kKindCount == 3);
++  elements.Bytes({1, 0x03, 0x00, kKindCount, 0, 1, 2});
+   module.Section(wasm::kElementSectionCode, elements);
+ 
+   ModuleBytes grow, reset, reset_one;
+   // Negative where a table did not grow.
+   grow.U32(0);
+-  for (uint8_t table = 0; table < 4; ++table) {
+-    grow.Bytes({kRefFunc, kInstallerOfTable[table], kLocalGet, 0, kMisc,
+-                kTableSize, table, kI32Sub, kMisc, kTableGrow, table});
++  for (uint8_t table = 0; table < kTables; ++table) {
++    grow.Bytes({kRefFunc, static_cast<uint8_t>(table % kKindCount), kLocalGet,
++                0, kMisc, kTableSize, table, kI32Sub, kMisc, kTableGrow,
++                table});
+     if (table != 0) grow.Byte(kI32Or);
+   }
+   grow.Byte(kEnd);
+   reset.U32(0);
+   reset_one.U32(0);
+-  for (uint8_t table = kFirstTyped; table < 4; ++table) {
+-    const uint8_t installer = kInstallerOfTable[table];
++  for (uint8_t table = kFirstTyped; table < kTables; ++table) {
++    const uint8_t installer = table % kKindCount;
+     reset.Bytes({kI32Const, 0, kRefFunc, installer, kMisc, kTableSize, table,
+                  kMisc, kTableFill, table});
+     reset_one.Bytes({kLocalGet, 0, kMisc, kTableSize, table, kI32LtU, kIf,
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index a742049c..f66d07de 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -26,12 +26,14 @@
+ #include "src/heap/memory-chunk.h"
+ #include "src/numbers/conversions-inl.h"
+ #include "src/objects/code.h"
++#include "src/objects/contexts.h"
+ #include "src/objects/feedback-vector.h"
+ #include "src/objects/fixed-array-inl.h"
+ #include "src/objects/instance-type.h"
+ #include "src/objects/instruction-stream.h"
+ #include "src/objects/js-function.h"
+ #include "src/objects/map.h"
++#include "src/objects/shared-function-info.h"
+ #include "src/objects/smi.h"
+ #include "src/runtime/runtime.h"
+ #include "src/sandbox/js-dispatch-table-inl.h"
+@@ -73,6 +75,7 @@ WasmValType MacroAssembler::VirtualLocalType(uint32_t v) const {
+     switch (function_abi_kind_) {
+       case FunctionAbiKind::kUniform:
+       case FunctionAbiKind::kJsFunction:
++      case FunctionAbiKind::kLeanFunction:
+       case FunctionAbiKind::kBytecodeHandler:
+       case FunctionAbiKind::kWriteBarrier:
+         return v < kBaseGpRegCount ? wasm_builtin_abi::kGeneralRegisterType
+@@ -101,7 +104,8 @@ void MacroAssembler::EmitRegisterLocalDeclarations(
+   static_assert(kHostStackLocal == kStateLocal + 1);
+   static_assert(kCallSiteHandlerLocal == kHostStackLocal + 1);
+   static_assert(kMaglevFlagsLocal == kCallSiteHandlerLocal + 1);
+-  static_assert(kTurboFanSpLocal == kMaglevFlagsLocal + 1);
++  static_assert(kLeanExtraLocalBase == kMaglevFlagsLocal + 1);
++  static_assert(kTurboFanSpLocal == kLeanExtraLocalBase + 2);
+   static_assert(kExtendedGpLocalBase == kTurboFanSpLocal + 1);
+   static_assert(kI64LocalBase == kExtendedGpLocalBase + kExtendedGpLocalCount);
+   static_assert(kSimd128LocalBase == kI64LocalBase + kNumRegs);
+@@ -268,6 +272,9 @@ void MacroAssembler::EmitPrologueWithAbi(FunctionAbiKind abi_kind,
+   }
+   uses_simd128_registers_ = false;
+   host_stack_local_valid_ = false;
++  call_may_pop_ = false;
++  sets_sp_after_calls_ = false;
++  lean_parameter_count_ = 0;
+ }
+ 
+ void MacroAssembler::EmitUniformPrologue() {
+@@ -284,6 +291,41 @@ void MacroAssembler::EmitJsFunctionPrologue() {
+ #endif
+ }
+ 
++void MacroAssembler::EmitLeanFunctionPrologue(uint32_t parameter_count,
++                                              bool sets_sp_after_calls) {
++#ifdef V8_JITLESS
++  UNREACHABLE();
++#else
++  CHECK_LT(0u, parameter_count);
++  EmitPrologueWithAbi(FunctionAbiKind::kLeanFunction,
++                      wasm_builtin_abi::kLeanFunctionTypeIndex);
++  lean_parameter_count_ = parameter_count;
++  sets_sp_after_calls_ = sets_sp_after_calls;
++  PointerConst(isolate()->isolate_root());
++  PopResultToRegister(kRootRegister);
++  LoadTaggedField(kContextRegister, kJSFunctionRegister,
++                  offsetof(JSFunction, context_));
++#endif
++}
++
++// Everybody but a function with a lean entry finds the stack pointer and what
++// is in use of the engine's stack in their globals.
++void MacroAssembler::PrepareCall(uint32_t type_index, bool returns) {
++  call_may_pop_ = type_index == wasm_builtin_abi::kBuiltinTypeIndex ||
++                  type_index == wasm_builtin_abi::kCallEntryTypeIndex ||
++                  type_index == wasm_builtin_abi::kJsFunctionTypeIndex ||
++                  type_index == wasm_builtin_abi::kFp1BuiltinTypeIndex;
++  if (!is_lean() || type_index == wasm_builtin_abi::kLeanFunctionTypeIndex) {
++    return;
++  }
++  PushRegisterLocal(kStackPointerRegister);
++  GlobalSet(wasm_builtin_abi::kStackPointerGlobalIndex);
++  // A function that ends in a call has given its own part back.
++  if (!returns) return;
++  LocalGet(kHostStackLocal);
++  GlobalSet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++}
++
+ void MacroAssembler::EmitBytecodeHandlerPrologue() {
+   EmitPrologueWithAbi(FunctionAbiKind::kBytecodeHandler,
+                       wasm_builtin_abi::kBytecodeHandlerTypeIndex);
+@@ -484,17 +526,21 @@ void MacroAssembler::ReleaseHostFrame() {
+ }
+ 
+ void MacroAssembler::SaveHostStackUsed() {
++  // The local has it from the start.
++  if (is_lean()) return;
+   GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+   LocalSet(kHostStackLocal);
+ }
+ 
+ void MacroAssembler::RestoreHostStackUsed() {
++  // Each call sets it: PrepareCall.
++  if (is_lean()) return;
+   LocalGet(kHostStackLocal);
+   GlobalSet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+ }
+ 
+ void MacroAssembler::AssertHostStackUsedRestored() {
+-  if (!v8_flags.debug_code) return;
++  if (!v8_flags.debug_code || is_lean()) return;
+   GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+   LocalGet(kHostStackLocal);
+   emit_op(WasmByte::kI32Ne);
+@@ -504,6 +550,27 @@ void MacroAssembler::AssertHostStackUsedRestored() {
+ }
+ 
+ void MacroAssembler::ContinueOnFreshHostStackIfFull(bool may_resume) {
++  if (is_lean()) {
++    DCHECK(!may_resume);
++    LocalGet(wasm_builtin_abi::kLeanHostStackUsedParameter);
++    MemOp(WasmByte::kI32Load, 2,
++          PushAddress(kRootRegister,
++                      IsolateData::GetOffset(
++                          IsolateFieldId::kHostStackSwitchLimit)));
++    emit_op(WasmByte::kI32GtU);
++    RecordBranchHint(false);
++    If();
++    LocalGet(wasm_builtin_abi::kLeanHostStackUsedParameter);
++    GlobalSet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++    MemOp(WasmByte::kI32Load, 2,
++          PushAddress(kStackPointerRegister, -kPCOnStackSize));
++    GlobalSet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
++    LoadRoot(kJavaScriptCallNewTargetRegister, RootIndex::kUndefinedValue);
++    PushUniformBuiltinArgs();
++    TailCallBuiltin(Builtin::kContinueOnFreshHostStack);
++    End();
++    return;
++  }
+   LoadWord(w15, kRootRegister,
+            IsolateData::GetOffset(IsolateFieldId::kHostStackSwitchLimit));
+   GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+@@ -593,6 +660,10 @@ int MacroAssembler::PublishReturnAddress() {
+ }
+ 
+ void MacroAssembler::BindReturnAddress(int return_address) {
++  if (is_lean() && call_may_pop_ && !sets_sp_after_calls_) {
++    GlobalGet(wasm_builtin_abi::kStackPointerGlobalIndex);
++    PopResultToRegister(kStackPointerRegister);
++  }
+   PatchCodeAddress(return_address, pc_offset());
+ }
+ 
+@@ -634,7 +705,7 @@ void MacroAssembler::SpillNonParamRegistersForDeopt() {
+   // NOPs stores for registers never written anywhere in the function (whole-
+   // function soundness regardless of block emission order) and remaps the rest.
+   CHECK(function_abi_kind_ == FunctionAbiKind::kUniform ||
+-        function_abi_kind_ == FunctionAbiKind::kJsFunction);
++        function_abi_kind_ == FunctionAbiKind::kJsFunction || is_lean());
+   constexpr int kBaseOffset = -wasm_builtin_abi::kDeoptSavedSize;
+   static_assert(V8_WASM_UNIFORM_GP_PARAMETER_COUNT == 14);
+   static_assert(V8_WASM_UNIFORM_FP_PARAMETER_COUNT == 0);
+@@ -733,7 +804,11 @@ bool MacroAssembler::EndDeoptStub(DeoptimizeKind kind) {
+ void MacroAssembler::BeginRestartFrameCatch() {
+   DCHECK(has_code_header());
+   DCHECK_EQ(1, control_depth());
+-  GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  if (is_lean()) {
++    LocalGet(wasm_builtin_abi::kLeanHostStackUsedParameter);
++  } else {
++    GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  }
+   RecordHostFrameCharge(I32ConstPadded(0));
+   emit_op(WasmByte::kI32Add);
+   LocalSet(kHostStackLocal);
+@@ -1121,7 +1196,7 @@ void MacroAssembler::AssertFeedbackVector(Register object, Register scratch) {
+ 
+ void MacroAssembler::PushRegisterLocal(Register reg, uint32_t bank) {
+   DCHECK(bank == kI32Bank || bank == kI64Bank);
+-  if (reg == kStackPointerRegister) {
++  if (reg == kStackPointerRegister && !is_lean()) {
+     DCHECK_EQ(kI32Bank, bank);
+     GlobalGet(wasm_builtin_abi::kStackPointerGlobalIndex);
+     return;
+@@ -1141,7 +1216,7 @@ void MacroAssembler::PushDoubleRegisterLocal(DoubleRegister reg) {
+ 
+ void MacroAssembler::PopResultToRegister(Register reg, uint32_t bank) {
+   DCHECK(bank == kI32Bank || bank == kI64Bank);
+-  if (reg == kStackPointerRegister) {
++  if (reg == kStackPointerRegister && !is_lean()) {
+     DCHECK_EQ(kI32Bank, bank);
+     GlobalSet(wasm_builtin_abi::kStackPointerGlobalIndex);
+     return;
+@@ -1249,7 +1324,24 @@ void MacroAssembler::PushBuiltinArgs(Builtin builtin) {
+     PushPureFp1BuiltinArgs(d0);
+     return;
+   }
+-  PushUniformBuiltinArgs();
++  const Builtins::Kind kind = Builtins::KindOf(builtin);
++  if (host_stack_local_valid_ &&
++      (kind == Builtins::TFS || kind == Builtins::TFC)) {
++    // A compiled builtin reads no register but its parameters. For the others
++    // it gets constants: the engine need not keep what is left in them.
++    const CallInterfaceDescriptor descriptor =
++        Builtins::CallInterfaceDescriptorFor(builtin);
++    RegList parameters{kFramePointerRegister, kRootRegister, kContextRegister};
++    for (int i = 0; i < descriptor.GetRegisterParameterCount(); ++i) {
++      if (IsFloatingPoint(descriptor.GetParameterType(i).representation())) {
++        continue;
++      }
++      parameters.set(descriptor.GetRegisterParameter(i));
++    }
++    PushUniformBuiltinArgs(parameters);
++  } else {
++    PushUniformBuiltinArgs();
++  }
+   if (IsFp1Builtin(builtin)) {
+     PushDoubleRegisterLocal(Fp1BuiltinParamRegister(builtin));
+   }
+@@ -1275,6 +1367,19 @@ void MacroAssembler::PushWriteBarrierArgs(Register object, Register slot) {
+   PushRegisterLocal(kRootRegister);
+ }
+ 
++namespace {
++
++// Makes the id of a function of JavaScript of the word its code begins with,
++// and no id at all of any other.
++void PushedJsCodeId(MacroAssembler* masm) {
++  masm->I32Const(static_cast<int32_t>(~wasm_builtin_abi::kLeanCodeIdBit));
++  masm->emit_op(WasmByte::kI32And);
++  masm->I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit));
++  masm->emit_op(WasmByte::kI32Xor);
++}
++
++}  // namespace
++
+ void MacroAssembler::CallEntryFast(Register target, bool js_call) {
+   if (target != w15) Move(w15, target);
+   auto push_args = [&]() {
+@@ -1310,10 +1415,7 @@ void MacroAssembler::CallEntryFast(Register target, bool js_call) {
+     If(wasm_builtin_abi::kGeneralRegisterType);
+     MemOp(WasmByte::kI32Load, 2,
+           PushAddress(w15, wasm_builtin_abi::kCodeIdOffset));
+-    if (use_js_abi_fast) {
+-      I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit));
+-      emit_op(WasmByte::kI32Xor);
+-    }
++    if (use_js_abi_fast) PushedJsCodeId(this);
+     TeeRegisterLocal(w14);
+     TableSize(use_js_abi_fast ? wasm_builtin_abi::kJsCodeTableIndex
+                               : wasm_builtin_abi::kGeneratedCodeTableIndex);
+@@ -1357,10 +1459,7 @@ void MacroAssembler::CallEntryFast(Register target, bool js_call) {
+     If(wasm_builtin_abi::kGeneralRegisterType);
+     MemOp(WasmByte::kI32Load, 2,
+           PushAddress(w15, wasm_builtin_abi::kCodeIdOffset));
+-    if (use_js_abi_fast) {
+-      I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit));
+-      emit_op(WasmByte::kI32Xor);
+-    }
++    if (use_js_abi_fast) PushedJsCodeId(this);
+     TeeRegisterLocal(w14);
+     TableSize(use_js_abi_fast ? wasm_builtin_abi::kJsCodeTableIndex
+                               : wasm_builtin_abi::kGeneratedCodeTableIndex);
+@@ -1426,10 +1525,7 @@ void MacroAssembler::TailCallEntryFast(Register target, bool js_call) {
+     If();
+     MemOp(WasmByte::kI32Load, 2,
+           PushAddress(w15, wasm_builtin_abi::kCodeIdOffset));
+-    if (use_js_abi_fast) {
+-      I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit));
+-      emit_op(WasmByte::kI32Xor);
+-    }
++    if (use_js_abi_fast) PushedJsCodeId(this);
+     TeeRegisterLocal(w14);
+     TableSize(use_js_abi_fast ? wasm_builtin_abi::kJsCodeTableIndex
+                               : wasm_builtin_abi::kGeneratedCodeTableIndex);
+@@ -1476,10 +1572,7 @@ void MacroAssembler::TailCallEntryFast(Register target, bool js_call) {
+   If();
+   MemOp(WasmByte::kI32Load, 2,
+         PushAddress(w15, wasm_builtin_abi::kCodeIdOffset));
+-  if (use_js_abi_fast) {
+-    I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit));
+-    emit_op(WasmByte::kI32Xor);
+-  }
++  if (use_js_abi_fast) PushedJsCodeId(this);
+   TeeRegisterLocal(w14);
+   TableSize(use_js_abi_fast ? wasm_builtin_abi::kJsCodeTableIndex
+                             : wasm_builtin_abi::kGeneratedCodeTableIndex);
+@@ -1512,7 +1605,216 @@ void MacroAssembler::TailCallEntryFast(Register target, bool js_call) {
+ #endif
+ }
+ 
++// Leaves the address of a return at the place where the callee's frame has it.
++int MacroAssembler::StoreReturnAddress() {
++  static_assert(kPCOnStackSize == kSystemPointerSize);
++  PushRegisterLocal(kStackPointerRegister);
++  I32Const(kPCOnStackSize);
++  emit_op(WasmByte::kI32Sub);
++  const int return_address = PushCodeAddress(pc_offset());
++  if (records_call_return_address_) LocalTee(kCallReturnAddressLocal);
++  MemOp(WasmByte::kI32Store, 2, 0);
++  return return_address;
++}
++
++void MacroAssembler::PushLeanArgs(uint32_t code_entry_local) {
++  DCHECK(host_stack_local_valid_);
++  PushRegisterLocal(kJavaScriptCallTargetRegister);
++  PushRegisterLocal(kJavaScriptCallArgCountRegister);
++  PushRegisterLocal(kFramePointerRegister);
++  LocalGet(code_entry_local);
++  PushRegisterLocal(kStackPointerRegister);
++  LocalGet(kHostStackLocal);
++}
++
++bool MacroAssembler::CanCallLean() const {
++  return host_stack_local_valid_ && !options().isolate_independent_code &&
++         CodeDispatch::HeapBase() != kNullAddress;
++}
++
++void MacroAssembler::BranchIfNotLean() {
++  PushRegisterLocal(w15);
++  PointerConst(CodeDispatch::HeapBase());
++  emit_op(WasmByte::kI32LtU);
++  RecordBranchHint(false);
++  BrIf(0);
++  MemOp(WasmByte::kI32Load, 2,
++        PushAddress(w15, wasm_builtin_abi::kCodeIdOffset));
++  I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit |
++                                wasm_builtin_abi::kLeanCodeIdBit));
++  emit_op(WasmByte::kI32Xor);
++  TeeRegisterLocal(w14);
++  TableSize(wasm_builtin_abi::kLeanCodeTableIndex);
++  emit_op(WasmByte::kI32GeU);
++  RecordBranchHint(false);
++  BrIf(0);
++}
++
++int MacroAssembler::CallLeanEntry() {
++  const int return_address = StoreReturnAddress();
++  PushLeanArgs(LocalFor(w15, kI32Bank));
++  PushRegisterLocal(w14);
++  CallIndirect(wasm_builtin_abi::kLeanFunctionTypeIndex,
++               wasm_builtin_abi::kLeanCodeTableIndex);
++  RestoreHostStackUsed();
++  return return_address;
++}
++
++bool MacroAssembler::IsGenericCall(Builtin builtin) {
++  switch (builtin) {
++    case Builtin::kCall_ReceiverIsNullOrUndefined:
++    case Builtin::kCall_ReceiverIsNotNullOrUndefined:
++    case Builtin::kCall_ReceiverIsAny:
++    case Builtin::kCallFunction_ReceiverIsNullOrUndefined:
++    case Builtin::kCallFunction_ReceiverIsNotNullOrUndefined:
++    case Builtin::kCallFunction_ReceiverIsAny:
++      return true;
++    default:
++      return false;
++  }
++}
++
++void MacroAssembler::CallGeneric(Builtin builtin, int frame_slots) {
++  DCHECK(IsGenericCall(builtin));
++  DCHECK(CanCallLean());
++  const bool any_target =
++      builtin == Builtin::kCall_ReceiverIsNullOrUndefined ||
++      builtin == Builtin::kCall_ReceiverIsNotNullOrUndefined ||
++      builtin == Builtin::kCall_ReceiverIsAny;
++  const bool no_receiver =
++      builtin == Builtin::kCall_ReceiverIsNullOrUndefined ||
++      builtin == Builtin::kCallFunction_ReceiverIsNullOrUndefined;
++  const Register function = kJSFunctionRegister;
++  const auto load_instance_type = [this](Register destination,
++                                         Register object) {
++    LoadMap(destination, object);
++    Load(destination, destination, offsetof(Map, instance_type_) - kHeapObjectTag,
++         WasmByte::kI32Load16U, 1);
++  };
++  Block(wasm_builtin_abi::kGeneralRegisterType);
++  Block();
++  if (any_target) {
++    CheckSmi(function);
++    RecordBranchHint(false);
++    BrIf(0);
++    load_instance_type(w5, function);
++    PushRegisterLocal(w5);
++    I32Const(FIRST_CALLABLE_JS_FUNCTION_TYPE);
++    emit_op(WasmByte::kI32Sub);
++    I32Const(LAST_CALLABLE_JS_FUNCTION_TYPE - FIRST_CALLABLE_JS_FUNCTION_TYPE);
++    emit_op(WasmByte::kI32GtU);
++    BrIf(0);
++  }
++  LoadAddress(
++      w5, ExternalReference::debug_hook_on_function_call_address(isolate()));
++  MemOp(WasmByte::kI32Load8U, 0, PushAddress(w5, 0));
++  RecordBranchHint(false);
++  BrIf(0);
++
++  static_assert(kJSDispatchHandleShift == 0);
++  LoadWord(w5, function,
++           offsetof(JSFunction, dispatch_handle_) - kHeapObjectTag);
++  LoadSystemPointer(w15, kRootRegister,
++                    IsolateData::GetOffset(IsolateFieldId::kJSDispatchTable));
++  CalcScaledAddress(w5, w15, w5, kJSDispatchTableEntrySizeLog2);
++  LoadSystemPointer(w15, w5, JSDispatchEntry::kEntrypointOffset);
++  BranchIfNotLean();
++  PushRegisterLocal(kJavaScriptCallArgCountRegister);
++  MemOp(WasmByte::kI32Load16U, 1,
++        PushAddress(w5, JSDispatchEntry::kParameterCountOffset));
++  emit_op(WasmByte::kI32LtU);
++  BrIf(0);
++
++  // A function that is neither strict nor native wants an object as receiver.
++  LoadTaggedField(w5, function, offsetof(JSFunction, shared_function_info_));
++  MemOp(WasmByte::kI32Load, 2,
++        PushAddress(w5, offsetof(SharedFunctionInfo, flags_) - kHeapObjectTag));
++  I32Const(SharedFunctionInfo::IsNativeBit::kMask |
++           SharedFunctionInfo::IsStrictBit::kMask);
++  emit_op(WasmByte::kI32And);
++  emit_op(WasmByte::kI32Eqz);
++  If();
++  if (no_receiver) {
++    LoadTaggedField(kContextRegister, function, offsetof(JSFunction, context_));
++    LoadNativeContextSlot(w6, Context::GLOBAL_PROXY_INDEX);
++    StoreWord(kStackPointerRegister, 0, w6);
++  } else {
++    LoadWord(w6, kStackPointerRegister, 0);
++    CheckSmi(w6);
++    BrIf(1);
++    load_instance_type(w6, w6);
++    PushRegisterLocal(w6);
++    static_assert(LAST_JS_RECEIVER_TYPE == LAST_TYPE);
++    I32Const(FIRST_JS_RECEIVER_TYPE);
++    emit_op(WasmByte::kI32LtU);
++    BrIf(1);
++  }
++  End();
++  const int lean_return_address = CallLeanEntry();
++  Br(1);
++  End();
++
++  const int return_address = PublishReturnAddress();
++  PushBuiltinArgs(builtin);
++  Call(static_cast<uint32_t>(Builtins::ToInt(builtin)),
++       BuiltinTypeIndex(builtin));
++  End();
++  if (frame_slots != kNoFrameSlots) {
++    PopResultToRegister(kReturnRegister0);
++    SetStackPointer(frame_slots);
++  }
++  PatchCodeAddress(lean_return_address, pc_offset());
++  PatchCodeAddress(return_address, pc_offset());
++}
++
++void MacroAssembler::CallJSEntry(Register code, int frame_slots) {
++  const auto end = [&] {
++    if (frame_slots == kNoFrameSlots) return;
++    PopResultToRegister(kReturnRegister0);
++    SetStackPointer(frame_slots);
++  };
++  if (!CanCallLean()) {
++    const int return_address = PublishReturnAddress();
++    CallEntryFast(code, /*js_call=*/true);
++    end();
++    BindReturnAddress(return_address);
++    return;
++  }
++  if (code != w15) Move(w15, code);
++  Block(wasm_builtin_abi::kGeneralRegisterType);
++  Block();
++  BranchIfNotLean();
++  const int lean_return_address = CallLeanEntry();
++  Br(1);
++  End();
++  const int return_address = PublishReturnAddress();
++  CallEntryFast(w15, /*js_call=*/true);
++  End();
++  end();
++  PatchCodeAddress(lean_return_address, pc_offset());
++  PatchCodeAddress(return_address, pc_offset());
++}
++
++void MacroAssembler::CallSelfLean(int frame_slots) {
++  DCHECK(is_lean());
++  const int return_address = StoreReturnAddress();
++  PushLeanArgs(CodeEntryParameter());
++  CallSelf();
++  if (frame_slots != kNoFrameSlots) {
++    PopResultToRegister(kReturnRegister0);
++    SetStackPointer(frame_slots);
++  }
++  PatchCodeAddress(return_address, pc_offset());
++}
++
++void MacroAssembler::SetStackPointer(int frame_slots) {
++  SubImm(kStackPointerRegister, kFramePointerRegister,
++         (frame_slots - StandardFrameConstants::kFixedSlotCountAboveFp) *
++             kSystemPointerSize);
++}
++
+ void MacroAssembler::CallSelfEntry(Register entry) {
++  DCHECK(!is_lean());
+   if (entry != w15) Move(w15, entry);
+   if (function_abi_kind_ == FunctionAbiKind::kJsFunction) {
+     PushJsFunctionArgsWithEntry(w15);
+@@ -2118,11 +2420,31 @@ void MacroAssembler::CallBytecodeHandlerEntry(Register entry) {
+   BindReturnAddress(return_address);
+ }
+ 
++namespace {
++
++bool TakesNothingOffTheStack(Builtin builtin) {
++  switch (Builtins::KindOf(builtin)) {
++    case Builtins::TFS:
++    case Builtins::TFC:
++    case Builtins::TFH: {
++      const CallInterfaceDescriptor descriptor =
++          Builtins::CallInterfaceDescriptorFor(builtin);
++      return descriptor.GetStackParameterCount() == 0 &&
++             !descriptor.AllowVarArgs();
++    }
++    default:
++      return false;
++  }
++}
++
++}  // namespace
++
+ void MacroAssembler::CallBuiltin(Builtin builtin) {
+   const uint32_t type_index = BuiltinTypeIndex(builtin);
+   CHECK_NE(type_index, wasm_builtin_abi::kBytecodeHandlerTypeIndex);
+   const int return_address = PublishReturnAddress();
+   Call(static_cast<uint32_t>(Builtins::ToInt(builtin)), type_index);
++  if (is_lean() && TakesNothingOffTheStack(builtin)) call_may_pop_ = false;
+   BindReturnAddress(return_address);
+ }
+ 
+@@ -2311,9 +2633,7 @@ void MacroAssembler::CallJSFunction(Register function_object,
+   LoadWord(dispatch_handle, function_object,
+            offsetof(JSFunction, dispatch_handle_) - kHeapObjectTag);
+   LoadEntrypointFromJSDispatchTable(code, dispatch_handle);
+-  const int return_address = PublishReturnAddress();
+-  CallEntryFast(code, /*js_call=*/true);
+-  BindReturnAddress(return_address);
++  CallJSEntry(code);
+ }
+ 
+ void MacroAssembler::CallJSDispatchEntry(JSDispatchHandle dispatch_handle,
+@@ -2327,9 +2647,7 @@ void MacroAssembler::CallJSDispatchEntry(JSDispatchHandle dispatch_handle,
+   LoadEntrypointFromJSDispatchTable(code, dispatch_handle_register);
+   CHECK_EQ(argument_count,
+            isolate()->js_dispatch_table().GetParameterCount(dispatch_handle));
+-  const int return_address = PublishReturnAddress();
+-  CallEntryFast(code, /*js_call=*/true);
+-  BindReturnAddress(return_address);
++  CallJSEntry(code);
+ }
+ 
+ void MacroAssembler::ComputeCodeStartAddress(Register destination) {
+@@ -2845,8 +3163,13 @@ void MacroAssembler::PushMaglevFlagCondition(Condition cc) {
+   }
+ }
+ 
+-void MacroAssembler::BeginMaglevCode(bool is_osr) {
+-  EmitJsFunctionPrologue();
++void MacroAssembler::BeginMaglevCode(bool is_osr,
++                                     uint32_t lean_parameter_count) {
++  if (lean_parameter_count != 0) {
++    EmitLeanFunctionPrologue(lean_parameter_count, false);
++  } else {
++    EmitJsFunctionPrologue();
++  }
+ #ifndef V8_JITLESS
+   if (!is_osr) ContinueOnFreshHostStackIfFull();
+   set_records_call_return_address(true);
+@@ -2859,8 +3182,13 @@ void MacroAssembler::BeginMaglevCode(bool is_osr) {
+   BeginLabelDispatch(kStateLocal, true);
+ }
+ 
+-void MacroAssembler::BeginMaglevStructuredCode(bool is_osr) {
+-  EmitJsFunctionPrologue();
++void MacroAssembler::BeginMaglevStructuredCode(bool is_osr,
++                                               uint32_t lean_parameter_count) {
++  if (lean_parameter_count != 0) {
++    EmitLeanFunctionPrologue(lean_parameter_count, false);
++  } else {
++    EmitJsFunctionPrologue();
++  }
+ #ifndef V8_JITLESS
+   if (!is_osr) ContinueOnFreshHostStackIfFull();
+   set_records_call_return_address(true);
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index 18edc078..7204ab3e 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -124,6 +124,16 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   }
+   void LeaveFrame(StackFrame::Type type);
+   void PushCommonFrame();
++  // For a function that an optimizing compiler makes: it is called with the
++  // parameters of kLeanFunctionTypeIndex and, by everybody else, through a
++  // function that CodeDispatch makes for it. {parameter_count} is with the
++  // receiver. {sets_sp_after_calls}: the compiler sets the stack pointer itself
++  // after each call that takes its arguments off the stack.
++  void EmitLeanFunctionPrologue(uint32_t parameter_count,
++                                bool sets_sp_after_calls);
++  bool is_lean() const {
++    return function_abi_kind_ == FunctionAbiKind::kLeanFunction;
++  }
+   int PublishReturnAddress();
+   void BindReturnAddress(int return_address);
+   void PublishCallerPCFromFrame();
+@@ -402,6 +412,21 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+                                      Register code_pointer);
+   void LoadEntrypointFromJSDispatchTable(Register destination,
+                                          Register dispatch_handle);
++  // Calls the code at {code} in the way it has, from code of the optimizing
++  // compilers, whose frame has {frame_slots}: the result is in its register then
++  // and the stack pointer is right. Without them the result is an operand, and
++  // the stack pointer is wrong.
++  static constexpr int kNoFrameSlots = -1;
++  void CallJSEntry(Register code, int frame_slots = kNoFrameSlots);
++  // Calls whatever is in the register of a JSFunction, as {builtin} does, one of
++  // the builtins Call and CallFunction: a function that has a lean entry and
++  // gets the arguments it wants is called here, all others by the builtin.
++  void CallGeneric(Builtin builtin, int frame_slots = kNoFrameSlots);
++  static bool IsGenericCall(Builtin builtin);
++  bool CanCallLean() const;
++  // The same for this very function.
++  void CallSelfLean(int frame_slots = kNoFrameSlots);
++  void SetStackPointer(int frame_slots);
+   void CallJSFunction(Register function_object, uint16_t argument_count);
+   void CallJSDispatchEntry(JSDispatchHandle dispatch_handle,
+                            uint16_t argument_count);
+@@ -471,9 +496,10 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   // this function's baseline code meanwhile. Changes no register.
+   void LeaveBaselineCodeIfDiscarded();
+   void FinishBaselineDispatch(int frame_size);
+-  void BeginMaglevCode(bool is_osr);
++  // {lean_parameter_count} is 0 for a function without a lean entry.
++  void BeginMaglevCode(bool is_osr, uint32_t lean_parameter_count);
+   void FinishMaglevCode(int total_frame_slots);
+-  void BeginMaglevStructuredCode(bool is_osr);
++  void BeginMaglevStructuredCode(bool is_osr, uint32_t lean_parameter_count);
+   void FinishMaglevStructuredCode(int total_frame_slots);
+   void CallDeoptStub(Label* exit, int return_pc_offset, Label* shared_entry);
+ 
+@@ -553,7 +579,10 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   static constexpr uint32_t kCallSiteHandlerLocal = kHostStackLocal + 1;
+   static constexpr uint32_t kCallReturnAddressLocal = kCallSiteHandlerLocal;
+   static constexpr uint32_t kMaglevFlagsLocal = kCallSiteHandlerLocal + 1;
+-  static constexpr uint32_t kTurboFanSpLocal = kMaglevFlagsLocal + 1;
++  // Two registers of a function with a lean entry, whose parameters take the
++  // locals of others.
++  static constexpr uint32_t kLeanExtraLocalBase = kMaglevFlagsLocal + 1;
++  static constexpr uint32_t kTurboFanSpLocal = kLeanExtraLocalBase + 2;
+   static constexpr uint32_t kExtendedGpLocalBase = kTurboFanSpLocal + 1;
+   static constexpr uint32_t kExtendedGpLocalCount = kNumRegs - kBaseGpRegCount;
+   static constexpr uint32_t kI64LocalBase =
+@@ -640,9 +669,32 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+       15,  // w15
+   };
+ 
++  // The stack pointer is a local here, not the global: PrepareCall.
++  static constexpr std::array<uint8_t, kBaseGpRegCount> kLeanFunctionGpLocal = {
++      1,                        // w0  (param 1: argc / accumulator)
++      kLeanExtraLocalBase,      // w1
++      kLeanExtraLocalBase + 1,  // w2
++      0,                        // w3  (param 0: target / closure)
++      6,                        // w4
++      7,                        // w5
++      8,                        // w6
++      9,                        // w7
++      10,                       // w8
++      11,                       // w9
++      12,                       // w10
++      2,                        // w11 (param 2: fp)
++      4,                        // w12 (param 4: sp)
++      13,                       // w13
++      14,                       // w14
++      15,                       // w15
++  };
++  static_assert(wasm_builtin_abi::kLeanCodeEntryParameter == 3);
++  static_assert(wasm_builtin_abi::kLeanHostStackUsedParameter == 5);
++
+   enum class FunctionAbiKind : uint8_t {
+     kUniform,
+     kJsFunction,
++    kLeanFunction,
+     kBytecodeHandler,
+     kFp1Builtin,
+     kPureFp1Builtin,
+@@ -658,6 +710,8 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+     switch (function_abi_kind_) {
+       case FunctionAbiKind::kJsFunction:
+         return kJsFunctionGpLocal[code];
++      case FunctionAbiKind::kLeanFunction:
++        return kLeanFunctionGpLocal[code];
+       case FunctionAbiKind::kBytecodeHandler:
+         return kBytecodeHandlerGpLocal[code];
+       case FunctionAbiKind::kWriteBarrier:
+@@ -704,6 +758,8 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+     switch (function_abi_kind_) {
+       case FunctionAbiKind::kJsFunction:
+         return V8_WASM_JS_PARAMETER_COUNT;
++      case FunctionAbiKind::kLeanFunction:
++        return V8_WASM_LEAN_PARAMETER_COUNT;
+       case FunctionAbiKind::kBytecodeHandler:
+         return V8_WASM_BYTECODE_HANDLER_PARAMETER_COUNT;
+       case FunctionAbiKind::kFp1Builtin:
+@@ -717,12 +773,21 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+     }
+   }
+   uint32_t CodeEntryParameter() const final {
++    if (is_lean()) return wasm_builtin_abi::kLeanCodeEntryParameter;
+     return function_abi_kind_ == FunctionAbiKind::kJsFunction
+                ? wasm_builtin_abi::kJsCodeEntryParameter
+                : wasm_builtin_abi::kCodeEntryParameter;
+   }
+ 
+   void EmitPrologueWithAbi(FunctionAbiKind abi_kind, uint32_t type_index);
++  void PrepareCall(uint32_t type_index, bool returns) final;
++  int StoreReturnAddress();
++  void PushLeanArgs(uint32_t code_entry_local);
++  // With code in w15: goes to the end of the innermost block if it has no lean
++  // entry that this thread knows, else has its id in w14.
++  void BranchIfNotLean();
++  // Calls that entry, and answers where the address to return to is.
++  int CallLeanEntry();
+   void EmitRegisterLocalDeclarations(bool declares_simd128_locals);
+   void PushPointerRegister(Register reg);
+   void PopPointerToRegister(Register reg);
+@@ -737,6 +802,9 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   bool uses_simd128_registers_ = false;
+   bool records_call_return_address_ = false;
+   bool host_stack_local_valid_ = false;
++  // Whether the function called last may have taken arguments off the stack.
++  bool call_may_pop_ = false;
++  bool sets_sp_after_calls_ = false;
+   struct ActiveCfgScope {
+     bool is_loop;
+     uint32_t target;
+diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
+index 2308d187..87daa91e 100644
+--- a/deps/v8/src/compiler/backend/code-generator.cc
++++ b/deps/v8/src/compiler/backend/code-generator.cc
+@@ -239,7 +239,17 @@ void CodeGenerator::AssembleCode() {
+ 
+ #if V8_TARGET_ARCH_WASM
+   if (info->code_kind() == CodeKind::TURBOFAN_JS) {
+-    masm()->EmitJsFunctionPrologue();
++    // Code that takes over a frame of the interpreter has no lean entry, and
++    // neither has a function that wants new.target or its generator object.
++    if (!info->is_osr() && info->has_bytecode_array() &&
++        !info->bytecode_array()
++             ->incoming_new_target_or_generator_register()
++             .is_valid()) {
++      masm()->EmitLeanFunctionPrologue(parameter_count_,
++                                       /*sets_sp_after_calls=*/true);
++    } else {
++      masm()->EmitJsFunctionPrologue();
++    }
+   } else {
+     masm()->CodeEntry();
+   }
+diff --git a/deps/v8/src/compiler/backend/instruction-selector.cc b/deps/v8/src/compiler/backend/instruction-selector.cc
+index 82b48364..6a65a1fd 100644
+--- a/deps/v8/src/compiler/backend/instruction-selector.cc
++++ b/deps/v8/src/compiler/backend/instruction-selector.cc
+@@ -1296,7 +1296,7 @@ void InstructionSelector::InitializeCallBuffer(
+ #if defined(V8_TARGET_ARCH_X64) || defined(V8_TARGET_ARCH_ARM) ||       \
+     defined(V8_TARGET_ARCH_ARM64) || defined(V8_TARGET_ARCH_PPC64) ||   \
+     defined(V8_TARGET_ARCH_S390X) || defined(V8_TARGET_ARCH_LOONG64) || \
+-    defined(V8_TARGET_ARCH_RISCV64)
++    defined(V8_TARGET_ARCH_RISCV64) || defined(V8_TARGET_ARCH_WASM)
+       if (this->IsHeapConstant(callee)) {
+         buffer->instruction_args.push_back(g.UseImmediate(callee));
+         break;
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 2e0edaae..b457fca1 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -1517,6 +1517,20 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     __ End();
+   };
+ 
++  // The stack pointer of code that calls lean entries is its own affair:
++  // whoever was called has taken the arguments off in the global, or not at all.
++  bool made_generic_call = false;
++  auto set_stack_pointer = [&]() {
++    if (__ is_lean()) {
++      if (frame_access_state()->has_frame()) {
++        __ SetStackPointer(frame()->GetTotalFrameSlotCount());
++      }
++    } else if (made_generic_call || (arch_opcode == kArchCallJSFunction &&
++                                     info()->IsOptimizing())) {
++      __ SetStackPointer(frame()->GetTotalFrameSlotCount());
++    }
++  };
++
+   auto lazy_deopt_check = [&]() {
+     if (!instr->HasCallDescriptorFlag(CallDescriptor::kNeedsFrameState)) {
+       return;
+@@ -1575,7 +1589,11 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       RpoNumber handler = begin_call();
+       if (HasImmediateInput(instr, 0)) {
+         Builtin builtin = builtin_target(w15);
+-        if (Builtins::IsBuiltinId(builtin)) {
++        if (info()->IsOptimizing() && __ CanCallLean() &&
++            MacroAssembler::IsGenericCall(builtin)) {
++          __ CallGeneric(builtin);
++          made_generic_call = true;
++        } else if (Builtins::IsBuiltinId(builtin)) {
+           __ PushBuiltinArgs(builtin);
+           __ CallBuiltin(builtin);
+         } else {
+@@ -1627,6 +1645,7 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       }
+       RecordCallPosition(instr);
+       AssembleCallResults(masm(), instr);
++      set_stack_pointer();
+       end_call(handler);
+       lazy_deopt_check();
+       frame_access_state()->ClearSPDelta();
+@@ -1672,6 +1691,7 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       }
+       RecordCallPosition(instr);
+       AssembleCallResults(masm(), instr);
++      set_stack_pointer();
+       end_call(handler);
+       lazy_deopt_check();
+       frame_access_state()->ClearSPDelta();
+@@ -1773,6 +1793,7 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       }
+       RecordCallPosition(instr);
+       AssembleCallResults(masm(), instr);
++      set_stack_pointer();
+       effect_handlers();
+       end_call(handler);
+       lazy_deopt_check();
+@@ -2027,6 +2048,20 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+             }
+           } else {
+             JSDispatchHandle dispatch_handle = function->dispatch_handle();
++            if (__ is_lean() &&
++                dispatch_handle == info()->closure()->dispatch_handle() &&
++                num_arguments >= __ lean_parameter_count()) {
++              // This code is what the callee runs, or it is on its way out and
++              // the check after the call ends it.
++              __ CallSelfLean();
++              RecordCallPosition(instr);
++              AssembleCallResults(masm(), instr);
++              set_stack_pointer();
++              end_call(handler);
++              lazy_deopt_check();
++              frame_access_state()->ClearSPDelta();
++              break;
++            }
+             const uint16_t expected =
+                 isolate()->js_dispatch_table().GetParameterCount(
+                     dispatch_handle);
+@@ -2055,6 +2090,7 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       }
+       RecordCallPosition(instr);
+       AssembleCallResults(masm(), instr);
++      set_stack_pointer();
+       end_call(handler);
+       lazy_deopt_check();
+       frame_access_state()->ClearSPDelta();
+@@ -2726,9 +2762,12 @@ void CodeGenerator::AssembleConstructFrame() {
+         __ emit_op(WasmByte::kI32Sub);
+         __ TeeRegisterLocal(w15);
+         __ PopResultToRegister(kStackPointerRegister);
+-        __ PushRegisterLocal(w15);
+-        __ GlobalGet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
+-        __ MemOp(WasmByte::kI32Store, 2, extra_bytes + 4 * kSystemPointerSize);
++        if (!__ is_lean()) {
++          __ PushRegisterLocal(w15);
++          __ GlobalGet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
++          __ MemOp(WasmByte::kI32Store, 2,
++                   extra_bytes + 4 * kSystemPointerSize);
++        }
+         __ StoreWord(w15, extra_bytes + 3 * kSystemPointerSize,
+                      kFramePointerRegister);
+         __ AddImm(kFramePointerRegister, w15,
+@@ -2821,6 +2860,11 @@ void CodeGenerator::AssembleConstructFrame() {
+ 
+ void CodeGenerator::AssembleReturn(InstructionOperand* additional_pop_count) {
+   auto call_descriptor = linkage()->GetIncomingDescriptor();
++  if (__ is_lean()) {
++    // The caller has its own frame and stack pointer.
++    AssembleReturnValues(masm(), call_descriptor);
++    return;
++  }
+   WasmOperandConverter g(this, nullptr);
+   const int parameter_slots =
+       static_cast<int>(call_descriptor->ParameterSlotCount());
+diff --git a/deps/v8/src/maglev/maglev-code-generator.cc b/deps/v8/src/maglev/maglev-code-generator.cc
+index 674c98b0..8919ee04 100644
+--- a/deps/v8/src/maglev/maglev-code-generator.cc
++++ b/deps/v8/src/maglev/maglev-code-generator.cc
+@@ -2334,8 +2334,20 @@ bool MaglevCodeGenerator::EmitCode() {
+   std::vector<std::vector<MacroAssembler::CfgScopeSpec>> structured_opens_at;
+   const bool use_structured = CanEmitStructuredMaglev(
+       graph_, &code_gen_state_, &masm_, &structured_opens_at);
++  uint32_t lean_parameter_count = 0;
++  {
++    // Code that takes over a frame of the interpreter has no lean entry, and
++    // neither has a function that wants new.target or its generator object.
++    const MaglevCompilationUnit* unit =
++        code_gen_state_.compilation_info()->toplevel_compilation_unit();
++    if (!graph_->is_osr() && !unit->bytecode()
++                                  .incoming_new_target_or_generator_register()
++                                  .is_valid()) {
++      lean_parameter_count = unit->parameter_count();
++    }
++  }
+   if (use_structured) {
+-    masm_.BeginMaglevStructuredCode(graph_->is_osr());
++    masm_.BeginMaglevStructuredCode(graph_->is_osr(), lean_parameter_count);
+     if (graph_->is_osr()) {
+       masm_.RegisterStructuredMaglevAllowedBind(code_gen_state_.osr_entry());
+     }
+@@ -2343,7 +2355,7 @@ bool MaglevCodeGenerator::EmitCode() {
+       masm_.RegisterStructuredMaglevAllowedBind(code_gen_state_.entry_label());
+     }
+   } else {
+-    masm_.BeginMaglevCode(graph_->is_osr());
++    masm_.BeginMaglevCode(graph_->is_osr(), lean_parameter_count);
+   }
+   GraphProcessor<NodeMultiProcessor<SafepointingNodeProcessor,
+                                     MaglevCodeGeneratingNodeProcessor>>
+diff --git a/deps/v8/src/maglev/maglev-ir.cc b/deps/v8/src/maglev/maglev-ir.cc
+index f684e7fc..40a08a65 100644
+--- a/deps/v8/src/maglev/maglev-ir.cc
++++ b/deps/v8/src/maglev/maglev-ir.cc
+@@ -8899,6 +8899,18 @@ void Call::GenerateCode(MaglevAssembler* masm, const ProcessingState& state) {
+   __ PushReverse(args());
+ 
+   uint32_t arg_count = num_args();
++#if V8_TARGET_ARCH_WASM
++  if (masm->CanCallLean()) {
++    __ Move(kJavaScriptCallArgCountRegister, arg_count);
++    masm->CallGeneric(target_type_ == TargetType::kAny
++                          ? Builtins::Call(receiver_mode_)
++                          : Builtins::CallFunction(receiver_mode_),
++                      masm->code_gen_state()->stack_slots() +
++                          StandardFrameConstants::kFixedSlotCount);
++    masm->DefineExceptionHandlerAndLazyDeoptPoint(this);
++    return;
++  }
++#endif
+   if (target_type_ == TargetType::kAny) {
+     switch (receiver_mode_) {
+       case ConvertReceiverMode::kNullOrUndefined:
+diff --git a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+index a14d8cb0..ac66829e 100644
+--- a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
++++ b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+@@ -1500,6 +1500,11 @@ inline void MaglevAssembler::PrepareCallCFunction(int num_reg_arguments,
+ 
+ inline void MaglevAssembler::CallSelf() {
+   DCHECK(code_gen_state()->entry_label()->is_bound());
++  if (is_lean()) {
++    CallSelfLean(code_gen_state()->stack_slots() +
++                 StandardFrameConstants::kFixedSlotCount);
++    return;
++  }
+   ComputeCodeStartAddress(w15);
+   const int return_address = PublishReturnAddress();
+   CallSelfEntry(w15);
+@@ -1518,10 +1523,8 @@ inline void MaglevAssembler::CallJSDispatchEntry(
+   LoadEntrypointFromJSDispatchTable(code, dispatch_handle_register);
+   CHECK_EQ(argument_count,
+            isolate()->js_dispatch_table().GetParameterCount(dispatch_handle));
+-  const int return_address = PublishReturnAddress();
+-  CallEntryFast(code, /*js_call=*/true);
+-  PopResultToRegister(kReturnRegister0);
+-  BindReturnAddress(return_address);
++  CallJSEntry(code, code_gen_state()->stack_slots() +
++                        StandardFrameConstants::kFixedSlotCount);
+ }
+ 
+ inline void MaglevAssembler::Jump(Label* target, Label::Distance) {
+diff --git a/deps/v8/src/maglev/wasm/maglev-assembler-wasm.cc b/deps/v8/src/maglev/wasm/maglev-assembler-wasm.cc
+index f62a83ad..0166822a 100644
+--- a/deps/v8/src/maglev/wasm/maglev-assembler-wasm.cc
++++ b/deps/v8/src/maglev/wasm/maglev-assembler-wasm.cc
+@@ -222,9 +222,11 @@ void MaglevAssembler::Prologue(Graph* graph) {
+   emit_op(WasmByte::kI32Sub);
+   TeeRegisterLocal(w15);
+   PopResultToRegister(kStackPointerRegister);
+-  PushRegisterLocal(w15);
+-  GlobalGet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
+-  MemOp(WasmByte::kI32Store, 2, frame_below_fp_bytes + kSystemPointerSize);
++  if (!is_lean()) {
++    PushRegisterLocal(w15);
++    GlobalGet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
++    MemOp(WasmByte::kI32Store, 2, frame_below_fp_bytes + kSystemPointerSize);
++  }
+   StoreWord(w15, frame_below_fp_bytes, kFramePointerRegister);
+   AddImm(kFramePointerRegister, w15, frame_below_fp_bytes);
+ #ifndef V8_JITLESS
+diff --git a/deps/v8/src/maglev/wasm/maglev-ir-wasm.cc b/deps/v8/src/maglev/wasm/maglev-ir-wasm.cc
+index 44ea1227..64e7c373 100644
+--- a/deps/v8/src/maglev/wasm/maglev-ir-wasm.cc
++++ b/deps/v8/src/maglev/wasm/maglev-ir-wasm.cc
+@@ -1148,6 +1148,11 @@ void Return::SetValueLocationConstraints() {
+ 
+ void Return::GenerateCode(MaglevAssembler* masm, const ProcessingState& state) {
+   DCHECK_EQ(ToRegister(ValueInput()), kReturnRegister0);
++  if (masm->is_lean()) {
++    // The caller has its own frame and stack pointer.
++    __ Ret();
++    return;
++  }
+ 
+   int formal_params_size =
+       masm->compilation_info()->toplevel_compilation_unit()->parameter_count();
+diff --git a/tools/v8_gypfiles/v8.gyp b/tools/v8_gypfiles/v8.gyp
+index 6796046a..1a36bedb 100644
+--- a/tools/v8_gypfiles/v8.gyp
++++ b/tools/v8_gypfiles/v8.gyp
+@@ -1278,11 +1278,13 @@
+               '-Wl,--export-if-defined=v8_Default_embedded_published_caller_pc_',
+               '-Wl,--export-if-defined=v8_wasm_generated_code_table',
+               '-Wl,--export-if-defined=v8_wasm_js_code_table',
++              '-Wl,--export-if-defined=v8_wasm_lean_code_table',
+               '-Wl,--export-if-defined=v8_wasm_host_stack_used',
+               '-Wl,--export-if-defined=v8_wasm_resume_segment',
+               '-Wl,--export-if-defined=v8_wasm_install_list',
+               '-Wl,--export-if-defined=v8_wasm_install_generated_code',
+               '-Wl,--export-if-defined=v8_wasm_install_js_code',
++              '-Wl,--export-if-defined=v8_wasm_install_lean_code',
+             ],
+           },
+         }],

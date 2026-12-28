@@ -1,0 +1,145 @@
+diff --git a/lib/internal/inspector_async_hook.js b/lib/internal/inspector_async_hook.js
+index 8ab833ea..fa6d2e60 100644
+--- a/lib/internal/inspector_async_hook.js
++++ b/lib/internal/inspector_async_hook.js
+@@ -35,7 +35,9 @@ function lazyHookCreation() {
+ 
+ function enable() {
+   if (hook === undefined) lazyHookCreation();
+-  if (config.bits < 64) {
++  // On wasm32 an id is cut to 31 bits instead: two tasks would share one only
++  // if they lived 2 ** 31 ids apart, and then a stack trace names the other's.
++  if (config.bits < 64 && process.arch !== 'wasm32') {
+     // V8 Inspector stores task ids as (void*) pointers.
+     // async_hooks store ids as 64bit numbers.
+     // As a result, we cannot reliably translate async_hook ids to V8 async_task
+diff --git a/src/inspector_js_api.cc b/src/inspector_js_api.cc
+index 87fc44b4..769256e7 100644
+--- a/src/inspector_js_api.cc
++++ b/src/inspector_js_api.cc
+@@ -301,7 +301,7 @@ static void* GetAsyncTask(int64_t asyncId) {
+   // On 32bit platforms, the 64bit asyncId would get truncated when converted
+   // to a 32bit pointer. However, the javascript part will never enable
+   // the async_hook on 32bit platforms, therefore the truncation will never
+-  // happen in practice.
++  // happen in practice. On wasm32 it does, after 2 ** 31 ids.
+   return reinterpret_cast<void*>(asyncId << 1);
+ }
+ 
+diff --git a/test/common/index.js b/test/common/index.js
+index a2c7106a..d52f968f 100755
+--- a/test/common/index.js
++++ b/test/common/index.js
+@@ -759,6 +759,13 @@ function skipIf32Bits() {
+   }
+ }
+ 
++function skipIfNoInspectorAsyncHook() {
++  // lib/internal/inspector_async_hook.js
++  if (process.arch !== 'wasm32') {
++    skipIf32Bits();
++  }
++}
++
+ function skipIfSQLiteMissing() {
+   if (!hasSQLite) {
+     skip('missing SQLite');
+@@ -1060,6 +1067,7 @@ const common = {
+   runWithInvalidFD,
+   skip,
+   skipIf32Bits,
++  skipIfNoInspectorAsyncHook,
+   skipIfEslintMissing,
+   skipIfInspectorDisabled,
+   skipIfFFIMissing,
+diff --git a/test/parallel/test-inspect-async-hook-setup-at-inspect.js b/test/parallel/test-inspect-async-hook-setup-at-inspect.js
+index 5d1f276c..6c5c93a2 100644
+--- a/test/parallel/test-inspect-async-hook-setup-at-inspect.js
++++ b/test/parallel/test-inspect-async-hook-setup-at-inspect.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ const { NodeInstance } = require('../common/inspector-helper.js');
+ const assert = require('assert');
+ 
+diff --git a/test/parallel/test-inspector-async-call-stack-abort.js b/test/parallel/test-inspector-async-call-stack-abort.js
+index 275ac673..a73fba4c 100644
+--- a/test/parallel/test-inspector-async-call-stack-abort.js
++++ b/test/parallel/test-inspector-async-call-stack-abort.js
+@@ -3,7 +3,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ 
+ const assert = require('assert');
+ const eyecatcher = 'nou, houdoe he?';
+diff --git a/test/parallel/test-inspector-async-call-stack.js b/test/parallel/test-inspector-async-call-stack.js
+index 80e9ba3c..3a32e0e0 100644
+--- a/test/parallel/test-inspector-async-call-stack.js
++++ b/test/parallel/test-inspector-async-call-stack.js
+@@ -2,7 +2,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ 
+ const assert = require('assert');
+ const { inspect } = require('util');
+diff --git a/test/parallel/test-inspector-async-hook-setup-at-inspect-brk.js b/test/parallel/test-inspector-async-hook-setup-at-inspect-brk.js
+index b5b45560..47503d7d 100644
+--- a/test/parallel/test-inspector-async-hook-setup-at-inspect-brk.js
++++ b/test/parallel/test-inspector-async-hook-setup-at-inspect-brk.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ const { NodeInstance } = require('../common/inspector-helper.js');
+ const assert = require('assert');
+ 
+diff --git a/test/parallel/test-inspector-async-hook-setup-at-signal.js b/test/parallel/test-inspector-async-hook-setup-at-signal.js
+index 88d8dfb2..87ff8a7b 100644
+--- a/test/parallel/test-inspector-async-hook-setup-at-signal.js
++++ b/test/parallel/test-inspector-async-hook-setup-at-signal.js
+@@ -2,7 +2,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ const { NodeInstance } = require('../common/inspector-helper.js');
+ const assert = require('assert');
+ 
+diff --git a/test/parallel/test-inspector-async-stack-traces-promise-then.js b/test/parallel/test-inspector-async-stack-traces-promise-then.js
+index 188f38b8..906d388a 100644
+--- a/test/parallel/test-inspector-async-stack-traces-promise-then.js
++++ b/test/parallel/test-inspector-async-stack-traces-promise-then.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ const { NodeInstance } = require('../common/inspector-helper');
+ const assert = require('assert');
+ 
+diff --git a/test/parallel/test-inspector-async-stack-traces-set-interval.js b/test/parallel/test-inspector-async-stack-traces-set-interval.js
+index 76f0a858..43312efd 100644
+--- a/test/parallel/test-inspector-async-stack-traces-set-interval.js
++++ b/test/parallel/test-inspector-async-stack-traces-set-interval.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ const common = require('../common');
+ common.skipIfInspectorDisabled();
+-common.skipIf32Bits();
++common.skipIfNoInspectorAsyncHook();
+ const { NodeInstance } = require('../common/inspector-helper');
+ const assert = require('assert');
+ 

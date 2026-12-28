@@ -1,0 +1,30 @@
+diff --git a/deps/uv/src/unix/dl.c b/deps/uv/src/unix/dl.c
+index 028d561..a14a14b 100644
+--- a/deps/uv/src/unix/dl.c
++++ b/deps/uv/src/unix/dl.c
+@@ -26,6 +26,9 @@
+ #include <errno.h>
+ #include <string.h>
+ #include <locale.h>
++#if defined(__orivon__)
++#include <unistd.h>
++#endif
+ 
+ static int uv__dlerror(uv_lib_t* lib);
+ 
+@@ -34,6 +37,15 @@ static int uv__dlerror(uv_lib_t* lib);
+  * for the whole program: OpenSSL and SQLite call them too.
+  */
+ #include "dl-static.h"
++
++
++/* Where the thread that calls this comes back to once the child of its next
++ * vfork() executes a program or ends. vfork() is a macro that marks the place
++ * in a variable of each thread's own, which an add-on cannot name.
++ */
++UV_EXTERN void* uv__vfork_place(void) {
++  return &__vfork_jump[__vfork_jump_free_index];
++}
+ #endif
+ 
+ 

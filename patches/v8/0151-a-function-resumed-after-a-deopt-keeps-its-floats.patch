@@ -1,0 +1,40 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 74b2bec..1a35bcb 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -3235,6 +3235,10 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   __ Move(w14, 0);
+   StoreDeoptLoopState(masm, wasm_frame_slot, w14);
+   __ End();
++  // LiftoffAssembler::PrepareStackFrame takes the saved floating point
++  // registers from here.
++  __ PushRegisterLocal(w15);
++  __ GlobalSet(wasm_builtin_abi::kPairReturnGlobalIndex);
+   LoadDeoptLoopState(masm, w14, wasm_code_start_slot);
+   __ PushUniformBuiltinArgs();
+   __ PushRegisterLocal(w14);
+diff --git a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+index 7bfd05d..06939ab 100644
+--- a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
++++ b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+@@ -751,11 +751,19 @@ int LiftoffAssembler::PrepareStackFrame() {
+   Else();
+   ChargeHostFrame();
+   if (v8_flags.wasm_deopt) {
+-    PushRegisterLocal(liftoff::kScratchGp);
++    // The deoptimizer leaves the frame description, or 0, in the global that
++    // carries a second return value: the uniform signature passes neither
++    // kScratchGp nor any floating point register.
++    GlobalGet(wasm_builtin_abi::kPairReturnGlobalIndex);
++    TeeRegisterLocal(liftoff::kScratchGp);
+     If();
+     for (int code = 0; code < kNumDoubleRegs; ++code) {
+       const DoubleRegister reg = DoubleRegister::from_code(code);
+       if (!kLiftoffAssemblerFpCacheRegs.has(reg)) continue;
++      // A register is two locals, one for f32 and f64 and one for v128.
++      LoadFp(reg, liftoff::kScratchGp,
++             FrameDescription::simd128_registers_offset() + code * kSimd128Size,
++             WasmByte::kF64Load, 3);
+       LoadSimd128(reg, liftoff::kScratchGp,
+                   FrameDescription::simd128_registers_offset() +
+                       code * kSimd128Size);

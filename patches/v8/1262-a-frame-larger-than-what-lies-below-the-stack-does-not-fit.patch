@@ -1,0 +1,91 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index f70a1a7..f25ded5 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -184,6 +184,22 @@ void TestPointerCondition(MacroAssembler* masm, Register lhs,
+   __ emit_op(condition);
+ }
+ 
++// Leaves as an operand whether a frame of {size} bytes below {sp} goes past
++// {limit}. A frame may be larger than all the memory below the stack, so
++// {sp} - {size} would begin again at the other end of the address space.
++void PushFrameIsPastLimit(MacroAssembler* masm, Register sp, Register size,
++                          Register limit) {
++  __ PushRegisterLocal(sp);
++  __ PushRegisterLocal(limit);
++  __ emit_op(WasmByte::kI32LtU);
++  __ PushRegisterLocal(sp);
++  __ PushRegisterLocal(limit);
++  __ emit_op(WasmByte::kI32Sub);
++  __ PushRegisterLocal(size);
++  __ emit_op(WasmByte::kI32LtU);
++  __ emit_op(WasmByte::kI32Or);
++}
++
+ void StackOverflowCheck(MacroAssembler* masm, Register num_args,
+                         bool has_frame = false) {
+   DCHECK(!AreAliased(num_args, w14, w15));
+@@ -1268,9 +1284,8 @@ void Builtins::Generate_InterpreterEntryTrampoline(
+           offsetof(BytecodeArray, max_arguments_) - kHeapObjectTag,
+           WasmByte::kI32Load16U, 1);
+   CalcScaledAddress(masm, w7, w5, w7, kSystemPointerSizeLog2);
+-  __ Sub(w7, w15, w7);
+   LoadIsolateField(masm, w14, IsolateFieldId::kRealJsLimit);
+-  TestCondition(masm, w7, WasmByte::kI32LtU, w14);
++  PushFrameIsPastLimit(masm, w15, w7, w14);
+   __ PushHostStackAvailable();
+   __ emit_op(WasmByte::kI32Eqz);
+   __ emit_op(WasmByte::kI32Or);
+@@ -1784,9 +1799,8 @@ void Builtins::Generate_BaselineOutOfLinePrologue(MacroAssembler* masm) {
+   __ StoreWord(w15, kSystemPointerSize, feedback_cell);
+   __ StoreWord(w15, 0, feedback_vector);
+ 
+-  __ Sub(scratch, w15, frame_size);
+   LoadIsolateField(masm, w14, IsolateFieldId::kJsLimit);
+-  TestCondition(masm, scratch, WasmByte::kI32LtU, w14);
++  PushFrameIsPastLimit(masm, w15, frame_size, w14);
+   __ PushHostStackAvailable();
+   __ emit_op(WasmByte::kI32Eqz);
+   __ emit_op(WasmByte::kI32Or);
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index 97872d8..3e8a1a7 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -8386,6 +8386,15 @@ bool StackLimitCheck::HandleStackOverflowAndTerminationRequest() {
+   return false;
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++namespace {
++// The gap may be larger than all the memory below the stack.
++bool IsPastLimit(uintptr_t position, uintptr_t gap, uintptr_t limit) {
++  return position < limit || position - limit < gap;
++}
++}  // namespace
++#endif
++
+ bool StackLimitCheck::JsHasOverflowed(uintptr_t gap) const {
+   StackGuard* stack_guard = isolate_->stack_guard();
+ #ifdef USE_SIMULATOR
+@@ -8398,7 +8407,8 @@ bool StackLimitCheck::JsHasOverflowed(uintptr_t gap) const {
+   if (v8_wasm_get_host_stack_used() > wasm_builtin_abi::kHostStackLimit) {
+     return true;
+   }
+-  return GetCurrentStackPosition() - gap < stack_guard->real_jslimit();
++  return IsPastLimit(GetCurrentStackPosition(), gap,
++                     stack_guard->real_jslimit());
+ #else
+   return GetCurrentStackPosition() - gap < stack_guard->real_climit();
+ #endif
+@@ -8441,7 +8451,11 @@ bool StackLimitCheck::WasmHasOverflowed(uintptr_t gap) const {
+     return true;
+   }
+ #endif
++#if V8_TARGET_ARCH_WASM
++  return IsPastLimit(sp, gap, limit);
++#else
+   return sp - gap < limit;
++#endif
+ }
+ 
+ bool StackLimitCheck::WasmGrowableStackHasOverflowed(uintptr_t gap) const {

@@ -1,0 +1,11 @@
+sum 4950 load 10 fib 6765 imp 43 nested 4951 stack 5
+Error: js | at f (first.js:33:102) ; at callimp (wasm://wasm/1a8724de:wasm-function[5]:0x167) ; at first.js:38:18 ; at tr (first.js:35:32)
+glob 8 12 12
+div -3 RuntimeError: divide by zero | at div (wasm://wasm/1a8724de:wasm-function[7]:0x17f) ; at first.js:40:39 ; at tr (first.js:35:32) ; at first.js:40:28 RuntimeError: divide result unrepresentable | at div (wasm://wasm/1a8724de:wasm-function[7]:0x17f) ; at first.js:40:62 ; at tr (first.js:35:32) ; at first.js:40:51
+trunc -3 RuntimeError: float unrepresentable in integer range | at trunc (wasm://wasm/1a8724de:wasm-function[8]:0x185) ; at first.js:41:42 ; at tr (first.js:35:32) ; at first.js:41:31 RuntimeError: float unrepresentable in integer range | at trunc (wasm://wasm/1a8724de:wasm-function[8]:0x185) ; at first.js:41:67 ; at tr (first.js:35:32) ; at first.js:41:56
+RuntimeError: memory access out of bounds | at load (wasm://wasm/1a8724de:wasm-function[2]:0x136) ; at first.js:42:18 ; at tr (first.js:35:32) ; at first.js:42:7 0 1 2 0 -1 32768
+multi 4294967297,1.5,2.5,7,1
+ind 7 12 RuntimeError: function signature mismatch | at ind (wasm://wasm/1a8724de:wasm-function[13]:0x1b3) ; at first.js:44:57 ; at tr (first.js:35:32) ; at first.js:44:46 RuntimeError: table index is out of bounds | at ind (wasm://wasm/1a8724de:wasm-function[13]:0x1b3) ; at first.js:44:83 ; at tr (first.js:35:32) ; at first.js:44:72 4950
+RuntimeError: unreachable | at un (wasm://wasm/1a8724de:wasm-function[14]:0x1b9) ; at first.js:45:18 ; at tr (first.js:35:32) ; at first.js:45:7
+RangeError: Maximum call stack size exceeded | at deep (wasm://wasm/1a8724de:was
+RangeError: Maximum call stack size exceeded | at deep (wasm://wasm/1a8724de:was 55

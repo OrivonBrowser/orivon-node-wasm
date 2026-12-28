@@ -1,0 +1,52 @@
+diff --git a/deps/v8/src/objects/value-serializer.cc b/deps/v8/src/objects/value-serializer.cc
+index 4ff1adc..2521ef6 100644
+--- a/deps/v8/src/objects/value-serializer.cc
++++ b/deps/v8/src/objects/value-serializer.cc
+@@ -944,6 +944,11 @@ void ValueSerializer::WriteJSRegExp(DirectHandle<JSRegExp> regexp) {
+ }
+ 
+ Maybe<bool> ValueSerializer::WriteJSMap(DirectHandle<JSMap> js_map) {
++#if V8_TARGET_ARCH_WASM
++  // What the three functions of a level keep in memory says too little of what
++  // their frames take of the engine's stack.
++  HostStackFrame host_stack[5];
++#endif
+   // First copy the key-value pairs, since getters could mutate them.
+   DirectHandle<OrderedHashMap> table(Cast<OrderedHashMap>(js_map->table()),
+                                      isolate_);
+@@ -979,6 +984,11 @@ Maybe<bool> ValueSerializer::WriteJSMap(DirectHandle<JSMap> js_map) {
+ }
+ 
+ Maybe<bool> ValueSerializer::WriteJSSet(DirectHandle<JSSet> js_set) {
++#if V8_TARGET_ARCH_WASM
++  // What the three functions of a level keep in memory says too little of what
++  // their frames take of the engine's stack.
++  HostStackFrame host_stack[5];
++#endif
+   // First copy the element pointers, since getters could mutate them.
+   DirectHandle<OrderedHashSet> table(Cast<OrderedHashSet>(js_set->table()),
+                                      isolate_);
+@@ -2104,6 +2114,11 @@ MaybeDirectHandle<JSRegExp> ValueDeserializer::ReadJSRegExp() {
+ }
+ 
+ MaybeDirectHandle<JSMap> ValueDeserializer::ReadJSMap() {
++#if V8_TARGET_ARCH_WASM
++  // What the three functions of a level keep in memory says too little of what
++  // their frames take of the engine's stack.
++  HostStackFrame host_stack[5];
++#endif
+   // If we are at the end of the stack, abort. This function may recurse.
+   STACK_CHECK(isolate_, MaybeDirectHandle<JSMap>());
+ 
+@@ -2145,6 +2160,11 @@ MaybeDirectHandle<JSMap> ValueDeserializer::ReadJSMap() {
+ }
+ 
+ MaybeDirectHandle<JSSet> ValueDeserializer::ReadJSSet() {
++#if V8_TARGET_ARCH_WASM
++  // What the three functions of a level keep in memory says too little of what
++  // their frames take of the engine's stack.
++  HostStackFrame host_stack[5];
++#endif
+   // If we are at the end of the stack, abort. This function may recurse.
+   STACK_CHECK(isolate_, MaybeDirectHandle<JSSet>());
+ 

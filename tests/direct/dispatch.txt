@@ -1,0 +1,30 @@
+plain 1 -1756727110 2 1634625025 wasm-function[1]:0xe60,wasm-function[1]:0x7c24 wasm-function[1]:0xe60,wasm-function[1]:0x7c24
+plain 2 -97723987 24 428540471 wasm-function[1]:0xeaaf,wasm-function[1]:0xe60,wasm-function[1]:0x396b wasm-function[1]:0x7c24,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24
+plain 77 1111517781 44 501624472 wasm-function[1]:0x6b6,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24 wasm-function[1]:0x7c24,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24
+plain 4095 -315754018 44 -1409911635 wasm-function[1]:0xe60,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24 wasm-function[1]:0x7c24,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24
+plain 8 12345 12 1848073944 wasm-function[1]:0x6b6,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24 wasm-function[1]:0x7c24,wasm-function[1]:0x7c24,wasm-function[1]:0x7c24
+plain 24 518683333 39 1820280938 wasm-function[1]:0x6b6,wasm-function[1]:0xe60,wasm-function[1]:0x93c3 wasm-function[1]:0x7c24,wasm-function[1]:0x13792,wasm-function[1]:0x7c24
+plain 80 -1141367895 46 1136965840 wasm-function[1]:0x13792,wasm-function[1]:0x7c24,wasm-function[1]:0x13792 wasm-function[1]:0x7c24,wasm-function[1]:0x13792,wasm-function[1]:0x7c24
+plain 160 -394299373 97 1413678104 wasm-function[1]:0xce71,wasm-function[1]:0xce71,wasm-function[1]:0xce71 wasm-function[1]:0xce71,wasm-function[1]:0xce71,wasm-function[1]:0xce71
+plain 216 280179781 18 -521063060 wasm-function[1]:0x6b6,wasm-function[1]:0x7c24,wasm-function[1]:0x58d2 wasm-function[1]:0xeaaf,wasm-function[1]:0xeaaf,wasm-function[1]:0xeaaf
+plain 328 RuntimeError: divide by zero wasm-function[1]:0x109fa 1 -1589558674 wasm-function[1]:0x6b6 wasm-function[1]:0x6b6
+plain -1 177972010 0 0  
+around 1 878935144 30 1983160517 wasm-function[2]:0x153b5,wasm-function[2]:0x1cf7d,wasm-function[2]:0x1ac2b wasm-function[2]:0x1cf7d,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 2 878935144 30 1983160517 wasm-function[2]:0x153b5,wasm-function[2]:0x1cf7d,wasm-function[2]:0x1ac2b wasm-function[2]:0x1cf7d,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 77 1815154740 32 966120445 wasm-function[2]:0x153b5,wasm-function[2]:0x161b9,wasm-function[2]:0x1cf7d wasm-function[2]:0x1ac2b,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 4095 -1384093488 25 1464368399 wasm-function[2]:0x153b5,wasm-function[2]:0x1cf7d,wasm-function[2]:0x1ac2b wasm-function[2]:0x1ac2b,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 8 -1978609740 32 44786791 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x161b9 wasm-function[2]:0x1ac2b,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 24 RuntimeError: divide by zero wasm-function[2]:0x16d20 3 467145653 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x161b9 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x161b9
+around 80 RuntimeError: divide by zero wasm-function[2]:0x19910 4 -1501843619 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x1cf7d wasm-function[2]:0x15a0f,wasm-function[2]:0x1cf7d,wasm-function[2]:0x1cf7d
+around 160 1185597648 92 979834993 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x161b9 wasm-function[2]:0x17d11,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 216 1789705524 35 -804387214 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x1cf7d wasm-function[2]:0x23e08,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around 328 173731636 99 1004546842 wasm-function[2]:0x153b5,wasm-function[2]:0x15a0f,wasm-function[2]:0x161b9 wasm-function[2]:0x221ca,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+around -1 1343346868 52 -701840449 wasm-function[2]:0x153b5,wasm-function[2]:0x1cf7d,wasm-function[2]:0x1cf7d wasm-function[2]:0x1cf7d,wasm-function[2]:0x2a701,wasm-function[2]:0x2a70e
+result 1 0 0 0  
+result 2 0 0 0  
+result 3 0 0 0  
+result 7 0 0 0  
+result 47 RuntimeError: divide by zero wasm-function[3]:0x2aa30 0 0  
+result 5000 RuntimeError: divide by zero wasm-function[3]:0x3b32b 0 0  
+result 5003 RuntimeError: remainder by zero wasm-function[3]:0x3b334 0 0  
+result 1287 RuntimeError: divide by zero wasm-function[3]:0x2fa77 0 0  

@@ -1,0 +1,732 @@
+diff --git a/src/api/exceptions.cc b/src/api/exceptions.cc
+index 91978d5..1414a2c 100644
+--- a/src/api/exceptions.cc
++++ b/src/api/exceptions.cc
+@@ -49,6 +49,18 @@ static Local<String> StringFromPath(Isolate* isolate, std::string_view path) {
+   }
+ #endif
+ 
++  // A message names the path beside other words, and may name two: of one that
++  // would make it longer than a string may be, it names the beginning.
++  constexpr size_t kMaxPath = String::kMaxLength / 4;
++  if (path.size() > kMaxPath) {
++    return String::Concat(
++        isolate,
++        String::NewFromUtf8(
++            isolate, path.data(), v8::NewStringType::kNormal, PATH_MAX_BYTES)
++            .ToLocalChecked(),
++        FIXED_ONE_BYTE_STRING(isolate, "..."));
++  }
++
+   return String::NewFromUtf8(isolate,
+                              path.data(),
+                              v8::NewStringType::kNormal,
+diff --git a/src/crypto/crypto_aes.cc b/src/crypto/crypto_aes.cc
+index 070c055..69ebb4b 100644
+--- a/src/crypto/crypto_aes.cc
++++ b/src/crypto/crypto_aes.cc
+@@ -148,6 +148,7 @@ WebCryptoCipherStatus AES_Cipher(Environment* env,
+   }
+ 
+   auto buf = DataPointer::Alloc(buf_len);
++  if (buf_len > 0 && !buf) return WebCryptoCipherStatus::FAILED;
+   auto ptr = static_cast<unsigned char*>(buf.get());
+ 
+   // Some shared OpenSSL builds fail when the input size is zero. Keep handling
+@@ -224,6 +225,7 @@ WebCryptoCipherStatus AES_KW_Cipher(Environment* env,
+       return WebCryptoCipherStatus::FAILED;
+     }
+     auto buf = DataPointer::Alloc(in.size() + 8);
++    if (!buf) return WebCryptoCipherStatus::FAILED;
+     int len = AES_wrap_key(&aes_key,
+                            nullptr,
+                            static_cast<unsigned char*>(buf.get()),
+@@ -242,6 +244,7 @@ WebCryptoCipherStatus AES_KW_Cipher(Environment* env,
+       return WebCryptoCipherStatus::FAILED;
+     }
+     auto buf = DataPointer::Alloc(in.size() - 8);
++    if (in.size() > 8 && !buf) return WebCryptoCipherStatus::FAILED;
+     int len = AES_unwrap_key(&aes_key,
+                              nullptr,
+                              static_cast<unsigned char*>(buf.get()),
+@@ -369,6 +372,7 @@ WebCryptoCipherStatus AES_CTR_Cipher(Environment* env,
+ 
+   // Output size is identical to the input size.
+   auto buf = DataPointer::Alloc(in.size());
++  if (in.size() > 0 && !buf) return WebCryptoCipherStatus::FAILED;
+ 
+   // Also just like in chromium's implementation, if we can process
+   // the input without wrapping the counter, we'll do it as a single
+diff --git a/src/crypto/crypto_chacha20_poly1305.cc b/src/crypto/crypto_chacha20_poly1305.cc
+index 56ba78b..9cffe1c 100644
+--- a/src/crypto/crypto_chacha20_poly1305.cc
++++ b/src/crypto/crypto_chacha20_poly1305.cc
+@@ -284,6 +284,7 @@ WebCryptoCipherStatus ChaCha20Poly1305CipherTraits::DoCipher(
+   }
+ 
+   auto buf = DataPointer::Alloc(buf_len);
++  if (buf_len > 0 && !buf) return WebCryptoCipherStatus::FAILED;
+   auto ptr = static_cast<unsigned char*>(buf.get());
+ 
+   // Process the input data
+diff --git a/src/crypto/crypto_cipher.cc b/src/crypto/crypto_cipher.cc
+index c661add..7852ea8 100644
+--- a/src/crypto/crypto_cipher.cc
++++ b/src/crypto/crypto_cipher.cc
+@@ -765,7 +765,9 @@ CipherBase::UpdateResult CipherBase::Update(
+   *out = ArrayBuffer::NewBackingStore(
+       env()->isolate(),
+       buf_len,
+-      BackingStoreInitializationMode::kUninitialized);
++      BackingStoreInitializationMode::kUninitialized,
++      v8::BackingStoreOnFailureMode::kReturnNull);
++  if (!*out) return kErrorMemory;
+ 
+   buffer = {
+       .data = reinterpret_cast<const unsigned char*>(data),
+@@ -795,7 +797,9 @@ CipherBase::UpdateResult CipherBase::Update(
+     *out = ArrayBuffer::NewBackingStore(
+         env()->isolate(),
+         buf_len,
+-        BackingStoreInitializationMode::kUninitialized);
++        BackingStoreInitializationMode::kUninitialized,
++        v8::BackingStoreOnFailureMode::kReturnNull);
++    if (!*out) return kErrorMemory;
+     memcpy((*out)->Data(), old_out->Data(), buf_len);
+   }
+ 
+@@ -827,6 +831,8 @@ void CipherBase::Update(const FunctionCallbackInfo<Value>& args) {
+             ThrowCryptoError(env,
+                              mark_pop_error_on_return.peekError(),
+                              "Trying to add data in unsupported state");
++          } else if (r == kErrorMemory) {
++            THROW_ERR_MEMORY_ALLOCATION_FAILED(env);
+           }
+           return;
+         }
+diff --git a/src/crypto/crypto_cipher.h b/src/crypto/crypto_cipher.h
+index 87a409c..475ed04 100644
+--- a/src/crypto/crypto_cipher.h
++++ b/src/crypto/crypto_cipher.h
+@@ -36,7 +36,8 @@ class CipherBase : public BaseObject {
+   enum UpdateResult {
+     kSuccess,
+     kErrorMessageSize,
+-    kErrorState
++    kErrorState,
++    kErrorMemory
+   };
+   enum AuthTagState {
+     kAuthTagUnknown,
+diff --git a/src/crypto/crypto_keygen.cc b/src/crypto/crypto_keygen.cc
+index 1da9106..7ea1cef 100644
+--- a/src/crypto/crypto_keygen.cc
++++ b/src/crypto/crypto_keygen.cc
+@@ -93,6 +93,7 @@ Maybe<void> SecretKeyGenTraits::AdditionalConfig(
+ KeyGenJobStatus SecretKeyGenTraits::DoKeyGen(Environment* env,
+                                              SecretKeyGenConfig* params) {
+   auto bytes = DataPointer::Alloc(params->length);
++  if (params->length > 0 && !bytes) return KeyGenJobStatus::FAILED;
+   if (!ncrypto::CSPRNG(static_cast<unsigned char*>(bytes.get()),
+                        params->length)) {
+     return KeyGenJobStatus::FAILED;
+diff --git a/src/crypto/crypto_keys.cc b/src/crypto/crypto_keys.cc
+index 2612125..b0a2cbb 100644
+--- a/src/crypto/crypto_keys.cc
++++ b/src/crypto/crypto_keys.cc
+@@ -1201,7 +1201,9 @@ void KeyObjectHandle::Init(const FunctionCallbackInfo<Value>& args) {
+     }
+     CHECK_EQ(args.Length(), 2);
+     ArrayBufferOrViewContents<char> buf(args[1]);
+-    key->data_ = KeyObjectData::CreateSecret(buf.ToCopy());
++    ByteSource copy = buf.ToCopy();
++    if (copy.size() != buf.size()) return;  // It has thrown.
++    key->data_ = KeyObjectData::CreateSecret(std::move(copy));
+     break;
+   }
+   case kKeyTypePublic:
+diff --git a/src/crypto/crypto_util.cc b/src/crypto/crypto_util.cc
+index 62ac8e6..c25a7f9 100644
+--- a/src/crypto/crypto_util.cc
++++ b/src/crypto/crypto_util.cc
+@@ -800,6 +800,7 @@ ByteSource ByteSource::FromBIO(const BIOPointer& bio) {
+   CHECK(bio);
+   BUF_MEM* bptr = bio;
+   auto out = DataPointer::Alloc(bptr->length);
++  CHECK_IMPLIES(bptr->length > 0, out);
+   memcpy(out.get(), bptr->data, bptr->length);
+   return ByteSource::Allocated(out.release());
+ }
+@@ -812,6 +813,10 @@ ByteSource ByteSource::FromEncodedString(Environment* env,
+ 
+   if (StringBytes::Size(env->isolate(), key, enc).To(&length) && length > 0) {
+     auto buf = DataPointer::Alloc(length);
++    if (!buf) [[unlikely]] {
++      THROW_ERR_MEMORY_ALLOCATION_FAILED(env);
++      return out;
++    }
+     size_t actual = StringBytes::Write(
+         env->isolate(), static_cast<char*>(buf.get()), length, key, enc);
+     out = ByteSource::Allocated(buf.resize(actual).release());
+@@ -830,6 +835,10 @@ ByteSource ByteSource::FromString(Environment* env, Local<String> str) {
+   CHECK(str->IsString());
+   size_t size = str->Utf8LengthV2(env->isolate());
+   auto out = DataPointer::Alloc(size);
++  if (size > 0 && !out) [[unlikely]] {
++    THROW_ERR_MEMORY_ALLOCATION_FAILED(env);
++    return {};
++  }
+   str->WriteUtf8V2(env->isolate(), static_cast<char*>(out.get()), size);
+   return ByteSource::Allocated(out.release());
+ }
+diff --git a/src/crypto/crypto_util.h b/src/crypto/crypto_util.h
+index 367513c..6af81ad 100644
+--- a/src/crypto/crypto_util.h
++++ b/src/crypto/crypto_util.h
+@@ -711,9 +711,15 @@ class ArrayBufferOrViewContents final {
+     return ByteSource::Foreign(data(), size());
+   }
+ 
++  // Empty, with an exception thrown, if there is no room for the copy: a write
++  // to the null pointer is no crash where address 0 is memory like any other.
+   inline ByteSource ToCopy() const {
+     if (empty()) return {};
+     auto buf = ncrypto::DataPointer::Alloc(size());
++    if (!buf) [[unlikely]] {
++      THROW_ERR_MEMORY_ALLOCATION_FAILED(v8::Isolate::GetCurrent());
++      return {};
++    }
+     memcpy(buf.get(), data(), size());
+     return ByteSource::Allocated(buf.release());
+   }
+diff --git a/src/encoding_binding.cc b/src/encoding_binding.cc
+index 5b8f8f0..803ff48 100644
+--- a/src/encoding_binding.cc
++++ b/src/encoding_binding.cc
+@@ -364,15 +364,20 @@ void BindingData::EncodeUtf8String(const FunctionCallbackInfo<Value>& args) {
+   // Rare path: two-byte string with unpaired surrogates. Copy into a mutable
+   // buffer, make it well-formed, then encode.
+   if (!is_well_formed) {
+-    MaybeStackBuffer<uint16_t, MAX_SIZE_FOR_STACK_ALLOC> utf16_buffer(length);
++    MaybeStackBuffer<uint16_t, MAX_SIZE_FOR_STACK_ALLOC> utf16_buffer;
++    if (!utf16_buffer.TryAllocateSufficientStorage(length))
++      return THROW_ERR_MEMORY_ALLOCATION_FAILED(isolate);
+     source->WriteV2(isolate, 0, length, utf16_buffer.out());
+     auto data = reinterpret_cast<char16_t*>(utf16_buffer.out());
+     simdutf::to_well_formed_utf16(data, length, data);
+ 
+     utf8_length = simdutf::utf8_length_from_utf16(data, length);
+     std::unique_ptr<BackingStore> bs = ArrayBuffer::NewBackingStore(
+-        isolate, utf8_length, BackingStoreInitializationMode::kUninitialized);
+-    CHECK(bs);
++        isolate,
++        utf8_length,
++        BackingStoreInitializationMode::kUninitialized,
++        v8::BackingStoreOnFailureMode::kReturnNull);
++    if (!bs) return THROW_ERR_MEMORY_ALLOCATION_FAILED(isolate);
+     [[maybe_unused]] size_t written = simdutf::convert_utf16_to_utf8(
+         data, length, static_cast<char*>(bs->Data()));
+     DCHECK_EQ(written, utf8_length);
+@@ -384,8 +389,11 @@ void BindingData::EncodeUtf8String(const FunctionCallbackInfo<Value>& args) {
+   // Common path: allocate the exact-size output, then re-acquire the flat
+   // content and encode directly into the backing store.
+   std::unique_ptr<BackingStore> bs = ArrayBuffer::NewBackingStore(
+-      isolate, utf8_length, BackingStoreInitializationMode::kUninitialized);
+-  CHECK(bs);
++      isolate,
++      utf8_length,
++      BackingStoreInitializationMode::kUninitialized,
++      v8::BackingStoreOnFailureMode::kReturnNull);
++  if (!bs) return THROW_ERR_MEMORY_ALLOCATION_FAILED(isolate);
+   char* out = static_cast<char*>(bs->Data());
+   {
+     v8::String::ValueView view(isolate, source);
+diff --git a/src/node_blob.cc b/src/node_blob.cc
+index bdc10ab..552e2fd 100644
+--- a/src/node_blob.cc
++++ b/src/node_blob.cc
+@@ -221,7 +221,14 @@ void Blob::New(const FunctionCallbackInfo<Value>& args) {
+ 
+       // If the ArrayBuffer is not detachable, we will copy from it instead.
+       std::shared_ptr<BackingStore> store = ArrayBuffer::NewBackingStore(
+-          isolate, byte_length, BackingStoreInitializationMode::kUninitialized);
++          isolate,
++          byte_length,
++          BackingStoreInitializationMode::kUninitialized,
++          v8::BackingStoreOnFailureMode::kReturnNull);
++      if (!store) {
++        THROW_ERR_MEMORY_ALLOCATION_FAILED(isolate);
++        return nullptr;
++      }
+       uint8_t* ptr = static_cast<uint8_t*>(buf->Data()) + byte_offset;
+       std::copy(ptr, ptr + byte_length, static_cast<uint8_t*>(store->Data()));
+       return DataQueue::CreateInMemoryEntryFromBackingStore(
+@@ -389,7 +396,15 @@ void Blob::Reader::Pull(const FunctionCallbackInfo<Value>& args) {
+       std::shared_ptr<BackingStore> store = ArrayBuffer::NewBackingStore(
+           env->isolate(),
+           total,
+-          BackingStoreInitializationMode::kUninitialized);
++          BackingStoreInitializationMode::kUninitialized,
++          v8::BackingStoreOnFailureMode::kReturnNull);
++      if (!store) {
++        std::move(doneCb)(0);
++        Local<Value> argv[2] = {Int32::New(env->isolate(), UV_ENOMEM),
++                                Undefined(env->isolate())};
++        impl->reader->MakeCallback(fn, arraysize(argv), argv);
++        return;
++      }
+       auto ptr = static_cast<uint8_t*>(store->Data());
+       for (size_t n = 0; n < count; n++) {
+         std::copy(vecs[n].base, vecs[n].base + vecs[n].len, ptr);
+diff --git a/src/node_buffer.cc b/src/node_buffer.cc
+index e7accbb..613a3be 100644
+--- a/src/node_buffer.cc
++++ b/src/node_buffer.cc
+@@ -1656,6 +1656,21 @@ void SetBufferPrototype(const FunctionCallbackInfo<Value>& args) {
+   realm->set_buffer_prototype_object(proto);
+ }
+ 
++// Room for `length` characters and a zero, or the exception that says why not.
++static bool AllocateForText(Environment* env,
++                            MaybeStackBuffer<char>* buffer,
++                            size_t length) {
++  if (length > static_cast<size_t>(String::kMaxLength)) {
++    env->isolate()->ThrowException(ERR_STRING_TOO_LONG(env->isolate()));
++    return false;
++  }
++  if (!buffer->TryAllocateSufficientStorage(length + 1)) {
++    THROW_ERR_MEMORY_ALLOCATION_FAILED(env);
++    return false;
++  }
++  return true;
++}
++
+ static void Btoa(const FunctionCallbackInfo<Value>& args) {
+   CHECK_EQ(args.Length(), 1);
+   Environment* env = Environment::GetCurrent(args);
+@@ -1668,7 +1683,7 @@ static void Btoa(const FunctionCallbackInfo<Value>& args) {
+   if (input->IsExternalOneByte()) {  // 8-bit case
+     auto ext = input->GetExternalOneByteStringResource();
+     size_t expected_length = simdutf::base64_length_from_binary(ext->length());
+-    buffer.AllocateSufficientStorage(expected_length + 1);
++    if (!AllocateForText(env, &buffer, expected_length)) return;
+     buffer.SetLengthAndZeroTerminate(expected_length);
+     written =
+         simdutf::binary_to_base64(ext->data(), ext->length(), buffer.out());
+@@ -1678,7 +1693,7 @@ static void Btoa(const FunctionCallbackInfo<Value>& args) {
+ 
+     size_t expected_length =
+         simdutf::base64_length_from_binary(input->Length());
+-    buffer.AllocateSufficientStorage(expected_length + 1);
++    if (!AllocateForText(env, &buffer, expected_length)) return;
+     buffer.SetLengthAndZeroTerminate(expected_length);
+     written =
+         simdutf::binary_to_base64(reinterpret_cast<const char*>(*stack_buf),
+@@ -1695,7 +1710,7 @@ static void Btoa(const FunctionCallbackInfo<Value>& args) {
+       return args.GetReturnValue().Set(-1);
+     }
+     size_t expected_length = simdutf::base64_length_from_binary(out_len);
+-    buffer.AllocateSufficientStorage(expected_length + 1);
++    if (!AllocateForText(env, &buffer, expected_length)) return;
+     buffer.SetLengthAndZeroTerminate(expected_length);
+     written = simdutf::binary_to_base64(*stack_buf, out_len, buffer.out());
+   }
+diff --git a/src/node_i18n.cc b/src/node_i18n.cc
+index 7c44b62..d97eda0 100644
+--- a/src/node_i18n.cc
++++ b/src/node_i18n.cc
+@@ -119,10 +119,10 @@ MaybeLocal<Object> ToBufferEndian(Environment* env, MaybeStackBuffer<T>* buf) {
+ 
+ // One-Shot Converters
+ 
+-void CopySourceBuffer(MaybeStackBuffer<UChar>* dest,
+-                      const char* data,
+-                      const size_t length_in_chars) {
+-  dest->AllocateSufficientStorage(length_in_chars);
++[[nodiscard]] bool CopySourceBuffer(MaybeStackBuffer<UChar>* dest,
++                                    const char* data,
++                                    const size_t length_in_chars) {
++  if (!dest->TryAllocateSufficientStorage(length_in_chars)) return false;
+   char* dst = reinterpret_cast<char*>(**dest);
+   // The destination holds length_in_chars UChar units. Copy that many whole
+   // units and ignore a trailing odd byte; copying the raw byte length would
+@@ -132,6 +132,7 @@ void CopySourceBuffer(MaybeStackBuffer<UChar>* dest,
+   if constexpr (IsBigEndian()) {
+     CHECK(nbytes::SwapBytes16(dst, length));
+   }
++  return true;
+ }
+ 
+ typedef MaybeLocal<Object> (*TranscodeFunc)(Environment* env,
+@@ -156,8 +157,13 @@ MaybeLocal<Object> Transcode(Environment* env,
+   std::string sub(sublen, '?');
+   to.set_subst_chars(sub.c_str());
+ 
+-  const uint32_t limit = source_length * to.max_char_size();
+-  result.AllocateSufficientStorage(limit);
++  const size_t max_char_size = to.max_char_size();
++  const size_t limit = source_length * max_char_size;
++  if (source_length > SIZE_MAX / max_char_size ||
++      !result.TryAllocateSufficientStorage(limit)) {
++    *status = U_MEMORY_ALLOCATION_ERROR;
++    return {};
++  }
+   char* target = *result;
+   ucnv_convertEx(to.conv(), from.conv(), &target, target + limit,
+                  &source, source + source_length, nullptr, nullptr,
+@@ -175,7 +181,11 @@ MaybeLocal<Object> TranscodeLatin1ToUcs2(Environment* env,
+                                          const char* source,
+                                          const size_t source_length,
+                                          UErrorCode* status) {
+-  MaybeStackBuffer<char16_t> destbuf(source_length);
++  MaybeStackBuffer<char16_t> destbuf;
++  if (!destbuf.TryAllocateSufficientStorage(source_length)) {
++    *status = U_MEMORY_ALLOCATION_ERROR;
++    return {};
++  }
+   auto actual_length =
+       simdutf::convert_latin1_to_utf16le(source, source_length, destbuf.out());
+   if (actual_length == 0) {
+@@ -200,8 +210,12 @@ MaybeLocal<Object> TranscodeFromUcs2(Environment* env,
+   to.set_subst_chars(sub.c_str());
+ 
+   const size_t length_in_chars = source_length / sizeof(UChar);
+-  CopySourceBuffer(&sourcebuf, source, length_in_chars);
+-  MaybeStackBuffer<char> destbuf(length_in_chars);
++  MaybeStackBuffer<char> destbuf;
++  if (!CopySourceBuffer(&sourcebuf, source, length_in_chars) ||
++      !destbuf.TryAllocateSufficientStorage(length_in_chars)) {
++    *status = U_MEMORY_ALLOCATION_ERROR;
++    return {};
++  }
+   const uint32_t len = ucnv_fromUChars(to.conv(), *destbuf, length_in_chars,
+                                        *sourcebuf, length_in_chars, status);
+   if (U_SUCCESS(*status)) {
+@@ -219,7 +233,11 @@ MaybeLocal<Object> TranscodeUcs2FromUtf8(Environment* env,
+                                          UErrorCode* status) {
+   size_t expected_utf16_length =
+       simdutf::utf16_length_from_utf8(source, source_length);
+-  MaybeStackBuffer<char16_t> destbuf(expected_utf16_length);
++  MaybeStackBuffer<char16_t> destbuf;
++  if (!destbuf.TryAllocateSufficientStorage(expected_utf16_length)) {
++    *status = U_MEMORY_ALLOCATION_ERROR;
++    return {};
++  }
+   auto actual_length =
+       simdutf::convert_utf8_to_utf16le(source, source_length, destbuf.out());
+ 
+@@ -241,7 +259,11 @@ MaybeLocal<Object> TranscodeUtf8FromUcs2(Environment* env,
+   size_t expected_utf8_length = simdutf::utf8_length_from_utf16le(
+       reinterpret_cast<const char16_t*>(source), length_in_chars);
+ 
+-  MaybeStackBuffer<char> destbuf(expected_utf8_length);
++  MaybeStackBuffer<char> destbuf;
++  if (!destbuf.TryAllocateSufficientStorage(expected_utf8_length)) {
++    *status = U_MEMORY_ALLOCATION_ERROR;
++    return {};
++  }
+   auto actual_length = simdutf::convert_utf16le_to_utf8(
+       reinterpret_cast<const char16_t*>(source),
+       length_in_chars,
+@@ -450,18 +472,15 @@ void ConverterObject::Decode(const FunctionCallbackInfo<Value>& args) {
+   // of either the input buffer length or the number of pending
+   // characters times the min char size, multiplied by 2 as unicode may
+   // take up to 2 UChars to encode a character
+-  size_t limit = 2 * converter->min_char_size() *
+-      (!flush ?
+-          input.length() :
+-          std::max(
+-              input.length(),
+-              static_cast<size_t>(
+-                  ucnv_toUCountPending(converter->conv(), &status))));
++  const size_t units = !flush
++                           ? input.length()
++                           : std::max(input.length(),
++                                      static_cast<size_t>(ucnv_toUCountPending(
++                                          converter->conv(), &status)));
++  const size_t chars_per_unit = 2 * converter->min_char_size();
++  const size_t limit = units * chars_per_unit;
+   status = U_ZERO_ERROR;
+ 
+-  if (limit > 0)
+-    result.AllocateSufficientStorage(limit);
+-
+   auto cleanup = OnScopeLeave([&]() {
+     if (flush) {
+       // Reset the converter state.
+@@ -470,6 +489,11 @@ void ConverterObject::Decode(const FunctionCallbackInfo<Value>& args) {
+     }
+   });
+ 
++  if (units > SIZE_MAX / chars_per_unit ||
++      (limit > 0 && !result.TryAllocateSufficientStorage(limit))) {
++    return THROW_ERR_MEMORY_ALLOCATION_FAILED(env);
++  }
++
+   const char* source = input.data();
+   size_t source_length = input.length();
+ 
+diff --git a/src/node_sqlite.cc b/src/node_sqlite.cc
+index 989a667..cdbca87 100644
+--- a/src/node_sqlite.cc
++++ b/src/node_sqlite.cc
+@@ -239,7 +239,14 @@ inline MaybeLocal<Value> IntegerToValue(Isolate* isolate,
+         auto data = reinterpret_cast<const uint8_t*>(                          \
+             sqlite3_##from##_blob(__VA_ARGS__));                               \
+         auto store = ArrayBuffer::NewBackingStore(                             \
+-            (isolate), size, BackingStoreInitializationMode::kUninitialized);  \
++            (isolate),                                                         \
++            size,                                                              \
++            BackingStoreInitializationMode::kUninitialized,                    \
++            v8::BackingStoreOnFailureMode::kReturnNull);                       \
++        if (!store) {                                                          \
++          THROW_ERR_MEMORY_ALLOCATION_FAILED((isolate));                       \
++          break;                                                               \
++        }                                                                      \
+         if (data != nullptr) [[likely]] {                                      \
+           memcpy(store->Data(), data, size);                                   \
+         }                                                                      \
+diff --git a/src/node_url.cc b/src/node_url.cc
+index 621c19e..a513262 100644
+--- a/src/node_url.cc
++++ b/src/node_url.cc
+@@ -64,6 +64,13 @@ ada::result<ada::url_aggregator> ParseUrlFromV8String(
+   }
+   if (reuse_input != nullptr) *reuse_input = false;
+   Utf8Value utf8(isolate, input);
++  // Three characters for each byte, in buffers that double: on 32 bits there
++  // is no room for that from here on, and ada has no answer but to end.
++  if constexpr (sizeof(size_t) == 4) {
++    if (utf8.length() > (size_t{1} << 30) / 3)
++      return ada::result<ada::url_aggregator>(
++          tl::unexpect, ada::errors::type_error);
++  }
+   return ada::parse<ada::url_aggregator>(utf8.ToStringView(), base_url);
+ }
+ 
+diff --git a/src/node_zlib.cc b/src/node_zlib.cc
+index 06cd957..38acd1f 100644
+--- a/src/node_zlib.cc
++++ b/src/node_zlib.cc
+@@ -432,6 +432,14 @@ class ZstdDecompressContext final : public ZstdContext {
+   uint8_t possible_frame_types_ = 0;
+ };
+ 
++// Whether a std::vector of `size` bytes can be made, which has no answer but to
++// end the program where it cannot.
++bool HasRoomFor(size_t size) {
++  char* const memory = UncheckedMalloc(size);
++  free(memory);
++  return size == 0 || memory != nullptr;
++}
++
+ class CompressionStreamMemoryOwner {
+  public:
+   // Allocation functions provided to zlib itself. We store the real size of
+@@ -973,6 +981,8 @@ class ZlibStream final : public CompressionStream<ZlibContext> {
+     if (Buffer::HasInstance(args[6])) {
+       unsigned char* data =
+           reinterpret_cast<unsigned char*>(Buffer::Data(args[6]));
++      if (!HasRoomFor(Buffer::Length(args[6])))
++        return THROW_ERR_MEMORY_ALLOCATION_FAILED(wrap->env());
+       dictionary = std::vector<unsigned char>(
+           data,
+           data + Buffer::Length(args[6]));
+@@ -1070,6 +1080,8 @@ class BrotliCompressionStream final :
+         return;
+       }
+       ArrayBufferViewContents<uint8_t> contents(args[3]);
++      if (!HasRoomFor(contents.length()))
++        return THROW_ERR_MEMORY_ALLOCATION_FAILED(wrap->env());
+       dictionary.assign(contents.data(), contents.data() + contents.length());
+     }
+ 
+diff --git a/src/stream_base.cc b/src/stream_base.cc
+index e73996f..edf7e5a 100644
+--- a/src/stream_base.cc
++++ b/src/stream_base.cc
+@@ -301,7 +301,11 @@ int StreamBase::Writev(const FunctionCallbackInfo<Value>& args) {
+   std::unique_ptr<BackingStore> bs;
+   if (storage_size > 0) {
+     bs = ArrayBuffer::NewBackingStore(
+-        isolate, storage_size, BackingStoreInitializationMode::kUninitialized);
++        isolate,
++        storage_size,
++        BackingStoreInitializationMode::kUninitialized,
++        v8::BackingStoreOnFailureMode::kReturnNull);
++    if (!bs) return UV_ENOMEM;
+   }
+ 
+   offset = 0;
+@@ -464,13 +468,21 @@ int StreamBase::WriteString(const FunctionCallbackInfo<Value>& args) {
+   if (try_write) {
+     // Copy partial data
+     bs = ArrayBuffer::NewBackingStore(
+-        isolate, buf.len, BackingStoreInitializationMode::kUninitialized);
++        isolate,
++        buf.len,
++        BackingStoreInitializationMode::kUninitialized,
++        v8::BackingStoreOnFailureMode::kReturnNull);
++    if (!bs) return UV_ENOMEM;
+     memcpy(bs->Data(), buf.base, buf.len);
+     data_size = buf.len;
+   } else {
+     // Write it
+     bs = ArrayBuffer::NewBackingStore(
+-        isolate, storage_size, BackingStoreInitializationMode::kUninitialized);
++        isolate,
++        storage_size,
++        BackingStoreInitializationMode::kUninitialized,
++        v8::BackingStoreOnFailureMode::kReturnNull);
++    if (!bs) return UV_ENOMEM;
+     data_size = WriteStringWithoutFlattening(
+         isolate, static_cast<char*>(bs->Data()), storage_size, string, enc);
+   }
+diff --git a/src/string_bytes.cc b/src/string_bytes.cc
+index 9aec2ab..0cc7676 100644
+--- a/src/string_bytes.cc
++++ b/src/string_bytes.cc
+@@ -54,6 +54,20 @@ using v8::Value;
+ 
+ namespace {
+ 
++// Room for a string of `length`, or the exception that says why there is none.
++template <typename Buffer>
++bool AllocateForString(Isolate* isolate, Buffer* buf, size_t length) {
++  if (length > static_cast<size_t>(String::kMaxLength)) {
++    isolate->ThrowException(node::ERR_STRING_TOO_LONG(isolate));
++    return false;
++  }
++  if (!buf->TryAllocateSufficientStorage(length)) {
++    isolate->ThrowException(node::ERR_MEMORY_ALLOCATION_FAILED(isolate));
++    return false;
++  }
++  return true;
++}
++
+ template <typename ResourceType, typename TypeName>
+ class ExternString: public ResourceType {
+  public:
+@@ -83,6 +97,11 @@ class ExternString: public ResourceType {
+       return NewSimpleFromCopy(isolate, data, length);
+     }
+ 
++    if (length > static_cast<size_t>(String::kMaxLength)) {
++      isolate->ThrowException(node::ERR_STRING_TOO_LONG(isolate));
++      return MaybeLocal<Value>();
++    }
++
+     TypeName* new_data = node::UncheckedMalloc<TypeName>(length);
+     if (new_data == nullptr) {
+       isolate->ThrowException(node::ERR_MEMORY_ALLOCATION_FAILED(isolate));
+@@ -155,7 +174,8 @@ static MaybeLocal<Value> EncodeOneByteString(Isolate* isolate,
+                                              EncodeFn encode) {
+   // 512B stack threshold: covers common small outputs (hex SHA-256/512, UUIDs).
+   // Larger thresholds were benchmarked
+-  MaybeStackBuffer<char, 512> buf(length);
++  MaybeStackBuffer<char, 512> buf;
++  if (!AllocateForString(isolate, &buf, length)) return MaybeLocal<Value>();
+   encode(buf.out());
+   // Copy stack-backed data, but release heap-backed storage to V8.
+   if (buf.IsAllocated()) {
+@@ -174,7 +194,9 @@ static MaybeLocal<Value> EncodeTwoByteString(Isolate* isolate,
+                                              size_t char_length,
+                                              EncodeFn encode) {
+   // 256 uint16_t = 512 bytes on the stack, matching the one-byte
+-  MaybeStackBuffer<uint16_t, 256> buf(char_length);
++  MaybeStackBuffer<uint16_t, 256> buf;
++  if (!AllocateForString(isolate, &buf, char_length))
++    return MaybeLocal<Value>();
+   encode(buf.out());
+   // Copy stack-backed data, but release heap-backed storage to V8.
+   if (buf.IsAllocated()) {
+@@ -322,18 +344,22 @@ size_t StringBytes::Write(Isolate* isolate,
+             reinterpret_cast<const char16_t*>(input_view.data16());
+         const size_t length = input_view.length();
+         MaybeStackBuffer<char16_t, 1024> well_formed;
+-        if (!simdutf::validate_utf16(data, length)) {
+-          // Unpaired surrogates: encode a copy in which each of them has been
+-          // replaced with U+FFFD, which is what kReplaceInvalidUtf8 produces.
+-          well_formed.AllocateSufficientStorage(length);
++        bool is_well_formed = simdutf::validate_utf16(data, length);
++        // Unpaired surrogates: encode a copy in which each of them has been
++        // replaced with U+FFFD, which is what kReplaceInvalidUtf8 produces.
++        // Without room for a copy V8 does it.
++        if (!is_well_formed &&
++            well_formed.TryAllocateSufficientStorage(length)) {
+           simdutf::to_well_formed_utf16(data, length, well_formed.out());
+           data = well_formed.out();
++          is_well_formed = true;
+         }
+         // A UTF-16 code unit never expands to more than 3 UTF-8 bytes, so
+         // 3 * length is what StorageSize() hands most callers; only compute
+         // the exact length when the buffer is smaller than that.
+-        if (buflen >= 3 * length ||
+-            buflen >= simdutf::utf8_length_from_utf16(data, length)) {
++        if (is_well_formed &&
++            (buflen >= 3 * length ||
++             buflen >= simdutf::utf8_length_from_utf16(data, length))) {
+           nbytes = simdutf::convert_utf16_to_utf8(data, length, buf);
+         } else {
+           // Does not fit: let V8 truncate at a character boundary.
+diff --git a/src/util-inl.h b/src/util-inl.h
+index cecc03b..96bf87b 100644
+--- a/src/util-inl.h
++++ b/src/util-inl.h
+@@ -567,6 +567,25 @@ void MaybeStackBuffer<T, kStackStorageSize>::AllocateSufficientStorage(
+   length_ = storage;
+ }
+ 
++template <typename T, size_t kStackStorageSize>
++bool MaybeStackBuffer<T, kStackStorageSize>::TryAllocateSufficientStorage(
++    size_t storage) {
++  CHECK(!IsInvalidated());
++  if (storage > capacity()) {
++    if (storage > SIZE_MAX / sizeof(T)) return false;
++    T* const allocated_ptr = IsAllocated() ? buf_ : nullptr;
++    T* const grown = UncheckedRealloc(allocated_ptr, storage);
++    if (grown == nullptr) return false;
++    if (allocated_ptr == nullptr && length_ > 0)
++      memcpy(grown, buf_st_, length_ * sizeof(buf_[0]));
++    buf_ = grown;
++    capacity_ = storage;
++  }
++
++  length_ = storage;
++  return true;
++}
++
+ template <V8Type T, size_t kStackStorageSize>
+ void MaybeStackBuffer<T, kStackStorageSize>::AllocateSufficientStorage(
+     size_t storage) {
+diff --git a/src/util.cc b/src/util.cc
+index 83304a7..f898bb4 100644
+--- a/src/util.cc
++++ b/src/util.cc
+@@ -175,7 +175,10 @@ BufferValue::BufferValue(Isolate* isolate, Local<Value> value) {
+   if (value->IsString()) {
+     MakeUtf8String(isolate, value, this);
+   } else if (value->IsArrayBufferView()) {
+-    const size_t len = value.As<ArrayBufferView>()->ByteLength();
++    // Bytes are paths. Of one far longer than a path may be the beginning is
++    // enough for the system to say ENAMETOOLONG, and there is room for it.
++    size_t len = value.As<ArrayBufferView>()->ByteLength();
++    if (len > 1024 * 1024) len = 64 * 1024;
+     // Leave place for the terminating '\0' byte.
+     AllocateSufficientStorage(len + 1);
+     value.As<ArrayBufferView>()->CopyContents(out(), len);
+diff --git a/src/util.h b/src/util.h
+index 6cb2d5e..f4f9e61 100644
+--- a/src/util.h
++++ b/src/util.h
+@@ -451,6 +451,10 @@ class MaybeStackBuffer {
+   // Content of the buffer in the range [0, length()) is preserved.
+   void AllocateSufficientStorage(size_t storage);
+ 
++  // The same for a length that a program gives: false, and nothing changed, if
++  // there is no room for it.
++  [[nodiscard]] bool TryAllocateSufficientStorage(size_t storage);
++
+   void SetLength(size_t length) {
+     // capacity() returns how much memory is actually available.
+     CHECK_LE(length, capacity());

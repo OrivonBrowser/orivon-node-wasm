@@ -1,0 +1,30 @@
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index a1977d2..69458e2 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -377,7 +377,24 @@ struct FreshStack {
+ // A few are kept: a recursion that comes and goes would make them each time.
+ constexpr size_t kFreshStacksKept = 8;
+ thread_local FreshStack* running_fresh_stack = nullptr;
+-thread_local std::vector<FreshStack*> idle_fresh_stacks;
++#if __clang__
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wexit-time-destructors"
++#endif
++// Given back as the thread ends: a program may start Workers for as long as it
++// runs.
++struct IdleFreshStacks : std::vector<FreshStack*> {
++  ~IdleFreshStacks() {
++    for (FreshStack* stack : *this) {
++      HostStack::Destroy(stack->id);
++      delete stack;
++    }
++  }
++};
++thread_local IdleFreshStacks idle_fresh_stacks;
++#if __clang__
++#pragma clang diagnostic pop
++#endif
+ thread_local Address fresh_stack_start = kNullAddress;
+ }  // namespace
+ 

@@ -1,0 +1,24 @@
+diff --git a/deps/v8/src/base/platform/platform-posix.cc b/deps/v8/src/base/platform/platform-posix.cc
+index 7b053a2..b744c9f 100644
+--- a/deps/v8/src/base/platform/platform-posix.cc
++++ b/deps/v8/src/base/platform/platform-posix.cc
+@@ -228,10 +228,19 @@ int GetProtectionFromMemoryPermission(OS::MemoryPermission access) {
+       return PROT_READ;
+     case OS::MemoryPermission::kReadWrite:
+       return PROT_READ | PROT_WRITE;
++#if V8_HOST_ARCH_WASM
++    // No code lies in memory here: what V8 keeps in a code space is data, and
++    // a system that is asked for memory to run says that it has none.
++    case OS::MemoryPermission::kReadWriteExecute:
++      return PROT_READ | PROT_WRITE;
++    case OS::MemoryPermission::kReadExecute:
++      return PROT_READ;
++#else
+     case OS::MemoryPermission::kReadWriteExecute:
+       return PROT_READ | PROT_WRITE | PROT_EXEC;
+     case OS::MemoryPermission::kReadExecute:
+       return PROT_READ | PROT_EXEC;
++#endif
+   }
+   UNREACHABLE();
+ }

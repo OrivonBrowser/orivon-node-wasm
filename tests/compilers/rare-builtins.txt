@@ -1,0 +1,236 @@
+log
+console function function
+Error.isError true false false
+Atomics.pause undefined undefined TypeError: Atomics.pause argument must be undefined or an integer
+Iterator dispose 1 TypeError: '5' returned for property 'return' of object '#<Object>' is not a function
+lazy deopt in find 4 [2] 4
+lazy deopt in findIndex 3 [2] 3
+lazy deopt in findLast 4 [] 4
+lazy deopt in some true [2] true
+lazy deopt in every false [] false
+lazy deopt in map [false,false,false,true,false] [2] [false,false,false,true,false]
+lazy deopt in filter [4] [2] [4]
+lazy deopt in forEach undefined [2] undefined
+lazy deopt in reduce 1 [2] 1
+lazy deopt in reduceRight 1 [2] 1
+species of map [2,3,4]
+BigInt shl 40n -56n 9444732965739290427392n -295147905179352825856n 0n RangeError: Maximum BigInt size exceeded TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt shr 0n -1n 147573952589676412928n -4611686018427387904n 0n 0n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt ge true false true false false false true
+BigInt gt true false true false false false false
+BigInt lt false true false true true true false
+BigInt le false true false true true true true
+BigInt eq false false false false false false true
+BigInt and 1n 1n 0n 0n 0n 0n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt or 7n -5n 1180591620717411303427n -36893488147419103229n 3n 2147483649n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt xor 6n -6n 1180591620717411303427n -36893488147419103229n 3n 2147483649n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt mul 15n -21n 3541774862152233910272n -110680464442257309696n 0n 2147483648n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt div 1n -2n 393530540239137101141n -12297829382473034410n 0n 0n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt mod 2n -1n 1n -2n 0n 1n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt sub 2n -10n 1180591620717411303421n -36893488147419103235n -3n -2147483647n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt add 8n -4n 1180591620717411303427n -36893488147419103229n 3n 2147483649n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt neg -5n 7n -1180591620717411303424n 36893488147419103232n 0n -1n -1n
+BigInt not -6n 6n -1180591620717411303425n 36893488147419103231n -1n -2n -2n
+BigInt low 15n 18446744073709551595n 0n 0n 0n 2147483648n TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt signed 40n -56n 0n 0n 0n RangeError: Maximum BigInt size exceeded TypeError: Cannot mix BigInt and other types, use explicit conversions
+BigInt asr 0n -1n 0n 0n 0n 0n TypeError: Cannot mix BigInt and other types, use explicit conversions
+store mapped inside 7 7/2 7/2 7/2 7/2
+store mapped inside 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store mapped inside s s/2 s/2 s/2 s/2
+store mapped end 7 7/2 7/2 7/2 7/2
+store mapped end 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store mapped end s s/2 s/2 s/2 s/2
+store mapped outside 7 7/2 7/2 7/2 7/2
+store mapped outside 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store mapped outside s s/2 s/2 s/2 s/2
+store mapped mixed 7 7/2 7/2 7/2 7/2 7/2 7/2
+store mapped mixed 1.25 1.25/2 1.25/2 1.25/2 1.25/2 1.25/2 1.25/2
+store mapped mixed s s/2 s/2 s/2 s/2 s/2 s/2
+store mapped far 7 7/2 7/2 7/2
+store mapped far 1.25 1.25/2 1.25/2 1.25/2
+store mapped far s s/2 s/2 s/2
+store literal inside 7 7/3 7/3 7/3 7/3
+store literal inside 1.25 1.25/3 1.25/3 1.25/3 1.25/3
+store literal inside s s/3 s/3 s/3 s/3
+store literal end 7 7/3 7/3 7/3 7/3
+store literal end 1.25 1.25/3 1.25/3 1.25/3 1.25/3
+store literal end s s/3 s/3 s/3 s/3
+store literal outside 7 7/10 7/10 7/31 7/10
+store literal outside 1.25 1.25/10 1.25/10 1.25/31 1.25/10
+store literal outside s s/10 s/10 s/31 s/10
+store literal mixed 7 7/3 7/3 7/3 7/10 7/3 7/3
+store literal mixed 1.25 1.25/3 1.25/3 1.25/3 1.25/10 1.25/3 1.25/3
+store literal mixed s s/3 s/3 s/3 s/10 s/3 s/3
+store literal far 7 7/100001 7/100001 7/100001
+store literal far 1.25 1.25/100001 1.25/100001 1.25/100001
+store literal far s s/100001 s/100001 s/100001
+store doubles inside 7 7/2 7/2 7/2 7/2
+store doubles inside 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store doubles inside s s/2 s/2 s/2 s/2
+store doubles end 7 7/3 7/3 7/3 7/3
+store doubles end 1.25 1.25/3 1.25/3 1.25/3 1.25/3
+store doubles end s s/3 s/3 s/3 s/3
+store doubles outside 7 7/10 7/10 7/31 7/10
+store doubles outside 1.25 1.25/10 1.25/10 1.25/31 1.25/10
+store doubles outside s s/10 s/10 s/31 s/10
+store doubles mixed 7 7/2 7/3 7/2 7/10 7/2 7/2
+store doubles mixed 1.25 1.25/2 1.25/3 1.25/2 1.25/10 1.25/2 1.25/2
+store doubles mixed s s/2 s/3 s/2 s/10 s/2 s/2
+store doubles far 7 7/100001 7/100001 7/100001
+store doubles far 1.25 1.25/100001 1.25/100001 1.25/100001
+store doubles far s s/100001 s/100001 s/100001
+store objects inside 7 7/2 7/2 7/2 7/2
+store objects inside 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store objects inside s s/2 s/2 s/2 s/2
+store objects end 7 7/3 7/3 7/3 7/3
+store objects end 1.25 1.25/3 1.25/3 1.25/3 1.25/3
+store objects end s s/3 s/3 s/3 s/3
+store objects outside 7 7/10 7/10 7/31 7/10
+store objects outside 1.25 1.25/10 1.25/10 1.25/31 1.25/10
+store objects outside s s/10 s/10 s/31 s/10
+store objects mixed 7 7/2 7/3 7/2 7/10 7/2 7/2
+store objects mixed 1.25 1.25/2 1.25/3 1.25/2 1.25/10 1.25/2 1.25/2
+store objects mixed s s/2 s/3 s/2 s/10 s/2 s/2
+store objects far 7 7/100001 7/100001 7/100001
+store objects far 1.25 1.25/100001 1.25/100001 1.25/100001
+store objects far s s/100001 s/100001 s/100001
+store bytes inside 7 7/4 7/4 7/4 7/4
+store bytes inside 1.25 1/4 1/4 1/4 1/4
+store bytes inside s 0/4 0/4 0/4 0/4
+store bytes end 7 7/4 7/4 7/4 7/4
+store bytes end 1.25 1/4 1/4 1/4 1/4
+store bytes end s 0/4 0/4 0/4 0/4
+store bytes outside 7 undefined/4 undefined/4 undefined/4 undefined/4
+store bytes outside 1.25 undefined/4 undefined/4 undefined/4 undefined/4
+store bytes outside s undefined/4 undefined/4 undefined/4 undefined/4
+store bytes mixed 7 7/4 7/4 7/4 undefined/4 undefined/4 7/4
+store bytes mixed 1.25 1/4 1/4 1/4 undefined/4 undefined/4 1.25/4
+store bytes mixed s 0/4 0/4 0/4 undefined/4 undefined/4 s/4
+store bytes far 7 undefined/4 undefined/4 undefined/4
+store bytes far 1.25 undefined/4 undefined/4 undefined/4
+store bytes far s undefined/4 undefined/4 undefined/4
+store floats inside 7 7/4 7/4 7/4 7/4
+store floats inside 1.25 1.25/4 1.25/4 1.25/4 1.25/4
+store floats inside s NaN/4 NaN/4 NaN/4 NaN/4
+store floats end 7 7/4 7/4 7/4 7/4
+store floats end 1.25 1.25/4 1.25/4 1.25/4 1.25/4
+store floats end s NaN/4 NaN/4 NaN/4 NaN/4
+store floats outside 7 undefined/4 undefined/4 undefined/4 undefined/4
+store floats outside 1.25 undefined/4 undefined/4 undefined/4 undefined/4
+store floats outside s undefined/4 undefined/4 undefined/4 undefined/4
+store floats mixed 7 7/4 7/4 7/4 undefined/4 undefined/4 7/4
+store floats mixed 1.25 1.25/4 1.25/4 1.25/4 undefined/4 undefined/4 1.25/4
+store floats mixed s NaN/4 NaN/4 NaN/4 undefined/4 undefined/4 s/4
+store floats far 7 undefined/4 undefined/4 undefined/4
+store floats far 1.25 undefined/4 undefined/4 undefined/4
+store floats far s undefined/4 undefined/4 undefined/4
+store grows inside 7 7/4 7/4 7/4 7/4
+store grows inside 1.25 1/4 1/4 1/4 1/4
+store grows inside s 0/4 0/4 0/4 0/4
+store grows end 7 7/4 7/4 7/4 7/4
+store grows end 1.25 1/4 1/4 1/4 1/4
+store grows end s 0/4 0/4 0/4 0/4
+store grows outside 7 undefined/4 undefined/4 undefined/4 undefined/4
+store grows outside 1.25 undefined/4 undefined/4 undefined/4 undefined/4
+store grows outside s undefined/4 undefined/4 undefined/4 undefined/4
+store grows mixed 7 7/4 7/4 7/4 undefined/4 undefined/4 7/4
+store grows mixed 1.25 1/4 1/4 1/4 undefined/4 undefined/4 1.25/4
+store grows mixed s 0/4 0/4 0/4 undefined/4 undefined/4 s/4
+store grows far 7 undefined/4 undefined/4 undefined/4
+store grows far 1.25 undefined/4 undefined/4 undefined/4
+store grows far s undefined/4 undefined/4 undefined/4
+store string inside 7 a/2 b/2 a/2 b/2
+store string inside 1.25 a/2 b/2 a/2 b/2
+store string inside s a/2 b/2 a/2 b/2
+store string end 7 7/2 7/2 7/2 7/2
+store string end 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store string end s s/2 s/2 s/2 s/2
+store string outside 7 7/2 7/2 7/2 7/2
+store string outside 1.25 1.25/2 1.25/2 1.25/2 1.25/2
+store string outside s s/2 s/2 s/2 s/2
+store string mixed 7 a/2 7/2 a/2 7/2 7/2 7/2
+store string mixed 1.25 a/2 1.25/2 a/2 1.25/2 1.25/2 1.25/2
+store string mixed s a/2 s/2 a/2 s/2 s/2 s/2
+store string far 7 7/2 7/2 7/2
+store string far 1.25 1.25/2 1.25/2 1.25/2
+store string far s s/2 s/2 s/2
+store slow inside 7 7/1000001 7/1000001 7/1000001 7/1000001
+store slow inside 1.25 1.25/1000001 1.25/1000001 1.25/1000001 1.25/1000001
+store slow inside s s/1000001 s/1000001 s/1000001 s/1000001
+store slow end 7 7/1000001 7/1000001 7/1000001 7/1000001
+store slow end 1.25 1.25/1000001 1.25/1000001 1.25/1000001 1.25/1000001
+store slow end s s/1000001 s/1000001 s/1000001 s/1000001
+store slow outside 7 7/1000001 7/1000001 7/1000001 7/1000001
+store slow outside 1.25 1.25/1000001 1.25/1000001 1.25/1000001 1.25/1000001
+store slow outside s s/1000001 s/1000001 s/1000001 s/1000001
+store slow mixed 7 7/1000001 7/1000001 7/1000001 7/1000001 7/1000001 7/1000001
+store slow mixed 1.25 1.25/1000001 1.25/1000001 1.25/1000001 1.25/1000001 1.25/1000001 1.25/1000001
+store slow mixed s s/1000001 s/1000001 s/1000001 s/1000001 s/1000001 s/1000001
+store slow far 7 7/1000001 7/1000001 7/1000001
+store slow far 1.25 1.25/1000001 1.25/1000001 1.25/1000001
+store slow far s s/1000001 s/1000001 s/1000001
+arguments 0 9 8,2,8,4
+arguments 0 9 8,2,8,4
+arguments 1 9 1,8,8,4
+arguments 1 9 1,8,8,4
+arguments 2 9 1,2,,4
+arguments 5 9 1,2,8,4
+arguments 5 9 1,2,8,4
+arguments -1 9 1,2,8,4
+arguments 1000000 9 1,2,8,4
+grow 0 2 3 3 4 [1,2,3]
+grow 1 2 3 3 4 [1,2,3]
+grow 3 2 4 4 4 [1,2,3]
+grow 4 2 5 5 4 [1,2,3]
+grow 4 2 5 5 4 [1,2,3]
+grow 40 2 41 41 4 [1,2,3]
+grow x 2 3 3 4 [1,2,3]
+array of 1 [1]
+array of 1 [1,null,null]
+array of 1 [1,1]
+array of 1 [1,1,2]
+array of 1 [1,1]
+array of 1 [1,1,1]
+array of 1 [null,1]
+array of 1 [1,null]
+array of 1 [1,1,1]
+array of 1.5 [1.5]
+array of 1.5 [1.5,null,null]
+array of 1.5 [1.5,1.5]
+array of 1.5 [1.5,1,2]
+array of 1.5 [1.5,1.5]
+array of 1.5 [1.5,1.5,1.5]
+array of 1.5 [null,1.5]
+array of 1.5 [1.5,null]
+array of 1.5 [1.5,1.5,1]
+array of s ["s"]
+array of s ["s",null,null]
+array of s ["s","s"]
+array of s ["s",1,2]
+array of s ["s","s"]
+array of s ["s","s","s"]
+array of s [null,"s"]
+array of s ["s",null]
+array of s ["s","s",1]
+array length RangeError: Invalid array length RangeError: Invalid array length 1048576
+typeof global undefinednumber undefinednumberfunction
+typeof global, Maglev undefinednumber
+typeof global, Maglev undefinednumber1
+constant field 1.5 NaN -0 3
+global with a setter 2 4 6
+global 1 2.5 s {}
+clz32 29 29 28 0 32
+atoms 2 undefined true,2 [1,3,5] 1
+spread [7] [3] [7] 3 1 7 TypeError: {(intermediate value)} is not iterable
+call site string 64 rare-builtins.js true false true true
+Intl short en ["en"] 1 hr, 2 min
+break 0 3 3 letter
+Promise.try [3,"c5"]
+fromAsync [2,4]
+fromAsync, rejected element rejected Error e1
+fromAsync, rejected iterable rejected Error e2
+fromAsync, rejected map rejected Error e3
+fromAsync, next rejects rejected Error e4
+return of an ended generator [{"value":3,"done":true},"e5"]
+return of a generator not begun e6
+AsyncDisposableStack [[4,2,1,"e7"],true]

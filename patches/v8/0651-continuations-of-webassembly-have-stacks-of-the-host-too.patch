@@ -1,0 +1,930 @@
+diff --git a/deps/v8/src/builtins/builtins-definitions.h b/deps/v8/src/builtins/builtins-definitions.h
+index 1885e486..e46060e0 100644
+--- a/deps/v8/src/builtins/builtins-definitions.h
++++ b/deps/v8/src/builtins/builtins-definitions.h
+@@ -38,8 +38,11 @@ constexpr int kGearboxGenericBuiltinIdOffset = -2;
+ #endif  // V8_ENABLE_GEARBOX
+ 
+ #if V8_TARGET_ARCH_WASM && V8_ENABLE_WEBASSEMBLY
+-// The first function of a WebAssembly stack (HostStack), called from C++.
+-#define BUILTIN_LIST_HOST_STACKS(ASM) ASM(WasmStackStart, WasmDummy)
++// WasmStackStart, WasmFXStackStart: the first function of a WebAssembly stack
++// (HostStack), called from C++.
++#define BUILTIN_LIST_HOST_STACKS(ASM) \
++  ASM(WasmStackStart, WasmDummy)      \
++  ASM(WasmFXStackStart, WasmDummy)
+ #else
+ #define BUILTIN_LIST_HOST_STACKS(ASM)
+ #endif
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 94ce7588..3b085a21 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -2446,20 +2446,6 @@ void Builtins::Generate_WasmTrapHandlerLandingPad(MacroAssembler* masm) {
+   __ Trap();
+ }
+ 
+-void Builtins::Generate_WasmFXResume(MacroAssembler* masm) { __ Trap(); }
+-
+-void Builtins::Generate_WasmFXResumeThrow(MacroAssembler* masm) { __ Trap(); }
+-
+-void Builtins::Generate_WasmFXResumeThrowRef(MacroAssembler* masm) {
+-  __ Trap();
+-}
+-
+-void Builtins::Generate_WasmFXSwitch(MacroAssembler* masm) { __ Trap(); }
+-
+-void Builtins::Generate_WasmFXSuspend(MacroAssembler* masm) { __ Trap(); }
+-
+-void Builtins::Generate_WasmFXReturn(MacroAssembler* masm) { __ Trap(); }
+-
+ void Builtins::Generate_WasmOnStackReplace(MacroAssembler* masm) { __ Trap(); }
+ 
+ namespace {
+@@ -2966,6 +2952,278 @@ void Builtins::Generate_WasmReject(MacroAssembler* masm) {
+   Generate_WasmResumeHelper(masm, wasm::StackOutcome::kRaise);
+ }
+ 
++// WebAssembly stack switching (WasmFX). A continuation is a wasm::StackMemory
++// with a stack of the host's, as the call of an export that waits for a promise
++// is, and they move together in the same way (LeaveStack). Elsewhere {suspend}
++// jumps into the handler of the function that resumed. Here that function is
++// waiting for WasmFXResume, which returns to it whatever happened, and the code
++// after the call goes to the handler (CodeGenerator::AssembleEffectHandlers).
++
++namespace {
++
++// A stack that this frame resumed has left for this one: returns what it
++// returned, or where the stack message is with the lowest bit set if it was
++// suspended to a handler of the caller, or throws what it threw.
++void ReturnFromResume(MacroAssembler* masm) {
++  auto TestOutcome = [masm](wasm::StackOutcome outcome) {
++    TestCondition(masm, kStackOutcomeRegister, WasmByte::kI32Eq,
++                  static_cast<int32_t>(outcome));
++  };
++  LoadStackMessage(masm, kStackOutcomeRegister, kStackMessage,
++                   Isolate::kStackOutcome);
++  TestOutcome(wasm::StackOutcome::kThrow);
++  __ If(WasmValType::kVoid);
++  __ PublishCallerPCFromFrame();
++  __ Throw(wasm_builtin_abi::kExceptionTagIndex);
++  __ End();
++  LoadStackMessage(masm, kReturnRegister0, kStackMessage, Isolate::kStackValue);
++  TestOutcome(wasm::StackOutcome::kSuspend);
++  __ If(WasmValType::kVoid);
++  __ AddImm(kReturnRegister0, kStackMessage, 1);
++  __ End();
++  __ LeaveFrame(StackFrame::WASM_STACK_EXIT);
++  __ Ret();
++}
++
++// This frame's stack was suspended and is resumed: returns, or throws here what
++// {resume_throw} brought. {kStackParameters} is what the caller pushed.
++void ReturnFromSuspend(MacroAssembler* masm, int stack_parameters) {
++  auto TestOutcome = [masm](wasm::StackOutcome outcome) {
++    TestCondition(masm, kStackOutcomeRegister, WasmByte::kI32Eq,
++                  static_cast<int32_t>(outcome));
++  };
++  LoadStackMessage(masm, kStackOutcomeRegister, kStackMessage,
++                   Isolate::kStackOutcome);
++  LoadStackMessage(masm, kReturnRegister0, kStackMessage, Isolate::kStackValue);
++  TestOutcome(wasm::StackOutcome::kRaiseTag);
++  __ If(WasmValType::kVoid);
++  LoadStackMessage(masm, w15, kStackMessage, Isolate::kStackTag);
++  __ PushWord(w15);
++  __ PushWord(kReturnRegister0);
++  LoadStackMessage(masm, w15, kStackMessage, Isolate::kStackContext);
++  __ PushWord(w15);
++  __ Move(kContextRegister, 0);
++  CallRuntime(masm, Runtime::kWasmThrow, 3);
++  __ Trap();
++  __ End();
++  TestOutcome(wasm::StackOutcome::kRaiseRef);
++  __ If(WasmValType::kVoid);
++  __ Move(WasmThrowRefDescriptor::GetRegisterParameter(0), kReturnRegister0);
++  __ LeaveFrame(StackFrame::WASM_STACK_EXIT);
++  TailCallBuiltin(masm, Builtin::kWasmThrowRef);
++  __ End();
++  __ LeaveFrame(StackFrame::WASM_STACK_EXIT);
++  __ Drop(stack_parameters);
++  __ Ret();
++}
++
++// Resumes {kTargetStack}. The message says what it finds there: see
++// ReturnFromSuspend and Generate_WasmFXStackStart.
++void ResumeContinuation(MacroAssembler* masm, wasm::StackOutcome message,
++                        Register value) {
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackValue, value);
++  __ Move(w15, static_cast<int32_t>(message));
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackOutcome, w15);
++  LeaveStack(masm,
++             SwitchStacks(masm, ExternalReference::wasm_resume_wasmfx_stack()));
++  ReturnFromResume(masm);
++}
++
++// A continuation that has not started has no frame that could throw: its stack
++// is given back, and this frame throws in its place.
++void IfNotStartedRetire(MacroAssembler* masm) {
++  __ LoadSystemPointer(w15, kTargetStack, wasm::kStackFpOffset);
++  __ PushRegisterLocal(w15);
++  __ emit_op(WasmByte::kI32Eqz);
++  __ If(WasmValType::kVoid);
++  __ IndirectLoadExternalReference(kCArgRegs[0],
++                                   ExternalReference::isolate_address());
++  __ Move(kCArgRegs[1], kTargetStack);
++  __ IndirectLoadExternalReference(w15, ExternalReference::wasm_retire_stack());
++  CallCFunction(masm, w15, 2, std::nullopt);
++}
++
++// Registers that no call here changes, for the arguments of these builtins: the
++// registers they come in are those of the C functions.
++constexpr Register kFirstArgument = w21;
++constexpr Register kSecondArgument = w22;
++constexpr Register kThirdArgument = w23;
++constexpr Register kSavedContext = w24;
++
++// Calls the C function that leaves this stack: its first four arguments are the
++// isolate, the stack pointer, the frame and the place in the code, returned
++// here for LeaveStack(). It answers the stack to go to, or null: no handler.
++int CallSuspendFunction(MacroAssembler* masm, ExternalReference function,
++                        int num_arguments) {
++  const int pc = __ PushCodeAddress(0);
++  __ PopResultToRegister(kCArgRegs[3]);
++  __ IndirectLoadExternalReference(kCArgRegs[0],
++                                   ExternalReference::isolate_address());
++  __ Move(kCArgRegs[1], kStackPointerRegister);
++  __ Move(kCArgRegs[2], kFramePointerRegister);
++  __ IndirectLoadExternalReference(w15, function);
++  CallCFunction(masm, w15, num_arguments, MachineType::Pointer());
++  __ Move(kTargetStack, kReturnRegister0);
++  __ PushRegisterLocal(kTargetStack);
++  __ emit_op(WasmByte::kI32Eqz);
++  __ If(WasmValType::kVoid);
++  __ Move(kContextRegister, kSavedContext);
++  __ LeaveFrame(StackFrame::WASM_STACK_EXIT);
++  TailCallBuiltin(masm, Builtin::kThrowWasmTrapSuspend);
++  __ End();
++  return pc;
++}
++
++}  // namespace
++
++void Builtins::Generate_WasmFXResume(MacroAssembler* masm) {
++  __ EnterFrame(StackFrame::WASM_STACK_EXIT);
++  __ Move(kTargetStack, WasmFXResumeDescriptor::GetRegisterParameter(0));
++  __ Move(kFirstArgument, WasmFXResumeDescriptor::GetRegisterParameter(1));
++  LoadStackMessageAddress(masm);
++  ResumeContinuation(masm, wasm::StackOutcome::kContinue, kFirstArgument);
++}
++
++void Builtins::Generate_WasmFXResumeThrow(MacroAssembler* masm) {
++  __ EnterFrame(StackFrame::WASM_STACK_EXIT);
++  using Descriptor = WasmFXResumeThrowDescriptor;
++  __ Move(kTargetStack, Descriptor::GetRegisterParameter(0));
++  __ Move(kFirstArgument, Descriptor::GetRegisterParameter(1));
++  __ Move(kSecondArgument, Descriptor::GetRegisterParameter(2));
++  __ Move(kThirdArgument, Descriptor::GetRegisterParameter(3));
++  IfNotStartedRetire(masm);
++  __ PushWord(kFirstArgument);
++  __ PushWord(kSecondArgument);
++  __ PushWord(kThirdArgument);
++  __ Move(kContextRegister, 0);
++  CallRuntime(masm, Runtime::kWasmThrow, 3);
++  __ Trap();
++  __ End();
++  LoadStackMessageAddress(masm);
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackTag, kFirstArgument);
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackContext,
++                    kThirdArgument);
++  ResumeContinuation(masm, wasm::StackOutcome::kRaiseTag, kSecondArgument);
++}
++
++void Builtins::Generate_WasmFXResumeThrowRef(MacroAssembler* masm) {
++  __ EnterFrame(StackFrame::WASM_STACK_EXIT);
++  using Descriptor = WasmFXResumeThrowRefDescriptor;
++  __ Move(kTargetStack, Descriptor::GetRegisterParameter(0));
++  __ Move(kFirstArgument, Descriptor::GetRegisterParameter(1));
++  IfNotStartedRetire(masm);
++  __ Move(WasmThrowRefDescriptor::GetRegisterParameter(0), kFirstArgument);
++  // WasmThrowRef expects to be called by a frame of WebAssembly.
++  __ LeaveFrame(StackFrame::WASM_STACK_EXIT);
++  TailCallBuiltin(masm, Builtin::kWasmThrowRef);
++  __ End();
++  LoadStackMessageAddress(masm);
++  ResumeContinuation(masm, wasm::StackOutcome::kRaiseRef, kFirstArgument);
++}
++
++void Builtins::Generate_WasmFXSuspend(MacroAssembler* masm) {
++  __ EnterFrame(StackFrame::WASM_STACK_EXIT);
++  using Descriptor = WasmFXSuspendDescriptor;
++  __ Move(kFirstArgument, Descriptor::GetRegisterParameter(0));
++  __ Move(kSecondArgument, Descriptor::GetRegisterParameter(1));
++  __ Move(kThirdArgument, Descriptor::GetRegisterParameter(2));
++  __ Move(kSavedContext, kContextRegister);
++  __ Move(kCArgRegs[4], kFirstArgument);
++  __ Move(kCArgRegs[5], kSecondArgument);
++  __ Move(kCArgRegs[6], kThirdArgument);
++  __ LoadSystemPointer(kCArgRegs[7], kFramePointerRegister,
++                       2 * kSystemPointerSize);
++  // It writes the message for the stack that handles the tag.
++  LeaveStack(masm, CallSuspendFunction(
++                       masm, ExternalReference::wasm_suspend_wasmfx_stack(), 8));
++  ReturnFromSuspend(masm, Descriptor::GetStackParameterCount());
++}
++
++void Builtins::Generate_WasmFXSwitch(MacroAssembler* masm) {
++  __ EnterFrame(StackFrame::WASM_STACK_EXIT);
++  using Descriptor = WasmFXSwitchDescriptor;
++  __ Move(kFirstArgument, Descriptor::GetRegisterParameter(0));
++  __ Move(kSecondArgument, Descriptor::GetRegisterParameter(1));
++  __ Move(kTargetStack, Descriptor::GetRegisterParameter(2));
++  __ Move(kThirdArgument, Descriptor::GetRegisterParameter(3));
++  __ Move(kSavedContext, kContextRegister);
++  __ Move(kCArgRegs[4], kFirstArgument);
++  __ Move(kCArgRegs[5], kSecondArgument);
++  __ Move(kCArgRegs[6], kTargetStack);
++  __ Move(kCArgRegs[7], kThirdArgument);
++  __ LoadSystemPointer(kCArgRegs[8], kFramePointerRegister,
++                       2 * kSystemPointerSize);
++  // The target's buffer: the C function forgets it.
++  __ LoadSystemPointer(kFirstArgument, kTargetStack,
++                       wasm::StackMemory::arg_buffer_offset());
++  const int pc = CallSuspendFunction(
++      masm, ExternalReference::wasm_switch_wasmfx_stack(), 9);
++  LoadStackMessageAddress(masm);
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackValue, kFirstArgument);
++  __ Move(w15, static_cast<int32_t>(wasm::StackOutcome::kContinue));
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackOutcome, w15);
++  LeaveStack(masm, pc);
++  ReturnFromSuspend(masm, Descriptor::GetStackParameterCount());
++}
++
++// The wrapper of a continuation returns to WasmFXStackStart here.
++void Builtins::Generate_WasmFXReturn(MacroAssembler* masm) { __ Trap(); }
++
++// Called by v8_wasm_run_stack, as WasmStackStart is, for a stack that runs a
++// continuation. It has no frame in memory: the last frame of such a stack is
++// the wrapper's (StackFrame::WASM_STACK_ENTRY).
++void Builtins::Generate_WasmFXStackStart(MacroAssembler* masm) {
++  constexpr Register kCallerSp = w21;
++  constexpr Register kBufferRegister = w22;
++  __ Move(kRootRegister, w0);
++  __ I32Const(0);
++  __ GlobalSet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
++  __ I32Const(wasm_builtin_abi::kHostEntrySize);
++  __ GlobalSet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  LoadStackMessageAddress(masm);
++  LoadStackMessage(masm, kBufferRegister, kStackMessage, Isolate::kStackValue);
++  __ LoadRootRelative(kTargetStack, IsolateData::active_stack_offset());
++  __ LoadSystemPointer(kFirstFrameSp, kTargetStack, wasm::kStackSpOffset);
++  __ Move(kCallerSp, kStackPointerRegister);
++  __ Move(kStackPointerRegister, kFirstFrameSp);
++  __ Move(kFramePointerRegister, 0);
++  __ Move(WasmFXResumeDescriptor::GetRegisterParameter(0), kTargetStack);
++  __ Move(WasmFXResumeDescriptor::GetRegisterParameter(1), kBufferRegister);
++  __ LoadSystemPointer(w15, kTargetStack, wasm::kStackPcOffset);
++
++  __ SaveHostStackUsed();
++  __ Block(WasmValType::kVoid);
++  __ Block(WasmValType::kVoid);
++  __ TryTable(WasmValType::kVoid, Assembler::CatchKind::kCatch,
++              wasm_builtin_abi::kExceptionTagIndex, 0);
++  __ CallEntryFast(w15);
++  __ PopResultToRegister(kReturnRegister0);
++  __ End();
++  StoreStackMessage(masm, kStackMessage, Isolate::kStackValue,
++                    kReturnRegister0);
++  // The results are in the frame that has gone, and the parent reads them
++  // there: the C function has to run below.
++  __ Move(kStackPointerRegister, kReturnRegister0);
++  __ Move(kStackOutcomeRegister,
++          static_cast<int32_t>(wasm::StackOutcome::kValue));
++  __ Br(1);
++  __ End();
++  __ Move(kStackPointerRegister, kFirstFrameSp);
++  __ Move(kStackOutcomeRegister,
++          static_cast<int32_t>(wasm::StackOutcome::kThrow));
++  __ End();
++  __ RestoreHostStackUsed();
++
++  __ IndirectLoadExternalReference(kCArgRegs[0],
++                                   ExternalReference::isolate_address());
++  __ Move(kCArgRegs[1], kStackOutcomeRegister);
++  __ IndirectLoadExternalReference(
++      w15, ExternalReference::wasm_finish_wasmfx_stack());
++  CallCFunction(masm, w15, 2, MachineType::Pointer());
++  __ Move(kStackPointerRegister, kCallerSp);
++  __ Ret();
++}
++
+ // Only with --wasm-growable-stacks. A stack here has its full size from the
+ // start (stacks.cc), so there is nothing to grow: this is an interrupt or a
+ // stack that is too deep.
+diff --git a/deps/v8/src/codegen/external-reference.cc b/deps/v8/src/codegen/external-reference.cc
+index 5ed41f22..1f66767c 100644
+--- a/deps/v8/src/codegen/external-reference.cc
++++ b/deps/v8/src/codegen/external-reference.cc
+@@ -709,6 +709,7 @@ FUNCTION_REFERENCE(wasm_find_exception_handler_function,
+                    WasmFindExceptionHandler)
+ FUNCTION_REFERENCE(wasm_catch_on_first_frame, wasm::catch_on_first_frame)
+ FUNCTION_REFERENCE(wasm_finish_stack, wasm::finish_stack)
++FUNCTION_REFERENCE(wasm_finish_wasmfx_stack, wasm::finish_wasmfx_stack)
+ FUNCTION_REFERENCE(wasm_switch_host_stack, v8_wasm_switch_host_stack)
+ FUNCTION_REFERENCE(maglev_find_exception_handler_function,
+                    MaglevFindExceptionHandler)
+diff --git a/deps/v8/src/codegen/external-reference.h b/deps/v8/src/codegen/external-reference.h
+index 9f8059c3..0255849e 100644
+--- a/deps/v8/src/codegen/external-reference.h
++++ b/deps/v8/src/codegen/external-reference.h
+@@ -104,6 +104,7 @@ enum class IsolateFieldId : uint8_t;
+   V(wasm_find_exception_handler_function, "WasmFindExceptionHandler")        \
+   V(wasm_catch_on_first_frame, "wasm::catch_on_first_frame")                 \
+   V(wasm_finish_stack, "wasm::finish_stack")                                 \
++  V(wasm_finish_wasmfx_stack, "wasm::finish_wasmfx_stack")                   \
+   V(wasm_switch_host_stack, "v8_wasm_switch_host_stack")                     \
+   V(maglev_find_exception_handler_function, "MaglevFindExceptionHandler")    \
+   V(maglev_deoptimize_on_exception_function, "MaglevDeoptimizeOnException")
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index ede512c3..4b2ae14b 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -392,12 +392,24 @@ void HostStack::SetCurrent(uint64_t id) { current_host_stack = id; }
+ 
+ const uint64_t* v8_wasm_run_stack() {
+   using v8::internal::Address;
++  using v8::internal::Builtin;
+   v8::internal::Isolate* isolate = v8::internal::Isolate::Current();
++  v8::internal::wasm::StackMemory* stack =
++      isolate->isolate_data()->active_stack();
++  Builtin first = Builtin::kWasmStackStart;
++  if (!stack->func_ref().is_null()) {
++    first = Builtin::kWasmFXStackStart;
++    // The arguments wait at the top of the memory that this frame is in.
++    CHECK_GE(stack->base() -
++                 reinterpret_cast<Address>(__builtin_frame_address(0)),
++             0);
++    CHECK_LT(stack->base() -
++                 reinterpret_cast<Address>(__builtin_frame_address(0)),
++             v8::internal::wasm::StackMemory::kHostStackEntrySize / 2);
++  }
+   using StackStart = v8::internal::GeneratedCode<Address(Address)>;
+   StackStart start = StackStart::FromAddress(
+-      isolate, isolate->builtins()
+-                   ->code(v8::internal::Builtin::kWasmStackStart)
+-                   ->instruction_start());
++      isolate, isolate->builtins()->code(first)->instruction_start());
+   return reinterpret_cast<const uint64_t*>(
+       start.Call(isolate->isolate_data()->isolate_root()));
+ }
+diff --git a/deps/v8/src/common/message-template.h b/deps/v8/src/common/message-template.h
+index 244e699d..f530d37b 100644
+--- a/deps/v8/src/common/message-template.h
++++ b/deps/v8/src/common/message-template.h
+@@ -741,7 +741,7 @@ namespace internal {
+     "Failed to encode string as UTF-8: contains unpaired surrogate")           \
+   T(WasmSuspendJSFrames, "trying to suspend JS frames")                        \
+   T(WasmNoRoomForStack,                                                        \
+-    "no room for the stack of another WebAssembly.promising call")             \
++    "no room for another WebAssembly stack")             \
+   T(WasmExceptionError, "wasm exception")                                      \
+   T(WasmObjectsAreOpaque, "WebAssembly objects are opaque")                    \
+   /* DataCloneError messages */                                                \
+diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
+index 056a2896..2308d187 100644
+--- a/deps/v8/src/compiler/backend/code-generator.cc
++++ b/deps/v8/src/compiler/backend/code-generator.cc
+@@ -1189,13 +1189,30 @@ base::OwnedVector<uint8_t> CodeGenerator::GenerateWasmDeoptimizationData() {
+ }
+ 
+ base::OwnedVector<uint8_t> CodeGenerator::GenerateWasmEffectHandlers() {
++#if V8_TARGET_ARCH_WASM
++  // Code cannot be entered at a handler: the call returns and branches there
++  // (AssembleEffectHandlers), so the table says which handler of its call each
++  // one is.
++  auto handler_position = [this](size_t i) {
++    size_t first = i;
++    while (first > 0 && effect_handlers_[first - 1].pc_offset ==
++                            effect_handlers_[i].pc_offset) {
++      --first;
++    }
++    return static_cast<uint32_t>(i - first);
++  };
++#else
++  auto handler_position = [this](size_t i) {
++    return static_cast<uint32_t>(effect_handlers_[i].handler->pos());
++  };
++#endif
+   size_t size = 0;
+   for (size_t i = 0; i < effect_handlers_.size(); ++i) {
+     size += wasm::LEBHelper::sizeof_u32v(effect_handlers_[i].pc_offset);
+     size += wasm::LEBHelper::sizeof_u32v(
+         effect_handlers_[i].tag_and_kind.raw_value());
+     if (!effect_handlers_[i].tag_and_kind.is_switch()) {
+-      size += wasm::LEBHelper::sizeof_u32v(effect_handlers_[i].handler->pos());
++      size += wasm::LEBHelper::sizeof_u32v(handler_position(i));
+       size += wasm::LEBHelper::sizeof_u32v(effect_handlers_[i].sig.index);
+     }
+   }
+@@ -1206,7 +1223,7 @@ base::OwnedVector<uint8_t> CodeGenerator::GenerateWasmEffectHandlers() {
+     wasm::LEBHelper::write_u32v(&ptr,
+                                 effect_handlers_[i].tag_and_kind.raw_value());
+     if (!effect_handlers_[i].tag_and_kind.is_switch()) {
+-      wasm::LEBHelper::write_u32v(&ptr, effect_handlers_[i].handler->pos());
++      wasm::LEBHelper::write_u32v(&ptr, handler_position(i));
+       wasm::LEBHelper::write_u32v(&ptr, effect_handlers_[i].sig.index);
+     }
+   }
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index ff24c9b5..c5456590 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -10,6 +10,7 @@
+ 
+ #include "src/base/platform/platform.h"
+ #include "src/builtins/builtins-inl.h"
++#include "src/codegen/interface-descriptors-inl.h"
+ #include "src/codegen/macro-assembler.h"
+ #include "src/codegen/optimized-compilation-info.h"
+ #include "src/codegen/wasm/builtin-abi-wasm.h"
+@@ -1244,8 +1245,14 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     if (!instr->HasCallDescriptorFlag(CallDescriptor::kHasExceptionHandler)) {
+       return RpoNumber::Invalid();
+     }
+-    DCHECK(!instr->HasCallDescriptorFlag(CallDescriptor::kHasEffectHandler));
+-    Constant handler = i.ToConstant(instr->InputAt(instr->InputCount() - 1));
++    size_t handler_input = instr->InputCount() - 1;
++#if V8_ENABLE_WEBASSEMBLY
++    if (instr->HasCallDescriptorFlag(CallDescriptor::kHasEffectHandler)) {
++      handler_input -=
++          1 + 3 * i.ToConstant(instr->InputAt(handler_input)).ToInt32();
++    }
++#endif
++    Constant handler = i.ToConstant(instr->InputAt(handler_input));
+     if (handler.type() != Constant::kRpoNumber) {
+       DCHECK_EQ(kLazyDeoptOnThrowSentinel, handler.ToInt32());
+       lazy_deopt_on_throw = true;
+@@ -1258,6 +1265,46 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+     return lazy_deopt_on_throw ? RpoNumber::FromInt(0) : handler.ToRpoNumber();
+   };
+ 
++#if V8_ENABLE_WEBASSEMBLY
++  // After a {resume}: if the continuation was suspended, the result is where
++  // the stack message is, with the lowest bit set (ReturnFromResume in
++  // builtins-wasm.cc). Its handler finds the continuation and the buffer where
++  // the instruction selector expects them.
++  auto effect_handlers = [&]() {
++    if (!instr->HasCallDescriptorFlag(CallDescriptor::kHasEffectHandler)) {
++      return;
++    }
++    const size_t count_input = instr->InputCount() - 1;
++    const int count = i.ToConstant(instr->InputAt(count_input)).ToInt32();
++    __ PushRegisterLocal(kReturnRegister0);
++    __ I32Const(1);
++    __ emit_op(WasmByte::kI32And);
++    __ If();
++    __ SubImm(w15, kReturnRegister0, 1);
++    __ LoadWord(w14, w15, Isolate::kStackHandler * kSystemPointerSize);
++    __ LoadWord(WasmFXSuspendDescriptor::GetRegisterParameter(2), w15,
++                Isolate::kStackValue * kSystemPointerSize);
++    __ LoadWord(kReturnRegister0, w15,
++                Isolate::kStackContinuation * kSystemPointerSize);
++    for (int k = 0; k < count; ++k) {
++      const size_t first_input = count_input - 3 * (count - k);
++      if (wasm::EffectHandlerTagIndex(
++              i.ToConstant(instr->InputAt(first_input + 2)).ToInt32())
++              .is_switch()) {
++        continue;
++      }
++      __ PushRegisterLocal(w14);
++      __ I32Const(k);
++      __ emit_op(WasmByte::kI32Eq);
++      __ BranchIfToBlock(AoNumber(
++          instructions(),
++          i.ToConstant(instr->InputAt(first_input)).ToRpoNumber()));
++    }
++    __ Trap();
++    __ End();
++  };
++#endif
++
+   auto lazy_throw_deopt = [&](Register exception) {
+     DCHECK(!AreAliased(exception, w14, w15));
+     DeoptimizationExit* exit = deoptimization_exits_.back();
+@@ -1573,6 +1620,7 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       }
+       RecordCallPosition(instr);
+       AssembleCallResults(masm(), instr);
++      effect_handlers();
+       end_call(handler);
+       lazy_deopt_check();
+       frame_access_state()->ClearSPDelta();
+diff --git a/deps/v8/src/compiler/turboshaft/int64-lowering-reducer.h b/deps/v8/src/compiler/turboshaft/int64-lowering-reducer.h
+index b1274685..42d69ade 100644
+--- a/deps/v8/src/compiler/turboshaft/int64-lowering-reducer.h
++++ b/deps/v8/src/compiler/turboshaft/int64-lowering-reducer.h
+@@ -31,6 +31,14 @@ constexpr MachineRepresentation kCWasmEntrySigReps[] = {
+ constexpr Signature<MachineRepresentation> kCWasmEntryRepSig(
+     1, 4, kCWasmEntrySigReps);
+ 
++// The wrapper of a continuation takes a stack and a buffer, and returns a
++// buffer (GetContinuationResumeDescriptor). The stack is in the place of the
++// implicit parameter.
++constexpr MachineRepresentation kWasmStackEntrySigReps[] = {
++    MachineType::PointerRepresentation(), MachineType::PointerRepresentation()};
++constexpr Signature<MachineRepresentation> kWasmStackEntryRepSig(
++    1, 1, kWasmStackEntrySigReps);
++
+ // This reducer is run on 32 bit platforms to lower unsupported 64 bit integer
+ // operations to supported 32 bit operations.
+ template <class Next>
+@@ -57,6 +65,8 @@ class Int64LoweringReducer : public Next {
+     // materialize the wrapper's signature here.
+     if (__ data()->info()->code_kind() == CodeKind::C_WASM_ENTRY) {
+       sig_ = &kCWasmEntryRepSig;
++    } else if (__ data()->info()->code_kind() == CodeKind::WASM_STACK_ENTRY) {
++      sig_ = &kWasmStackEntryRepSig;
+     } else if (__ data()->wasm_module_sig()) {
+       sig_ =
+           CreateMachineSignature(zone_, __ data()->wasm_module_sig(), origin);
+diff --git a/deps/v8/src/compiler/turboshaft/wasm-wrappers-inl.h b/deps/v8/src/compiler/turboshaft/wasm-wrappers-inl.h
+index 1e95485f..14407ff1 100644
+--- a/deps/v8/src/compiler/turboshaft/wasm-wrappers-inl.h
++++ b/deps/v8/src/compiler/turboshaft/wasm-wrappers-inl.h
+@@ -639,6 +639,12 @@ void WasmWrapperTSGraphBuilder<Assembler>::BuildWasmStackEntryWrapper() {
+     __ StoreOffHeap(result_buffer, returns[index], rep, offset);
+   });
+ 
++#if V8_TARGET_ARCH_WASM
++  // The frames of the engine have to be left: Builtin::kWasmFXStackStart goes
++  // to the parent.
++  __ Return(result_buffer);
++  return;
++#endif
+   CallBuiltin<WasmFXReturnDescriptor>(Builtin::kWasmFXReturn,
+                                       Operator::kNoProperties, result_buffer);
+   __ Unreachable();
+diff --git a/deps/v8/src/compiler/wasm-compiler-definitions.cc b/deps/v8/src/compiler/wasm-compiler-definitions.cc
+index 1c5225d6..2e918783 100644
+--- a/deps/v8/src/compiler/wasm-compiler-definitions.cc
++++ b/deps/v8/src/compiler/wasm-compiler-definitions.cc
+@@ -92,7 +92,14 @@ CallDescriptor* GetContinuationResumeDescriptor(Zone* zone) {
+   MachineType target_type = MachineType::Pointer();
+   LinkageLocation target_loc = LinkageLocation::ForAnyRegister(target_type);
+   // TODO(thibaudm): Add support for arguments and return values.
++#if V8_TARGET_ARCH_WASM
++  // The wrapper returns its result buffer to Builtin::kWasmFXStackStart.
++  LocationSignature::Builder locations(zone, 1, 2);
++  locations.AddReturn(LinkageLocation(LinkageLocation::ForRegister(
++      kReturnRegister0.code(), MachineType::Pointer())));
++#else
+   LocationSignature::Builder locations(zone, 0, 2);
++#endif
+   // The WasmFXResume builtin just forwards its register arguments (the stack
+   // pointer and the argument buffer) to the target stack, so expect them to be
+   // in the same registers on stack entry:
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index 8de595bf..82e1990a 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -705,7 +705,22 @@ void Isolate::Iterate(RootVisitor* v, ThreadLocalTop* thread) {
+ 
+   // The vector contains at least the active Wasm/JS stack:
+   DCHECK_GE(wasm_stacks_.size(), 1);
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++  if (continuations_are_weak_) {
++    DCHECK(unreached_continuations_.empty());
++    for (const std::unique_ptr<wasm::StackMemory>& stack : wasm_stacks_) {
++      if (!stack->IsWaitingContinuation()) continue;
++      unreached_continuations_.push_back(stack.get());
++      for (wasm::StackMemory* s = stack.get(); s; s = s->jmpbuf()->parent) {
++        s->set_unreached(true);
++      }
++    }
++  }
++#endif
+   for (const std::unique_ptr<wasm::StackMemory>& stack : wasm_stacks_) {
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++    if (stack->is_unreached()) continue;
++#endif
+     stack->Iterate(v, this, thread);
+   }
+ #else
+@@ -4700,6 +4715,62 @@ void Isolate::ReturnToCatchingFrame(Address fp) {
+ }
+ #endif
+ 
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++bool Isolate::MarkReachedContinuations(
++    RootVisitor* v, base::FunctionRef<bool(Tagged<HeapObject>)> is_marked) {
++  wasm::WasmCodeRefScope wasm_code_ref_scope;
++  size_t left = 0;
++  for (wasm::StackMemory* stack : unreached_continuations_) {
++    if (!is_marked(stack->stack_obj())) {
++      unreached_continuations_[left++] = stack;
++      continue;
++    }
++    // The stacks that it had resumed itself wait with it.
++    for (wasm::StackMemory* s = stack; s; s = s->jmpbuf()->parent) {
++      s->set_unreached(false);
++      s->Iterate(v, this, thread_local_top());
++    }
++  }
++  const bool any = left != unreached_continuations_.size();
++  unreached_continuations_.resize(left);
++  return any;
++}
++
++void Isolate::FreeUnreachedContinuations() {
++  if (unreached_continuations_.empty()) return;
++  unreached_continuations_.clear();
++  size_t left = 0;
++  for (std::unique_ptr<wasm::StackMemory>& stack : wasm_stacks_) {
++    if (!stack->is_unreached()) {
++      stack->set_index(left);
++      if (&wasm_stacks_[left] != &stack) wasm_stacks_[left] = std::move(stack);
++      ++left;
++      continue;
++    }
++    if (v8_flags.trace_wasm_stack_switching) {
++      PrintF("Free the stack #%d of a continuation nobody has\n", stack->id());
++    }
++    stack->set_unreached(false);
++    // One that never ran is as good as new. The others end with the frames of
++    // the engine that wait on them.
++    if (stack->has_frames()) {
++      stack.reset();
++    } else {
++      stack_pool().Add(std::move(stack));
++    }
++  }
++  wasm_stacks_.resize(left);
++}
++
++void Isolate::CollectContinuationsIfMany() {
++  if (wasm_stacks_.size() < wasm_stacks_to_collect_at_) return;
++  heap()->CollectAllGarbage(GCFlag::kNoFlags,
++                            GarbageCollectionReason::kExternalMemoryPressure);
++  wasm_stacks_to_collect_at_ =
++      std::max(kFewWasmStacks, 2 * wasm_stacks_.size());
++}
++#endif
++
+ void Isolate::RetireWasmStack(wasm::StackMemory* stack) {
+   if (!stack->stack_obj().is_null()) {
+     // Clear the owning {WasmStackObject}'s external pointer to prevent a UAF.
+diff --git a/deps/v8/src/execution/isolate.h b/deps/v8/src/execution/isolate.h
+index 15f9b20d..c554d820 100644
+--- a/deps/v8/src/execution/isolate.h
++++ b/deps/v8/src/execution/isolate.h
+@@ -1409,12 +1409,16 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+   // whoever comes back reads them before anything may allocate.
+   enum StackMessageField {
+     kStackOutcome,        // wasm::StackOutcome
+-    kStackValue,          // what is returned, resolved with or thrown
++    kStackValue,          // what is returned, resolved with or thrown, or for
++                          // a continuation the buffer that holds it
+     kStackPromise,        // of the export that ended
+     kStackContext,        // the native context that goes with it
+     kStackCallerFp,       // for a stack that starts: the frame it is called by,
+     kStackWrapperBuffer,  // where the arguments are,
+     kStackMode,           // and its wasm::Promise
++    kStackContinuation,   // for a handler: the continuation,
++    kStackHandler,        // and which one of the caller's it is
++    kStackTag,            // what {resume_throw} throws, beside kStackValue
+     kStackMessageFieldCount
+   };
+   Address stack_message_address() {
+@@ -1423,6 +1427,22 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+   Address& stack_message(StackMessageField field) {
+     return stack_message_[field];
+   }
++
++  // A continuation that nobody can resume is garbage, and its stack is a large
++  // part of the memory there is. So a full collection does not take the stacks
++  // of waiting continuations for roots: {Iterate} leaves them out while this is
++  // set, MarkReachedContinuations() visits those whose WasmStackObject was
++  // marked since, until it answers that there are no more, and what is left is
++  // given back.
++  void set_continuations_are_weak(bool weak) {
++    continuations_are_weak_ = weak;
++  }
++  bool MarkReachedContinuations(
++      RootVisitor* v, base::FunctionRef<bool(Tagged<HeapObject>)> is_marked);
++  void FreeUnreachedContinuations();
++  // Called before a continuation is made: collects when they have doubled.
++  void CollectContinuationsIfMany();
++
+   // A frame at {fp} catches what was thrown from below it. If it is on a
+   // WebAssembly stack, that stack is what runs again, not the central one.
+   void ReturnToCatchingFrame(Address fp);
+@@ -2754,6 +2774,10 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+   // The innermost loop of a DeoptimizationEntry builtin: DeoptLoopField.
+   Address deopt_loop_[kDeoptLoopFieldCount] = {};
+   Address stack_message_[kStackMessageFieldCount] = {};
++  bool continuations_are_weak_ = false;
++  std::vector<wasm::StackMemory*> unreached_continuations_;
++  static constexpr size_t kFewWasmStacks = 512;
++  size_t wasm_stacks_to_collect_at_ = kFewWasmStacks;
+   // Whether {materialized_object_store_} holds anything: generated code reads
+   // it where it catches an exception.
+   bool has_materialized_objects_ = false;
+diff --git a/deps/v8/src/heap/mark-compact.cc b/deps/v8/src/heap/mark-compact.cc
+index 82f89974..13d18a54 100644
+--- a/deps/v8/src/heap/mark-compact.cc
++++ b/deps/v8/src/heap/mark-compact.cc
+@@ -2585,7 +2585,13 @@ void MarkCompactCollector::MarkLiveObjects() {
+ 
+   {
+     TRACE_GC(heap_->tracer(), GCTracer::Scope::MC_MARK_ROOTS);
++#if V8_ENABLE_WEBASSEMBLY && V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++    heap_->isolate()->set_continuations_are_weak(true);
++#endif
+     MarkRoots(&root_visitor);
++#if V8_ENABLE_WEBASSEMBLY && V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++    heap_->isolate()->set_continuations_are_weak(false);
++#endif
+   }
+ 
+   {
+@@ -2621,6 +2627,18 @@ void MarkCompactCollector::MarkLiveObjects() {
+     if (!MarkTransitiveClosureFixpoint()) {
+       MarkTransitiveClosureLinear();
+     }
++#if V8_ENABLE_WEBASSEMBLY && V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++    while (heap_->isolate()->MarkReachedContinuations(
++        &root_visitor, [this](Tagged<HeapObject> object) {
++          return MarkingHelper::IsMarkedOrAlwaysLive(heap_, marking_state_,
++                                                     object);
++        })) {
++      if (!MarkTransitiveClosureFixpoint()) {
++        MarkTransitiveClosureLinear();
++      }
++    }
++    heap_->isolate()->FreeUnreachedContinuations();
++#endif
+     CHECK(local_marking_worklists_->IsEmpty());
+     CHECK(
+         local_weak_objects()->current_ephemerons_local.IsLocalAndGlobalEmpty());
+diff --git a/deps/v8/src/runtime/runtime-wasm.cc b/deps/v8/src/runtime/runtime-wasm.cc
+index 58d9eb9d..0e88eba9 100644
+--- a/deps/v8/src/runtime/runtime-wasm.cc
++++ b/deps/v8/src/runtime/runtime-wasm.cc
+@@ -2985,8 +2985,17 @@ RUNTIME_FUNCTION(Runtime_WasmAllocateContinuation) {
+       TrustedCast<WasmTrustedInstanceData>(args[0]), isolate);
+   DirectHandle<WasmFuncRef> func_ref(Cast<WasmFuncRef>(args[1]), isolate);
+   wasm::CanonicalTypeIndex sig_id{static_cast<uint32_t>(args.smi_value_at(2))};
++#if V8_TARGET_ARCH_WASM
++  isolate->CollectContinuationsIfMany();
++#endif
+   std::unique_ptr<wasm::StackMemory> stack =
+       isolate->stack_pool().GetOrAllocate();
++#if V8_TARGET_ARCH_WASM
++  if (!stack) {
++    THROW_NEW_ERROR_RETURN_FAILURE(
++        isolate, NewRangeError(MessageTemplate::kWasmNoRoomForStack));
++  }
++#endif
+   DirectHandle<WasmStackObject> stack_obj =
+       isolate->factory()->NewWasmStackObject(stack.get());
+   const wasm::CanonicalSig* sig =
+@@ -2996,6 +3005,10 @@ RUNTIME_FUNCTION(Runtime_WasmAllocateContinuation) {
+ #if V8_TARGET_ARCH_ARM64
+   // For stack alignment.
+   alignment = RoundUp(alignment, 2 * kSystemPointerSize);
++#endif
++#if V8_TARGET_ARCH_WASM
++  arg_buffer_size += wasm::StackMemory::kHostStackEntrySize;
++  alignment = RoundUp(alignment, base::OS::ActivationFrameAlignment());
+ #endif
+   stack->jmpbuf()->fp = kNullAddress;
+   stack->jmpbuf()->sp = RoundDown(stack->base() - arg_buffer_size, alignment);
+diff --git a/deps/v8/src/wasm/stacks.cc b/deps/v8/src/wasm/stacks.cc
+index 1799fed7..c6d2c378 100644
+--- a/deps/v8/src/wasm/stacks.cc
++++ b/deps/v8/src/wasm/stacks.cc
+@@ -105,6 +105,17 @@ StackMemory::~StackMemory() {
+ }
+ 
+ #if V8_TARGET_ARCH_WASM
++bool StackMemory::IsWaitingContinuation() const {
++  if (jmpbuf_.state != JumpBuffer::Suspended || stack_obj_.is_null() ||
++      host_thread_ != ThreadId::Current().ToInteger()) {
++    return false;
++  }
++  if (jmpbuf_.fp == kNullAddress) return !func_ref_.is_null();
++  return StackFrame::MarkerToType(base::Memory<intptr_t>(
++             jmpbuf_.fp + CommonFrameConstants::kContextOrFrameTypeOffset)) ==
++         StackFrame::WASM_STACK_EXIT;
++}
++
+ // static
+ void StackMemory::SwitchHostStacks(StackMemory* from, StackMemory* to) {
+   CHECK_WITH_MSG(!to->owned_ ||
+diff --git a/deps/v8/src/wasm/stacks.h b/deps/v8/src/wasm/stacks.h
+index 698b4209..4e6a735b 100644
+--- a/deps/v8/src/wasm/stacks.h
++++ b/deps/v8/src/wasm/stacks.h
+@@ -71,9 +71,12 @@ enum class StackOutcome : int32_t {
+   kFulfill,  // it ended: the promise of the export takes the value
+   kReject,   // it threw: the promise is rejected with the value
+   kThrow,    // it threw what no promise takes: Isolate::exception() goes on
++  kSuspend,  // a continuation was suspended to a handler of that one
+   // To a stack that was suspended:
+-  kContinue,  // the import returns the value
+-  kRaise      // the import throws the value
++  kContinue,  // the import, or {suspend}, returns the value
++  kRaise,     // the import throws the value
++  kRaiseTag,  // {suspend} throws an exception with a tag: {resume_throw}
++  kRaiseRef   // {suspend} throws the value, an exnref
+ };
+ #endif
+ 
+@@ -289,6 +292,18 @@ class StackMemory {
+   static constexpr int kDeoptLoopSize = 5;
+   Address* deopt_loop() { return deopt_loop_; }
+ 
++  // At the top of the memory, for the C++ that enters generated code
++  // (v8_wasm_run_stack): the arguments of a continuation lie below.
++  static constexpr int kHostStackEntrySize = 1 * KB;
++
++  // Whether this stack is that of a continuation which only its
++  // WasmStackObject can bring back to life. One that waits for a promise is
++  // not, nor one of another thread, whose stack of the host cannot be ended.
++  bool IsWaitingContinuation() const;
++  // Isolate::MarkReachedContinuations.
++  bool is_unreached() const { return is_unreached_; }
++  void set_unreached(bool unreached) { is_unreached_ = unreached; }
++
+   // Goes from {from}, which runs, to {to}: the engine's stack follows with
+   // v8_wasm_switch_host_stack.
+   static void SwitchHostStacks(StackMemory* from, StackMemory* to);
+@@ -355,6 +370,7 @@ class StackMemory {
+   // stack the one its thread ran on when it was left.
+   uint64_t host_stack_ = HostStack::kFirst;
+   int host_thread_ = 0;
++  bool is_unreached_ = false;
+   Address deopt_loop_[kDeoptLoopSize] = {};
+ #endif
+ 
+diff --git a/deps/v8/src/wasm/wasm-external-refs.cc b/deps/v8/src/wasm/wasm-external-refs.cc
+index e464a6f6..46078481 100644
+--- a/deps/v8/src/wasm/wasm-external-refs.cc
++++ b/deps/v8/src/wasm/wasm-external-refs.cc
+@@ -1227,6 +1227,11 @@ wasm::StackMemory* find_wasmfx_handler_stack(Isolate* isolate,
+         auto tag = trusted_instance_data->tags_table()->get(tag_index.index());
+         if (wasm_code->instruction_start() + call_offset == target_pc &&
+             tag == wanted_tag && !is_switch) {
++#if V8_TARGET_ARCH_WASM
++          // Not a place in the code but which handler of the call it is:
++          // CodeGenerator::GenerateWasmEffectHandlers.
++          isolate->stack_message(Isolate::kStackHandler) = handler_offset;
++#endif
+           to->jmpbuf()->pc = wasm_code->instruction_start() + handler_offset;
+           to->jmpbuf()->sp = target_sp;
+           to->jmpbuf()->fp = target_fp;
+@@ -1290,6 +1295,12 @@ Address suspend_wasmfx_stack(Isolate* isolate, Address sp, Address fp,
+     PrintF("Switch from stack %d to %d (suspend)\n", from->id(), to->id());
+   }
+   SuspendStack(isolate, from, to, sp, fp, pc);
++#if V8_TARGET_ARCH_WASM
++  isolate->stack_message(Isolate::kStackOutcome) =
++      static_cast<Address>(StackOutcome::kSuspend);
++  isolate->stack_message(Isolate::kStackValue) = arg_buffer;
++  isolate->stack_message(Isolate::kStackContinuation) = cont_raw;
++#endif
+   return reinterpret_cast<Address>(to);
+ }
+ 
+@@ -1561,6 +1572,19 @@ Address finish_stack(Isolate* isolate, int32_t outcome, Address value,
+   data->set_active_suspender(suspender->parent());
+   return reinterpret_cast<Address>(to->host_stack_address());
+ }
++
++Address finish_wasmfx_stack(Isolate* isolate, int32_t outcome) {
++  DisallowGarbageCollection no_gc;
++  StackMemory* from = isolate->isolate_data()->active_stack();
++  StackMemory* to = from->jmpbuf()->parent;
++  isolate->stack_message(Isolate::kStackOutcome) = outcome;
++  if (outcome == static_cast<int32_t>(StackOutcome::kThrow)) {
++    isolate->clear_topmost_script_having_context();
++    isolate->ReturnToCatchingFrame(from->jmpbuf()->sp);
++  }
++  return_wasmfx_stack(isolate, to);
++  return reinterpret_cast<Address>(to->host_stack_address());
++}
+ #endif
+ 
+ }  // namespace v8::internal::wasm
+diff --git a/deps/v8/src/wasm/wasm-external-refs.h b/deps/v8/src/wasm/wasm-external-refs.h
+index e6adddec..58279333 100644
+--- a/deps/v8/src/wasm/wasm-external-refs.h
++++ b/deps/v8/src/wasm/wasm-external-refs.h
+@@ -244,6 +244,8 @@ int32_t catch_on_first_frame(Isolate* isolate, Address fp, int32_t mode);
+ // parent the active stack and answers where the number of its host's stack is.
+ Address finish_stack(Isolate* isolate, int32_t outcome, Address value,
+                      Address implicit_arg);
++// The same for a stack that ran a continuation.
++Address finish_wasmfx_stack(Isolate* isolate, int32_t outcome);
+ #endif
+ 
+ }  // namespace wasm

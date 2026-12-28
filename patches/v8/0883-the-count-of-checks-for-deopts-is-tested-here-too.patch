@@ -1,0 +1,18 @@
+diff --git a/deps/v8/test/mjsunit/mjsunit.status b/deps/v8/test/mjsunit/mjsunit.status
+index 1237b083..ba2c527a 100644
+--- a/deps/v8/test/mjsunit/mjsunit.status
++++ b/deps/v8/test/mjsunit/mjsunit.status
+@@ -2543,10 +2543,10 @@
+ }], # not has_maglev
+ 
+ ##############################################################################
+-['arch != x64 or deopt_fuzzer', {
+-    # Skip stress-deopt-count tests since it's in x64 only
++['arch not in (x64, wasm) or deopt_fuzzer', {
++    # Skip stress-deopt-count tests since it's in x64 and wasm only
+     'compiler/stress-deopt-count-*': [SKIP],
+-}], # arch != x64 or deopt_fuzzer
++}], # arch not in (x64, wasm) or deopt_fuzzer
+ 
+ ##############################################################################
+ # Skip Liftoff tests on platforms that do not fully implement Liftoff.

@@ -1,0 +1,27 @@
+make ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | ReferenceError: Super constructor may only be called once | 1
+make ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | ReferenceError: Super constructor may only be called once | 1
+make ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | ReferenceError: Super constructor may only be called once | 1
+make2 TypeError: Derived constructors may only return object or undefined | 1 | 2 | 1
+make2 TypeError: Derived constructors may only return object or undefined | 1 | 2 | 1
+make2 TypeError: Derived constructors may only return object or undefined | 1 | 2 | 1
+make3 ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | 2 | 1
+make3 ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | 2 | 1
+make3 ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | 2 | 1
+tdz 5 | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization
+tdz 5 | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization
+tdz 5 | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization
+closure 6 | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization
+closure 6 | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization
+closure 6 | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization | ReferenceError: Cannot access 'late' before initialization
+cls true | ReferenceError: Cannot access 'K' before initialization | ReferenceError: Cannot access 'K' before initialization | ReferenceError: Cannot access 'K' before initialization
+cls true | ReferenceError: Cannot access 'K' before initialization | ReferenceError: Cannot access 'K' before initialization | ReferenceError: Cannot access 'K' before initialization
+cls true | ReferenceError: Cannot access 'K' before initialization | ReferenceError: Cannot access 'K' before initialization | ReferenceError: Cannot access 'K' before initialization
+spread  | 0 | 0,1 | 0
+spread  | 0 | 0,1 | 0
+spread  | 0 | 0,1 | 0
+own undefined | 1 | 1 | 1
+own undefined | 1 | 1 | 1
+own undefined | 1 | 1 | 1
+refl ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | ReferenceError: Super constructor may only be called once | 1
+refl ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | ReferenceError: Super constructor may only be called once | 1
+refl ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor | 1 | ReferenceError: Super constructor may only be called once | 1

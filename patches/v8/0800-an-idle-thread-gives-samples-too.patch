@@ -1,0 +1,101 @@
+diff --git a/deps/v8/src/libsampler/sampler.cc b/deps/v8/src/libsampler/sampler.cc
+index c9c0715e..08e46bfb 100644
+--- a/deps/v8/src/libsampler/sampler.cc
++++ b/deps/v8/src/libsampler/sampler.cc
+@@ -69,6 +69,7 @@ using zx_thread_state_general_regs_t = zx_arm64_general_regs_t;
+ #include <vector>
+ 
+ #include "src/base/atomic-utils.h"
++#include "src/base/bits.h"
+ #include "src/base/platform/mutex.h"
+ #include "src/base/platform/platform.h"
+ 
+@@ -327,7 +328,8 @@ class Sampler::PlatformData {
+ // thread that only computes at its next call of the host at the earliest. So a
+ // sample is taken by an interrupt of V8's, which generated code looks for as it
+ // enters a function and in every loop, and which leaves an exit frame to start
+-// from. A thread that runs no JavaScript gives no samples.
++// from. A thread that waits for events takes no interrupts and has no
++// JavaScript on its stack: its sample is taken from the thread that asks.
+ class Sampler::PlatformData {
+  public:
+   explicit PlatformData(Sampler* sampler) : request_(new Request) {
+@@ -340,7 +342,23 @@ class Sampler::PlatformData {
+   }
+ 
+   void Ask(Isolate* isolate) {
+-    if (request_->pending.exchange(true)) return;
++    if (request_->sampler->ThreadRunsNoJavaScript()) {
++      // Take() may run by now: whoever adds a sample holds the mutex.
++      base::MutexGuard guard(&request_->mutex);
++      RegisterState state;
++      state.pc = reinterpret_cast<void*>(&Take);
++      state.sp = __builtin_frame_address(0);
++      request_->sampler->SampleStack(state);
++      return;
++    }
++    if (request_->pending.exchange(true)) {
++      // The thread may be busy in C++, or have lost the interrupt: whoever is
++      // the first to lock an isolate starts with no interrupts, and a Worker
++      // does that after its sampler has started. Asked again, ever more rarely.
++      if (!base::bits::IsPowerOfTwo(++unanswered_)) return;
++    } else {
++      unanswered_ = 0;
++    }
+     isolate->RequestInterrupt(&Take, new std::shared_ptr<Request>(request_));
+   }
+ 
+@@ -356,7 +374,7 @@ class Sampler::PlatformData {
+     std::unique_ptr<std::shared_ptr<Request>> request(
+         static_cast<std::shared_ptr<Request>*>(data));
+     base::MutexGuard guard(&(*request)->mutex);
+-    (*request)->pending = false;
++    if (!(*request)->pending.exchange(false)) return;
+     Sampler* sampler = (*request)->sampler;
+     if (sampler == nullptr || !sampler->IsActive()) return;
+     RegisterState state;
+@@ -367,6 +385,8 @@ class Sampler::PlatformData {
+   }
+ 
+   std::shared_ptr<Request> request_;
++  // How often a sample was asked for since the last request, of one thread.
++  uint32_t unanswered_ = 0;
+ };
+ 
+ #endif  // USE_SIGNALS
+diff --git a/deps/v8/src/libsampler/sampler.h b/deps/v8/src/libsampler/sampler.h
+index 9606c644..5a6fe975 100644
+--- a/deps/v8/src/libsampler/sampler.h
++++ b/deps/v8/src/libsampler/sampler.h
+@@ -47,6 +47,12 @@ class V8_EXPORT_PRIVATE Sampler {
+   // for example buffer samples in a queue.
+   virtual void SampleStack(const v8::RegisterState& regs) = 0;
+ 
++#if V8_HOST_ARCH_WASM
++  // Whether the sampled thread has no JavaScript on its stack, and so will not
++  // take the interrupt that a sample is taken by. Asked by any thread.
++  virtual bool ThreadRunsNoJavaScript() const { return false; }
++#endif
++
+   // Start and stop sampler.
+   void Start();
+   void Stop();
+diff --git a/deps/v8/src/profiler/cpu-profiler.cc b/deps/v8/src/profiler/cpu-profiler.cc
+index 0204463a..04516566 100644
+--- a/deps/v8/src/profiler/cpu-profiler.cc
++++ b/deps/v8/src/profiler/cpu-profiler.cc
+@@ -67,6 +67,14 @@ class CpuSampler : public sampler::Sampler {
+     processor_->FinishTickSample();
+   }
+ 
++#if V8_HOST_ARCH_WASM
++  bool ThreadRunsNoJavaScript() const override {
++    Isolate* isolate = reinterpret_cast<Isolate*>(this->isolate());
++    return IsIdle(isolate->current_vm_state()) &&
++           isolate->js_entry_sp() == kNullAddress;
++  }
++#endif
++
+  private:
+   SamplingEventsProcessor* processor_;
+   Isolate::PerIsolateThreadData* perThreadData_;

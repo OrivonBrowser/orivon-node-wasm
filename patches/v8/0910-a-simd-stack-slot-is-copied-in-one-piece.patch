@@ -1,0 +1,26 @@
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 2bf43ea1..1699e779 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -694,16 +694,13 @@ void StoreFloat(MacroAssembler* masm, WasmMemOperand dst, DoubleRegister src,
+ 
+ void CopySlot(MacroAssembler* masm, WasmMemOperand dst, WasmMemOperand src,
+               MachineRepresentation rep) {
+-  if (rep == MachineRepresentation::kSimd128) {
+-    for (int half = 0; half < kSimd128Size; half += kDoubleSize) {
+-      CopySlot(masm, {dst.base, dst.offset + half},
+-               {src.base, src.offset + half}, MachineRepresentation::kFloat64);
+-    }
+-    return;
+-  }
+   const uint32_t dst_offset = masm->PushPointerAddress(dst.base, dst.offset);
+   const uint32_t src_offset = masm->PushPointerAddress(src.base, src.offset);
+-  if (rep == MachineRepresentation::kFloat64) {
++  if (rep == MachineRepresentation::kSimd128) {
++    // In one piece: the two may share a half.
++    masm->SimdMemOp(Assembler::kSimd128LoadOpcode, 3, src_offset);
++    masm->SimdMemOp(Assembler::kSimd128StoreOpcode, 3, dst_offset);
++  } else if (rep == MachineRepresentation::kFloat64) {
+     masm->MemOp(WasmByte::kI64Load, 3, src_offset);
+     masm->MemOp(WasmByte::kI64Store, 3, dst_offset);
+   } else {

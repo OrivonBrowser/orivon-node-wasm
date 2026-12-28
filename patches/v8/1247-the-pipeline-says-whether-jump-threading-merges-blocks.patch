@@ -1,0 +1,91 @@
+diff --git a/deps/v8/src/compiler/backend/jump-threading.cc b/deps/v8/src/compiler/backend/jump-threading.cc
+index aa3272e..2c867df 100644
+--- a/deps/v8/src/compiler/backend/jump-threading.cc
++++ b/deps/v8/src/compiler/backend/jump-threading.cc
+@@ -16,17 +16,6 @@ namespace compiler {
+ 
+ namespace {
+ 
+-// Whether a block may be replaced by an earlier one that does the same. In
+-// WebAssembly that saves a few bytes and costs the form of the whole function:
+-// a jump back to the middle of a loop, or into it, cannot be said with blocks
+-// and loops (MacroAssembler::TryAnalyzeBlockGraph), and a function that goes by
+-// number instead runs several times slower.
+-#if V8_TARGET_ARCH_WASM
+-constexpr bool kMergesWithEarlierBlocks = false;
+-#else
+-constexpr bool kMergesWithEarlierBlocks = true;
+-#endif
+-
+ struct JumpThreadingState {
+   bool forwarded;
+   ZoneVector<RpoNumber>& result;
+@@ -137,7 +126,8 @@ struct GapJumpRecord {
+ bool JumpThreading::ComputeForwarding(Zone* local_zone,
+                                       ZoneVector<RpoNumber>* result,
+                                       InstructionSequence* code,
+-                                      bool frame_at_start) {
++                                      bool frame_at_start,
++                                      bool merges_blocks) {
+   ZoneStack<RpoNumber> stack(local_zone);
+   JumpThreadingState state = {false, *result, stack};
+   state.Clear(code->InstructionBlockCount());
+@@ -168,7 +158,7 @@ bool JumpThreading::ComputeForwarding(Zone* local_zone,
+           if (instr->arch_opcode() == kArchJmp) {
+             TRACE(" jmp");
+             RpoNumber forward_to;
+-            if (kMergesWithEarlierBlocks &&
++            if (merges_blocks &&
+                 (frame_at_start || !(block->must_deconstruct_frame() ||
+                                      block->must_construct_frame())) &&
+                 record.CanForwardGapJump(instr, block->rpo_number(),
+@@ -208,7 +198,7 @@ bool JumpThreading::ComputeForwarding(Zone* local_zone,
+           // they must always be the same for all returns in a function.
+           // Dynamic return values might use different registers at
+           // different return sites and therefore cannot be shared.
+-          if (kMergesWithEarlierBlocks && instr->InputAt(0)->IsImmediate()) {
++          if (merges_blocks && instr->InputAt(0)->IsImmediate()) {
+             int32_t return_size =
+                 ImmediateOperand::cast(instr->InputAt(0))->inline_int32_value();
+             // Instructions can be shared only for blocks that share
+diff --git a/deps/v8/src/compiler/backend/jump-threading.h b/deps/v8/src/compiler/backend/jump-threading.h
+index ce9e394..995885a 100644
+--- a/deps/v8/src/compiler/backend/jump-threading.h
++++ b/deps/v8/src/compiler/backend/jump-threading.h
+@@ -17,8 +17,11 @@ class V8_EXPORT_PRIVATE JumpThreading {
+  public:
+   // Compute the forwarding map of basic blocks to their ultimate destination.
+   // Returns {true} if there is at least one block that is forwarded.
++  // With {merges_blocks}, a block is replaced by an earlier one that does the
++  // same, too.
+   static bool ComputeForwarding(Zone* local_zone, ZoneVector<RpoNumber>* result,
+-                                InstructionSequence* code, bool frame_at_start);
++                                InstructionSequence* code, bool frame_at_start,
++                                bool merges_blocks = true);
+ 
+   // Rewrite the instructions to forward jumps and branches.
+   // May also negate some branches.
+diff --git a/deps/v8/src/compiler/turboshaft/register-allocation-phase.h b/deps/v8/src/compiler/turboshaft/register-allocation-phase.h
+index d81b7d5..896b79e 100644
+--- a/deps/v8/src/compiler/turboshaft/register-allocation-phase.h
++++ b/deps/v8/src/compiler/turboshaft/register-allocation-phase.h
+@@ -202,8 +202,18 @@ struct JumpThreadingPhase {
+ 
+   void Run(PipelineData* data, Zone* temp_zone, bool frame_at_start) {
+     ZoneVector<RpoNumber> result(temp_zone);
++    // In WebAssembly a block that is replaced by an earlier one saves a few
++    // bytes and costs the form of the whole function: a jump back to the middle
++    // of a loop, or into it, cannot be said with blocks and loops
++    // (MacroAssembler::TryAnalyzeBlockGraph), and a function that goes by number
++    // instead runs several times slower.
++#if V8_TARGET_ARCH_WASM
++    constexpr bool kMergesBlocks = false;
++#else
++    constexpr bool kMergesBlocks = true;
++#endif
+     if (JumpThreading::ComputeForwarding(temp_zone, &result, data->sequence(),
+-                                         frame_at_start)) {
++                                         frame_at_start, kMergesBlocks)) {
+       JumpThreading::ApplyForwarding(temp_zone, result, data->sequence());
+     }
+   }

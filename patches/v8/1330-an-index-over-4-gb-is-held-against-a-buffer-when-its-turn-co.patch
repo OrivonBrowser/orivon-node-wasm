@@ -1,0 +1,136 @@
+diff --git a/deps/v8/src/builtins/base.tq b/deps/v8/src/builtins/base.tq
+index 3bbd310..5d793ee 100644
+--- a/deps/v8/src/builtins/base.tq
++++ b/deps/v8/src/builtins/base.tq
+@@ -1845,8 +1845,9 @@ transitioning macro ToUintPtr(implicit context: Context)(value: JSAny):
+ // https://tc39.es/ecma262/#sec-toindex
+ // Unlike ToIndex from the spec this implementation triggers IfRangeError if
+ // the result is bigger than min(kMaxUIntPtr, kMaxSafeInteger).
+-// We can do this because all callers do a range checks against uintptr length
+-// anyway and throw a RangeError in case of out-of-bounds index.
++// We can do this where the caller does a range check against uintptr length
++// next and throws a RangeError in case of out-of-bounds index. Where the spec
++// looks at anything before it does that check, ToIndexOrFar is the one.
+ @export
+ transitioning macro ToIndex(
+     implicit context: Context)(value: JSAny): uintptr labels IfRangeError {
+@@ -1858,6 +1859,27 @@ transitioning macro ToIndex(
+       otherwise IfRangeError, IfRangeError, IfRangeError;
+ }
+ 
++extern macro TruncateFloat64ToWord32(float64): uint32;
++
++// ToIndex, but an index of the spec that is bigger than kMaxUIntPtr, which only
++// 32-bit architectures have, gives one that is out of every buffer too and
++// aligned as it was: a detached buffer is a TypeError and valueOf() of the next
++// argument is called, whatever the index.
++transitioning macro ToIndexOrFar(
++    implicit context: Context)(value: JSAny): uintptr labels IfRangeError {
++  if (value == Undefined) return 0;
++  const indexNumber = ToInteger_Inline(value);
++  try {
++    return TryNumberToUintPtr(indexNumber, kModeValueIsAnyNumber)
++        otherwise IfRangeError, IfTooBig, IfRangeError;
++  } label IfTooBig deferred {
++    const index = Convert<float64>(indexNumber);
++    if (index > kMaxSafeInteger) goto IfRangeError;
++    const lowBits: uintptr = Convert<uintptr>(TruncateFloat64ToWord32(index));
++    return Unsigned(Convert<intptr>(-8)) + (lowBits & 7);
++  }
++}
++
+ transitioning macro GetLengthProperty(
+     implicit context: Context)(o: JSAny): Number {
+   try {
+diff --git a/deps/v8/src/builtins/builtins-arraybuffer.cc b/deps/v8/src/builtins/builtins-arraybuffer.cc
+index 1768bee..8887d23 100644
+--- a/deps/v8/src/builtins/builtins-arraybuffer.cc
++++ b/deps/v8/src/builtins/builtins-arraybuffer.cc
+@@ -671,8 +671,11 @@ Tagged<Object> ArrayBufferTransfer(Isolate* isolate,
+       THROW_NEW_ERROR_RETURN_FAILURE(
+           isolate, NewRangeError(MessageTemplate::kInvalidArrayBufferLength));
+     }
+-    if (!TryNumberToSize(*number_new_byte_length, &new_byte_length) ||
+-        new_byte_length > max_allocatable) {
++    // An index of the spec that this buffer cannot have is seen after step 5.
++    if ((!TryNumberToSize(*number_new_byte_length, &new_byte_length) ||
++         new_byte_length > max_allocatable) &&
++        (!array_buffer->was_detached() ||
++         Object::NumberValue(*number_new_byte_length) > kMaxSafeInteger)) {
+       THROW_NEW_ERROR_RETURN_FAILURE(
+           isolate,
+           NewRangeError(
+diff --git a/deps/v8/src/builtins/data-view.tq b/deps/v8/src/builtins/data-view.tq
+index 4293aed..7172d04 100644
+--- a/deps/v8/src/builtins/data-view.tq
++++ b/deps/v8/src/builtins/data-view.tq
+@@ -419,7 +419,7 @@ transitioning macro DataViewGet(
+ 
+   try {
+     // 3. Let getIndex be ? ToIndex(requestIndex).
+-    const getIndex: uintptr = ToIndex(requestIndex) otherwise RangeError;
++    const getIndex: uintptr = ToIndexOrFar(requestIndex) otherwise RangeError;
+ 
+     // 4. Set isLittleEndian to ! ToBoolean(isLittleEndian).
+     const littleEndian: bool = ToBoolean(requestedLittleEndian);
+@@ -587,7 +587,6 @@ transitioning javascript builtin DataViewPrototypeGetBigInt64(
+ }
+ 
+ extern macro ToNumber(Context, JSAny): Number;
+-extern macro TruncateFloat64ToWord32(float64): uint32;
+ 
+ extern macro DataViewBuiltinsAssembler::StoreWord8(RawPtr, uintptr, uint32):
+     void;
+@@ -736,7 +735,7 @@ transitioning macro DataViewSet(
+ 
+   try {
+     // 3. Let getIndex be ? ToIndex(requestIndex).
+-    const getIndex: uintptr = ToIndex(requestIndex) otherwise RangeError;
++    const getIndex: uintptr = ToIndexOrFar(requestIndex) otherwise RangeError;
+ 
+     let numberValue: Numeric;
+     if constexpr (
+diff --git a/deps/v8/src/builtins/number.tq b/deps/v8/src/builtins/number.tq
+index b2ea79b..a3dbecd 100644
+--- a/deps/v8/src/builtins/number.tq
++++ b/deps/v8/src/builtins/number.tq
+@@ -308,8 +308,6 @@ transitioning javascript builtin NumberParseFloat(
+   }
+ }
+ 
+-extern macro TruncateFloat64ToWord32(float64): uint32;
+-
+ transitioning builtin ParseInt(
+     implicit context: Context)(input: JSAny, radix: JSAny): Number {
+   try {
+diff --git a/deps/v8/src/builtins/typed-array-createtypedarray.tq b/deps/v8/src/builtins/typed-array-createtypedarray.tq
+index 9af37f8..e94b7e4 100644
+--- a/deps/v8/src/builtins/typed-array-createtypedarray.tq
++++ b/deps/v8/src/builtins/typed-array-createtypedarray.tq
+@@ -167,7 +167,7 @@ transitioning macro ConstructByLength(
+   try {
+     // i. Assert: firstArgument is not an Object.
+     // ii. Let elementLength be ? ToIndex(firstArgument).
+-    const length: uintptr = ToIndex(lengthObj) otherwise RangeError;
++    const length: uintptr = ToIndexOrFar(lengthObj) otherwise RangeError;
+     const map = GetDerivedMap(target, newTarget);
+     const elementsInfo = GetTypedArrayElementsInfo(map);
+     const initialize: constexpr bool = true;
+@@ -313,7 +313,7 @@ transitioning macro ConstructByArrayBuffer(
+ 
+   try {
+     // 2. Let offset be ? ToIndex(byteOffset).
+-    const offset: uintptr = ToIndex(byteOffset) otherwise IfInvalidOffset;
++    const offset: uintptr = ToIndexOrFar(byteOffset) otherwise IfInvalidOffset;
+ 
+     // 3. If offset modulo elementSize ≠ 0, throw a RangeError exception.
+     if (elementsInfo.IsUnaligned(offset)) {
+@@ -324,7 +324,7 @@ transitioning macro ConstructByArrayBuffer(
+ 
+     // 5. If length is not undefined, then
+     // a. Let newLength be ? ToIndex(length).
+-    let newLength: uintptr = ToIndex(length) otherwise IfInvalidLength;
++    let newLength: uintptr = ToIndexOrFar(length) otherwise IfInvalidLength;
+     let newByteLength: uintptr;
+ 
+     // 6. If IsDetachedBuffer(buffer) is true, throw a TypeError exception.

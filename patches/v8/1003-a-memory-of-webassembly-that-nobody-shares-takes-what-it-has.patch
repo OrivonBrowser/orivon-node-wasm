@@ -1,0 +1,53 @@
+diff --git a/deps/v8/src/wasm/wasm-objects.cc b/deps/v8/src/wasm/wasm-objects.cc
+index 9650881..8743379 100644
+--- a/deps/v8/src/wasm/wasm-objects.cc
++++ b/deps/v8/src/wasm/wasm-objects.cc
+@@ -855,6 +855,13 @@ MaybeDirectHandle<WasmMemoryObject> WasmMemoryObject::New(
+   if (initial > kGBPages) {
+     // We always allocate at least the initial size.
+     heuristic_maximum = initial;
++#if V8_HOST_ARCH_WASM
++  } else if (!shared) {
++    // Nothing is reserved here without being taken from the 4 GB a program can
++    // have, and many a small module says that its memory may grow to 1 GB. So
++    // one that nobody shares is made larger by a copy.
++    heuristic_maximum = initial;
++#endif
+   } else if (has_maximum) {
+     // We try to reserve the maximum, but at most the allocation_maximum to
+     // avoid OOMs.
+@@ -1202,6 +1209,34 @@ DirectHandle<JSArrayBuffer> WasmMemoryObject::ChangeArrayBufferResizability(
+     return RefreshBuffer(isolate, memory_object, std::move(backing_store),
+                          new_resizability);
+   }
++#if V8_HOST_ARCH_WASM
++  // A buffer that JavaScript resizes grows where it is, so here the memory gets
++  // the room that {New} did not take for it.
++  if (new_resizability && memory_object->has_maximum_pages()) {
++    constexpr size_t kGBPages = 1024 * 1024 * 1024 / wasm::kWasmPageSize;
++    const size_t pages = backing_store->byte_length() / wasm::kWasmPageSize;
++    const size_t room =
++        std::max(pages, std::min(kGBPages, static_cast<size_t>(
++                                               memory_object->maximum_pages())));
++    if (backing_store->byte_capacity() < room * wasm::kWasmPageSize) {
++      std::unique_ptr<BackingStore> larger = backing_store->CopyWasmMemory(
++          isolate, pages, room,
++          memory_object->is_memory64() ? WasmMemoryFlag::kWasmMemory64
++                                       : WasmMemoryFlag::kWasmMemory32);
++      if (larger) {
++        const size_t byte_length = larger->byte_length();
++        memory_object->managed_backing_store()->SetManagedObject(
++            std::move(larger), isolate, byte_length);
++        memory_object->UpdateInstances(isolate);
++        backing_store = memory_object->backing_store();
++        if (!buffer.is_null()) {
++          JSArrayBuffer::Detach(buffer, true).Check();
++          buffer = {};
++        }
++      }
++    }
++  }
++#endif
+   // Potentially update the bit on the backing store and detach the old buffer.
+   if (backing_store->is_resizable_by_js() != new_resizability) {
+     backing_store->MakeWasmMemoryResizableByJS(new_resizability);

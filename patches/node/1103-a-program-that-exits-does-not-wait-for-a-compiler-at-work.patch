@@ -1,0 +1,247 @@
+diff --git a/src/api/environment.cc b/src/api/environment.cc
+index 841cb80..de83a92 100644
+--- a/src/api/environment.cc
++++ b/src/api/environment.cc
+@@ -9,6 +9,9 @@
+ #include "node_context_data.h"
+ #include "node_debug.h"
+ #include "node_errors.h"
++#ifdef __orivon__
++#include <unistd.h>  // _exit()
++#endif
+ #include "node_exit_code.h"
+ #include "node_internals.h"
+ #include "node_options-inl.h"
+@@ -1161,6 +1164,14 @@ ThreadId AllocateEnvironmentThreadId() {
+ }
+ 
+ [[noreturn]] void Exit(ExitCode exit_code) {
++#ifdef __orivon__
++  if (per_process::threads_left_running) {
++    // Of the exit handlers these two matter without a library.
++    ResetStdio();
++    fflush(nullptr);
++    _exit(static_cast<int>(exit_code));
++  }
++#endif
+   exit(static_cast<int>(exit_code));
+ }
+ 
+diff --git a/src/node.cc b/src/node.cc
+index ab4e1d4..e92642e 100644
+--- a/src/node.cc
++++ b/src/node.cc
+@@ -176,6 +176,8 @@ bool v8_initialized = false;
+ std::atomic<bool> main_thread_waits{false};
+ bool loops_have_workers = true;
+ thread_local bool in_a_wait = false;
++std::atomic<bool> library_loaded{false};
++std::atomic<bool> threads_left_running{false};
+ #endif
+ 
+ // node_internals.h
+diff --git a/src/node_binding.cc b/src/node_binding.cc
+index b456004..cb6ee7f 100644
+--- a/src/node_binding.cc
++++ b/src/node_binding.cc
+@@ -2,6 +2,9 @@
+ #include <atomic>
+ #include "env-inl.h"
+ #include "node_builtins.h"
++#ifdef __orivon__
++#include "node_platform.h"
++#endif
+ #include "node_errors.h"
+ #include "node_external_reference.h"
+ #include "node_url_pattern.h"
+@@ -367,6 +370,9 @@ DLib::DLib(const char* filename, int flags)
+ 
+ #ifdef __POSIX__
+ bool DLib::Open() {
++#ifdef __orivon__
++  per_process::library_loaded = true;
++#endif
+   handle_ = dlopen(filename_.c_str(), flags_);
+   if (handle_ != nullptr) return true;
+   errmsg_ = dlerror();
+diff --git a/src/node_ffi.cc b/src/node_ffi.cc
+index 46d39b4..3669901 100644
+--- a/src/node_ffi.cc
++++ b/src/node_ffi.cc
+@@ -15,6 +15,9 @@
+ #include "node_binding.h"
+ #include "node_errors.h"
+ #include "node_internals.h"
++#ifdef __orivon__
++#include "node_platform.h"
++#endif
+ #include "util.h"
+ 
+ namespace node {
+@@ -645,6 +648,9 @@ void DynamicLibrary::New(const FunctionCallbackInfo<Value>& args) {
+ 
+   CHECK(lib->is_closed());
+   // Open the library
++#ifdef __orivon__
++  per_process::library_loaded = true;
++#endif
+   const bool opened = uv_dlopen(library_path, &lib->lib_) == 0;
+   image.AfterOpen(opened,
+                   opened ? static_cast<void*>(lib->lib_.handle) : nullptr);
+diff --git a/src/node_platform.cc b/src/node_platform.cc
+index fb8fafa..d67ee7e 100644
+--- a/src/node_platform.cc
++++ b/src/node_platform.cc
+@@ -508,8 +508,13 @@ void WorkerThreadsTaskRunner::BlockingDrain() {
+   pending_worker_tasks_.Lock().BlockingDrain();
+ }
+ 
++#ifdef __orivon__
++bool WorkerThreadsTaskRunner::Shutdown(
++    const std::function<bool()>& on_stalled) {
++#else
+ void WorkerThreadsTaskRunner::Shutdown(
+     const std::function<void()>& on_stalled) {
++#endif
+ #ifdef __orivon__
+   {
+     Mutex::ScopedLock lock(starting_mutex_);
+@@ -540,7 +545,11 @@ void WorkerThreadsTaskRunner::Shutdown(
+     while (running_workers_ > 0) {
+       if (worker_exited_.TimedWait(lock, kStalledTimeoutNs) == UV_ETIMEDOUT) {
+         Mutex::ScopedUnlock unlock(lock);
++#ifdef __orivon__
++        if (!on_stalled()) return false;
++#else
+         on_stalled();
++#endif
+       }
+     }
+   }
+@@ -549,6 +558,7 @@ void WorkerThreadsTaskRunner::Shutdown(
+   for (auto& retired : retired_threads_) threads_.push_back(std::move(retired));
+   if (delayed_task_thread_) threads_.push_back(std::move(delayed_task_thread_));
+   for (const auto& thread : threads_) thread->Join();
++  return true;
+ #else
+   for (size_t i = 0; i < threads_.size(); i++) {
+     CHECK_EQ(0, uv_thread_join(threads_[i].get()));
+@@ -775,8 +785,13 @@ void NodePlatform::AddIsolateFinishedCallback(Isolate* isolate,
+   it->second.second->AddShutdownCallback(cb, data);
+ }
+ 
++#ifdef __orivon__
++bool NodePlatform::Shutdown(Isolate* isolate) {
++  if (has_shut_down_) return true;
++#else
+ void NodePlatform::Shutdown(Isolate* isolate) {
+   if (has_shut_down_) return;
++#endif
+   has_shut_down_ = true;
+   std::shared_ptr<PerIsolatePlatformData> per_isolate;
+   if (isolate != nullptr) {
+@@ -785,6 +800,18 @@ void NodePlatform::Shutdown(Isolate* isolate) {
+     if (it != per_isolate_.end()) per_isolate = it->second.second;
+   }
+   if (per_isolate) {
++#ifdef __orivon__
++    const bool ended = worker_thread_task_runner_->Shutdown([&]() {
++      if (per_isolate->DiscardForegroundTasks()) {
++        isolate->LowMemoryNotification();
++        return true;
++      }
++      // A compiler at work, whose first runs take it hundreds of milliseconds
++      // here. Nothing it does is wanted any more.
++      return per_process::library_loaded.load();
++    });
++    if (!ended) return false;
++#else
+     worker_thread_task_runner_->Shutdown([&]() {
+       /* V8 posts a foreground task when a worker has to wait for a GC, but
+        * the isolate will not run its tasks or be torn down anymore, so do the
+@@ -793,6 +820,7 @@ void NodePlatform::Shutdown(Isolate* isolate) {
+         isolate->LowMemoryNotification();
+       }
+     });
++#endif
+   } else {
+     worker_thread_task_runner_->Shutdown();
+   }
+@@ -801,6 +829,9 @@ void NodePlatform::Shutdown(Isolate* isolate) {
+     Mutex::ScopedLock lock(per_isolate_mutex_);
+     per_isolate_.clear();
+   }
++#ifdef __orivon__
++  return true;
++#endif
+ }
+ 
+ int NodePlatform::NumberOfWorkerThreads() {
+diff --git a/src/node_platform.h b/src/node_platform.h
+index f2dd57b..b4884f9 100644
+--- a/src/node_platform.h
++++ b/src/node_platform.h
+@@ -18,6 +18,17 @@
+ 
+ namespace node {
+ 
++#ifdef __orivon__
++namespace per_process {
++// An add-on or another library is loaded, whose own exit handlers may matter.
++extern std::atomic<bool> library_loaded;
++// Set where the process ends while V8 still compiles on other threads, which
++// use what exit handlers and destructors would take away.
++extern std::atomic<bool> threads_left_running;
++}  // namespace per_process
++#endif
++
++
+ class NodePlatform;
+ class IsolateData;
+ class PerIsolatePlatformData;
+@@ -211,7 +222,13 @@ class WorkerThreadsTaskRunner {
+   void BlockingDrain();
+   /* `on_stalled` runs on the calling thread whenever the workers have not
+    * finished their current tasks for a while. */
++#ifdef __orivon__
++  /* `on_stalled` answers whether to wait on. False: it did not, and a worker
++   * still runs its task, with all that it uses left as it is. */
++  bool Shutdown(const std::function<bool()>& on_stalled = nullptr);
++#else
+   void Shutdown(const std::function<void()>& on_stalled = nullptr);
++#endif
+ 
+   int NumberOfWorkerThreads() const;
+ 
+@@ -293,7 +310,12 @@ class NodePlatform : public MultiIsolatePlatform {
+   void DrainTasks(v8::Isolate* isolate) override;
+   /* Pass the isolate that the calling thread is running when it will not be
+    * disposed first, so that tasks waiting for it to collect garbage can end. */
++#ifdef __orivon__
++  // False where a worker was left at its task: see threads_left_running.
++  bool Shutdown(v8::Isolate* isolate = nullptr);
++#else
+   void Shutdown(v8::Isolate* isolate = nullptr);
++#endif
+ 
+   // v8::Platform implementation.
+   int NumberOfWorkerThreads() override;
+diff --git a/src/node_v8_platform-inl.h b/src/node_v8_platform-inl.h
+index 82539c8..80f74b4 100644
+--- a/src/node_v8_platform-inl.h
++++ b/src/node_v8_platform-inl.h
+@@ -37,7 +37,14 @@ struct V8Platform {
+       return;
+     initialized_ = false;
+     StopTracingAgent();
++#ifdef __orivon__
++    if (!platform_->Shutdown(isolate)) {
++      per_process::threads_left_running = true;
++      static_cast<void>(platform_.release());
++    }
++#else
+     platform_->Shutdown(isolate);
++#endif
+     platform_.reset();
+     // Destroy tracing after the platform (and platform threads) have been
+     // stopped.

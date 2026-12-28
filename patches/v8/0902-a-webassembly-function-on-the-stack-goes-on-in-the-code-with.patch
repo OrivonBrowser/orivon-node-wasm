@@ -1,0 +1,269 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 39027c93..86861b6f 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -2446,7 +2446,35 @@ void Builtins::Generate_WasmTrapHandlerLandingPad(MacroAssembler* masm) {
+   __ Trap();
+ }
+ 
+-void Builtins::Generate_WasmOnStackReplace(MacroAssembler* masm) { __ Trap(); }
++// Goes on with the frame of a WebAssembly function in the code that has replaced
++// its own (LiftoffAssembler::MaybeOSR). The results of the call it was in are in
++// the return registers, the floating point ones in their globals.
++void Builtins::Generate_WasmOnStackReplace(MacroAssembler* masm) {
++  constexpr Register code_start = w14;
++  __ PushWord(wasm::kGpReturnRegisters[0]);
++  __ PushWord(wasm::kGpReturnRegisters[1]);
++  __ LoadSystemPointer(kCArgRegs[0], kFramePointerRegister,
++                       -wasm::kOSRTargetOffset);
++  __ IndirectLoadExternalReference(
++      w15, ExternalReference::wasm_resume_segment_for_pc_function());
++  CallCFunction(masm, w15, 1, MachineType::Uint32());
++  __ SetResumeSegment(kReturnRegister0);
++  __ LoadSystemPointer(kCArgRegs[0], kFramePointerRegister,
++                       -wasm::kOSRTargetOffset);
++  __ IndirectLoadExternalReference(
++      w15, ExternalReference::wasm_code_start_for_pc_function());
++  CallCFunction(masm, w15, 1, MachineType::Pointer());
++  __ Move(code_start, kReturnRegister0);
++  __ Move(w15, 0);
++  __ StoreSystemPointer(kFramePointerRegister, -wasm::kOSRTargetOffset, w15);
++  // No frame description: LiftoffAssembler::PrepareStackFrame.
++  __ PushRegisterLocal(w15);
++  __ GlobalSet(wasm_builtin_abi::kPairReturnGlobalIndex);
++  __ PopWord(wasm::kGpReturnRegisters[1]);
++  __ PopWord(wasm::kGpReturnRegisters[0]);
++  __ PushUniformBuiltinArgs();
++  __ TailCall(code_start);
++}
+ 
+ namespace {
+ 
+diff --git a/deps/v8/src/wasm/baseline/liftoff-assembler.h b/deps/v8/src/wasm/baseline/liftoff-assembler.h
+index 5ab850de..7fdf608f 100644
+--- a/deps/v8/src/wasm/baseline/liftoff-assembler.h
++++ b/deps/v8/src/wasm/baseline/liftoff-assembler.h
+@@ -1683,8 +1683,9 @@ class LiftoffAssembler : public MacroAssembler {
+   inline void AllocateStackSlot(Register addr, uint32_t size);
+   inline void DeallocateStackSlot(uint32_t size);
+ 
+-#if V8_TARGET_ARCH_X64
+-  // Instrumentation for shadow-stack-compatible OSR on x64.
++#if V8_TARGET_ARCH_X64 || V8_TARGET_ARCH_WASM
++  // Instrumentation for shadow-stack-compatible OSR on x64, and on wasm, where
++  // no return address can be written over.
+   inline void MaybeOSR();
+   inline void AssertOSREmpty();
+ #endif
+diff --git a/deps/v8/src/wasm/baseline/liftoff-compiler.cc b/deps/v8/src/wasm/baseline/liftoff-compiler.cc
+index ea68ea9e..fbd2a235 100644
+--- a/deps/v8/src/wasm/baseline/liftoff-compiler.cc
++++ b/deps/v8/src/wasm/baseline/liftoff-compiler.cc
+@@ -1683,7 +1683,7 @@ class LiftoffCompiler {
+   V8_NOINLINE void EmitDebuggingInfo(FullDecoder* decoder, WasmOpcode opcode) {
+     DCHECK(for_debugging_);
+ 
+-#if V8_TARGET_ARCH_X64
++#if V8_TARGET_ARCH_X64 || V8_TARGET_ARCH_WASM
+     // If OSR is triggered during a builtin call, it must be consumed by
+     // {MaybeOSR} before the next instruction.
+     __ AssertOSREmpty();
+@@ -1711,6 +1711,13 @@ class LiftoffCompiler {
+ 
+     if (!WasmOpcodes::IsBreakable(opcode)) return;
+ 
++#if V8_TARGET_ARCH_WASM
++    // SpillForBreakpoint below writes every register to its place in the frame.
++    // The room for that is there with and without a breakpoint, so that a
++    // function can go on in code with others.
++    __ RecordUsedSpillOffset(__ TopSpillOffset());
++#endif
++
+     bool has_breakpoint = false;
+     if (next_breakpoint_ptr_) {
+       if (*next_breakpoint_ptr_ == 0) {
+@@ -11237,7 +11244,7 @@ class LiftoffCompiler {
+   }
+ 
+   void MaybeOSR() {
+-#if V8_TARGET_ARCH_X64
++#if V8_TARGET_ARCH_X64 || V8_TARGET_ARCH_WASM
+     if (V8_UNLIKELY(for_debugging_)) {
+       __ MaybeOSR();
+     }
+diff --git a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+index 2f6776b6..6ffcf9b2 100644
+--- a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
++++ b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+@@ -769,15 +769,16 @@ int LiftoffAssembler::PrepareStackFrame() {
+                       code * kSimd128Size);
+     }
+     Else();
+-    // The function goes on after a call whose frame the deoptimizer ran: the
+-    // general return registers come as parameters, the floating point ones
+-    // only through the globals that carry them out of a call.
+-    GlobalGet(wasm_builtin_abi::kFPReturn0GlobalIndex);
+-    PopResultToDoubleRegister(kFpReturnRegisters[0]);
+-    GlobalGet(wasm_builtin_abi::kFPReturn1GlobalIndex);
+-    PopResultToDoubleRegister(kFpReturnRegisters[1]);
+-    End();
+   }
++  // The function goes on after a call: one whose frame the deoptimizer ran, or
++  // one made by code that a debugger has replaced (MaybeOSR). The general
++  // return registers come as parameters, the floating point ones only through
++  // the globals that carry them out of a call.
++  GlobalGet(wasm_builtin_abi::kFPReturn0GlobalIndex);
++  PopResultToDoubleRegister(kFpReturnRegisters[0]);
++  GlobalGet(wasm_builtin_abi::kFPReturn1GlobalIndex);
++  PopResultToDoubleRegister(kFpReturnRegisters[1]);
++  if (v8_flags.wasm_deopt) End();
+   End();
+   SaveHostStackUsed();
+   BeginWasmCodeDispatch();
+@@ -961,7 +962,7 @@ void LiftoffAssembler::AbortCompilation() {
+ }
+ 
+ constexpr int LiftoffAssembler::StaticStackFrameSize() {
+-  return WasmLiftoffFrameConstants::kFeedbackVectorOffset;
++  return kOSRTargetOffset;
+ }
+ 
+ int LiftoffAssembler::SlotSizeForType(ValueKind kind) {
+@@ -1112,7 +1113,12 @@ void LiftoffAssembler::LoadTaggedPointerFromInstance(Register dst,
+   LoadTaggedPointer(dst, instance, no_reg, offset - kHeapObjectTag);
+ }
+ 
+-void LiftoffAssembler::ResetOSRTarget() {}
++void LiftoffAssembler::ResetOSRTarget() {
++  const uint32_t memarg = liftoff::PushBaseAndOffset(
++      this, kFramePointerRegister, -kOSRTargetOffset);
++  I32Const(0);
++  MemOp(WasmByte::kI32Store, liftoff::kFrameSlotAlignLog2, memarg);
++}
+ 
+ void LiftoffAssembler::LoadTaggedPointer(Register dst, Register src_addr,
+                                          Register offset_reg,
+@@ -3037,6 +3043,44 @@ void LiftoffAssembler::DeallocateStackSlot(uint32_t size) {
+          static_cast<int32_t>(size));
+ }
+ 
++// A debugger that sets a breakpoint in a function on the stack leaves in the
++// frame where the function goes on in its new code. No return address leads
++// there, so the old code looks after each call and calls the new code in its own
++// place. The new code is entered here too, at the segment this label begins: all
++// it needs is in the frame but the results of the call.
++void LiftoffAssembler::MaybeOSR() {
++  Label resume;
++  bind(&resume);
++  static_assert(kSystemPointerSize == kInt32Size);
++  MemOp(WasmByte::kI32Load, liftoff::kFrameSlotAlignLog2,
++        liftoff::PushBaseAndOffset(this, kFramePointerRegister,
++                                   -kOSRTargetOffset));
++  RecordBranchHint(false);
++  If();
++  PushDoubleRegisterLocal(kFpReturnRegisters[0]);
++  GlobalSet(wasm_builtin_abi::kFPReturn0GlobalIndex);
++  PushDoubleRegisterLocal(kFpReturnRegisters[1]);
++  GlobalSet(wasm_builtin_abi::kFPReturn1GlobalIndex);
++  ReleaseHostFrame();
++  liftoff::EmitStubCall(this, Builtin::kWasmOnStackReplace);
++  PopResultToRegister(liftoff::kScratchGp);
++  PushUniformBuiltinArgs();
++  PushRegisterLocal(liftoff::kScratchGp);
++  ReturnCallIndirect(wasm_builtin_abi::kBuiltinTypeIndex,
++                     wasm_builtin_abi::kFunctionTableIndex);
++  End();
++}
++
++void LiftoffAssembler::AssertOSREmpty() {
++  if (!v8_flags.debug_code) return;
++  MemOp(WasmByte::kI32Load, liftoff::kFrameSlotAlignLog2,
++        liftoff::PushBaseAndOffset(this, kFramePointerRegister,
++                                   -kOSRTargetOffset));
++  If();
++  Trap();
++  End();
++}
++
+ bool LiftoffAssembler::supports_f16_mem_access() { return false; }
+ 
+ void LiftoffAssembler::LoadTransform(LiftoffRegister dst, Register src_addr,
+diff --git a/deps/v8/src/wasm/wasm-constants.h b/deps/v8/src/wasm/wasm-constants.h
+index cca252d2..3daadcfe 100644
+--- a/deps/v8/src/wasm/wasm-constants.h
++++ b/deps/v8/src/wasm/wasm-constants.h
+@@ -264,7 +264,7 @@ constexpr int kOptimizationPriorityNotSpecifiedSentinel = -1;
+ constexpr int32_t kInt31MaxValue = 0x3fffffff;
+ constexpr int32_t kInt31MinValue = -kInt31MaxValue - 1;
+ 
+-#if V8_TARGET_ARCH_X64
++#if V8_TARGET_ARCH_X64 || V8_TARGET_ARCH_WASM
+ constexpr int32_t kOSRTargetOffset = 4 * kSystemPointerSize;
+ #endif
+ 
+diff --git a/deps/v8/src/wasm/wasm-debug.cc b/deps/v8/src/wasm/wasm-debug.cc
+index 56a6c13e..aa820cc8 100644
+--- a/deps/v8/src/wasm/wasm-debug.cc
++++ b/deps/v8/src/wasm/wasm-debug.cc
+@@ -42,7 +42,6 @@ using ImportExportKey = std::pair<ImportExportKindCode, uint32_t>;
+ 
+ enum ReturnLocation { kAfterBreakpoint, kAfterWasmCall };
+ 
+-#if !V8_TARGET_ARCH_WASM
+ Address FindNewPC(WasmFrame* frame, WasmCode* wasm_code, int byte_offset,
+                   ReturnLocation return_location) {
+   base::Vector<const uint8_t> new_pos_table = wasm_code->source_positions();
+@@ -117,7 +116,6 @@ Address FindNewPC(WasmFrame* frame, WasmCode* wasm_code, int byte_offset,
+   CHECK_NE(code_offset, -1);
+   return wasm_code->instruction_start() + code_offset + call_instruction_size;
+ }
+-#endif
+ 
+ }  // namespace
+ 
+@@ -817,14 +815,11 @@ class DebugInfoImpl {
+     // tagged-slot map.
+     if (!frame->wasm_code()->for_debugging()) return;
+ 
+-#if V8_TARGET_ARCH_WASM
+-    USE(summary, return_location);
+-#else
+     Address new_pc =
+         FindNewPC(frame, new_code, summary.code_offset(), return_location);
+ #ifdef DEBUG
+     int old_position = summary.SourcePosition();
+-#if !defined(V8_TARGET_ARCH_X64)
++#if !defined(V8_TARGET_ARCH_X64) && !defined(V8_TARGET_ARCH_WASM)
+     // On non-x64 architectures, we patch the return address of the currently
+     // executing builtin (e.g. kWasmDebugBreak) to jump directly into the new
+     // code. If the new code has a different safepoint entry than the physical
+@@ -847,7 +842,7 @@ class DebugInfoImpl {
+     }
+ #endif
+ #endif
+-#if V8_TARGET_ARCH_X64
++#if V8_TARGET_ARCH_X64 || V8_TARGET_ARCH_WASM
+     base::Memory<Address>(frame->fp() - kOSRTargetOffset) = new_pc;
+ #else
+     PointerAuthentication::ReplacePC(frame->pc_address(), new_pc,
+@@ -857,7 +852,6 @@ class DebugInfoImpl {
+     // The frame position should still be the same after OSR.
+     DCHECK_EQ(old_position,
+               FrameSummary::GetInnermost(frame).AsWasm().SourcePosition());
+-#endif
+   }
+ 
+   bool IsAtReturn(WasmFrame* frame) {
+diff --git a/deps/v8/src/wasm/wasm-engine.cc b/deps/v8/src/wasm/wasm-engine.cc
+index d337d4c2..b9637e91 100644
+--- a/deps/v8/src/wasm/wasm-engine.cc
++++ b/deps/v8/src/wasm/wasm-engine.cc
+@@ -1794,7 +1794,7 @@ void ReportLiveCodeFromFrameForGC(
+     WasmFrame* wasm_frame = WasmFrame::cast(frame);
+     WasmCode* code = wasm_frame->wasm_code();
+     live_wasm_code.insert(code);
+-#if V8_TARGET_ARCH_X64
++#if V8_TARGET_ARCH_X64 || V8_TARGET_ARCH_WASM
+     if (code->is_inspectable()) {
+       Address osr_target =
+           base::Memory<Address>(wasm_frame->fp() - kOSRTargetOffset);

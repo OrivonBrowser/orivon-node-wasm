@@ -1,0 +1,7 @@
+{
+  "name": "socket-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "ws.js",
+  "devDependencies": { "orivon-sdk": "*", "orivon-node-wasm": "*" }
+}

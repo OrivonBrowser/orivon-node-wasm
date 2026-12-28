@@ -1,0 +1,7 @@
+{
+  "name": "greet-cli",
+  "version": "1.0.0",
+  "private": true,
+  "orivon": { "start": "greet.js --name \"the tab\"" },
+  "devDependencies": { "orivon-sdk": "*", "orivon-node-wasm": "*" }
+}

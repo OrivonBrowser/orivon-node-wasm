@@ -1,0 +1,58 @@
+diff --git a/deps/v8/src/maglev/maglev-assembler-inl.h b/deps/v8/src/maglev/maglev-assembler-inl.h
+index 137f974..eaba289 100644
+--- a/deps/v8/src/maglev/maglev-assembler-inl.h
++++ b/deps/v8/src/maglev/maglev-assembler-inl.h
+@@ -1206,19 +1206,35 @@ inline void MaglevAssembler::AssertFloat64IsSmi(DoubleRegister value) {
+   TemporaryRegisterScope temps(this);
+   Register scratch = temps.Acquire();
+   Label ok, fail;
++#if V8_TARGET_ARCH_WASM
++  BeginStructuredForwardLabelIfActive(&ok);
++  BeginStructuredForwardLabelIfActive(&fail);
++#endif
+   TryTruncateDoubleToInt32(scratch, value, &fail);
+   if (!SmiValuesAre32Bits()) {
+     CheckInt32IsSmi(scratch, &fail, scratch);
+   }
+   Jump(&ok);
++#if V8_TARGET_ARCH_WASM
++  EndStructuredForwardLabelOrBind(&fail);
++#else
+   bind(&fail);
++#endif
+   Abort(AbortReason::kInputDoesNotFitSmi);
++#if V8_TARGET_ARCH_WASM
++  EndStructuredForwardLabelOrBind(&ok);
++#else
+   bind(&ok);
++#endif
+ }
+ 
+ inline void MaglevAssembler::AssertHoleyFloat64IsSmi(DoubleRegister value) {
+   Label ok;
+   ZoneLabelRef fail(this);
++#if V8_TARGET_ARCH_WASM
++  BeginStructuredForwardLabelIfActive(&ok);
++  BeginStructuredForwardLabelIfActive(*fail);
++#endif
+   {
+     TemporaryRegisterScope temps(this);
+     Register scratch = temps.Acquire();
+@@ -1229,9 +1245,17 @@ inline void MaglevAssembler::AssertHoleyFloat64IsSmi(DoubleRegister value) {
+   }
+   AssertFloat64IsSmi(value);
+   Jump(&ok);
++#if V8_TARGET_ARCH_WASM
++  EndStructuredForwardLabelOrBind(*fail);
++#else
+   bind(*fail);
++#endif
+   Abort(AbortReason::kInputDoesNotFitSmi);
++#if V8_TARGET_ARCH_WASM
++  EndStructuredForwardLabelOrBind(&ok);
++#else
+   bind(&ok);
++#endif
+ }
+ #endif
+ 

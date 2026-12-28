@@ -1,0 +1,26 @@
+diff --git a/deps/v8/src/wasm/wasm-objects.cc b/deps/v8/src/wasm/wasm-objects.cc
+index 8743379..96ec037 100644
+--- a/deps/v8/src/wasm/wasm-objects.cc
++++ b/deps/v8/src/wasm/wasm-objects.cc
+@@ -850,7 +850,21 @@ MaybeDirectHandle<WasmMemoryObject> WasmMemoryObject::New(
+   // 1) the module-defined maximum;
+   // 2) 1GB;
+   // 3) the engine maximum;
++#if V8_HOST_ARCH_WASM
++  // Here the room is taken as it is reserved, and a program may load the same
++  // package once in each of its threads. So a memory takes no more ahead than a
++  // quarter of what the program does not have yet: three that say they may grow
++  // to 1 GB would leave no room for the heap. The first one still gets that,
++  // since the 128 MB a program starts with are not counted.
++  constexpr int kAllPages = 65536 + 2048;
++  int allocation_maximum = std::max(
++      initial,
++      std::min({kGBPages, engine_maximum,
++                (kAllPages - static_cast<int>(__builtin_wasm_memory_size(0))) /
++                    4}));
++#else
+   int allocation_maximum = std::min(kGBPages, engine_maximum);
++#endif
+   int heuristic_maximum;
+   if (initial > kGBPages) {
+     // We always allocate at least the initial size.

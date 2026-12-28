@@ -1,0 +1,171 @@
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index ae23c54..757616b 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -767,26 +767,56 @@ class Registry {
+     PublishRegisteredCount();
+   }
+ 
++  // Also says what the engine is reckoned to take for the function of each id.
+   std::shared_ptr<CodeRecord> Lookup(uint32_t id, Address* start,
+                                      std::shared_ptr<CodeSlab>* slab,
+-                                     std::vector<uint32_t>* slab_ids) {
++                                     std::vector<uint32_t>* ids,
++                                     std::vector<size_t>* engine_bytes) {
+     base::MutexGuard guard(&mutex_);
+     if (id >= records_.size() || !records_[id]) return {};
+     const std::shared_ptr<CodeRecord>& record = records_[id];
+     *start = record->start;
+     if (record->slab != nullptr) {
+       *slab = record->slab;
+-      slab_ids->reserve(record->slab->entries.size());
++      const size_t count = record->slab->entries.size();
++      ids->reserve(count);
++      engine_bytes->reserve(count);
+       for (const auto& entry : record->slab->entries) {
+         auto live = entry.record.lock();
+         const bool is_live = live != nullptr && entry.id < records_.size() &&
+                              records_[entry.id].get() == live.get();
+-        slab_ids->push_back(is_live ? entry.id : CodeHost::kNoId);
++        ids->push_back(is_live ? entry.id : CodeHost::kNoId);
++        engine_bytes->push_back(is_live ? EngineBytes(live->size, count) : 0);
+       }
++    } else {
++      ids->push_back(id);
++      engine_bytes->push_back(EngineBytes(record->size, 1));
+     }
+     return record;
+   }
+ 
++  // A module that this thread has installed is wanted again only by a thread
++  // that has not: for code in the heap of an isolate, by none, unless the
++  // isolate goes to another thread. So its bytes are given back, and a thread
++  // that wants it all the same builds one of its own from the code.
++  void DropModule(const std::shared_ptr<CodeRecord>& record) {
++    base::MutexGuard guard(&mutex_);
++    if (record->mobility == CodeDispatch::Mobility::kFixed &&
++        threads_.size() > 1) {
++      return;
++    }
++    if (record->slab != nullptr) {
++      const std::shared_ptr<CodeSlab> slab = record->slab;
++      for (const auto& entry : slab->entries) {
++        if (auto live = entry.record.lock()) live->slab.reset();
++      }
++      return;
++    }
++    base::MutexGuard module_guard(&record->module_mutex);
++    std::vector<uint8_t>().swap(record->module);
++    std::vector<uint32_t>().swap(record->import_indices);
++  }
++
+   uint64_t CurrentEpoch() const {
+     return published_epoch_.load(std::memory_order_acquire);
+   }
+@@ -840,6 +870,14 @@ class Registry {
+   }
+ 
+  private:
++  // What an engine takes for a module of `functions` functions beside the code
++  // in V8's heap, for one of them: its instance and imports, and its code in the
++  // engine's first and second compilers. Measured in Node 24, where made code of
++  // 3 to 4 KB took 9 to 33 KB.
++  static size_t EngineBytes(size_t code_size, size_t functions) {
++    return 8 * KB / functions + 4 * code_size;
++  }
++
+   uint32_t AssignId() {
+     if (!free_ids_.empty()) {
+       const uint32_t id = free_ids_.back();
+@@ -993,14 +1031,64 @@ class ThreadTable {
+       for (uint32_t id : ids) {
+         v8_wasm_reset_generated_code(id);
+         CodeHost::ResetTypedEntry(id);
++        if (id < engine_bytes_.size()) {
++          unreported_ -= static_cast<int64_t>(engine_bytes_[id]);
++          engine_bytes_[id] = 0;
++        }
+       }
+     }
+     GetRegistry()->Acknowledge(this, epoch);
+     acknowledged_epoch_ = epoch;
+   }
+ 
++  // The engine holds functions for the code under these ids now. Its memory is
++  // nowhere in V8's heap, so V8 is told: else a program that makes code and
++  // drops it fills the computer long before a collection seems worth it.
++  void Installed(const std::vector<uint32_t>& ids,
++                 const std::vector<size_t>& engine_bytes) {
++    for (size_t index = 0; index < ids.size(); ++index) {
++      const uint32_t id = ids[index];
++      if (id == CodeHost::kNoId) continue;
++      if (id >= engine_bytes_.size()) engine_bytes_.resize(id + 1);
++      unreported_ += static_cast<int64_t>(engine_bytes[index]) -
++                     static_cast<int64_t>(engine_bytes_[id]);
++      engine_bytes_[id] = engine_bytes[index];
++    }
++    constexpr int64_t kWorthReporting = 1 * MB;
++    if (std::abs(unreported_) < kWorthReporting) return;
++    v8::Isolate* isolate = v8::Isolate::TryGetCurrent();
++    if (isolate == nullptr || isolate == asked_) return;
++    // V8 may collect as it is told, which it cannot below a call that is being
++    // made: it is told at the next place where it takes interrupts.
++    asked_ = isolate;
++    isolate->RequestInterrupt(
++        [](v8::Isolate* isolate, void*) {
++          if (registered_thread_table != nullptr) {
++            registered_thread_table->Report(isolate);
++          }
++        },
++        nullptr);
++  }
++
+  private:
++  void Report(v8::Isolate* isolate) {
++    asked_ = nullptr;
++    // Another isolate of this thread was told of the code before.
++    if (isolate != reported_to_) reported_ = 0;
++    reported_to_ = isolate;
++    const int64_t change = std::max(unreported_, -reported_);
++    unreported_ = 0;
++    reported_ += change;
++    isolate->AdjustAmountOfExternalAllocatedMemory(change);
++  }
++
+   uint64_t acknowledged_epoch_ = 0;
++  std::vector<size_t> engine_bytes_;
++  int64_t unreported_ = 0;
++  int64_t reported_ = 0;
++  v8::Isolate* reported_to_ = nullptr;
++  // The isolate that is to call Report().
++  v8::Isolate* asked_ = nullptr;
+ };
+ 
+ ThreadTable& CurrentThreadTable() {
+@@ -1184,8 +1272,10 @@ extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
+   v8::internal::Address start = v8::internal::kNullAddress;
+   std::shared_ptr<v8::internal::CodeSlab> slab;
+   std::vector<uint32_t> ids;
++  std::vector<size_t> engine_bytes;
+   std::shared_ptr<v8::internal::CodeRecord> record =
+-      v8::internal::GetRegistry()->Lookup(id, &start, &slab, &ids);
++      v8::internal::GetRegistry()->Lookup(id, &start, &slab, &ids,
++                                          &engine_bytes);
+   if (!record) FATAL("Call into released Wasm generated code %u", id);
+   const std::vector<uint8_t>* module;
+   const std::vector<uint32_t>* imports;
+@@ -1196,7 +1286,6 @@ extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
+     v8::internal::EnsureModuleBuilt(record, start);
+     module = &record->module;
+     imports = &record->import_indices;
+-    ids.push_back(id);
+   }
+   uint32_t size = 0;
+   for (uint32_t one : ids) {
+@@ -1205,4 +1294,6 @@ extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
+   v8::internal::CodeHost::GrowTables(size, v8::internal::kMaxCodeIds);
+   v8::internal::CodeHost::Install(v8::base::VectorOf(*module),
+                                   v8::base::VectorOf(*imports), ids.data());
++  v8::internal::CurrentThreadTable().Installed(ids, engine_bytes);
++  v8::internal::GetRegistry()->DropModule(record);
+ }

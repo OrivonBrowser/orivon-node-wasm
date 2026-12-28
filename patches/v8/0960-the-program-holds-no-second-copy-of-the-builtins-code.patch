@@ -1,0 +1,27 @@
+diff --git a/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc b/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc
+index 8387b79..09ccfac 100644
+--- a/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc
++++ b/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc
+@@ -212,8 +212,11 @@ PlatformEmbeddedFileWriterWasm::PlatformEmbeddedFileWriterWasm(
+   total_symbol_count_ = next_symbol;
+   uint32_t code_size = blob->code_size();
+   uint32_t data_size = blob->data_size();
++  // The builtins run as functions of the module. In memory their code is a range
++  // of addresses that says which builtin a pc is in, and nothing reads it: it is
++  // zeros, which the linker leaves out of the program (EmitLinkingSection).
+   AddSegment("embedded_blob_code_", kCodeAlignment,
+-             std::vector<uint8_t>(blob->code(), blob->code() + code_size));
++             std::vector<uint8_t>(code_size));
+   AddSegment("embedded_blob_data_", 8,
+              std::vector<uint8_t>(blob->data(), blob->data() + data_size));
+   AddSegment("embedded_blob_code_size_", sizeof(code_size),
+@@ -564,7 +567,8 @@ void PlatformEmbeddedFileWriterWasm::EmitLinkingSection() {
+   std::vector<uint8_t> segment_info;
+   EmitU32V(&segment_info, kSegmentCount);
+   for (const Segment& segment : segments_) {
+-    EmitName(&segment_info, ".rodata." + segment.name);
++    const bool is_code = &segment == &segments_[kCodeSegment];
++    EmitName(&segment_info, (is_code ? ".bss." : ".rodata.") + segment.name);
+     EmitU32V(&segment_info, base::bits::WhichPowerOfTwo(segment.alignment));
+     EmitU32V(&segment_info, 0);
+   }

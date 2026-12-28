@@ -1,0 +1,23 @@
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index 157bc24..97872d8 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -394,6 +394,10 @@ void Isolate::SetEmbeddedBlob(const uint8_t* code, uint32_t code_size,
+         "indicates that the embedded blob has been modified since compilation "
+         "time.");
+   }
++#if !V8_TARGET_ARCH_WASM
++  // On wasm the builtins are functions of the module. In memory their code is a
++  // range of zeros, not the bytes that were hashed
++  // (PlatformEmbeddedFileWriterWasm).
+   if (v8_flags.text_is_readable) {
+     if (d.EmbeddedBlobCodeHash() != d.CreateEmbeddedBlobCodeHash()) {
+       if (IsDebuggerAttached()) {
+@@ -409,6 +413,7 @@ void Isolate::SetEmbeddedBlob(const uint8_t* code, uint32_t code_size,
+       }
+     }
+   }
++#endif  // !V8_TARGET_ARCH_WASM
+ #endif  // DEBUG
+ }
+ 

@@ -1,0 +1,477 @@
+diff --git a/node.gyp b/node.gyp
+index 0898418..2449c3d 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -1214,9 +1214,15 @@
+                   ],
+                   'action': [
+                     '<@(emulator)',
+-                    '<@(_inputs)',
++                    '<(node_mksnapshot_exec)',
+                     '<@(_outputs)',
+                   ],
++                  'conditions': [
++                    [ 'target_arch=="wasm32"', {
++                      'inputs': [ 'tools/snapshot/warm.js' ],
++                      'action': [ '--warm=tools/snapshot/warm.js' ],
++                    }],
++                  ],
+                 },
+               ],
+             }],
+diff --git a/src/node_builtins.cc b/src/node_builtins.cc
+index f337a13..a3868fe 100644
+--- a/src/node_builtins.cc
++++ b/src/node_builtins.cc
+@@ -457,10 +457,35 @@ MaybeLocal<Data> BuiltinLoader::LookupAndCompile(
+     // space (which is what isolates pending to be serialized have).
+     SaveCodeCache(builtin_source->id, compiled_result);
+   }
++#ifdef __orivon__
++  if (keeps_compiled_) {
++    compiled_.insert_or_assign(builtin_source->id,
++                               v8::Global<Data>(isolate, compiled_result));
++  }
++#endif
+ 
+   return scope.Escape(compiled_result);
+ }
+ 
++#ifdef __orivon__
++size_t BuiltinLoader::SaveWarmCodeCache(Isolate* isolate,
++                                        std::vector<CodeCacheInfo>* entries) {
++  size_t replaced = 0;
++  keeps_compiled_ = false;
++  for (CodeCacheInfo& entry : *entries) {
++    v8::HandleScope scope(isolate);
++    const auto it = compiled_.find(entry.id);
++    if (it == compiled_.end()) continue;
++    SaveCodeCache(entry.id, it->second.Get(isolate));
++    RwLock::ScopedReadLock lock(code_cache_->mutex);
++    entry.data = code_cache_->map.at(entry.id);
++    replaced++;
++  }
++  compiled_.clear();
++  return replaced;
++}
++#endif
++
+ void BuiltinLoader::SaveCodeCache(const std::string& id, Local<Data> data) {
+   std::shared_ptr<ScriptCompiler::CachedData> new_cached_data;
+   if (data->IsModule()) {
+diff --git a/src/node_builtins.h b/src/node_builtins.h
+index 8c05d6f..94415a5 100644
+--- a/src/node_builtins.h
++++ b/src/node_builtins.h
+@@ -145,6 +145,16 @@ class NODE_EXTERN_PRIVATE BuiltinLoader {
+   // and then with caches an embedder built for further builtin ids).
+   void RefreshCodeCache(const std::vector<CodeCacheInfo>& in);
+ 
++#ifdef __orivon__
++  // From here on what is compiled is kept, so that SaveWarmCodeCache() can make
++  // its code cache anew once it has run.
++  void KeepCompiled() { keeps_compiled_ = true; }
++  // Replaces the entries of the modules that have run by ones that hold every
++  // function that was called, and answers how many it replaced.
++  size_t SaveWarmCodeCache(v8::Isolate* isolate,
++                           std::vector<CodeCacheInfo>* entries);
++#endif
++
+   // Whether builtins compiled without a cache serialize one for later
+   // consumers (worker threads copy it). See
+   // ProcessInitializationFlags::kNoHarvestBuiltinCodeCache.
+@@ -250,6 +260,10 @@ class NODE_EXTERN_PRIVATE BuiltinLoader {
+   std::shared_ptr<BuiltinCodeCache> code_cache_;
+ 
+   std::unordered_map<std::string, v8::Global<v8::Module>> module_cache_;
++#ifdef __orivon__
++  bool keeps_compiled_ = false;
++  std::unordered_map<std::string, v8::Global<v8::Data>> compiled_;
++#endif
+   friend class ::PerProcessTest;
+ };
+ 
+diff --git a/src/node_snapshot_builder.h b/src/node_snapshot_builder.h
+index e230294..d04faff 100644
+--- a/src/node_snapshot_builder.h
++++ b/src/node_snapshot_builder.h
+@@ -6,6 +6,7 @@
+ 
+ #include <cstdint>
+ #include <optional>
++#include <string>
+ #include <string_view>
+ #include "node_exit_code.h"
+ #include "node_mutex.h"
+@@ -47,7 +48,17 @@ class NODE_EXTERN_PRIVATE SnapshotBuilder {
+   static ExitCode CreateSnapshot(SnapshotData* out,
+                                  CommonEnvironmentSetup* setup);
+ 
++#ifdef __orivon__
++  // A script to run for a code cache that holds what it calls.
++  static void SetWarmScript(std::string script) {
++    warm_script_ = std::move(script);
++  }
++#endif
++
+  private:
++#ifdef __orivon__
++  static inline std::string warm_script_;
++#endif
+   static std::unique_ptr<ExternalReferenceRegistry> registry_;
+ };
+ }  // namespace node
+diff --git a/src/node_snapshotable.cc b/src/node_snapshotable.cc
+index 82ef8fd..2e6193d 100644
+--- a/src/node_snapshotable.cc
++++ b/src/node_snapshotable.cc
+@@ -1190,6 +1190,57 @@ ExitCode BuildCodeCacheFromSnapshot(SnapshotData* out,
+   return ExitCode::kNoFailure;
+ }
+ 
++#ifdef __orivon__
++// A code cache made as a module is compiled holds the module's outermost
++// function alone, and each other one is parsed and compiled when it is first
++// called: a third of what the first require('http') or fetch() takes here. So a
++// program that does what most programs do runs once (tools/snapshot/warm.js),
++// and the cache is made anew of the modules it loaded, with what it called.
++static ExitCode WarmCodeCache(SnapshotData* out,
++                              const std::vector<std::string>& args,
++                              const std::vector<std::string>& exec_args,
++                              std::string_view script) {
++  std::vector<std::string> errors;
++  struct Wrapper : public EmbedderSnapshotData {
++    explicit Wrapper(const SnapshotData* data)
++        : EmbedderSnapshotData(data, false) {}
++  };
++  const Wrapper data(out);
++  const auto setup = CommonEnvironmentSetup::CreateFromSnapshot(
++      per_process::v8_platform.Platform(),
++      &errors,
++      &data,
++      args,
++      exec_args);
++  if (!setup) {
++    for (const std::string& err : errors)
++      fprintf(stderr, "%s: %s\n", args[0].c_str(), err.c_str());
++    return ExitCode::kBootstrapFailure;
++  }
++  Isolate* isolate = setup->isolate();
++  v8::Locker locker(isolate);
++  Isolate::Scope isolate_scope(isolate);
++  HandleScope scope(isolate);
++  Context::Scope context_scope(setup->context());
++  Environment* env = setup->env();
++  env->builtin_loader()->KeepCompiled();
++  if (LoadEnvironment(env, script).IsEmpty()) {
++    return ExitCode::kGenericUserError;
++  }
++  const ExitCode exit_code =
++      SpinEventLoopInternal(env).FromMaybe(ExitCode::kGenericUserError);
++  if (exit_code == ExitCode::kNoFailure) {
++    const size_t warm =
++        env->builtin_loader()->SaveWarmCodeCache(isolate, &out->code_cache);
++    per_process::Debug(DebugCategory::MKSNAPSHOT,
++                       "Code cache of %d modules made of what ran\n",
++                       warm);
++  }
++  Stop(env);
++  return exit_code;
++}
++#endif
++
+ ExitCode SnapshotBuilder::Generate(
+     SnapshotData* out,
+     const std::vector<std::string>& args,
+@@ -1209,7 +1260,13 @@ ExitCode SnapshotBuilder::Generate(
+     // Deserialize the snapshot to recompile code cache. We need to do this in
+     // the second pass because V8 requires the code cache to be compiled with a
+     // finalized read-only space.
++#ifdef __orivon__
++    code = BuildCodeCacheFromSnapshot(out, args, exec_args);
++    if (code != ExitCode::kNoFailure || warm_script_.empty()) return code;
++    return WarmCodeCache(out, args, exec_args, warm_script_);
++#else
+     return BuildCodeCacheFromSnapshot(out, args, exec_args);
++#endif
+   }
+ 
+   return ExitCode::kNoFailure;
+diff --git a/tools/snapshot/node_mksnapshot.cc b/tools/snapshot/node_mksnapshot.cc
+index 05e264b..2f599bd 100644
+--- a/tools/snapshot/node_mksnapshot.cc
++++ b/tools/snapshot/node_mksnapshot.cc
+@@ -75,6 +75,23 @@ int BuildSnapshot(int argc, char* argv[]) {
+     }
+   }
+ 
++#ifdef __orivon__
++  // --warm=<script.js>: run once, and what it calls is in the code cache.
++  constexpr char kWarmFlag[] = "--warm=";
++  for (auto it = args.begin(); it != args.end(); ++it) {
++    if (!it->starts_with(kWarmFlag)) continue;
++    const std::string path = it->substr(sizeof(kWarmFlag) - 1);
++    args.erase(it);
++    std::string script;
++    if (node::ReadFileSync(path.c_str(), &script) != 0 || script.empty()) {
++      std::cerr << "Cannot read " << path << "\n";
++      return 1;
++    }
++    node::SnapshotBuilder::SetWarmScript(std::move(script));
++    break;
++  }
++#endif
++
+   if (args.size() < 2) {
+     std::cerr
+         << "Usage: " << argv[0]
+diff --git a/tools/snapshot/warm.js b/tools/snapshot/warm.js
+new file mode 100644
+index 0000000..5fdcc1f
+--- /dev/null
++++ b/tools/snapshot/warm.js
+@@ -0,0 +1,244 @@
++'use strict';
++// What most programs do, once: node_mksnapshot --warm runs this as it is built
++// for WebAssembly, and the code cache of each module of Node.js that is loaded
++// here holds the functions that were called (WarmCodeCache() in
++// src/node_snapshotable.cc). A function that is left out is compiled when it is
++// first called, as every function was. Nothing outside this computer is asked,
++// and what fails here ends the build.
++const assert = require('assert');
++const { once } = require('events');
++const fs = require('fs');
++const fsp = require('fs/promises');
++const http = require('http');
++const { createRequire } = require('module');
++const net = require('net');
++const os = require('os');
++const path = require('path');
++const { PassThrough, Readable, Transform } = require('stream');
++const { pipeline } = require('stream/promises');
++const util = require('util');
++const zlib = require('zlib');
++
++const JSON_TYPE = { 'content-type': 'application/json; charset=utf-8' };
++
++async function handle(request, response) {
++  const url = new URL(request.url, 'http://localhost');
++  if (request.method === 'POST') {
++    const parts = [];
++    for await (const part of request) parts.push(part);
++    response.writeHead(201, JSON_TYPE);
++    response.end(Buffer.concat(parts));
++  } else if (url.pathname === '/file') {
++    response.setHeader('Transfer-Encoding', 'chunked');
++    fs.createReadStream(url.searchParams.get('path')).pipe(response);
++  } else if (url.pathname === '/gzip') {
++    response.writeHead(200, { ...JSON_TYPE, 'content-encoding': 'gzip' });
++    response.end(zlib.gzipSync('{"packed":true}'));
++  } else if (url.pathname === '/moved') {
++    response.writeHead(302, { Location: '/' });
++    response.end();
++  } else {
++    const text = JSON.stringify({ url: request.url, at: 1, list: [1, 2, 3] });
++    response.statusCode = 200;
++    response.setHeader('Content-Type', 'application/json; charset=utf-8');
++    response.setHeader('Content-Length', Buffer.byteLength(text));
++    response.setHeader('ETag', 'W/"1"');
++    response.end(text);
++  }
++}
++
++function ask(port, options, body) {
++  return new Promise((resolve, reject) => {
++    const request = http.request({ host: '127.0.0.1', port, ...options });
++    request.on('response', (response) => {
++      let text = '';
++      response.setEncoding('utf8');
++      response.on('data', (part) => { text += part; });
++      response.on('end', () => resolve(text));
++    });
++    request.on('error', reject);
++    request.end(body);
++  });
++}
++
++async function servers(folder) {
++  const file = path.join(folder, 'text.txt');
++  const server = http.createServer((request, response) => {
++    handle(request, response).catch((error) => response.destroy(error));
++  });
++  server.listen(0, '127.0.0.1');
++  await once(server, 'listening');
++  const { port } = server.address();
++  const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
++  for (let i = 0; i < 3; i++) {
++    assert.match(await ask(port, { path: `/x/${i}`, agent }), /"at":1/);
++  }
++  await Promise.all([1, 2, 3].map((i) => ask(port, { path: `/y/${i}` })));
++  await new Promise((resolve, reject) => {
++    http.get(`http://127.0.0.1:${port}/file?path=${file}`, (response) => {
++      response.resume().on('end', resolve);
++    }).on('error', reject);
++  });
++  assert.strictEqual(
++    await ask(port, { method: 'POST', agent, headers: JSON_TYPE }, '{"a":1}'),
++    '{"a":1}');
++  await assert.rejects(ask(1, { path: '/' }), { code: 'ECONNREFUSED' });
++  agent.destroy();
++
++  const base = `http://127.0.0.1:${port}`;
++  for (let i = 0; i < 2; i++) {
++    const response = await fetch(`${base}/x/${i}`);
++    assert.strictEqual(response.ok, true);
++    assert.strictEqual((await response.json()).at, 1);
++  }
++  assert.strictEqual((await (await fetch(`${base}/moved`)).json()).at, 1);
++  assert.match(await (await fetch(`${base}/gzip`)).text(), /packed/);
++  const posted = await fetch(base, {
++    method: 'POST', headers: { ...JSON_TYPE }, body: JSON.stringify({ b: 2 }),
++    signal: AbortSignal.timeout(60_000),
++  });
++  assert.deepStrictEqual(await posted.json(), { b: 2 });
++  let length = 0;
++  const { body } = await fetch(`${base}/file?path=${file}`);
++  for await (const part of body) length += part.length;
++  assert.strictEqual(length, fs.statSync(file).size);
++  await assert.rejects(fetch('http://127.0.0.1:1/'), TypeError);
++  server.close();
++  server.closeAllConnections();
++  await once(server, 'close');
++}
++
++async function sockets() {
++  const server = net.createServer((socket) => { socket.pipe(socket); });
++  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
++  const socket = net.connect(server.address().port, '127.0.0.1');
++  await once(socket, 'connect');
++  socket.end('there and back');
++  let text = '';
++  for await (const part of socket.setEncoding('utf8')) text += part;
++  assert.strictEqual(text, 'there and back');
++  server.close();
++  await once(server, 'close');
++}
++
++async function files(folder) {
++  const [one, two] = [path.join(folder, 'one'), path.join(folder, 'two')];
++  await fsp.mkdir(path.join(folder, 'a/b'), { recursive: true });
++  await fsp.writeFile(one, 'one\ntwo\n');
++  await fsp.appendFile(one, 'three\n');
++  await fsp.copyFile(one, two);
++  await fsp.rename(two, path.join(folder, 'a/b/two'));
++  assert.strictEqual((await fsp.readdir(folder, { withFileTypes: true }))
++    .some((entry) => entry.isDirectory()), true);
++  assert.strictEqual((await fsp.stat(one)).size, 14);
++  await assert.rejects(fsp.access(two), { code: 'ENOENT' });
++  const upper = new Transform({
++    transform(part, _, done) { done(null, String(part).toUpperCase()); },
++  });
++  await pipeline(fs.createReadStream(one), upper, zlib.createGzip(),
++                 fs.createWriteStream(two));
++  assert.strictEqual(String(zlib.gunzipSync(await fsp.readFile(two))),
++                     'ONE\nTWO\nTHREE\n');
++  const lines = [];
++  const { createInterface } = require('readline');
++  for await (const line of createInterface({ input: fs.createReadStream(one) })) {
++    lines.push(line);
++  }
++  assert.deepStrictEqual(lines, ['one', 'two', 'three']);
++  await new Promise((resolve, reject) => {
++    fs.readFile(one, 'utf8', (error) => { error ? reject(error) : resolve(); });
++  });
++  fs.watch(folder).close();
++}
++
++async function modules(folder) {
++  const write = (name, text) => fs.writeFileSync(path.join(folder, name), text);
++  fs.mkdirSync(path.join(folder, 'node_modules/dep/lib'), { recursive: true });
++  write('package.json', '{"name":"warm","dependencies":{"dep":"1"}}');
++  write('node_modules/dep/package.json',
++        '{"name":"dep","version":"1.0.0","exports":{"import":"./lib/i.mjs",' +
++        '"require":"./lib/r.js"}}');
++  write('node_modules/dep/lib/r.js', 'exports.kind = "cjs"');
++  write('node_modules/dep/lib/i.mjs', 'export const kind = "esm"');
++  write('data.json', '{"data":1}');
++  write('part.js', 'exports.dep = require("dep").kind; ' +
++        'exports.data = require("./data").data;');
++  write('main.js', 'const part = require("./part"); module.exports = part; ' +
++        'part.later = () => import("./main.mjs");');
++  write('main.mjs', 'import fs from "node:fs"; import { kind } from "dep"; ' +
++        'import part from "./part.js"; import data from "./data.json" with ' +
++        '{ type: "json" }; await null; export default [typeof fs, kind, ' +
++        'part.dep, data.data, import.meta.url, import.meta.dirname];');
++  const from = createRequire(path.join(folder, 'package.json'));
++  const { later, ...main } = from('./main.js');
++  assert.deepStrictEqual(main, { dep: 'cjs', data: 1 });
++  assert.throws(() => from('./none'), { code: 'MODULE_NOT_FOUND' });
++  assert.throws(() => from('dep/none'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
++  const { default: said } = await later();
++  assert.deepStrictEqual(said.slice(0, 4), ['object', 'esm', 'cjs', 1]);
++}
++
++async function rest() {
++  const crypto = require('crypto');
++  assert.strictEqual(crypto.createHash('sha256').update('a').digest('hex')
++    .length, 64);
++  crypto.createHmac('sha256', 'key').update('a').digest('base64');
++  crypto.randomBytes(16).toString('base64url');
++  crypto.randomUUID();
++  await util.promisify(crypto.scrypt)('a', 'salt', 32, { N: 16 });
++  await crypto.subtle.digest('SHA-256', new TextEncoder().encode('a'));
++  const cipher = crypto.createCipheriv('aes-256-gcm', Buffer.alloc(32),
++                                       Buffer.alloc(12));
++  cipher.update('text');
++  cipher.final();
++  assert.match(util.inspect({ a: [1, { b: new Map([['c', new Set([1])]]) }],
++                              d: new Error('shown'), e: Buffer.from('e') },
++                            { depth: 5, colors: true }), /shown/);
++  util.format('%s %d %j %o', 'a', 1, {}, []);
++  assert.throws(() => assert.deepStrictEqual({ a: 1 }, { a: 2 }));
++  util.parseArgs({ args: ['--a', 'b'], options: { a: { type: 'string' } } });
++  util.styleText('red', 'a');
++  await require('timers/promises').setTimeout(1);
++  await require('dns/promises').lookup('localhost');
++  await new Promise((resolve) => require('dns').lookup('127.0.0.1', resolve));
++  const { AsyncLocalStorage } = require('async_hooks');
++  await new AsyncLocalStorage().run({}, async () => { await null; });
++  new URLSearchParams({ a: 'b c' }).toString();
++  require('querystring').parse('a=b&c=d');
++  new (require('string_decoder').StringDecoder)('utf8').write(Buffer.from('a'));
++  const from = Readable.from(['a', 'b']);
++  assert.strictEqual(await require('stream/consumers').text(
++    from.pipe(new PassThrough())), 'ab');
++  await new Response(Readable.toWeb(Readable.from([Buffer.from('a')]))).text();
++  await new Blob(['a', 'b']).text();
++  structuredClone({ a: new Date(0) });
++  performance.mark('a');
++  const { port1, port2 } = new MessageChannel();
++  port1.postMessage({ a: 1 });
++  await once(port2, 'message');
++  port1.close();
++  require('vm').runInNewContext('a + 1', { a: 1 });
++  // Loaded by many packages, and little of them called before the first use.
++  for (const name of ['child_process', 'cluster', 'http2', 'https', 'tls', 'tty',
++                      'worker_threads', 'v8', 'diagnostics_channel', 'dgram',
++                      'inspector', 'constants', 'readline/promises']) {
++    require(name);
++  }
++}
++
++(async () => {
++  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'node-warm-'));
++  try {
++    fs.writeFileSync(path.join(folder, 'text.txt'), 'a line of text\n'.repeat(9000));
++    await servers(folder);
++    await sockets();
++    await files(folder);
++    await modules(folder);
++    await rest();
++  } finally {
++    fs.rmSync(folder, { recursive: true, force: true });
++  }
++})().catch((error) => {
++  process._rawDebug('tools/snapshot/warm.js:', error?.stack ?? error);
++  process.exitCode = 1;
++});

@@ -1,0 +1,254 @@
+diff --git a/src/node_platform.cc b/src/node_platform.cc
+index 5dfa8c8..61434aa 100644
+--- a/src/node_platform.cc
++++ b/src/node_platform.cc
+@@ -27,6 +27,9 @@ struct PlatformWorkerData {
+   int* running_workers;
+   int id;
+   PlatformDebugLogLevel debug_log_level;
++#ifdef __orivon__
++  std::atomic<int>* unfinished_tasks;
++#endif
+ };
+ 
+ const char* GetTaskPriorityName(TaskPriority priority) {
+@@ -60,12 +63,14 @@ static void PlatformWorkerThread(void* data) {
+   TRACE_EVENT_METADATA1("__metadata", "thread_name", "name",
+                         "PlatformWorkerThread");
+ 
++#ifndef __orivon__  // Nobody waits for one that a task has started.
+   // Notify the main thread that the platform worker is ready.
+   {
+     Mutex::ScopedLock lock(*worker_data->platform_workers_mutex);
+     (*worker_data->pending_platform_workers)--;
+     worker_data->platform_workers_ready->Signal(lock);
+   }
++#endif
+ 
+   bool debug_log_enabled =
+       worker_data->debug_log_level != PlatformDebugLogLevel::kNone;
+@@ -85,6 +90,9 @@ static void PlatformWorkerThread(void* data) {
+     if (entry->is_outstanding()) {
+       pending_worker_tasks->Lock().NotifyOfOutstandingCompletion();
+     }
++#ifdef __orivon__
++    (*worker_data->unfinished_tasks)--;
++#endif
+   }
+ 
+   // See WorkerThreadsTaskRunner::Shutdown().
+@@ -105,7 +113,25 @@ static int GetActualThreadPoolSize(int thread_pool_size) {
+ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+  public:
+   explicit DelayedTaskScheduler(TaskQueue<TaskQueueEntry>* tasks)
+-      : pending_worker_tasks_(tasks) {}
++      : pending_worker_tasks_(tasks) {
++#ifdef __orivon__
++    // Its thread starts late, when the program may have no descriptors left:
++    // the loop has its own from the start.
++    InitializeLoop();
++#endif
++  }
++
++#ifdef __orivon__
++  // Called before a task that was due is queued.
++  std::function<void()> on_due;
++
++  // Ends a scheduler whose thread was never started.
++  void StopUnstarted() {
++    Stop();
++    uv_run(&loop_, UV_RUN_DEFAULT);
++    CheckedUvLoopClose(&loop_);
++  }
++#endif
+ 
+   std::unique_ptr<uv_thread_t> Start() {
+     auto start_thread = [](void* data) {
+@@ -151,16 +177,22 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+   void Run() {
+     TRACE_EVENT_METADATA1("__metadata", "thread_name", "name",
+                           "WorkerThreadsTaskRunner::DelayedTaskScheduler");
+-    loop_.data = this;
+-    CHECK_EQ(0, uv_loop_init(&loop_));
+-    flush_tasks_.data = this;
+-    CHECK_EQ(0, uv_async_init(&loop_, &flush_tasks_, FlushTasks));
++#ifndef __orivon__
++    InitializeLoop();
++#endif
+     uv_sem_post(&ready_);
+ 
+     uv_run(&loop_, UV_RUN_DEFAULT);
+     CheckedUvLoopClose(&loop_);
+   }
+ 
++  void InitializeLoop() {
++    loop_.data = this;
++    CHECK_EQ(0, uv_loop_init(&loop_));
++    flush_tasks_.data = this;
++    CHECK_EQ(0, uv_async_init(&loop_, &flush_tasks_, FlushTasks));
++  }
++
+   static void FlushTasks(uv_async_t* flush_tasks) {
+     DelayedTaskScheduler* scheduler =
+         ContainerOf(&DelayedTaskScheduler::loop_, flush_tasks->loop);
+@@ -221,6 +253,9 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+         ContainerOf(&DelayedTaskScheduler::loop_, timer->loop);
+     auto entry = scheduler->TakeTimerTask(timer);
+     bool is_outstanding = entry->is_outstanding();
++#ifdef __orivon__
++    scheduler->on_due();
++#endif
+     scheduler->pending_worker_tasks_->Lock().Push(std::move(entry),
+                                                   is_outstanding);
+   }
+@@ -252,6 +287,48 @@ class WorkerThreadsTaskRunner::DelayedTaskScheduler {
+ 
+ WorkerThreadsTaskRunner::WorkerThreadsTaskRunner(
+     int thread_pool_size, PlatformDebugLogLevel debug_log_level)
++#ifdef __orivon__
++    : debug_log_level_(debug_log_level), thread_pool_size_(thread_pool_size) {
++  delayed_task_scheduler_ = std::make_unique<DelayedTaskScheduler>(
++      &pending_worker_tasks_);
++  delayed_task_scheduler_->on_due = [this]() { StartWorkerFor(1); };
++}
++
++void WorkerThreadsTaskRunner::StartWorkerFor(int new_tasks) {
++  int unfinished = unfinished_tasks_ += new_tasks;
++  Mutex::ScopedLock lock(starting_mutex_);
++  if (has_shut_down_ || started_workers_ == thread_pool_size_ ||
++      unfinished <= started_workers_) {
++    return;
++  }
++  auto worker_data = std::make_unique<PlatformWorkerData>(
++      PlatformWorkerData{&pending_worker_tasks_,
++                         nullptr,
++                         nullptr,
++                         nullptr,
++                         &running_workers_mutex_,
++                         &worker_exited_,
++                         &running_workers_,
++                         started_workers_,
++                         debug_log_level_,
++                         &unfinished_tasks_});
++  std::unique_ptr<uv_thread_t> t{new uv_thread_t()};
++  {
++    Mutex::ScopedLock running_lock(running_workers_mutex_);
++    running_workers_++;
++  }
++  if (uv_thread_create(t.get(), PlatformWorkerThread, worker_data.get()) != 0) {
++    Mutex::ScopedLock running_lock(running_workers_mutex_);
++    running_workers_--;
++    // With no worker at all the task would wait for ever.
++    CHECK_GT(started_workers_, 0);
++    return;
++  }
++  worker_data.release();
++  threads_.push_back(std::move(t));
++  started_workers_++;
++}
++#else
+     : debug_log_level_(debug_log_level) {
+   Mutex platform_workers_mutex;
+   ConditionVariable platform_workers_ready;
+@@ -291,12 +368,16 @@ WorkerThreadsTaskRunner::WorkerThreadsTaskRunner(
+     platform_workers_ready.Wait(lock);
+   }
+ }
++#endif  // __orivon__
+ 
+ void WorkerThreadsTaskRunner::PostTask(v8::TaskPriority priority,
+                                        std::unique_ptr<v8::Task> task,
+                                        const v8::SourceLocation& location) {
+   auto entry = std::make_unique<TaskQueueEntry>(std::move(task), priority);
+   bool is_outstanding = entry->is_outstanding();
++#ifdef __orivon__
++  StartWorkerFor(1);
++#endif
+   pending_worker_tasks_.Lock().Push(std::move(entry), is_outstanding);
+ }
+ 
+@@ -305,6 +386,16 @@ void WorkerThreadsTaskRunner::PostDelayedTask(
+     std::unique_ptr<v8::Task> task,
+     const v8::SourceLocation& location,
+     double delay_in_seconds) {
++#ifdef __orivon__
++  {
++    Mutex::ScopedLock lock(starting_mutex_);
++    if (has_shut_down_) return;
++    if (!delayed_task_scheduler_started_) {
++      threads_.push_back(delayed_task_scheduler_->Start());
++      delayed_task_scheduler_started_ = true;
++    }
++  }
++#endif
+   delayed_task_scheduler_->PostDelayedTask(
+       priority, std::move(task), delay_in_seconds);
+ }
+@@ -315,8 +406,23 @@ void WorkerThreadsTaskRunner::BlockingDrain() {
+ 
+ void WorkerThreadsTaskRunner::Shutdown(
+     const std::function<void()>& on_stalled) {
++#ifdef __orivon__
++  bool scheduler_runs;
++  {
++    Mutex::ScopedLock lock(starting_mutex_);
++    has_shut_down_ = true;
++    scheduler_runs = delayed_task_scheduler_started_;
++  }
++  pending_worker_tasks_.Lock().Stop();
++  if (scheduler_runs) {
++    delayed_task_scheduler_->Stop();
++  } else {
++    delayed_task_scheduler_->StopUnstarted();
++  }
++#else
+   pending_worker_tasks_.Lock().Stop();
+   delayed_task_scheduler_->Stop();
++#endif
+   if (on_stalled) {
+     /* Workers take no new tasks after Stop(), so this only waits for the
+      * tasks that are already running. */
+@@ -335,7 +441,11 @@ void WorkerThreadsTaskRunner::Shutdown(
+ }
+ 
+ int WorkerThreadsTaskRunner::NumberOfWorkerThreads() const {
++#ifdef __orivon__
++  return thread_pool_size_ + 1;  // As elsewhere, with the scheduler's.
++#else
+   return threads_.size();
++#endif
+ }
+ 
+ PerIsolatePlatformData::PerIsolatePlatformData(
+diff --git a/src/node_platform.h b/src/node_platform.h
+index 2e89d1f..8097f02 100644
+--- a/src/node_platform.h
++++ b/src/node_platform.h
+@@ -3,6 +3,7 @@
+ 
+ #if defined(NODE_WANT_INTERNALS) && NODE_WANT_INTERNALS
+ 
++#include <atomic>
+ #include <concepts>
+ #include <functional>
+ #include <queue>
+@@ -230,6 +231,19 @@ class WorkerThreadsTaskRunner {
+   ConditionVariable worker_exited_;
+   int running_workers_ = 0;
+   PlatformDebugLogLevel debug_log_level_ = PlatformDebugLogLevel::kNone;
++#ifdef __orivon__
++  // A thread costs a program here some 20 MB and tens of milliseconds, and
++  // most programs give theirs nothing to do: each is started with the first
++  // task that finds the ones before it busy.
++  void StartWorkerFor(int new_tasks);
++  Mutex starting_mutex_;
++  const int thread_pool_size_;
++  int started_workers_ = 0;
++  bool delayed_task_scheduler_started_ = false;
++  bool has_shut_down_ = false;
++  // The tasks that are queued or running.
++  std::atomic<int> unfinished_tasks_{0};
++#endif
+ };
+ 
+ class NodePlatform : public MultiIsolatePlatform {

@@ -1,0 +1,26 @@
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index 9ac18fa..1659334 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -4879,7 +4879,7 @@ namespace {
+ // Where size_t has 32 bits a flag may ask for more than it can say, as --max-old-space-size=8192 does: the product would
+ // wrap to 0, a heap that cannot hold the snapshot. The most it gets leaves the sums with the young generation in 32 bits.
+ size_t MegabytesOfFlag(size_t megabytes) {
+-  if constexpr (kSystemPointerSize == 4) megabytes = std::min(megabytes, size_t{3584});
++  if constexpr (kSystemPointerSize == 4) megabytes = std::min(megabytes, size_t{3600});
+   return megabytes * MB;
+ }
+ }  // namespace
+diff --git a/deps/v8/src/heap/heap.h b/deps/v8/src/heap/heap.h
+index 637aef4..0fefab9 100644
+--- a/deps/v8/src/heap/heap.h
++++ b/deps/v8/src/heap/heap.h
+@@ -336,7 +336,7 @@ class Heap final {
+   // The memory ends at 4 GB, and sums of this limit and the young generation
+   // have 32 bits: with 4000 MB the program never got past its snapshot.
+   static constexpr size_t kAllocatorLimitOnMaxOldGenerationSize =
+-      size_t{3584} * MB;
++      size_t{3600} * MB;
+ #else
+   static constexpr size_t kAllocatorLimitOnMaxOldGenerationSize =
+       std::numeric_limits<size_t>::max();

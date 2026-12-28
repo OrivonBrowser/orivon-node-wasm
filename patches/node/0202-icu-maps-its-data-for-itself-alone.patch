@@ -1,0 +1,14 @@
+diff --git a/deps/icu-small/source/common/umapfile.cpp b/deps/icu-small/source/common/umapfile.cpp
+index c01ac69..0b30514 100644
+--- a/deps/icu-small/source/common/umapfile.cpp
++++ b/deps/icu-small/source/common/umapfile.cpp
+@@ -228,7 +228,8 @@ typedef HANDLE MemoryMap;
+         }
+ 
+         /* get a view of the mapping */
+-#if U_PLATFORM != U_PF_HPUX
++        /* Orivon: a shared mapping is told apart from Linux's on the console, and this one is only read. */
++#if U_PLATFORM != U_PF_HPUX && !defined(__orivon__)
+         data=mmap(nullptr, length, PROT_READ, MAP_SHARED, fd, 0);
+ #else
+         data=mmap(nullptr, length, PROT_READ, MAP_PRIVATE, fd, 0);

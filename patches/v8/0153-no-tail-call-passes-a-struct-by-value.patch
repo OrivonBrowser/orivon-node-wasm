@@ -1,0 +1,15 @@
+diff --git a/tools/v8_gypfiles/toolchain.gypi b/tools/v8_gypfiles/toolchain.gypi
+index bf3a1f9..596afb4 100644
+--- a/tools/v8_gypfiles/toolchain.gypi
++++ b/tools/v8_gypfiles/toolchain.gypi
+@@ -286,7 +286,9 @@
+         ],
+         # Tail calls: the dispatch of the regular expression and WebAssembly
+         # interpreters, and the hand-written .S files.
+-        'cflags': [ '-mtail-call', '-mnontrapping-fptoint' ],
++        # clang 21 lets a tail call pass a struct by value in the frame it has just
++        # given up: only [[clang::musttail]] may become one.
++        'cflags': [ '-mtail-call', '-fno-optimize-sibling-calls', '-mnontrapping-fptoint' ],
+       }],
+       ['v8_target_arch=="s390x"', {
+         'defines': [

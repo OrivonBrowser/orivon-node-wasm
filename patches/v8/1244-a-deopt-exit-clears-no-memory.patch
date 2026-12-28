@@ -1,0 +1,38 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index a15f5729..cd404e56 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -700,10 +700,13 @@ void MacroAssembler::SpillNonParamRegistersForDeopt() {
+   // w14 may carry a live input (e.g. TurboFan SIMD save mask), so spill w14
+   // and w15 first, then cache SP - kDeoptSavedSize in w15 for positive-offset
+   // stores of the remaining GP and FP registers.
+-  // Zero-fill [w15 + 16*ptr, w15 + kDeoptSavedSize) with memory.fill and emit
+-  // patchable stores for w16..w27 and d0..d15; CompactLocals() at Assembler::End
+-  // NOPs stores for registers never written anywhere in the function (whole-
+-  // function soundness regardless of block emission order) and remaps the rest.
++  // Emit patchable stores for w16..w27 and d0..d15; CompactLocals() at
++  // Assembler::End NOPs stores for registers never written anywhere in the
++  // function (whole-function soundness regardless of block emission order) and
++  // remaps the rest. The slots of those keep what lay there: no translation
++  // names a register that nothing was written to. They are not cleared with
++  // memory.fill, for which the host rewrites the whole module before the engine
++  // gets it, once for every module that holds an optimized function.
+   CHECK(function_abi_kind_ == FunctionAbiKind::kUniform ||
+         function_abi_kind_ == FunctionAbiKind::kJsFunction || is_lean());
+   constexpr int kBaseOffset = -wasm_builtin_abi::kDeoptSavedSize;
+@@ -715,15 +718,6 @@ void MacroAssembler::SpillNonParamRegistersForDeopt() {
+   StoreSystemPointer(kStackPointerRegister,
+                      kBaseOffset + 15 * kSystemPointerSize, w15);
+   AddPointerImm(w15, kStackPointerRegister, kBaseOffset);
+-  // Zero-fill extended GP (w16..w27) and FP (d0..d15) spill slots in bulk.
+-  PushPointerRegister(w15);
+-  PointerConst(kBaseGpRegCount * kSystemPointerSize);
+-  emit_op(kWasmPointerOps.add);
+-  PointerToI32();
+-  I32Const(0);
+-  I32Const(wasm_builtin_abi::kDeoptSavedSize -
+-           kBaseGpRegCount * kSystemPointerSize);
+-  MemoryFill();
+   const uint32_t base_local = LocalFor(w15, kI32Bank);
+   for (int code = kBaseGpRegCount; code < kNumRegs; ++code) {
+     EmitPatchableDeoptSpillStore(

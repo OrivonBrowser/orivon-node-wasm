@@ -1,0 +1,7 @@
+const t0 = performance.now(); const express = require('express'); const http = require('http'); const t1 = performance.now()
+const app = express(); app.get('/x/:id', (q, s) => s.json({ id: q.params.id, at: 1, list: [1, 2, 3] }))
+const sv = app.listen(0, '127.0.0.1', async () => { const { port } = sv.address(); const agent = new http.Agent({ keepAlive: true, maxSockets: 1 })
+  const one = i => new Promise((r, j) => http.get({ host: '127.0.0.1', port, agent, path: '/x/' + i }, s => { let b = ''; s.on('data', d => b += d); s.on('end', () => r(b)) }).on('error', j))
+  const t2 = performance.now(); await one(0); const t3 = performance.now(); for (let i = 1; i < 300; i++) await one(i); const t4 = performance.now(); for (let i = 1; i < 300; i++) await one(i); const t5 = performance.now()
+  const r = await (await fetch(`http://127.0.0.1:${port}/x/7`)).text(); const t6 = performance.now(); await (await fetch(`http://127.0.0.1:${port}/x/7`)).text(); const t7 = performance.now()
+  console.log('require express', (t1 - t0).toFixed(0), 'first request', (t3 - t2).toFixed(0), 'first three hundred', (t4 - t2).toFixed(0), 'next three hundred', (t5 - t4).toFixed(0), 'first fetch', (t6 - t5).toFixed(0), 'second fetch', (t7 - t6).toFixed(0)); process.exit() })

@@ -1,0 +1,185 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 1a35bcb..b94d46f 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -3098,11 +3098,63 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   __ PushUniformBuiltinArgs();
+   __ CallBuiltinWithPublishedCallerPc(Builtin::kNotifyDeoptimized);
+   __ PopResultToRegister(kInterpreterAccumulatorRegister);
++
++  const auto deopt_loop_offset = [](Isolate::DeoptLoopField field) {
++    return static_cast<int>(field) * kSystemPointerSize;
++  };
++  const Register deopt_loop = w8;
++  // A function that enters optimized code from its loop and leaves it by a
++  // deopt, again and again, would nest one of these builtins in the other each
++  // time, until the host's stack is full. When the caller is the loop of
++  // another one that ran this same function (nothing was charged to the host's
++  // stack since, and the frame below is the same), that loop goes on with the
++  // new frames.
++  __ IndirectLoadExternalReference(
++      deopt_loop, ExternalReference::address_of_deopt_loop(masm->isolate()));
++  __ GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  __ LoadWord(w5, deopt_loop,
++              deopt_loop_offset(Isolate::kDeoptLoopHostStack));
++  __ PushRegisterLocal(w5);
++  __ emit_op(WasmByte::kI32Eq);
++  LoadDeoptLoopState(masm, w9, stop_slot);
++  __ LoadWord(w5, deopt_loop, deopt_loop_offset(Isolate::kDeoptLoopCallerFp));
++  TestCondition(masm, w5, WasmByte::kI32Eq, w9);
++  __ emit_op(WasmByte::kI32And);
++  __ If(WasmValType::kVoid);
++  LoadDeoptLoopState(masm, w5, pc_slot);
++  __ StoreWord(deopt_loop, deopt_loop_offset(Isolate::kDeoptLoopNewPc), w5);
++  LoadDeoptLoopState(masm, w5, frame_slot);
++  __ StoreWord(deopt_loop, deopt_loop_offset(Isolate::kDeoptLoopNewFp), w5);
++  LoadDeoptLoopState(masm, w5, new_target_slot);
++  __ StoreWord(deopt_loop, deopt_loop_offset(Isolate::kDeoptLoopNewTarget), w5);
++  __ PushRegisterLocal(kInterpreterAccumulatorRegister);
++  __ Return();
++  __ End();
+ #if V8_ENABLE_WEBASSEMBLY
+   __ End();
+ #endif
+   __ AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
+ 
++  // What the loop around this one said of itself, to be put back at the end.
++  const Register outer_host_slot = w8;
++  const Register outer_fp_slot = w9;
++  auto load_deopt_loop = [&](Register dst) {
++    __ IndirectLoadExternalReference(
++        dst, ExternalReference::address_of_deopt_loop(masm->isolate()));
++  };
++  load_deopt_loop(w5);
++  __ LoadWord(w9, w5, deopt_loop_offset(Isolate::kDeoptLoopHostStack));
++  StoreDeoptLoopState(masm, outer_host_slot, w9);
++  __ LoadWord(w9, w5, deopt_loop_offset(Isolate::kDeoptLoopCallerFp));
++  StoreDeoptLoopState(masm, outer_fp_slot, w9);
++  auto leave_deopt_loop = [&]() {
++    load_deopt_loop(w5);
++    LoadDeoptLoopState(masm, w9, outer_host_slot);
++    __ StoreWord(w5, deopt_loop_offset(Isolate::kDeoptLoopHostStack), w9);
++    LoadDeoptLoopState(masm, w9, outer_fp_slot);
++    __ StoreWord(w5, deopt_loop_offset(Isolate::kDeoptLoopCallerFp), w9);
++  };
++
+   const Register current_fp = w8;
+   const Register current_pc = w7;
+   auto load_frame = [&]() {
+@@ -3137,6 +3189,12 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   __ Loop(WasmValType::kVoid);
+   load_frame();
+   __ SaveHostStackUsed();
++  load_deopt_loop(w5);
++  __ GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  __ PopResultToRegister(w9);
++  __ StoreWord(w5, deopt_loop_offset(Isolate::kDeoptLoopHostStack), w9);
++  LoadDeoptLoopState(masm, w9, next_fp_slot);
++  __ StoreWord(w5, deopt_loop_offset(Isolate::kDeoptLoopCallerFp), w9);
+   __ Block(WasmValType::kVoid);
+   __ Block(WasmValType::kVoid);
+   __ TryTable(WasmValType::kVoid, Assembler::CatchKind::kCatch,
+@@ -3265,6 +3323,7 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   __ Loop(WasmValType::kVoid);
+   push_next_frame_is_stop();
+   __ If(WasmValType::kVoid);
++  leave_deopt_loop();
+   __ Throw(wasm_builtin_abi::kExceptionTagIndex);
+   __ End();
+   move_to_next_frame();
+@@ -3370,12 +3429,29 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   __ End();
+   __ End();
+ 
++  // The frame was optimized and left again: go on with those that replaced it.
++  load_deopt_loop(w5);
++  __ LoadWord(w9, w5, deopt_loop_offset(Isolate::kDeoptLoopNewPc));
++  __ PushRegisterLocal(w9);
++  __ If(WasmValType::kVoid);
++  StoreDeoptLoopState(masm, pc_slot, w9);
++  __ LoadWord(w9, w5, deopt_loop_offset(Isolate::kDeoptLoopNewFp));
++  StoreDeoptLoopState(masm, frame_slot, w9);
++  __ LoadWord(w9, w5, deopt_loop_offset(Isolate::kDeoptLoopNewTarget));
++  StoreDeoptLoopState(masm, new_target_slot, w9);
++  __ Move(w9, 0);
++  __ StoreWord(w5, deopt_loop_offset(Isolate::kDeoptLoopNewPc), w9);
++  __ RestoreHostStackUsed();
++  __ Br(1);
++  __ End();
++
+   push_next_frame_is_stop();
+   __ BrIf(1);
+   move_to_next_frame();
+   __ Br(0);
+   __ End();
+   __ End();
++  leave_deopt_loop();
+   __ AdjustHostStackUsed(
+       -static_cast<int32_t>(wasm_builtin_abi::kHostBuiltinFrameSize));
+   __ PushRegisterLocal(kInterpreterAccumulatorRegister);
+diff --git a/deps/v8/src/codegen/external-reference.cc b/deps/v8/src/codegen/external-reference.cc
+index 7fdca8c..2d63e51 100644
+--- a/deps/v8/src/codegen/external-reference.cc
++++ b/deps/v8/src/codegen/external-reference.cc
+@@ -579,6 +579,10 @@ ExternalReference ExternalReference::force_slow_path(Isolate* isolate) {
+ }
+ 
+ #if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++ExternalReference ExternalReference::address_of_deopt_loop(Isolate* isolate) {
++  return ExternalReference(isolate->deopt_loop_address());
++}
++
+ ExternalReference ExternalReference::address_of_deoptimizer_lazy_throw(
+     Isolate* isolate) {
+   return ExternalReference(isolate->deoptimizer_lazy_throw_address());
+diff --git a/deps/v8/src/codegen/external-reference.h b/deps/v8/src/codegen/external-reference.h
+index 35c0311..a54efbf 100644
+--- a/deps/v8/src/codegen/external-reference.h
++++ b/deps/v8/src/codegen/external-reference.h
+@@ -90,6 +90,7 @@ enum class IsolateFieldId : uint8_t;
+ 
+ #if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
+ #define EXTERNAL_REFERENCE_LIST_WITH_ISOLATE_WASM_JIT(V) \
++  V(address_of_deopt_loop, "Isolate::deopt_loop_address()") \
+   V(address_of_deoptimizer_lazy_throw,                   \
+     "Isolate::deoptimizer_lazy_throw_address()")
+ #define EXTERNAL_REFERENCE_LIST_WASM_JIT(V)                                  \
+diff --git a/deps/v8/src/execution/isolate.h b/deps/v8/src/execution/isolate.h
+index 7b0ba24..0f9ec03 100644
+--- a/deps/v8/src/execution/isolate.h
++++ b/deps/v8/src/execution/isolate.h
+@@ -1389,6 +1389,23 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+     deoptimizer_lazy_throw_ = value;
+   }
+ #if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++#if V8_TARGET_ARCH_WASM
++  // What a DeoptimizationEntry builtin that runs frames in its loop says of the
++  // one it runs (host stack in use, caller's frame), and what the next such
++  // builtin hands back to that loop: the frames that replaced that one.
++  enum DeoptLoopField {
++    kDeoptLoopHostStack,
++    kDeoptLoopCallerFp,
++    kDeoptLoopNewPc,
++    kDeoptLoopNewFp,
++    kDeoptLoopNewTarget,
++    kDeoptLoopFieldCount
++  };
++  Address deopt_loop_address() {
++    return reinterpret_cast<Address>(&deopt_loop_[0]);
++  }
++#endif
++
+   Address deoptimizer_lazy_throw_address() {
+     return reinterpret_cast<Address>(&deoptimizer_lazy_throw_);
+   }
+@@ -2703,6 +2720,10 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+   StubCache* define_own_stub_cache_ = nullptr;
+   Deoptimizer* current_deoptimizer_ = nullptr;
+   bool deoptimizer_lazy_throw_ = false;
++#if V8_TARGET_ARCH_WASM
++  // The innermost loop of a DeoptimizationEntry builtin: DeoptLoopField.
++  Address deopt_loop_[kDeoptLoopFieldCount] = {};
++#endif
+   MaterializedObjectStore* materialized_object_store_ = nullptr;
+   bool capture_stack_trace_for_uncaught_exceptions_ = false;
+   int stack_trace_for_uncaught_exceptions_frame_limit_ = 0;

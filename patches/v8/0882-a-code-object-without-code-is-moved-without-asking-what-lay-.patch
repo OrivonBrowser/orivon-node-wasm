@@ -1,0 +1,20 @@
+diff --git a/deps/v8/src/objects/instruction-stream.cc b/deps/v8/src/objects/instruction-stream.cc
+index 949527b5..2ecbf1a7 100644
+--- a/deps/v8/src/objects/instruction-stream.cc
++++ b/deps/v8/src/objects/instruction-stream.cc
+@@ -21,11 +21,13 @@ namespace internal {
+ 
+ void InstructionStream::Relocate(WritableJitAllocation& jit_allocation,
+                                  intptr_t delta) {
++  Tagged<Code> code;
++  // A collection between its allocation and Finalize() moves a stream that holds
++  // no code yet. What is registered for its old place is a dead one's.
++  if (!TryGetCodeUnchecked(&code, kAcquireLoad)) return;
+ #if V8_TARGET_ARCH_WASM
+   CodeDispatch::MoveCode(instruction_start() - delta, instruction_start());
+ #endif
+-  Tagged<Code> code;
+-  if (!TryGetCodeUnchecked(&code, kAcquireLoad)) return;
+   // This is called during evacuation and code.instruction_stream() will point
+   // to the old object. So pass this directly to the RelocIterator.
+   for (WritableRelocIterator it(jit_allocation, this, constant_pool(),

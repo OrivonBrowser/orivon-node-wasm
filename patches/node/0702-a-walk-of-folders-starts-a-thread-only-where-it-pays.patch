@@ -1,0 +1,54 @@
+diff --git a/src/glob/glob_walker.cc b/src/glob/glob_walker.cc
+index dda6e7c..a29f14d 100644
+--- a/src/glob/glob_walker.cc
++++ b/src/glob/glob_walker.cc
+@@ -365,7 +365,7 @@ class LifoPool {
+  protected:
+   void SpawnIfBacklogged(size_t backlog) {
+     if (stopping()) return;
+-    if (threads_.size() < max_threads_ && backlog > threads_.size() + 1) {
++    if (threads_.size() < max_threads_ && backlog > (threads_.size() + 1) * kBacklogPerThread) {
+       uv_thread_t thread;
+       if (uv_thread_create(&thread, ThreadMain, this) == 0) {
+         threads_.push_back(thread);
+@@ -373,6 +373,14 @@ class LifoPool {
+     }
+   }
+ 
++#ifdef __orivon__
++  // A thread is one more instance of the whole program here: starting it costs
++  // as much as reading some hundred directories.
++  static constexpr size_t kBacklogPerThread = 128;
++#else
++  static constexpr size_t kBacklogPerThread = 1;
++#endif
++
+   Mutex mutex_;
+   ConditionVariable work_cond_;
+   ConditionVariable done_cond_;
+diff --git a/src/node_file.cc b/src/node_file.cc
+index 57292d0..d9937c4 100644
+--- a/src/node_file.cc
++++ b/src/node_file.cc
+@@ -2639,6 +2639,12 @@ class RecursiveReadDir {
+   // The number of entries a walk has to have seen, with directories still
+   // to scan, before RunWithHelpers() starts a helper thread.
+   static constexpr size_t kHelperThreshold = 1024;
++#ifdef __orivon__
++  // Starting a thread costs as much as reading some hundred directories.
++  static constexpr size_t kDirsPerHelper = 128;
++#else
++  static constexpr size_t kDirsPerHelper = 0;
++#endif
+ 
+   Environment* const env_;
+   const std::string root_;
+@@ -2730,7 +2736,7 @@ void RecursiveReadDir::Run() {
+ 
+ void RecursiveReadDir::MaybeStartHelper() {
+   if (helpers_.size() >= max_helpers_ || entries_seen_ < kHelperThreshold ||
+-      dirs_.size() - next_ < 2) {
++      dirs_.size() - next_ < 2 + (helpers_.size() + 1) * kDirsPerHelper) {
+     return;
+   }
+   uv_thread_t helper;

@@ -1,0 +1,645 @@
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index 0c8e05f4..7f245b9c 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -38,6 +38,8 @@ bool IsRewrittenAtInstall(WasmRelocation::Kind kind) {
+     case WasmRelocation::Kind::kCallEntryFunctionIndex:
+     case WasmRelocation::Kind::kSelfFunctionIndex:
+     case WasmRelocation::Kind::kCodeOffset:
++    case WasmRelocation::Kind::kDirectCallCodeId:
++    case WasmRelocation::Kind::kDirectCallFunctionIndex:
+       return true;
+     case WasmRelocation::Kind::kCodeAddress:
+     case WasmRelocation::Kind::kTypeIndex:
+@@ -1444,6 +1446,25 @@ void Assembler::CallSelf() {
+   ApplyOperandEffect(arity.parameters, arity.results);
+ }
+ 
++void Assembler::PushDirectCallCodeId(uint32_t dispatch_handle) {
++  EnsureSpace ensure_space(this);
++  emit(WasmByte::kI32Const);
++  emit_relocatable_u32v(WasmRelocation::Kind::kDirectCallCodeId,
++                        dispatch_handle);
++  PushOperands(1);
++}
++
++void Assembler::CallDirect(uint32_t dispatch_handle) {
++  PrepareCall(wasm_builtin_abi::kLeanFunctionTypeIndex, true);
++  EnsureSpace ensure_space(this);
++  emit(WasmByte::kCall);
++  emit_relocatable_u32v(WasmRelocation::Kind::kDirectCallFunctionIndex,
++                        dispatch_handle);
++  const TypeArity& arity =
++      AbiTypeArity(wasm_builtin_abi::kLeanFunctionTypeIndex);
++  ApplyOperandEffect(arity.parameters, arity.results);
++}
++
+ void Assembler::CallCallEntry() {
+   PrepareCall(wasm_builtin_abi::kCallEntryTypeIndex, true);
+   if (V8_UNLIKELY(buffer_overflow())) GrowBuffer();
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.h b/deps/v8/src/codegen/wasm/assembler-wasm.h
+index 47f90a29..aeb083c4 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.h
+@@ -498,6 +498,12 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   void CallRef(uint32_t type_index);
+   void ReturnCallRef(uint32_t type_index);
+   void CallSelf();
++  // Calls the function of this module for the lean code that the entry had when
++  // the module was made. It is right only where the code to call begins with the
++  // word PushDirectCallCodeId pushes, which is that of no code at all if the
++  // module has no such function.
++  void PushDirectCallCodeId(uint32_t dispatch_handle);
++  void CallDirect(uint32_t dispatch_handle);
+   void CallCallEntry();
+   void ReturnCallCallEntry();
+   void PushHeapBase();
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index 219cae79..99c17a41 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -88,9 +88,14 @@ struct WasmRelocation {
+     kSegmentStart,
+     kCutPoint,
+     kHeapBase,
++    // Of a call whose callee is known: the first word of the code that the
++    // module holds a function for, and that function. The value is the
++    // JSDispatchHandle until the module is made.
++    kDirectCallCodeId,
++    kDirectCallFunctionIndex,
+   };
+   static constexpr uint8_t kKindCount =
+-      static_cast<uint8_t>(Kind::kHeapBase) + 1;
++      static_cast<uint8_t>(Kind::kDirectCallFunctionIndex) + 1;
+ 
+   Kind kind;
+   uint32_t offset;
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index e8b2671d..fa33c877 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -10,10 +10,12 @@
+ #include <cstdlib>
+ #include <cstring>
+ #include <deque>
++#include <functional>
+ #include <limits>
+ #include <map>
+ #include <memory>
+ #include <optional>
++#include <set>
+ #include <string>
+ #include <utility>
+ #include <vector>
+@@ -31,6 +33,7 @@
+ #include "src/codegen/wasm/function-split-wasm.h"
+ #include "src/execution/isolate.h"
+ #include "src/init/v8.h"
++#include "src/sandbox/js-dispatch-table-inl.h"
+ #include "src/snapshot/embedded/embedded-file-writer-interface.h"
+ #include "src/wasm/wasm-constants.h"
+ #include "src/wasm/wasm-engine.h"
+@@ -234,8 +237,12 @@ struct CodeRecord {
+   // Of direct code: how large the function is that the engine has. The record
+   // holds nothing to build a module from.
+   size_t direct_size = 0;
++  // Its part of the functions of others that its module holds beside its own.
++  size_t copied_size = 0;
+ 
+-  size_t engine_size() const { return direct_size ? direct_size : size; }
++  size_t engine_size() const {
++    return direct_size ? direct_size : size + copied_size;
++  }
+ };
+ 
+ struct CodeSlab {
+@@ -256,6 +263,7 @@ struct CodeSlab {
+ };
+ 
+ struct ModuleInput {
++  uint32_t id;
+   Address start;
+   const CodeRecord* record;
+ };
+@@ -263,8 +271,23 @@ struct ModuleInput {
+ struct BuiltModule {
+   std::vector<uint8_t> bytes;
+   std::vector<uint32_t> import_indices;
++  // The codes whose ids stand in the module: none of them may be given to
++  // other code while one of the module's functions can run.
++  std::vector<uint32_t> direct_callees;
++  size_t copied_size = 0;
+ };
+ 
++// Answers the code behind a JSDispatchHandle if it has a lean entry.
++using CalleeFinder = std::function<std::optional<ModuleInput>(uint32_t)>;
++
++// The most code that a module takes in for the sake of direct calls: of one
++// callee, and of all together. A larger one spends its time in itself.
++constexpr size_t kMaxCopiedCallee = 16 * KB;
++constexpr size_t kMaxCopiedCode = 48 * KB;
++static_assert(kMaxCopiedCallee < kMinSplitBodySize);
++// The word no lean code begins with: they have kJsCodeIdBit too.
++constexpr uint32_t kNoDirectCallee = kLeanCodeIdBit;
++
+ void EmitU32V(std::vector<uint8_t>* out, uint32_t value) {
+   const size_t pos = out->size();
+   out->resize(pos + wasm::LEBHelper::sizeof_u32v(value));
+@@ -555,8 +578,12 @@ base::Vector<const uint8_t> ParametersOf(const CodeRecord& record) {
+   return found;
+ }
+ 
+-BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+-  CHECK(!inputs.empty());
++// {installed} are the functions that go into the tables. Those they call, known
++// from {find_callee}, get functions of their own in the module: the engine calls
++// them without a table then, or puts them into their callers.
++BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> installed,
++                                  const CalleeFinder& find_callee) {
++  CHECK(!installed.empty());
+   const StaticModuleFragments* fragments = GetStaticModuleFragments();
+ 
+   // Flat builtin import dedup table (O(used_builtins), zero heap allocs).
+@@ -573,6 +600,45 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+ #pragma clang diagnostic pop
+ #endif
+ 
++  std::vector<ModuleInput> inputs(installed.begin(), installed.end());
++  struct DirectCallee {
++    uint32_t code_id_word;
++    uint32_t function;
++  };
++  constexpr uint32_t kNoFunction = std::numeric_limits<uint32_t>::max();
++  std::map<uint32_t, DirectCallee> direct_callees;
++  std::vector<uint32_t> direct_callee_ids;
++  size_t copied_size = 0;
++  bool misses_callee = false;
++  // Grows while it is looked through: a copy may call others.
++  for (size_t index = 0; index < inputs.size(); ++index) {
++    for (const WasmRelocation& relocation : inputs[index].record->relocations) {
++      if (relocation.kind != WasmRelocation::Kind::kDirectCallCodeId) continue;
++      auto [entry, is_new] = direct_callees.try_emplace(
++          relocation.value, DirectCallee{kNoDirectCallee, kNoFunction});
++      if (!is_new) continue;
++      const std::optional<ModuleInput> callee = find_callee(relocation.value);
++      if (callee.has_value()) {
++        CHECK(callee->record->abi.is_lean());
++        auto known = std::find_if(
++            inputs.begin(), inputs.end(),
++            [&](const ModuleInput& input) { return input.id == callee->id; });
++        const size_t size = callee->record->size;
++        if (known == inputs.end() && size <= kMaxCopiedCallee &&
++            copied_size + size <= kMaxCopiedCode) {
++          copied_size += size;
++          known = inputs.insert(inputs.end(), *callee);
++        }
++        if (known != inputs.end()) {
++          entry->second = {callee->id | callee->record->abi.id_bits(),
++                           static_cast<uint32_t>(known - inputs.begin())};
++          direct_callee_ids.push_back(callee->id);
++        }
++      }
++      misses_callee |= entry->second.function == kNoFunction;
++    }
++  }
++
+   std::vector<uint32_t> touched_builtins;
+   std::vector<uint32_t> import_indices;
+   std::vector<uint32_t> import_types;
+@@ -608,6 +674,9 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   const uint32_t total_function_imports =
+       static_cast<uint32_t>(import_indices.size());
+ 
++  // The callee of the calls that are never made, there if one is.
++  const uint32_t no_callee_function =
++      total_function_imports + static_cast<uint32_t>(inputs.size());
+   const auto write_body = [&](size_t index, uint8_t* body) {
+     const Address start = inputs[index].start;
+     const CodeRecord& record = *inputs[index].record;
+@@ -630,6 +699,19 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+           Assembler::WritePaddedI32(
+               field, static_cast<int32_t>(total_function_imports + index));
+           break;
++        case WasmRelocation::Kind::kDirectCallCodeId:
++          Assembler::WritePaddedI32(
++              field, static_cast<int32_t>(
++                         direct_callees.at(relocation.value).code_id_word));
++          break;
++        case WasmRelocation::Kind::kDirectCallFunctionIndex: {
++          const uint32_t callee = direct_callees.at(relocation.value).function;
++          Assembler::WritePaddedI32(
++              field, static_cast<int32_t>(callee == kNoFunction
++                                              ? no_callee_function
++                                              : total_function_imports + callee));
++          break;
++        }
+         case WasmRelocation::Kind::kFunctionPointer: {
+           CHECK_LT(relocation.value, Builtins::kBuiltinCount);
+           const Builtin target =
+@@ -662,8 +744,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+     }
+   };
+ 
+-  const uint32_t start_function =
+-      total_function_imports + static_cast<uint32_t>(inputs.size());
++  const uint32_t start_function = no_callee_function + (misses_callee ? 1 : 0);
+   // The functions that go to the engine in parts, whose other parts come after
+   // the start function.
+   std::vector<SplitFunction> splits(inputs.size());
+@@ -692,12 +773,12 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+ 
+   // Last come the functions through which everybody else calls the lean ones.
+   std::vector<uint32_t> lean;
+-  for (uint32_t index = 0; index < inputs.size(); ++index) {
++  for (uint32_t index = 0; index < installed.size(); ++index) {
+     if (inputs[index].record->abi.is_lean()) lean.push_back(index);
+   }
+   const uint32_t first_wrapper = start_function + 1 + part_count;
+   const uint32_t function_count = static_cast<uint32_t>(
+-      inputs.size() + 1 + part_count + lean.size());
++      inputs.size() + 1 + part_count + lean.size() + (misses_callee ? 1 : 0));
+ 
+   std::vector<uint8_t> out;
+   out.reserve(fragments->type_section.size() +
+@@ -762,6 +843,9 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+     for (const ModuleInput& input : inputs) {
+       EmitU32V(&payload, input.record->abi.body_type());
+     }
++    if (misses_callee) {
++      EmitU32V(&payload, wasm_builtin_abi::kLeanFunctionTypeIndex);
++    }
+     EmitU32V(&payload, kStartTypeIndex);
+     uint32_t part_type = wasm_builtin_abi::kTypeCount;
+     for (const SplitFunction& split : splits) {
+@@ -791,8 +875,8 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+     EmitU32V(&payload, 1);
+     payload.push_back(0x03);  // declarative
+     payload.push_back(0x00);  // functions
+-    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + lean.size()));
+-    for (uint32_t index = 0; index < inputs.size(); ++index) {
++    EmitU32V(&payload, static_cast<uint32_t>(installed.size() + lean.size()));
++    for (uint32_t index = 0; index < installed.size(); ++index) {
+       EmitU32V(&payload, total_function_imports + index);
+     }
+     for (uint32_t index = 0; index < lean.size(); ++index) {
+@@ -857,8 +941,15 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+       payload.resize(body_pos + body_size);
+       write_body(index, payload.data() + body_pos);
+     }
++    if (misses_callee) {
++      // No locals.
++      payload.insert(payload.end(),
++                     {3, 0, static_cast<uint8_t>(WasmByte::kUnreachable),
++                      static_cast<uint8_t>(WasmByte::kEnd)});
++    }
+     std::vector<uint8_t> start_body;
+-    EmitStartBody(&start_body, inputs, total_function_imports, first_wrapper);
++    EmitStartBody(&start_body, installed, total_function_imports,
++                  first_wrapper);
+     EmitU32V(&payload, static_cast<uint32_t>(start_body.size()));
+     payload.insert(payload.end(), start_body.begin(), start_body.end());
+     for (const SplitFunction& split : splits) {
+@@ -882,12 +973,8 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+     builtin_import_map.map[b] = std::numeric_limits<uint32_t>::max();
+   }
+ 
+-  return {std::move(out), std::move(import_indices)};
+-}
+-
+-BuiltModule BuildModule(Address start, const CodeRecord& record) {
+-  const ModuleInput input{start, &record};
+-  return BuildModuleForRecords(base::VectorOf(&input, 1));
++  return {std::move(out), std::move(import_indices),
++          std::move(direct_callee_ids), copied_size};
+ }
+ 
+ class ThreadTable;
+@@ -928,15 +1015,16 @@ class Registry {
+           continue;
+         }
+         slab->entries.push_back({id, record});
+-        inputs.push_back({record->start, record.get()});
++        inputs.push_back({id, record->start, record.get()});
+       }
+       if (inputs.size() <= 1) return;
+-      BuiltModule built = BuildModuleForRecords(base::VectorOf(inputs));
++      BuiltModule built = Build(base::VectorOf(inputs));
+       slab->module = std::move(built.bytes);
+       slab->import_indices = std::move(built.import_indices);
+       for (const auto& entry : slab->entries) {
+         if (auto live = entry.record.lock()) {
+           live->slab = slab;
++          live->copied_size = built.copied_size / slab->entries.size();
+         }
+       }
+     }
+@@ -961,6 +1049,19 @@ class Registry {
+     }
+   }
+ 
++  // Makes the module of one function, if it has none now.
++  void EnsureModuleBuilt(uint32_t id, CodeRecord* record) {
++    base::MutexGuard guard(&mutex_);
++    base::MutexGuard module_guard(&record->module_mutex);
++    if (!record->module.empty()) return;
++    CHECK_EQ(records_[id].get(), record);
++    const ModuleInput input{id, record->start, record};
++    BuiltModule built = Build(base::VectorOf(&input, 1));
++    record->module = std::move(built.bytes);
++    record->import_indices = std::move(built.import_indices);
++    record->copied_size = built.copied_size;
++  }
++
+   std::pair<uint32_t, std::shared_ptr<CodeRecord>> At(Address start) {
+     base::MutexGuard guard(&mutex_);
+     auto it = ids_by_start_.find(start);
+@@ -1038,14 +1139,13 @@ class Registry {
+   }
+ 
+   // Also says what the engine is reckoned to take for the function of each id.
+-  std::shared_ptr<CodeRecord> Lookup(uint32_t id, Address* start,
++  std::shared_ptr<CodeRecord> Lookup(uint32_t id,
+                                      std::shared_ptr<CodeSlab>* slab,
+                                      std::vector<uint32_t>* ids,
+                                      std::vector<size_t>* engine_bytes) {
+     base::MutexGuard guard(&mutex_);
+     if (id >= records_.size() || !records_[id]) return {};
+     const std::shared_ptr<CodeRecord>& record = records_[id];
+-    *start = record->start;
+     if (record->slab != nullptr) {
+       *slab = record->slab;
+       const size_t count = record->slab->entries.size();
+@@ -1056,11 +1156,13 @@ class Registry {
+         const bool is_live = live != nullptr && entry.id < records_.size() &&
+                              records_[entry.id].get() == live.get();
+         ids->push_back(is_live ? entry.id : CodeHost::kNoId);
+-        engine_bytes->push_back(is_live ? EngineBytes(live->engine_size(), count) : 0);
++        engine_bytes->push_back(
++            is_live ? EngineBytes(live->engine_size(), count) : 0);
+       }
+     } else {
+       ids->push_back(id);
+-      engine_bytes->push_back(EngineBytes(record->size, 1));
++      engine_bytes->push_back(
++          EngineBytes(record->engine_size(), 1));
+     }
+     return record;
+   }
+@@ -1159,6 +1261,30 @@ class Registry {
+   }
+ 
+  private:
++  // The caller holds mutex_, so that no code is given back meanwhile.
++  BuiltModule Build(base::Vector<const ModuleInput> inputs) {
++    Isolate* isolate = Isolate::TryGetCurrent();
++    const auto find_callee =
++        [this, isolate](uint32_t handle) -> std::optional<ModuleInput> {
++      if (isolate == nullptr) return {};
++      const Address start =
++          isolate->js_dispatch_table().GetEntrypoint(JSDispatchHandle(handle));
++      auto it = ids_by_start_.find(start);
++      if (it == ids_by_start_.end()) return {};
++      const CodeRecord* record = records_[it->second].get();
++      if (!record->abi.is_lean()) return {};
++      return ModuleInput{it->second, start, record};
++    };
++    BuiltModule built = BuildModuleForRecords(inputs, find_callee);
++    for (const ModuleInput& input : inputs) {
++      for (uint32_t callee : built.direct_callees) {
++        ++pins_[callee];
++        pinned_by_[input.id].push_back(callee);
++      }
++    }
++    return built;
++  }
++
+   // What an engine takes for a module of `functions` functions beside the code
+   // in V8's heap, for one of them: its instance and imports, and its code in the
+   // engine's first and second compilers. Measured in Node 24, where made code of
+@@ -1221,11 +1347,29 @@ class Registry {
+       acknowledged = std::min(acknowledged, epoch);
+     }
+     while (!retired_.empty() && retired_.front().first <= acknowledged) {
+-      free_ids_.push_back(retired_.front().second);
++      Free(retired_.front().second);
+       retired_.pop_front();
+     }
+   }
+ 
++  // No thread can run the code that had {id} any more, but the modules of its
++  // callers may still ask whether code has this id.
++  void Free(uint32_t id) {
++    if (auto pinned = pinned_by_.extract(id); !pinned.empty()) {
++      for (uint32_t callee : pinned.mapped()) {
++        auto pins = pins_.find(callee);
++        if (--pins->second != 0) continue;
++        pins_.erase(pins);
++        if (waiting_.erase(callee) != 0) free_ids_.push_back(callee);
++      }
++    }
++    if (pins_.count(id) != 0) {
++      waiting_.insert(id);
++    } else {
++      free_ids_.push_back(id);
++    }
++  }
++
+   void PublishRegisteredCount() {
+     if (ids_by_start_.empty()) {
+       min_registered_start_.store(std::numeric_limits<Address>::max(),
+@@ -1250,6 +1394,12 @@ class Registry {
+   std::vector<std::shared_ptr<CodeRecord>> records_;
+   std::map<Address, uint32_t> ids_by_start_;
+   std::vector<uint32_t> free_ids_;
++  // How often an id stands in modules, by the id, and which stand in the module
++  // of a function, by the function's.
++  std::map<uint32_t, uint32_t> pins_;
++  std::map<uint32_t, std::vector<uint32_t>> pinned_by_;
++  // The ids of code that is gone which are free once no module names them.
++  std::set<uint32_t> waiting_;
+   std::deque<std::pair<uint64_t, uint32_t>> retired_;
+   uint64_t epoch_ = 0;
+   std::atomic<uint64_t> published_epoch_{0};
+@@ -1419,16 +1569,6 @@ void AcknowledgeOnThisThread() {
+   }
+ }
+ 
+-void EnsureModuleBuilt(const std::shared_ptr<CodeRecord>& record,
+-                       Address start) {
+-  base::MutexGuard guard(&record->module_mutex);
+-  if (record->module.empty()) {
+-    BuiltModule built = BuildModule(start, *record);
+-    record->module = std::move(built.bytes);
+-    record->import_indices = std::move(built.import_indices);
+-  }
+-}
+-
+ }  // namespace
+ 
+ CodeDispatch::BatchScope::BatchScope() { ++CurrentBatchState().depth; }
+@@ -1581,13 +1721,11 @@ extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
+     FATAL("Call into Wasm generated code through a cleared code id");
+   }
+   v8::internal::AcknowledgeOnThisThread();
+-  v8::internal::Address start = v8::internal::kNullAddress;
+   std::shared_ptr<v8::internal::CodeSlab> slab;
+   std::vector<uint32_t> ids;
+   std::vector<size_t> engine_bytes;
+   std::shared_ptr<v8::internal::CodeRecord> record =
+-      v8::internal::GetRegistry()->Lookup(id, &start, &slab, &ids,
+-                                          &engine_bytes);
++      v8::internal::GetRegistry()->Lookup(id, &slab, &ids, &engine_bytes);
+   if (!record) FATAL("Call into released Wasm generated code %u", id);
+   const std::vector<uint8_t>* module;
+   const std::vector<uint32_t>* imports;
+@@ -1600,7 +1738,7 @@ extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
+     module = &slab->module;
+     imports = &slab->import_indices;
+   } else {
+-    v8::internal::EnsureModuleBuilt(record, start);
++    v8::internal::GetRegistry()->EnsureModuleBuilt(id, record.get());
+     module = &record->module;
+     imports = &record->import_indices;
+   }
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index f66d07de..0c4c65b9 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -1632,7 +1632,7 @@ bool MacroAssembler::CanCallLean() const {
+          CodeDispatch::HeapBase() != kNullAddress;
+ }
+ 
+-void MacroAssembler::BranchIfNotLean() {
++void MacroAssembler::BranchIfNotMadeCode() {
+   PushRegisterLocal(w15);
+   PointerConst(CodeDispatch::HeapBase());
+   emit_op(WasmByte::kI32LtU);
+@@ -1640,6 +1640,9 @@ void MacroAssembler::BranchIfNotLean() {
+   BrIf(0);
+   MemOp(WasmByte::kI32Load, 2,
+         PushAddress(w15, wasm_builtin_abi::kCodeIdOffset));
++}
++
++void MacroAssembler::BranchIfIdNotLean() {
+   I32Const(static_cast<int32_t>(wasm_builtin_abi::kJsCodeIdBit |
+                                 wasm_builtin_abi::kLeanCodeIdBit));
+   emit_op(WasmByte::kI32Xor);
+@@ -1767,7 +1770,8 @@ void MacroAssembler::CallGeneric(Builtin builtin, int frame_slots) {
+   PatchCodeAddress(return_address, pc_offset());
+ }
+ 
+-void MacroAssembler::CallJSEntry(Register code, int frame_slots) {
++void MacroAssembler::CallJSEntry(Register code, int frame_slots,
++                                 JSDispatchHandle dispatch_handle) {
+   const auto end = [&] {
+     if (frame_slots == kNoFrameSlots) return;
+     PopResultToRegister(kReturnRegister0);
+@@ -1783,7 +1787,24 @@ void MacroAssembler::CallJSEntry(Register code, int frame_slots) {
+   if (code != w15) Move(w15, code);
+   Block(wasm_builtin_abi::kGeneralRegisterType);
+   Block();
+-  BranchIfNotLean();
++  BranchIfNotMadeCode();
++  int direct_return_address = -1;
++  if (v8_flags.wasm_made_code_direct_calls &&
++      dispatch_handle != kNullJSDispatchHandle) {
++    TeeRegisterLocal(w14);
++    PushDirectCallCodeId(dispatch_handle.value());
++    emit_op(WasmByte::kI32Eq);
++    RecordBranchHint(true);
++    If();
++    direct_return_address = StoreReturnAddress();
++    PushLeanArgs(LocalFor(w15, kI32Bank));
++    CallDirect(dispatch_handle.value());
++    RestoreHostStackUsed();
++    Br(2);
++    End();
++    PushRegisterLocal(w14);
++  }
++  BranchIfIdNotLean();
+   const int lean_return_address = CallLeanEntry();
+   Br(1);
+   End();
+@@ -1791,6 +1812,9 @@ void MacroAssembler::CallJSEntry(Register code, int frame_slots) {
+   CallEntryFast(w15, /*js_call=*/true);
+   End();
+   end();
++  if (direct_return_address >= 0) {
++    PatchCodeAddress(direct_return_address, pc_offset());
++  }
+   PatchCodeAddress(lean_return_address, pc_offset());
+   PatchCodeAddress(return_address, pc_offset());
+ }
+@@ -2647,7 +2671,7 @@ void MacroAssembler::CallJSDispatchEntry(JSDispatchHandle dispatch_handle,
+   LoadEntrypointFromJSDispatchTable(code, dispatch_handle_register);
+   CHECK_EQ(argument_count,
+            isolate()->js_dispatch_table().GetParameterCount(dispatch_handle));
+-  CallJSEntry(code);
++  CallJSEntry(code, kNoFrameSlots, dispatch_handle);
+ }
+ 
+ void MacroAssembler::ComputeCodeStartAddress(Register destination) {
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index 7204ab3e..e1bf7527 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -417,7 +417,10 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   // and the stack pointer is right. Without them the result is an operand, and
+   // the stack pointer is wrong.
+   static constexpr int kNoFrameSlots = -1;
+-  void CallJSEntry(Register code, int frame_slots = kNoFrameSlots);
++  // {dispatch_handle} is the entry that {code} was read from, if this code keeps
++  // that entry alive.
++  void CallJSEntry(Register code, int frame_slots = kNoFrameSlots,
++                   JSDispatchHandle dispatch_handle = kNullJSDispatchHandle);
+   // Calls whatever is in the register of a JSFunction, as {builtin} does, one of
+   // the builtins Call and CallFunction: a function that has a lean entry and
+   // gets the arguments it wants is called here, all others by the builtin.
+@@ -785,7 +788,14 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   void PushLeanArgs(uint32_t code_entry_local);
+   // With code in w15: goes to the end of the innermost block if it has no lean
+   // entry that this thread knows, else has its id in w14.
+-  void BranchIfNotLean();
++  void BranchIfNotLean() {
++    BranchIfNotMadeCode();
++    BranchIfIdNotLean();
++  }
++  // The two halves of it: the first leaves the first word of the code as an
++  // operand, which the second takes.
++  void BranchIfNotMadeCode();
++  void BranchIfIdNotLean();
+   // Calls that entry, and answers where the address to return to is.
+   int CallLeanEntry();
+   void EmitRegisterLocalDeclarations(bool declares_simd128_locals);
+diff --git a/deps/v8/src/flags/flag-definitions.h b/deps/v8/src/flags/flag-definitions.h
+index 6f966ada..a5bb3c75 100644
+--- a/deps/v8/src/flags/flag-definitions.h
++++ b/deps/v8/src/flags/flag-definitions.h
+@@ -2390,6 +2390,10 @@ DEFINE_BOOL_READONLY(wasm_code_coverage, false, "enable Wasm code coverage")
+ #endif  // V8_TARGET_ARCH_ARM || V8_TARGET_ARCH_ARM64 || V8_TARGET_ARCH_X64 ||
+         // V8_TARGET_ARCH_IA32
+ DEFINE_NEG_IMPLICATION(wasm_code_coverage, wasm_loop_unrolling)
++#if V8_TARGET_ARCH_WASM
++DEFINE_BOOL(wasm_made_code_direct_calls, true,
++            "a module of optimized functions holds those they are known to call")
++#endif
+ DEFINE_NEG_IMPLICATION(wasm_code_coverage, wasm_inlining)
+ // Wasm code coverage is not supported by the Wasm interpreter.
+ DEFINE_NEG_IMPLICATION(wasm_code_coverage, wasm_jitless)
+diff --git a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+index ac66829e..d2974a77 100644
+--- a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
++++ b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+@@ -1523,8 +1523,10 @@ inline void MaglevAssembler::CallJSDispatchEntry(
+   LoadEntrypointFromJSDispatchTable(code, dispatch_handle_register);
+   CHECK_EQ(argument_count,
+            isolate()->js_dispatch_table().GetParameterCount(dispatch_handle));
+-  CallJSEntry(code, code_gen_state()->stack_slots() +
+-                        StandardFrameConstants::kFixedSlotCount);
++  CallJSEntry(code,
++              code_gen_state()->stack_slots() +
++                  StandardFrameConstants::kFixedSlotCount,
++              dispatch_handle);
+ }
+ 
+ inline void MaglevAssembler::Jump(Label* target, Label::Distance) {

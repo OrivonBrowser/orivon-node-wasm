@@ -1,0 +1,31 @@
+diff --git a/deps/v8/src/compiler/simplified-lowering.cc b/deps/v8/src/compiler/simplified-lowering.cc
+index bc063943..dd3a3fb0 100644
+--- a/deps/v8/src/compiler/simplified-lowering.cc
++++ b/deps/v8/src/compiler/simplified-lowering.cc
+@@ -2973,7 +2973,7 @@ class RepresentationSelector {
+           // => Int32Add/Sub
+           VisitWord32TruncatingBinop<T>(node);
+           if (lower<T>()) ChangeToPureOp(node, Int32Op(node));
+-        } else if (jsgraph_->machine()->Is64() &&
++        } else if (HasWord64() &&
+                    BothInputsAre(node, type_cache_->kSafeInteger) &&
+                    GetUpperBound(node).Is(type_cache_->kSafeInteger)) {
+           // => Int64Add/Sub
+@@ -3431,7 +3431,7 @@ class RepresentationSelector {
+             lowering->DoMax(node, lowering->machine()->Int32LessThan(),
+                             MachineRepresentation::kWord32);
+           }
+-        } else if (jsgraph_->machine()->Is64() &&
++        } else if (HasWord64() &&
+                    lhs_type.Is(type_cache_->kSafeInteger) &&
+                    rhs_type.Is(type_cache_->kSafeInteger)) {
+           VisitInt64Binop<T>(node);
+@@ -3489,7 +3489,7 @@ class RepresentationSelector {
+             lowering->DoMin(node, lowering->machine()->Int32LessThan(),
+                             MachineRepresentation::kWord32);
+           }
+-        } else if (jsgraph_->machine()->Is64() &&
++        } else if (HasWord64() &&
+                    lhs_type.Is(type_cache_->kSafeInteger) &&
+                    rhs_type.Is(type_cache_->kSafeInteger)) {
+           VisitInt64Binop<T>(node);

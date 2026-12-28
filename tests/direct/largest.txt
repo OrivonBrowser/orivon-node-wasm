@@ -1,0 +1,15 @@
+loads 7 8
+loads 5 8
+loads 1 8
+straight 7 19573424
+straight 5 13981016
+straight 1 2796208
+functions 300000 8
+functions 600000 8
+functions 999000 8
+functions 1000 8
+functions 5000 8
+functions 20000 8
+div 444151
+trunc -1264368128
+atomic 0

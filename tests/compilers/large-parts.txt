@@ -1,0 +1,59 @@
+none throws 0 1,2.5,x 4
+none throws 1 3,2.75,x 5
+none throws 777 -637552745,196.75,x 781
+none throws 1600 -714633439,402.5,x 1604
+none throws 2499 1559887488,627.25,x 2503
+none 384697667,627.5,x,3750
+none catches 3062451,-610.5,xTypeError1,2.5
+none catches 3062451,-610.5,xTypeError1,-10
+none catches 3062451,-610.5,xTypeError1,-365.5
+none catches 3062451,-610.5,xTypeError1,-598
+none deopts 2,2.5451506351980027,xq3,0 3,2.5454051502615225,x2,0
+none deopts 1110,2.6166331968355405,xq1111,0 1111,2.616894860155224,x2,0
+none deopts 2401,2.7090193803605267,xq2400,0 2402,2.702255628304274,x2,0
+none callers 4,804,1604,2404
+sparkplug throws 0 1,2.5,x 4
+sparkplug throws 1 3,2.75,x 5
+sparkplug throws 777 -637552745,196.75,x 781
+sparkplug throws 1600 -714633439,402.5,x 1604
+sparkplug throws 2499 1559887488,627.25,x 2503
+sparkplug 384697667,627.5,x,3750
+sparkplug catches 3062451,-610.5,xTypeError1,2.5
+sparkplug catches 3062451,-610.5,xTypeError1,-10
+sparkplug catches 3062451,-610.5,xTypeError1,-365.5
+sparkplug catches 3062451,-610.5,xTypeError1,-598
+sparkplug deopts 2,2.5451506351980027,xq3,0 3,2.5454051502615225,x2,0
+sparkplug deopts 1110,2.6166331968355405,xq1111,0 1111,2.616894860155224,x2,0
+sparkplug deopts 2401,2.7090193803605267,xq2400,0 2402,2.702255628304274,x2,0
+sparkplug callers 4,804,1604,2404
+maglev throws 0 1,2.5,x 4
+maglev throws 1 3,2.75,x 5
+maglev throws 777 -637552745,196.75,x 781
+maglev throws 1600 -714633439,402.5,x 1604
+maglev throws 2499 1559887488,627.25,x 2503
+maglev 384697667,627.5,x,3750
+maglev catches 3062451,-610.5,xTypeError1,2.5
+maglev catches 3062451,-610.5,xTypeError1,-10
+maglev catches 3062451,-610.5,xTypeError1,-365.5
+maglev catches 3062451,-610.5,xTypeError1,-598
+maglev deopts 2,2.5451506351980027,xq3,0 3,2.5454051502615225,x2,0
+maglev deopts 1110,2.6166331968355405,xq1111,0 1111,2.616894860155224,x2,0
+maglev deopts 2401,2.7090193803605267,xq2400,0 2402,2.702255628304274,x2,0
+maglev callers 4,804,1604,2404
+turbofan throws 0 1,2.5,x 4
+turbofan throws 1 3,2.75,x 5
+turbofan throws 777 -637552745,196.75,x 781
+turbofan throws 1600 -714633439,402.5,x 1604
+turbofan throws 2499 1559887488,627.25,x 2503
+turbofan 384697667,627.5,x,3750
+turbofan catches 3062451,-610.5,xTypeError1,2.5
+turbofan catches 3062451,-610.5,xTypeError1,-10
+turbofan catches 3062451,-610.5,xTypeError1,-365.5
+turbofan catches 3062451,-610.5,xTypeError1,-598
+turbofan deopts 2,2.5451506351980027,xq3,0 3,2.5454051502615225,x2,0
+turbofan deopts 1110,2.6166331968355405,xq1111,0 1111,2.616894860155224,x2,0
+turbofan deopts 2401,2.7090193803605267,xq2400,0 2402,2.702255628304274,x2,0
+turbofan callers 4,804,1604,2404
+osr 50646278:2207788.5 702748:3280.5 28813150:1473910.5
+deep true true
+deep 61 3121751,1251.5,x,0

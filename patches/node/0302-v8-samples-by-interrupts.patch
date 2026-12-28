@@ -1,0 +1,82 @@
+diff --git a/deps/v8/src/libsampler/sampler.cc b/deps/v8/src/libsampler/sampler.cc
+index 8f3c3fbd..c9c0715e 100644
+--- a/deps/v8/src/libsampler/sampler.cc
++++ b/deps/v8/src/libsampler/sampler.cc
+@@ -323,7 +323,51 @@ class Sampler::PlatformData {
+ 
+ #elif V8_HOST_ARCH_WASM
+ 
+-class Sampler::PlatformData {};
++// A thread's registers cannot be read from outside, and a signal reaches a
++// thread that only computes at its next call of the host at the earliest. So a
++// sample is taken by an interrupt of V8's, which generated code looks for as it
++// enters a function and in every loop, and which leaves an exit frame to start
++// from. A thread that runs no JavaScript gives no samples.
++class Sampler::PlatformData {
++ public:
++  explicit PlatformData(Sampler* sampler) : request_(new Request) {
++    request_->sampler = sampler;
++  }
++
++  ~PlatformData() {
++    base::MutexGuard guard(&request_->mutex);
++    request_->sampler = nullptr;
++  }
++
++  void Ask(Isolate* isolate) {
++    if (request_->pending.exchange(true)) return;
++    isolate->RequestInterrupt(&Take, new std::shared_ptr<Request>(request_));
++  }
++
++ private:
++  // Outlives the sampler for as long as an interrupt is asked for.
++  struct Request {
++    base::Mutex mutex;
++    Sampler* sampler = nullptr;
++    std::atomic<bool> pending{false};
++  };
++
++  static void Take(Isolate* isolate, void* data) {
++    std::unique_ptr<std::shared_ptr<Request>> request(
++        static_cast<std::shared_ptr<Request>*>(data));
++    base::MutexGuard guard(&(*request)->mutex);
++    (*request)->pending = false;
++    Sampler* sampler = (*request)->sampler;
++    if (sampler == nullptr || !sampler->IsActive()) return;
++    RegisterState state;
++    // No code of V8's: one that says nothing is taken for an empty sample.
++    state.pc = reinterpret_cast<void*>(&Take);
++    state.sp = __builtin_frame_address(0);
++    sampler->SampleStack(state);
++  }
++
++  std::shared_ptr<Request> request_;
++};
+ 
+ #endif  // USE_SIGNALS
+ 
+@@ -579,7 +623,12 @@ void SignalHandler::FillRegisterState(void* context, RegisterState* state) {
+ #endif  // USE_SIGNALS
+ 
+ Sampler::Sampler(Isolate* isolate)
+-    : isolate_(isolate), data_(std::make_unique<PlatformData>()) {
++    : isolate_(isolate),
++#if V8_HOST_ARCH_WASM
++      data_(std::make_unique<PlatformData>(this)) {
++#else
++      data_(std::make_unique<PlatformData>()) {
++#endif
+   // Abseil's deadlock detection uses locks. If we end up taking a sample absl
+   // internally holds this lock, we can end up deadlocking.
+   SetMutexDeadlockDetectionMode(absl::OnDeadlockCycle::kIgnore);
+@@ -697,7 +746,9 @@ void Sampler::DoSample() {
+ 
+ #elif V8_HOST_ARCH_WASM
+ 
+-void Sampler::DoSample() { UNIMPLEMENTED(); }
++void Sampler::DoSample() {
++  if (IsActive()) platform_data()->Ask(isolate_);
++}
+ 
+ #endif  // USE_SIGNALS
+ 

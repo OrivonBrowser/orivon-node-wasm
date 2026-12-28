@@ -1,0 +1,17 @@
+diff --git a/deps/uv/src/uv-common.h b/deps/uv/src/uv-common.h
+index 5452a54..6944bdb 100644
+--- a/deps/uv/src/uv-common.h
++++ b/deps/uv/src/uv-common.h
+@@ -42,7 +42,11 @@
+ # include <stdatomic.h>
+ #endif
+ 
+-#if EDOM > 0
++#if defined(__orivon__)
++/* As uv/errno.h has it, which uv.h undefines at its end: Linux's number, not the C library's. */
++# include "uv/linux-errno.h"
++# define UV__ERR(x) (-UV__LINUX_ERRNO(x))
++#elif EDOM > 0
+ # define UV__ERR(x) (-(x))
+ #else
+ # define UV__ERR(x) (x)

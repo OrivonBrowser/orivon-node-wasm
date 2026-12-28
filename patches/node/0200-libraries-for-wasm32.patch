@@ -1,0 +1,1248 @@
+diff --git a/configure.py b/configure.py
+index 0561545..f1eecc4 100755
+--- a/configure.py
++++ b/configure.py
+@@ -10,6 +10,7 @@ import re
+ import shlex
+ import subprocess
+ import shutil
++import tempfile
+ import bz2
+ import io
+ from pathlib import Path
+@@ -1498,8 +1499,7 @@ def get_openssl_macros(o):
+   # crypto.h is included because BoringSSL declares OPENSSL_IS_BORINGSSL there.
+   args = ['-E', '-dM',
+           '-include', 'openssl/opensslv.h',
+-          '-include', 'openssl/crypto.h',
+-          '-']
++          '-include', 'openssl/crypto.h']
+   if not options.shared_openssl:
+     args = ['-I', 'deps/openssl/openssl/include'] + args
+   elif options.shared_openssl_includes:
+@@ -1508,15 +1508,18 @@ def get_openssl_macros(o):
+     for dir in o['include_dirs']:
+       args = ['-I', dir] + args
+ 
+-  proc = subprocess.Popen(
+-    shlex.split(CC) + args,
+-    stdin=subprocess.PIPE,
+-    stdout=subprocess.PIPE,
+-    stderr=subprocess.PIPE
+-  )
+-  with proc:
+-    proc.stdin.write(b'\n')
+-    out = to_utf8(proc.communicate()[0])
++  # A file, not '-': some compiler drivers find no system headers for standard input.
++  with tempfile.TemporaryDirectory() as empty_dir:
++    source = os.path.join(empty_dir, 'openssl-macros.c')
++    with open(source, 'w', encoding='utf-8') as f:
++      f.write('\n')
++    proc = subprocess.Popen(
++      shlex.split(CC) + args + [source],
++      stdout=subprocess.PIPE,
++      stderr=subprocess.PIPE
++    )
++    with proc:
++      out = to_utf8(proc.communicate()[0])
+ 
+   if proc.returncode != 0:
+     warn('Failed to extract OpenSSL macros from headers')
+@@ -1722,6 +1725,9 @@ def check_compiler(o):
+     # Minimum cargo and rustc versions should match values in BUILDING.md.
+     min_cargo_ver_tuple = (1, 86)
+     min_rustc_ver_tuple = (1, 88)
++    if options.dest_cpu == 'wasm32':
++      # The WASIX Rust compiler, with the C library of the same kit.
++      os.environ.setdefault('CARGO', 'orivon-cargo')
+     cargo = os.environ.get('CARGO', 'cargo')
+     cargo_ver = get_cargo_version(cargo)
+     o['variables']['cargo_version'] = cargo_ver
+@@ -1999,6 +2005,8 @@ def configure_node(o):
+   if flavor == 'win':
+     o['variables']['cargo_rust_target'] = \
+       'aarch64-pc-windows-msvc' if target_arch == 'arm64' else 'x86_64-pc-windows-msvc'
++  if target_arch == 'wasm32':
++    o['variables']['cargo_rust_target'] = 'wasm32-wasmer-wasi'
+   # Always set the Rust target for x64 macOS in case we will be building
+   # under Rosetta 2.
+   if flavor == 'mac' and target_arch == 'x64':
+@@ -2527,6 +2535,10 @@ def bundled_ffi_supported(os_name, target_arch):
+ def configure_ffi(o):
+   use_ffi = not options.without_ffi
+ 
++  if use_ffi and o['variables']['target_arch'] == 'wasm32':
++    # The C library of the compiler carries libffi's WebAssembly port.
++    options.shared_ffi = True
++
+   if use_ffi and not options.shared_ffi:
+     target_arch = o['variables']['target_arch']
+     if not bundled_ffi_supported(flavor, target_arch):
+diff --git a/deps/icu-small/source/common/udata.cpp b/deps/icu-small/source/common/udata.cpp
+index b9b737f..f05324d 100644
+--- a/deps/icu-small/source/common/udata.cpp
++++ b/deps/icu-small/source/common/udata.cpp
+@@ -41,6 +41,11 @@ might have to #include some other header
+ #include "uhash.h"
+ #include "umapfile.h"
+ #include "umutex.h"
++#if defined(ORIVON_ICU_DATA_FILE)
++#include <stdio.h>
++#include <stdlib.h>
++#include <sys/stat.h>
++#endif
+ 
+ /***********************************************************************
+ *
+@@ -666,6 +671,60 @@ extern const void *uprv_getICUData_conversion() ATTRIBUTE_WEAK;
+  *                       just return the cached UDataMem object.        *
+  *                                                                      *
+  *----------------------------------------------------------------------*/
++#if defined(ORIVON_ICU_DATA_FILE)
++/*
++ * The program is linked with no ICU data: the common data is a file, read when
++ * it is first asked for. A directory that ICU was told (--icu-data-dir) or
++ * NODE_ICU_DATA may name the file itself or a folder that holds icudt.dat; a
++ * folder with ICU's own file name is found by ICU's usual search.
++ */
++static void orivonLoadCommonData(UErrorCode *pErrorCode) {
++    const char *places[] = { u_getDataDirectory(), getenv("NODE_ICU_DATA"), ORIVON_ICU_DATA_FILE };
++    bool folder = false;
++    for (const char *place : places) {
++        struct stat info;
++        if (place == nullptr || *place == 0 || stat(place, &info) != 0) {
++            continue;
++        }
++        UErrorCode status = U_ZERO_ERROR;
++        CharString file;
++        file.append(place, status);
++        if (S_ISDIR(info.st_mode)) {
++            folder = true;
++            file.appendPathPart("icudt.dat", status);
++        }
++        if (U_FAILURE(status) || stat(file.data(), &info) != 0) {
++            continue;
++        }
++        // Read, not mapped: the package stays for as long as the program runs.
++        FILE *in = fopen(file.data(), "rb");
++        char *bytes = in == nullptr ? nullptr : static_cast<char *>(uprv_malloc(info.st_size));
++        const bool whole = bytes != nullptr &&
++            fread(bytes, 1, info.st_size, in) == static_cast<size_t>(info.st_size);
++        if (in != nullptr) {
++            fclose(in);
++        }
++        UDataMemory data;
++        UDataMemory_init(&data);
++        if (whole) {
++            UDataMemory_setData(&data, bytes);
++            udata_checkCommonData(&data, &status);
++        }
++        if (!whole || U_FAILURE(status)) {
++            fprintf(stderr, "ICU data: %s cannot be read as an ICU data package\n", file.data());
++            uprv_free(bytes);
++            continue;
++        }
++        setCommonICUData(&data, false, pErrorCode);
++        return;
++    }
++    // A folder may still hold the data under ICU's own file name.
++    if (!folder) {
++        fprintf(stderr, "ICU data: none at %s, set NODE_ICU_DATA\n", ORIVON_ICU_DATA_FILE);
++    }
++}
++#endif
++
+ static UDataMemory *
+ openCommonData(const char *path,          /*  Path from OpenChoice?          */
+                int32_t commonDataIndex,   /*  ICU Data (index >= 0) if path == nullptr */
+@@ -719,6 +778,15 @@ openCommonData(const char *path,          /*  Path from OpenChoice?          */
+         */
+ #if !defined(ICU_DATA_DIR_WINDOWS)
+ // When using the Windows system data, we expect only a single data file.
++#if defined(ORIVON_ICU_DATA_FILE)
++        if (commonDataIndex == 0) {
++            orivonLoadCommonData(pErrorCode);
++            Mutex lock;
++            if (gCommonICUDataArray[0] != nullptr) {
++                return gCommonICUDataArray[0];
++            }
++        }
++#endif
+         setCommonICUDataPointer(&U_ICUDATA_ENTRY_POINT, false, pErrorCode);
+         {
+             Mutex lock;
+diff --git a/deps/llhttp/src/api.c b/deps/llhttp/src/api.c
+index 500bbf2..e724834 100644
+--- a/deps/llhttp/src/api.c
++++ b/deps/llhttp/src/api.c
+@@ -39,7 +39,9 @@ void llhttp_init(llhttp_t* parser, llhttp_type_t type,
+ }
+ 
+ 
+-#if defined(__wasm__)
++/* The callbacks JavaScript gives llhttp's own WebAssembly build. A program that
++ * links llhttp as a library sets its callbacks itself. */
++#if defined(__wasm__) && !defined(__orivon__)
+ 
+ extern int wasm_on_message_begin(llhttp_t * p);
+ extern int wasm_on_url(llhttp_t* p, const char* at, size_t length);
+@@ -78,7 +80,7 @@ void llhttp_free(llhttp_t* parser) {
+   free(parser);
+ }
+ 
+-#endif  // defined(__wasm__)
++#endif  // defined(__wasm__) && !defined(__orivon__)
+ 
+ /* Some getters required to get stuff from the parser */
+ 
+diff --git a/deps/openssl/config/crypto_dso_conf_asm.h b/deps/openssl/config/crypto_dso_conf_asm.h
+index d6e5e2c..5ef0010 100644
+--- a/deps/openssl/config/crypto_dso_conf_asm.h
++++ b/deps/openssl/config/crypto_dso_conf_asm.h
+@@ -3,7 +3,13 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__)
++/* A program linked statically has no dlopen(): no DSO method but the null one. */
++# define DSO_NONE
++# define DSO_EXTENSION ".so"
++#elif defined(OPENSSL_LINUX) && defined(__i386__)
+ # include "./archs/linux-elf/asm/include/crypto/dso_conf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/crypto/dso_conf.h"
+diff --git a/deps/openssl/config/crypto_dso_conf_no-asm.h b/deps/openssl/config/crypto_dso_conf_no-asm.h
+index 343a486..7034a77 100644
+--- a/deps/openssl/config/crypto_dso_conf_no-asm.h
++++ b/deps/openssl/config/crypto_dso_conf_no-asm.h
+@@ -3,7 +3,13 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__)
++/* A program linked statically has no dlopen(): no DSO method but the null one. */
++# define DSO_NONE
++# define DSO_EXTENSION ".so"
++#elif defined(OPENSSL_LINUX) && defined(__i386__)
+ # include "./archs/linux-elf/no-asm/include/crypto/dso_conf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/crypto/dso_conf.h"
+diff --git a/deps/openssl/config/include_asm.h.tmpl b/deps/openssl/config/include_asm.h.tmpl
+index 2da0d01..0387f92 100644
+--- a/deps/openssl/config/include_asm.h.tmpl
++++ b/deps/openssl/config/include_asm.h.tmpl
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/%%-$asmdir-%%/include/%%-$incdir-%%/%%-$name-%%.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/%%-$asmdir-%%/include/%%-$incdir-%%/%%-$name-%%.h"
+diff --git a/deps/openssl/config/include_no-asm.h.tmpl b/deps/openssl/config/include_no-asm.h.tmpl
+index 6f76bd1..e7fe9d6 100644
+--- a/deps/openssl/config/include_no-asm.h.tmpl
++++ b/deps/openssl/config/include_no-asm.h.tmpl
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/%%-$asmdir-%%/include/%%-$incdir-%%/%%-$name-%%.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/%%-$asmdir-%%/include/%%-$incdir-%%/%%-$name-%%.h"
+diff --git a/deps/openssl/config/openssl_asn1_asm.h b/deps/openssl/config/openssl_asn1_asm.h
+index 9480136..bdacfa5 100644
+--- a/deps/openssl/config/openssl_asn1_asm.h
++++ b/deps/openssl/config/openssl_asn1_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/asn1.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/asn1.h"
+diff --git a/deps/openssl/config/openssl_asn1_no-asm.h b/deps/openssl/config/openssl_asn1_no-asm.h
+index c562e00..c3adf79 100644
+--- a/deps/openssl/config/openssl_asn1_no-asm.h
++++ b/deps/openssl/config/openssl_asn1_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/asn1.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/asn1.h"
+diff --git a/deps/openssl/config/openssl_asn1t_asm.h b/deps/openssl/config/openssl_asn1t_asm.h
+index 170ceee..e02f0f0 100644
+--- a/deps/openssl/config/openssl_asn1t_asm.h
++++ b/deps/openssl/config/openssl_asn1t_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/asn1t.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/asn1t.h"
+diff --git a/deps/openssl/config/openssl_asn1t_no-asm.h b/deps/openssl/config/openssl_asn1t_no-asm.h
+index 368e6c2..27fd3b3 100644
+--- a/deps/openssl/config/openssl_asn1t_no-asm.h
++++ b/deps/openssl/config/openssl_asn1t_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/asn1t.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/asn1t.h"
+diff --git a/deps/openssl/config/openssl_bio_asm.h b/deps/openssl/config/openssl_bio_asm.h
+index 322aa1c..f6f0d8a 100644
+--- a/deps/openssl/config/openssl_bio_asm.h
++++ b/deps/openssl/config/openssl_bio_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/bio.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/bio.h"
+diff --git a/deps/openssl/config/openssl_bio_no-asm.h b/deps/openssl/config/openssl_bio_no-asm.h
+index 828fe50..81ddb90 100644
+--- a/deps/openssl/config/openssl_bio_no-asm.h
++++ b/deps/openssl/config/openssl_bio_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/bio.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/bio.h"
+diff --git a/deps/openssl/config/openssl_cmp_asm.h b/deps/openssl/config/openssl_cmp_asm.h
+index b38d5ae..4db4791 100644
+--- a/deps/openssl/config/openssl_cmp_asm.h
++++ b/deps/openssl/config/openssl_cmp_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/cmp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/cmp.h"
+diff --git a/deps/openssl/config/openssl_cmp_no-asm.h b/deps/openssl/config/openssl_cmp_no-asm.h
+index 91dfecc..c2a33f7 100644
+--- a/deps/openssl/config/openssl_cmp_no-asm.h
++++ b/deps/openssl/config/openssl_cmp_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/cmp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/cmp.h"
+diff --git a/deps/openssl/config/openssl_cms_asm.h b/deps/openssl/config/openssl_cms_asm.h
+index 56d08c8..35d5dc4 100644
+--- a/deps/openssl/config/openssl_cms_asm.h
++++ b/deps/openssl/config/openssl_cms_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/cms.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/cms.h"
+diff --git a/deps/openssl/config/openssl_cms_no-asm.h b/deps/openssl/config/openssl_cms_no-asm.h
+index 8e837f5..6b4c955 100644
+--- a/deps/openssl/config/openssl_cms_no-asm.h
++++ b/deps/openssl/config/openssl_cms_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/cms.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/cms.h"
+diff --git a/deps/openssl/config/openssl_comp_asm.h b/deps/openssl/config/openssl_comp_asm.h
+index d6b6829..8e1db8e 100644
+--- a/deps/openssl/config/openssl_comp_asm.h
++++ b/deps/openssl/config/openssl_comp_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/comp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/comp.h"
+diff --git a/deps/openssl/config/openssl_comp_no-asm.h b/deps/openssl/config/openssl_comp_no-asm.h
+index 0f63aae..b33a8e9 100644
+--- a/deps/openssl/config/openssl_comp_no-asm.h
++++ b/deps/openssl/config/openssl_comp_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/comp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/comp.h"
+diff --git a/deps/openssl/config/openssl_conf_asm.h b/deps/openssl/config/openssl_conf_asm.h
+index c681855..3bead21 100644
+--- a/deps/openssl/config/openssl_conf_asm.h
++++ b/deps/openssl/config/openssl_conf_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/conf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/conf.h"
+diff --git a/deps/openssl/config/openssl_conf_no-asm.h b/deps/openssl/config/openssl_conf_no-asm.h
+index 95dc1a4..c51fd52 100644
+--- a/deps/openssl/config/openssl_conf_no-asm.h
++++ b/deps/openssl/config/openssl_conf_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/conf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/conf.h"
+diff --git a/deps/openssl/config/openssl_configuration_asm.h b/deps/openssl/config/openssl_configuration_asm.h
+index bec9f7d..e26c17d 100644
+--- a/deps/openssl/config/openssl_configuration_asm.h
++++ b/deps/openssl/config/openssl_configuration_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/configuration.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/configuration.h"
+diff --git a/deps/openssl/config/openssl_configuration_no-asm.h b/deps/openssl/config/openssl_configuration_no-asm.h
+index 9b02c24..3910b0a 100644
+--- a/deps/openssl/config/openssl_configuration_no-asm.h
++++ b/deps/openssl/config/openssl_configuration_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/configuration.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/configuration.h"
+diff --git a/deps/openssl/config/openssl_crmf_asm.h b/deps/openssl/config/openssl_crmf_asm.h
+index 2da068e..03599b2 100644
+--- a/deps/openssl/config/openssl_crmf_asm.h
++++ b/deps/openssl/config/openssl_crmf_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/crmf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/crmf.h"
+diff --git a/deps/openssl/config/openssl_crmf_no-asm.h b/deps/openssl/config/openssl_crmf_no-asm.h
+index 5fb51b6..bfe1614 100644
+--- a/deps/openssl/config/openssl_crmf_no-asm.h
++++ b/deps/openssl/config/openssl_crmf_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/crmf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/crmf.h"
+diff --git a/deps/openssl/config/openssl_crypto_asm.h b/deps/openssl/config/openssl_crypto_asm.h
+index baaf14c..40648c5 100644
+--- a/deps/openssl/config/openssl_crypto_asm.h
++++ b/deps/openssl/config/openssl_crypto_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/crypto.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/crypto.h"
+diff --git a/deps/openssl/config/openssl_crypto_no-asm.h b/deps/openssl/config/openssl_crypto_no-asm.h
+index be69bec..122c732 100644
+--- a/deps/openssl/config/openssl_crypto_no-asm.h
++++ b/deps/openssl/config/openssl_crypto_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/crypto.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/crypto.h"
+diff --git a/deps/openssl/config/openssl_ct_asm.h b/deps/openssl/config/openssl_ct_asm.h
+index 1810496..d5b4c36 100644
+--- a/deps/openssl/config/openssl_ct_asm.h
++++ b/deps/openssl/config/openssl_ct_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/ct.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/ct.h"
+diff --git a/deps/openssl/config/openssl_ct_no-asm.h b/deps/openssl/config/openssl_ct_no-asm.h
+index a300aa4..e865885 100644
+--- a/deps/openssl/config/openssl_ct_no-asm.h
++++ b/deps/openssl/config/openssl_ct_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/ct.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/ct.h"
+diff --git a/deps/openssl/config/openssl_err_asm.h b/deps/openssl/config/openssl_err_asm.h
+index d819756..a747ea7 100644
+--- a/deps/openssl/config/openssl_err_asm.h
++++ b/deps/openssl/config/openssl_err_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/err.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/err.h"
+diff --git a/deps/openssl/config/openssl_err_no-asm.h b/deps/openssl/config/openssl_err_no-asm.h
+index a1421b9..0c1d331 100644
+--- a/deps/openssl/config/openssl_err_no-asm.h
++++ b/deps/openssl/config/openssl_err_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/err.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/err.h"
+diff --git a/deps/openssl/config/openssl_ess_asm.h b/deps/openssl/config/openssl_ess_asm.h
+index 24f66ef..6fed0f9 100644
+--- a/deps/openssl/config/openssl_ess_asm.h
++++ b/deps/openssl/config/openssl_ess_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/ess.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/ess.h"
+diff --git a/deps/openssl/config/openssl_ess_no-asm.h b/deps/openssl/config/openssl_ess_no-asm.h
+index dd33b44..45e77a4 100644
+--- a/deps/openssl/config/openssl_ess_no-asm.h
++++ b/deps/openssl/config/openssl_ess_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/ess.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/ess.h"
+diff --git a/deps/openssl/config/openssl_fipskey_asm.h b/deps/openssl/config/openssl_fipskey_asm.h
+index e492fef..bd514b4 100644
+--- a/deps/openssl/config/openssl_fipskey_asm.h
++++ b/deps/openssl/config/openssl_fipskey_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/fipskey.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/fipskey.h"
+diff --git a/deps/openssl/config/openssl_fipskey_no-asm.h b/deps/openssl/config/openssl_fipskey_no-asm.h
+index 1f16b14..e2d177f 100644
+--- a/deps/openssl/config/openssl_fipskey_no-asm.h
++++ b/deps/openssl/config/openssl_fipskey_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/fipskey.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/fipskey.h"
+diff --git a/deps/openssl/config/openssl_lhash_asm.h b/deps/openssl/config/openssl_lhash_asm.h
+index b6f48b2..9ea55fd 100644
+--- a/deps/openssl/config/openssl_lhash_asm.h
++++ b/deps/openssl/config/openssl_lhash_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/lhash.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/lhash.h"
+diff --git a/deps/openssl/config/openssl_lhash_no-asm.h b/deps/openssl/config/openssl_lhash_no-asm.h
+index 2a30639..69a9e7b 100644
+--- a/deps/openssl/config/openssl_lhash_no-asm.h
++++ b/deps/openssl/config/openssl_lhash_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/lhash.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/lhash.h"
+diff --git a/deps/openssl/config/openssl_ocsp_asm.h b/deps/openssl/config/openssl_ocsp_asm.h
+index 9c53d76..1914372 100644
+--- a/deps/openssl/config/openssl_ocsp_asm.h
++++ b/deps/openssl/config/openssl_ocsp_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/ocsp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/ocsp.h"
+diff --git a/deps/openssl/config/openssl_ocsp_no-asm.h b/deps/openssl/config/openssl_ocsp_no-asm.h
+index 6ba7946..428bacc 100644
+--- a/deps/openssl/config/openssl_ocsp_no-asm.h
++++ b/deps/openssl/config/openssl_ocsp_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/ocsp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/ocsp.h"
+diff --git a/deps/openssl/config/openssl_opensslv_asm.h b/deps/openssl/config/openssl_opensslv_asm.h
+index 3abc638..f345305 100644
+--- a/deps/openssl/config/openssl_opensslv_asm.h
++++ b/deps/openssl/config/openssl_opensslv_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/opensslv.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/opensslv.h"
+diff --git a/deps/openssl/config/openssl_opensslv_no-asm.h b/deps/openssl/config/openssl_opensslv_no-asm.h
+index 9955ace..09992a0 100644
+--- a/deps/openssl/config/openssl_opensslv_no-asm.h
++++ b/deps/openssl/config/openssl_opensslv_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/opensslv.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/opensslv.h"
+diff --git a/deps/openssl/config/openssl_pkcs12_asm.h b/deps/openssl/config/openssl_pkcs12_asm.h
+index 34a50ec..0a8c9c2 100644
+--- a/deps/openssl/config/openssl_pkcs12_asm.h
++++ b/deps/openssl/config/openssl_pkcs12_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/pkcs12.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/pkcs12.h"
+diff --git a/deps/openssl/config/openssl_pkcs12_no-asm.h b/deps/openssl/config/openssl_pkcs12_no-asm.h
+index 49e1799..a8a4514 100644
+--- a/deps/openssl/config/openssl_pkcs12_no-asm.h
++++ b/deps/openssl/config/openssl_pkcs12_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/pkcs12.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/pkcs12.h"
+diff --git a/deps/openssl/config/openssl_pkcs7_asm.h b/deps/openssl/config/openssl_pkcs7_asm.h
+index 36b286e..8e7f630 100644
+--- a/deps/openssl/config/openssl_pkcs7_asm.h
++++ b/deps/openssl/config/openssl_pkcs7_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/pkcs7.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/pkcs7.h"
+diff --git a/deps/openssl/config/openssl_pkcs7_no-asm.h b/deps/openssl/config/openssl_pkcs7_no-asm.h
+index 5369469..d17ceaa 100644
+--- a/deps/openssl/config/openssl_pkcs7_no-asm.h
++++ b/deps/openssl/config/openssl_pkcs7_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/pkcs7.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/pkcs7.h"
+diff --git a/deps/openssl/config/openssl_safestack_asm.h b/deps/openssl/config/openssl_safestack_asm.h
+index 28c0400..494a648 100644
+--- a/deps/openssl/config/openssl_safestack_asm.h
++++ b/deps/openssl/config/openssl_safestack_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/safestack.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/safestack.h"
+diff --git a/deps/openssl/config/openssl_safestack_no-asm.h b/deps/openssl/config/openssl_safestack_no-asm.h
+index d76ed9f..4739b0c 100644
+--- a/deps/openssl/config/openssl_safestack_no-asm.h
++++ b/deps/openssl/config/openssl_safestack_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/safestack.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/safestack.h"
+diff --git a/deps/openssl/config/openssl_srp_asm.h b/deps/openssl/config/openssl_srp_asm.h
+index 164b299..9555ebc 100644
+--- a/deps/openssl/config/openssl_srp_asm.h
++++ b/deps/openssl/config/openssl_srp_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/srp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/srp.h"
+diff --git a/deps/openssl/config/openssl_srp_no-asm.h b/deps/openssl/config/openssl_srp_no-asm.h
+index 3d33486..3735e51 100644
+--- a/deps/openssl/config/openssl_srp_no-asm.h
++++ b/deps/openssl/config/openssl_srp_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/srp.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/srp.h"
+diff --git a/deps/openssl/config/openssl_ssl_asm.h b/deps/openssl/config/openssl_ssl_asm.h
+index 25ab858..15611ab 100644
+--- a/deps/openssl/config/openssl_ssl_asm.h
++++ b/deps/openssl/config/openssl_ssl_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/ssl.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/ssl.h"
+diff --git a/deps/openssl/config/openssl_ssl_no-asm.h b/deps/openssl/config/openssl_ssl_no-asm.h
+index 136ab4a..738f8aa 100644
+--- a/deps/openssl/config/openssl_ssl_no-asm.h
++++ b/deps/openssl/config/openssl_ssl_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/ssl.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/ssl.h"
+diff --git a/deps/openssl/config/openssl_ui_asm.h b/deps/openssl/config/openssl_ui_asm.h
+index b5e6cb1..bfb860a 100644
+--- a/deps/openssl/config/openssl_ui_asm.h
++++ b/deps/openssl/config/openssl_ui_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/ui.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/ui.h"
+diff --git a/deps/openssl/config/openssl_ui_no-asm.h b/deps/openssl/config/openssl_ui_no-asm.h
+index 99a82f9..8db89a2 100644
+--- a/deps/openssl/config/openssl_ui_no-asm.h
++++ b/deps/openssl/config/openssl_ui_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/ui.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/ui.h"
+diff --git a/deps/openssl/config/openssl_x509_acert_asm.h b/deps/openssl/config/openssl_x509_acert_asm.h
+index 93b7dce..fe249c5 100644
+--- a/deps/openssl/config/openssl_x509_acert_asm.h
++++ b/deps/openssl/config/openssl_x509_acert_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/x509_acert.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/x509_acert.h"
+diff --git a/deps/openssl/config/openssl_x509_acert_no-asm.h b/deps/openssl/config/openssl_x509_acert_no-asm.h
+index c12325e..90c2831 100644
+--- a/deps/openssl/config/openssl_x509_acert_no-asm.h
++++ b/deps/openssl/config/openssl_x509_acert_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/x509_acert.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/x509_acert.h"
+diff --git a/deps/openssl/config/openssl_x509_asm.h b/deps/openssl/config/openssl_x509_asm.h
+index 62a1c12..84f3da8 100644
+--- a/deps/openssl/config/openssl_x509_asm.h
++++ b/deps/openssl/config/openssl_x509_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/x509.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/x509.h"
+diff --git a/deps/openssl/config/openssl_x509_no-asm.h b/deps/openssl/config/openssl_x509_no-asm.h
+index 0ba8946..ca94f25 100644
+--- a/deps/openssl/config/openssl_x509_no-asm.h
++++ b/deps/openssl/config/openssl_x509_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/x509.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/x509.h"
+diff --git a/deps/openssl/config/openssl_x509_vfy_asm.h b/deps/openssl/config/openssl_x509_vfy_asm.h
+index 9e14a50..79bbe6d 100644
+--- a/deps/openssl/config/openssl_x509_vfy_asm.h
++++ b/deps/openssl/config/openssl_x509_vfy_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/x509_vfy.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/x509_vfy.h"
+diff --git a/deps/openssl/config/openssl_x509_vfy_no-asm.h b/deps/openssl/config/openssl_x509_vfy_no-asm.h
+index 88d52f3..780433a 100644
+--- a/deps/openssl/config/openssl_x509_vfy_no-asm.h
++++ b/deps/openssl/config/openssl_x509_vfy_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/x509_vfy.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/x509_vfy.h"
+diff --git a/deps/openssl/config/openssl_x509v3_asm.h b/deps/openssl/config/openssl_x509v3_asm.h
+index b23f94e..a26be77 100644
+--- a/deps/openssl/config/openssl_x509v3_asm.h
++++ b/deps/openssl/config/openssl_x509v3_asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/x509v3.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/asm/include/openssl/x509v3.h"
+diff --git a/deps/openssl/config/openssl_x509v3_no-asm.h b/deps/openssl/config/openssl_x509v3_no-asm.h
+index 23846a4..7d847e0 100644
+--- a/deps/openssl/config/openssl_x509v3_no-asm.h
++++ b/deps/openssl/config/openssl_x509v3_no-asm.h
+@@ -3,7 +3,9 @@
+ # define OPENSSL_LINUX 1
+ #endif
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/no-asm/include/openssl/x509v3.h"
+ #elif defined(OPENSSL_LINUX) && defined(__ILP32__)
+ # include "./archs/linux-x32/no-asm/include/openssl/x509v3.h"
+diff --git a/deps/openssl/config/opensslconf_asm.h b/deps/openssl/config/opensslconf_asm.h
+index f20d622..5805756 100644
+--- a/deps/openssl/config/opensslconf_asm.h
++++ b/deps/openssl/config/opensslconf_asm.h
+@@ -91,7 +91,9 @@
+ 
+ */
+ 
+-#if defined(OPENSSL_LINUX) && defined(__i386__)
++/* WebAssembly is 32 bits without assembly, as linux-elf's no-asm set is. It
++ * comes first: __ILP32__ with __linux__ would pick x32. */
++#if defined(__wasm32__) || (defined(OPENSSL_LINUX) && defined(__i386__))
+ # include "./archs/linux-elf/asm/include/openssl/opensslconf.h"
+ #elif defined(OPENSSL_LINUX) && defined(__x86_64__)
+ # include "./archs/linux-x86_64/asm/include/openssl/opensslconf.h"
+diff --git a/deps/openssl/openssl-cl_no_asm.gypi b/deps/openssl/openssl-cl_no_asm.gypi
+index fe9530a..3f2609b 100644
+--- a/deps/openssl/openssl-cl_no_asm.gypi
++++ b/deps/openssl/openssl-cl_no_asm.gypi
+@@ -23,6 +23,8 @@
+     }, 'target_arch=="ia32"', {
+       # noasm linux-elf for other ia32 platforms
+       'includes': ['config/archs/linux-elf/no-asm/openssl-cl.gypi'],
++    }, 'target_arch=="wasm32"', {
++      'includes': ['config/archs/linux-elf/no-asm/openssl-cl.gypi'],
+     }, 'target_arch=="x64" and OS=="freebsd"', {
+       'includes': ['config/archs/BSD-x86_64/no-asm/openssl-cl.gypi'],
+     }, 'target_arch=="x64" and OS=="mac"', {
+diff --git a/deps/openssl/openssl_common.gypi b/deps/openssl/openssl_common.gypi
+index 0650cdc..070d14a 100644
+--- a/deps/openssl/openssl_common.gypi
++++ b/deps/openssl/openssl_common.gypi
+@@ -14,6 +14,11 @@
+   ],
+   # build options specific to OS
+   'conditions': [
++    # A program of the "eh" build has no fork(): openssl speed -multi and the
++    # HTTP daemon of the command line are left out.
++    [ 'target_arch=="wasm32"', {
++      'defines': ['HAVE_FORK=0'],
++    }],
+     [ 'OS in ("aix", "os400")', {
+       # AIX is missing /usr/include/endian.h
+       'defines': [
+diff --git a/deps/openssl/openssl_no_asm.gypi b/deps/openssl/openssl_no_asm.gypi
+index 78a29e2..6091ce5 100644
+--- a/deps/openssl/openssl_no_asm.gypi
++++ b/deps/openssl/openssl_no_asm.gypi
+@@ -22,6 +22,8 @@
+     }, 'target_arch=="ia32"', {
+       # noasm linux-elf for other ia32 platforms
+       'includes': ['config/archs/linux-elf/no-asm/openssl.gypi'],
++    }, 'target_arch=="wasm32"', {
++      'includes': ['config/archs/linux-elf/no-asm/openssl.gypi'],
+     }, 'target_arch=="x64" and OS=="freebsd"', {
+       'includes': ['config/archs/BSD-x86_64/no-asm/openssl.gypi'],
+     }, 'target_arch=="x64" and OS=="mac"', {
+diff --git a/deps/sqlite/dlfcn_wasm32.c b/deps/sqlite/dlfcn_wasm32.c
+new file mode 100644
+index 0000000..5b0d8e4
+--- /dev/null
++++ b/deps/sqlite/dlfcn_wasm32.c
+@@ -0,0 +1,34 @@
++/* The program is linked statically and its C library has no dynamic loading:
++ * these fail the way Linux fails on a library it cannot open, so that SQLite's
++ * extensions, libuv's uv_dlopen and native addons answer with an error. */
++#include <dlfcn.h>
++#include <stddef.h>
++
++static _Thread_local int failed;
++
++void *dlopen(const char *file, int mode) {
++  (void)file;
++  (void)mode;
++  failed = 1;
++  return NULL;
++}
++
++void *dlsym(void *restrict handle, const char *restrict name) {
++  (void)handle;
++  (void)name;
++  failed = 1;
++  return NULL;
++}
++
++int dlclose(void *handle) {
++  (void)handle;
++  failed = 1;
++  return -1;
++}
++
++char *dlerror(void) {
++  static char message[] = "dynamic loading is not supported in a statically linked program";
++  if (!failed) return NULL;
++  failed = 0;
++  return message;
++}
+diff --git a/deps/sqlite/sqlite.gyp b/deps/sqlite/sqlite.gyp
+index db57db1..6bff47c 100644
+--- a/deps/sqlite/sqlite.gyp
++++ b/deps/sqlite/sqlite.gyp
+@@ -34,6 +34,12 @@
+       'direct_dependent_settings': {
+         'include_dirs': ['.'],
+       },
++      'conditions': [
++        # The one definition of dlopen and its companions for the whole program.
++        ['target_arch=="wasm32"', {
++          'sources': ['dlfcn_wasm32.c'],
++        }],
++      ],
+     },
+   ],
+ }
+diff --git a/tools/icu/icu-generic.gyp b/tools/icu/icu-generic.gyp
+index c4e8c6f..9b7e932 100644
+--- a/tools/icu/icu-generic.gyp
++++ b/tools/icu/icu-generic.gyp
+@@ -133,7 +133,18 @@
+       'type': '<(library)',
+       'toolsets': [ 'target' ],
+       'conditions': [
+-        [ 'OS == "win"', {
++        [ 'target_arch == "wasm32" and icu_small == "false"', {
++          # The data is a file beside the program, which udata.cpp reads when it
++          # is first asked for: the program holds none of it.
++          'dependencies': [ 'icustubdata' ],
++          'export_dependent_settings': [ 'icustubdata' ],
++          'actions': [ {
++            'action_name': 'icudata_file',
++            'inputs': [ '<(icu_data_in)' ],
++            'outputs': [ '<(PRODUCT_DIR)/icudt.dat' ],
++            'action': [ 'cp', '<@(_inputs)', '<@(_outputs)' ],
++          } ],
++        }, 'OS == "win"', {
+           'conditions': [
+             [ 'icu_small == "false"', { # and OS=win
+               # full data - just build the full data file, then we are done.
+@@ -359,6 +370,9 @@
+           ## make ZERO difference to binary size.
+           ## Made ICU-specific for future-proofing.
+       'conditions': [
++        [ 'target_arch == "wasm32" and icu_small == "false"', {
++          'defines': [ 'ORIVON_ICU_DATA_FILE="/usr/lib/node/icudt.dat"' ],
++        }],
+         [ 'OS == "solaris"', { 'defines': [
+           '_XOPEN_SOURCE_EXTENDED=0',
+         ]}],
+diff --git a/tools/v8_gypfiles/highway.gyp b/tools/v8_gypfiles/highway.gyp
+index c7f915b..5ff9fea 100644
+--- a/tools/v8_gypfiles/highway.gyp
++++ b/tools/v8_gypfiles/highway.gyp
+@@ -13,6 +13,10 @@
+           '<(HIGHWAY_ROOT)/src',
+         ],
+         'conditions': [
++          # Highway has a WebAssembly target, which its users must compile for too.
++          ['v8_target_arch=="wasm"', {
++            'cflags': ['-msimd128'],
++          }],
+           ['v8_target_arch=="ia32"', {
+             'defines': ['HWY_BROKEN_TARGETS=(HWY_AVX2|HWY_AVX3)',],
+           }],
+@@ -37,6 +41,9 @@
+         '<(HIGHWAY_ROOT)/src',
+       ],
+       'conditions': [
++        ['v8_target_arch=="wasm"', {
++          'cflags': ['-msimd128'],
++        }],
+         ['v8_target_arch=="ia32"', {
+           'defines': ['HWY_BROKEN_TARGETS=(HWY_AVX2|HWY_AVX3)',],
+         }],

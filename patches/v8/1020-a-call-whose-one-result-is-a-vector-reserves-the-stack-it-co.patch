@@ -1,0 +1,18 @@
+diff --git a/deps/v8/src/compiler/backend/instruction-selector.cc b/deps/v8/src/compiler/backend/instruction-selector.cc
+index 192f2a8..82b4836 100644
+--- a/deps/v8/src/compiler/backend/instruction-selector.cc
++++ b/deps/v8/src/compiler/backend/instruction-selector.cc
+@@ -1194,9 +1194,11 @@ void InstructionSelector::InitializeCallBuffer(
+           DCHECK(use_op.Is<CheckExceptionOp>());
+         }
+       }
+-      frame_->EnsureReturnSlots(
+-          static_cast<int>(buffer->descriptor->ReturnSlotCount()));
+     }
++    // A single result can be on the stack too: a vector, where no register
++    // returns one.
++    frame_->EnsureReturnSlots(
++        static_cast<int>(buffer->descriptor->ReturnSlotCount()));
+ 
+     // Filter out the outputs that aren't live because no projection uses them.
+     size_t outputs_needed_by_framestate =

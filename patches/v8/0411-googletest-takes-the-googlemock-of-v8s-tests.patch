@@ -1,0 +1,51 @@
+diff --git a/deps/googletest/include/gtest/gtest-matchers.h b/deps/googletest/include/gtest/gtest-matchers.h
+index b595042..7ebfcc7 100644
+--- a/deps/googletest/include/gtest/gtest-matchers.h
++++ b/deps/googletest/include/gtest/gtest-matchers.h
+@@ -882,6 +882,11 @@ class [[nodiscard]] MatchesRegexMatcher {
+   const std::shared_ptr<const RE> regex_;
+   const bool full_match_;
+ };
++// What the googlemock of V8's tests, older than this copy, takes from here.
++template <typename T,
++          typename = std::enable_if_t<std::is_constructible_v<std::string, T>>>
++using StringLike = T;
++
+ }  // namespace internal
+ 
+ // Matches a string that fully matches regular expression 'regex'.
+diff --git a/deps/googletest/include/gtest/internal/gtest-port.h b/deps/googletest/include/gtest/internal/gtest-port.h
+index eb1d4ee..f3e30e6 100644
+--- a/deps/googletest/include/gtest/internal/gtest-port.h
++++ b/deps/googletest/include/gtest/internal/gtest-port.h
+@@ -1482,6 +1482,8 @@ class GTEST_API_ [[nodiscard]] Mutex {
+ class [[nodiscard]] GTestMutexLock {
+  public:
+   explicit GTestMutexLock(Mutex& mutex) : mutex_(mutex) { mutex_.lock(); }
++  // The googlemock of V8's tests is older than this copy.
++  explicit GTestMutexLock(Mutex* mutex) : GTestMutexLock(*mutex) {}
+   ~GTestMutexLock() { mutex_.unlock(); }
+ 
+  private:
+@@ -1773,6 +1775,8 @@ class [[nodiscard]] Mutex : public MutexBase {
+ class [[nodiscard]] GTestMutexLock {
+  public:
+   explicit GTestMutexLock(MutexBase& mutex) : mutex_(mutex) { mutex_.lock(); }
++  // The googlemock of V8's tests is older than this copy.
++  explicit GTestMutexLock(MutexBase* mutex) : GTestMutexLock(*mutex) {}
+   ~GTestMutexLock() { mutex_.unlock(); }
+ 
+  private:
+diff --git a/tools/v8_gypfiles/v8_tests.gyp b/tools/v8_gypfiles/v8_tests.gyp
+index de97f99..6c94cc2 100644
+--- a/tools/v8_gypfiles/v8_tests.gyp
++++ b/tools/v8_gypfiles/v8_tests.gyp
+@@ -104,6 +104,8 @@
+       'conditions': [
+         ['have_gmock==1', {
+           'include_dirs': [ '<(gmock_root)', '<(gmock_root)/include' ],
++          # googlemock writes it where clang takes no attribute of the new kind.
++          'defines': [ 'GTEST_API_=' ],
+           'sources': [ '<(gmock_root)/src/gmock-all.cc' ],
+         }],
+       ],

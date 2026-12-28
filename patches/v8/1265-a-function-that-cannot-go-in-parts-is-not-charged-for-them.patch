@@ -1,0 +1,20 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 2214388..785846b 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -1874,9 +1874,13 @@ bool BodyWriter::Write() {
+ bool BodyWriter::FinishFrame() {
+   has_vectors_ |= vector_locals_ > 0;
+   const size_t code_size = out_.size();
+-  // One that may go to the engine in parts passes all of its locals on.
++  // One that may go to the engine in parts passes all of its locals on. With
++  // more of them than a function may have parameters it stays whole.
+   const uint32_t passes =
+-      f_->constructs > v8_flags.wasm_code_max_whole_joins ? 3 : 1;
++      f_->constructs > v8_flags.wasm_code_max_whole_joins &&
++              locals_->next() < kV8MaxWasmFunctionParams
++          ? 3
++          : 1;
+   const int32_t size = static_cast<int32_t>(RoundUp<16>(static_cast<uint32_t>(
+       abi::kHostFrameFixedSize +
+       passes * abi::kHostLocalSlotSize * locals_->next() +

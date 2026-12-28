@@ -1,0 +1,16 @@
+diff --git a/deps/v8/src/heap/heap.h b/deps/v8/src/heap/heap.h
+index 944230b..637aef4 100644
+--- a/deps/v8/src/heap/heap.h
++++ b/deps/v8/src/heap/heap.h
+@@ -332,6 +332,11 @@ class Heap final {
+ #ifdef V8_COMPRESS_POINTERS
+   static constexpr size_t kAllocatorLimitOnMaxOldGenerationSize =
+       kPtrComprCageReservationSize;
++#elif V8_HOST_ARCH_WASM
++  // The memory ends at 4 GB, and sums of this limit and the young generation
++  // have 32 bits: with 4000 MB the program never got past its snapshot.
++  static constexpr size_t kAllocatorLimitOnMaxOldGenerationSize =
++      size_t{3584} * MB;
+ #else
+   static constexpr size_t kAllocatorLimitOnMaxOldGenerationSize =
+       std::numeric_limits<size_t>::max();

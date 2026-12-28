@@ -1,0 +1,2 @@
+const n = performance.nodeTiming; const s = ['nodeStart','v8Start','environment','bootstrapComplete'].map(k => k + ' ' + n[k].toFixed(0)).join(' '); console.log(s, 'here', performance.now().toFixed(0))
+if (process.argv[2] === 'kids') { const { spawnSync } = require('child_process'); for (let i = 0; i < 5; i++) { const t = performance.now(); spawnSync(process.execPath, [__filename], { stdio: 'inherit' }); console.log('  whole', (performance.now() - t).toFixed(0)) } }

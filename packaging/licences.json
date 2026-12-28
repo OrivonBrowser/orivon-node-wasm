@@ -1,0 +1,1360 @@
+{
+ "components": [
+  {
+   "name": "Node.js",
+   "licence": "MIT",
+   "files": [
+    "src/",
+    "tools/",
+    "lib/"
+   ],
+   "texts": [
+    "src:LICENSE"
+   ],
+   "version": {
+    "is": "27.0.0",
+    "from": {
+     "file": "src/node_version.h",
+     "patterns": [
+      "NODE_MAJOR_VERSION (\\d+)",
+      "NODE_MINOR_VERSION (\\d+)",
+      "NODE_PATCH_VERSION (\\d+)"
+     ]
+    }
+   },
+   "note": "src:LICENSE is Node's own list and holds the texts of most of deps/."
+  },
+  {
+   "name": "V8, with its WebAssembly target",
+   "licence": "BSD-3-Clause; the WebAssembly target (patches/v8) AGPL-3.0-or-later",
+   "files": [
+    "deps/v8/include/",
+    "deps/v8/src/",
+    "deps/v8/third_party/v8/"
+   ],
+   "texts": [
+    "src:deps/v8/LICENSE",
+    "src:deps/v8/LICENSE.v8",
+    "src:deps/v8/LICENSE.fdlibm",
+    "src:deps/v8/LICENSE.strongtalk",
+    "repo:patches/v8/NOTICE"
+   ],
+   "version": {
+    "is": "15.6.75.60",
+    "from": {
+     "file": "deps/v8/include/v8-version.h",
+     "patterns": [
+      "V8_MAJOR_VERSION (\\d+)",
+      "V8_MINOR_VERSION (\\d+)",
+      "V8_BUILD_NUMBER (\\d+)",
+      "V8_PATCH_LEVEL (\\d+)"
+     ]
+    }
+   },
+   "note": "v8-wasm, Copyright (C) 2026 Ryan Wilson. The AGPL's text is COPYING.AGPL-3.0 beside this file."
+  },
+  {
+   "name": "Abseil",
+   "licence": "Apache-2.0",
+   "files": [
+    "deps/v8/third_party/abseil-cpp/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/abseil-cpp/LICENSE"
+   ],
+   "version": {
+    "is": "a1b9918b1836",
+    "from": {
+     "file": "deps/v8/third_party/abseil-cpp/README.chromium",
+     "patterns": [
+      "Revision: ([0-9a-f]{12})"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Highway",
+   "licence": "Apache-2.0",
+   "files": [
+    "deps/v8/third_party/highway/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/highway/LICENSE"
+   ],
+   "version": {
+    "is": "8295336dd70f",
+    "from": {
+     "file": "deps/v8/third_party/highway/README.chromium",
+     "patterns": [
+      "Revision: ([0-9a-f]{12})"
+     ]
+    }
+   },
+   "note": "Offered under Apache-2.0 or BSD-3-Clause; taken under Apache-2.0."
+  },
+  {
+   "name": "simdutf",
+   "licence": "MIT (offered as Apache-2.0 or MIT)",
+   "files": [
+    "deps/v8/third_party/simdutf/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/simdutf/LICENSE"
+   ],
+   "version": {
+    "is": "7.7.0",
+    "from": {
+     "file": "deps/v8/third_party/simdutf/simdutf.h",
+     "patterns": [
+      "SIMDUTF_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "dragonbox",
+   "licence": "BSL-1.0 (offered as Apache-2.0 WITH LLVM-exception or BSL-1.0)",
+   "files": [
+    "deps/v8/third_party/dragonbox/"
+   ],
+   "texts": [
+    "repo:packaging/texts/dragonbox-boost"
+   ],
+   "version": {
+    "is": "1.1.3",
+    "from": {
+     "file": "deps/v8/third_party/dragonbox/README.v8",
+     "patterns": [
+      "Version: (\\S+)"
+     ]
+    }
+   },
+   "note": "Node's tree holds no licence file for it."
+  },
+  {
+   "name": "fast_float",
+   "licence": "MIT",
+   "files": [
+    "deps/v8/third_party/fast_float/"
+   ],
+   "texts": [
+    "repo:packaging/texts/fast_float-7.0.0"
+   ],
+   "version": {
+    "is": "7.0.0",
+    "from": {
+     "file": "deps/v8/third_party/fast_float/README.v8",
+     "patterns": [
+      "Version: (\\S+)"
+     ]
+    }
+   },
+   "note": "Node's tree holds no licence file for it."
+  },
+  {
+   "name": "FP16",
+   "licence": "MIT",
+   "files": [
+    "deps/v8/third_party/fp16/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/fp16/LICENSE"
+   ],
+   "version": {
+    "is": "3d2de1816307",
+    "from": {
+     "file": "deps/v8/third_party/fp16/README.v8",
+     "patterns": [
+      "Revision: ([0-9a-f]{12})"
+     ]
+    }
+   }
+  },
+  {
+   "name": "rapidhash",
+   "licence": "BSD-2-Clause",
+   "files": [
+    "deps/v8/third_party/rapidhash-v8/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/rapidhash-v8/LICENSE"
+   ],
+   "version": {
+    "is": "588978411df8",
+    "from": {
+     "file": "deps/v8/third_party/rapidhash-v8/README.chromium",
+     "patterns": [
+      "Revision: ([0-9a-f]{12})"
+     ]
+    }
+   }
+  },
+  {
+   "name": "LLVM libc (headers)",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "files": [
+    "deps/v8/third_party/llvm-libc/"
+   ],
+   "texts": [
+    "kit:libcxx-LICENSE.TXT"
+   ],
+   "note": "Node's tree holds no licence file for it; the text is LLVM's, as the kit carries it for libc++.",
+   "pinnedBy": [
+    "V8"
+   ]
+  },
+  {
+   "name": "utf8-decoder",
+   "licence": "MIT",
+   "files": [
+    "deps/v8/third_party/utf8-decoder/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/utf8-decoder/LICENSE"
+   ],
+   "pinnedBy": [
+    "V8"
+   ]
+  },
+  {
+   "name": "SipHash (halfsiphash)",
+   "licence": "CC0-1.0",
+   "files": [
+    "deps/v8/third_party/siphash/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/siphash/LICENSE"
+   ],
+   "pinnedBy": [
+    "V8"
+   ]
+  },
+  {
+   "name": "inspector_protocol (V8 copy)",
+   "licence": "BSD-3-Clause",
+   "files": [
+    "deps/v8/third_party/inspector_protocol/",
+    "deps/inspector_protocol/"
+   ],
+   "texts": [
+    "src:deps/inspector_protocol/LICENSE",
+    "src:deps/v8/third_party/inspector_protocol/LICENSE"
+   ],
+   "pinnedBy": [
+    "V8",
+    "Node.js"
+   ]
+  },
+  {
+   "name": "zlib (Chromium copy, for V8)",
+   "licence": "Zlib",
+   "files": [
+    "deps/v8/third_party/zlib/"
+   ],
+   "texts": [
+    "src:deps/v8/third_party/zlib/LICENSE"
+   ],
+   "version": {
+    "is": "1.3.2.1-motley",
+    "from": {
+     "file": "deps/v8/third_party/zlib/zlib.h",
+     "patterns": [
+      "#define ZLIB_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "googletest (one header, gtest_prod.h)",
+   "licence": "BSD-3-Clause",
+   "files": [
+    "deps/googletest/include/gtest/gtest_prod.h",
+    "deps/v8/third_party/googletest/src/googletest/include/gtest/gtest_prod.h",
+    "deps/v8/testing/gtest/include/gtest/gtest_prod.h"
+   ],
+   "texts": [
+    "src:deps/googletest/LICENSE"
+   ],
+   "pinnedBy": [
+    "Node.js"
+   ]
+  },
+  {
+   "name": "zlib",
+   "licence": "Zlib",
+   "files": [
+    "deps/zlib/"
+   ],
+   "texts": [
+    "src:deps/zlib/LICENSE"
+   ],
+   "version": {
+    "is": "1.4",
+    "from": {
+     "file": "deps/zlib/zlib.h",
+     "patterns": [
+      "#define ZLIB_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "libuv",
+   "licence": "MIT",
+   "files": [
+    "deps/uv/"
+   ],
+   "texts": [
+    "src:deps/uv/LICENSE",
+    "src:deps/uv/LICENSE-extra"
+   ],
+   "version": {
+    "is": "1.52.1",
+    "from": {
+     "file": "deps/uv/include/uv/version.h",
+     "patterns": [
+      "UV_VERSION_MAJOR (\\d+)",
+      "UV_VERSION_MINOR (\\d+)",
+      "UV_VERSION_PATCH (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "c-ares",
+   "licence": "MIT",
+   "files": [
+    "deps/cares/"
+   ],
+   "texts": [
+    "src:deps/cares/LICENSE.md"
+   ],
+   "version": {
+    "is": "1.34.9",
+    "from": {
+     "file": "deps/cares/include/ares_version.h",
+     "patterns": [
+      "ARES_VERSION_STR\\s+\"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "nghttp2",
+   "licence": "MIT",
+   "files": [
+    "deps/nghttp2/"
+   ],
+   "texts": [
+    "src:deps/nghttp2/COPYING"
+   ],
+   "version": {
+    "is": "1.71.0",
+    "from": {
+     "file": "deps/nghttp2/lib/includes/nghttp2/nghttp2ver.h",
+     "patterns": [
+      "NGHTTP2_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "llhttp",
+   "licence": "MIT",
+   "files": [
+    "deps/llhttp/"
+   ],
+   "texts": [
+    "src:deps/llhttp/LICENSE"
+   ],
+   "version": {
+    "is": "9.5.0",
+    "from": {
+     "file": "deps/llhttp/include/llhttp.h",
+     "patterns": [
+      "LLHTTP_VERSION_MAJOR (\\d+)",
+      "LLHTTP_VERSION_MINOR (\\d+)",
+      "LLHTTP_VERSION_PATCH (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "OpenSSL",
+   "licence": "Apache-2.0",
+   "files": [
+    "deps/openssl/"
+   ],
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ],
+   "version": {
+    "is": "4.1.1",
+    "from": {
+     "file": "deps/openssl/openssl/VERSION.dat",
+     "patterns": [
+      "MAJOR=(\\d+)",
+      "MINOR=(\\d+)",
+      "PATCH=(\\d+)"
+     ]
+    }
+   },
+   "note": "Version 3 and later is under Apache-2.0."
+  },
+  {
+   "name": "SQLite",
+   "licence": "Public domain",
+   "files": [
+    "deps/sqlite/sqlite3"
+   ],
+   "texts": [
+    "repo:packaging/texts/sqlite"
+   ],
+   "version": {
+    "is": "3.55.0",
+    "from": {
+     "file": "deps/sqlite/sqlite3.h",
+     "patterns": [
+      "#define SQLITE_VERSION\\s+\"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "dlfcn_wasm32.c (this project, in the SQLite folder)",
+   "licence": "MIT",
+   "files": [
+    "deps/sqlite/dlfcn_wasm32.c"
+   ],
+   "texts": [
+    "repo:LICENSE"
+   ],
+   "pinnedBy": [
+    "Node.js"
+   ]
+  },
+  {
+   "name": "Zstandard",
+   "licence": "BSD-3-Clause (offered as BSD-3-Clause or GPL-2.0)",
+   "files": [
+    "deps/zstd/"
+   ],
+   "texts": [
+    "src:deps/zstd/LICENSE"
+   ],
+   "version": {
+    "is": "1.6.0",
+    "from": {
+     "file": "deps/zstd/lib/zstd.h",
+     "patterns": [
+      "ZSTD_VERSION_MAJOR\\s+(\\d+)",
+      "ZSTD_VERSION_MINOR\\s+(\\d+)",
+      "ZSTD_VERSION_RELEASE\\s+(\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "brotli",
+   "licence": "MIT",
+   "files": [
+    "deps/brotli/"
+   ],
+   "texts": [
+    "src:deps/brotli/LICENSE"
+   ],
+   "version": {
+    "is": "1.2.1",
+    "from": {
+     "file": "deps/brotli/c/common/version.h",
+     "patterns": [
+      "BROTLI_VERSION_MAJOR (\\d+)",
+      "BROTLI_VERSION_MINOR (\\d+)",
+      "BROTLI_VERSION_PATCH (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "simdjson",
+   "licence": "Apache-2.0 (offered as Apache-2.0 or MIT)",
+   "files": [
+    "deps/simdjson/"
+   ],
+   "texts": [
+    "src:deps/simdjson/LICENSE"
+   ],
+   "version": {
+    "is": "5.4.1",
+    "from": {
+     "file": "deps/simdjson/simdjson.h",
+     "patterns": [
+      "SIMDJSON_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "ada",
+   "licence": "MIT (offered as Apache-2.0 or MIT)",
+   "files": [
+    "deps/ada/"
+   ],
+   "texts": [
+    "src:deps/ada/LICENSE-MIT"
+   ],
+   "version": {
+    "is": "4.1.1",
+    "from": {
+     "file": "deps/ada/ada.h",
+     "patterns": [
+      "ADA_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "merve",
+   "licence": "MIT",
+   "files": [
+    "deps/merve/"
+   ],
+   "texts": [
+    "src:deps/merve/LICENSE-MIT"
+   ],
+   "version": {
+    "is": "1.2.3",
+    "from": {
+     "file": "deps/merve/merve.h",
+     "patterns": [
+      "MERVE_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "uvwasi",
+   "licence": "MIT",
+   "files": [
+    "deps/uvwasi/"
+   ],
+   "texts": [
+    "src:deps/uvwasi/LICENSE"
+   ],
+   "version": {
+    "is": "0.0.23",
+    "from": {
+     "file": "deps/uvwasi/include/uvwasi.h",
+     "patterns": [
+      "UVWASI_VERSION_MAJOR (\\d+)",
+      "UVWASI_VERSION_MINOR (\\d+)",
+      "UVWASI_VERSION_PATCH (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "HdrHistogram_c",
+   "licence": "BSD-2-Clause or CC0-1.0",
+   "files": [
+    "deps/histogram/"
+   ],
+   "texts": [
+    "src:deps/histogram/LICENSE.txt"
+   ],
+   "version": {
+    "is": "0.12.1",
+    "from": {
+     "file": "deps/histogram/include/hdr/hdr_histogram_version.h",
+     "patterns": [
+      "HDR_HISTOGRAM_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "nbytes",
+   "licence": "MIT",
+   "files": [
+    "deps/nbytes/"
+   ],
+   "texts": [
+    "src:deps/nbytes/LICENSE"
+   ],
+   "version": {
+    "is": "0.1.5",
+    "from": {
+     "file": "deps/nbytes/include/nbytes.h",
+     "patterns": [
+      "NBYTES_VERSION \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "ncrypto",
+   "licence": "MIT",
+   "files": [
+    "deps/ncrypto/"
+   ],
+   "texts": [
+    "src:LICENSE"
+   ],
+   "version": {
+    "is": "0.0.1",
+    "from": {
+     "file": "deps/ncrypto/ncrypto.h",
+     "patterns": [
+      "NCRYPTO_VERSION \"([^\"]+)\""
+     ]
+    }
+   },
+   "note": "Its folder holds no licence file; it is part of the Node.js project, under Node's licence."
+  },
+  {
+   "name": "postject (one header, postject-api.h)",
+   "licence": "MIT",
+   "files": [
+    "deps/postject/"
+   ],
+   "texts": [
+    "src:deps/postject/LICENSE"
+   ],
+   "pinnedBy": [
+    "Node.js"
+   ]
+  },
+  {
+   "name": "ICU4C",
+   "licence": "Unicode-3.0",
+   "files": [
+    "deps/icu-small/"
+   ],
+   "texts": [
+    "src:deps/icu-small/LICENSE"
+   ],
+   "version": {
+    "is": "78.3",
+    "from": {
+     "file": "deps/icu-small/source/common/unicode/uvernum.h",
+     "patterns": [
+      "U_ICU_VERSION \"([^\"]+)\""
+     ]
+    }
+   },
+   "note": "The data file icudt.dat is under the same text, which holds the terms of the dictionaries inside it."
+  },
+  {
+   "name": "LIEF",
+   "licence": "Apache-2.0",
+   "files": [
+    "deps/LIEF/"
+   ],
+   "texts": [
+    "src:deps/LIEF/LICENSE"
+   ],
+   "version": {
+    "is": "1.0.0",
+    "from": {
+     "file": "deps/LIEF/include/LIEF/version.h",
+     "patterns": [
+      "LIEF_VERSION \"([0-9.]+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Mbed TLS and TF-PSA-Crypto (in LIEF)",
+   "licence": "Apache-2.0 (offered as Apache-2.0 or GPL-2.0-or-later)",
+   "files": [
+    "deps/LIEF/third-party/mbedtls/"
+   ],
+   "texts": [
+    "src:deps/LIEF/third-party/mbedtls/LICENSE"
+   ],
+   "version": {
+    "is": "4.0.0",
+    "from": {
+     "file": "deps/LIEF/third-party/mbedtls/include/mbedtls/build_info.h",
+     "patterns": [
+      "MBEDTLS_VERSION_STRING\\s+\"([^\"]+)\""
+     ]
+    }
+   },
+   "note": "Holds everest (Apache-2.0, from HACL*) and p256-m (Apache-2.0)."
+  },
+  {
+   "name": "spdlog (in LIEF)",
+   "licence": "MIT",
+   "files": [
+    "deps/LIEF/third-party/spdlog/"
+   ],
+   "texts": [
+    "src:deps/LIEF/third-party/spdlog/LICENSE"
+   ],
+   "version": {
+    "is": "1.17.0",
+    "from": {
+     "file": "deps/LIEF/third-party/spdlog/include/spdlog/version.h",
+     "patterns": [
+      "SPDLOG_VER_MAJOR (\\d+)",
+      "SPDLOG_VER_MINOR (\\d+)",
+      "SPDLOG_VER_PATCH (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "fmt (inside spdlog)",
+   "licence": "MIT with the object code exception",
+   "files": [
+    "deps/LIEF/third-party/spdlog/include/spdlog/fmt/bundled/"
+   ],
+   "texts": [
+    "src:deps/LIEF/third-party/spdlog/include/spdlog/fmt/bundled/fmt.license.rst"
+   ],
+   "version": {
+    "is": "120100",
+    "from": {
+     "file": "deps/LIEF/third-party/spdlog/include/spdlog/fmt/bundled/base.h",
+     "patterns": [
+      "define FMT_VERSION (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "frozen (in LIEF)",
+   "licence": "Apache-2.0",
+   "files": [
+    "deps/LIEF/third-party/frozen/"
+   ],
+   "texts": [
+    "src:deps/LIEF/third-party/frozen/LICENSE"
+   ],
+   "pinnedBy": [
+    "LIEF"
+   ]
+  },
+  {
+   "name": "tl::expected, tcb::span, utfcpp (in LIEF)",
+   "licence": "CC0-1.0 (expected), BSL-1.0 (span, utfcpp)",
+   "files": [
+    "deps/LIEF/include/LIEF/third-party/",
+    "deps/LIEF/src/third-party/",
+    "deps/LIEF/third-party/expected/",
+    "deps/LIEF/third-party/tcb-span/",
+    "deps/LIEF/third-party/utfcpp/"
+   ],
+   "texts": [
+    "src:deps/LIEF/third-party/expected/COPYING",
+    "src:deps/LIEF/third-party/utfcpp/LICENSE"
+   ],
+   "pinnedBy": [
+    "LIEF"
+   ]
+  },
+  {
+   "name": "acorn",
+   "licence": "MIT",
+   "files": [
+    "deps/acorn/acorn/"
+   ],
+   "texts": [
+    "src:deps/acorn/acorn/LICENSE"
+   ],
+   "version": {
+    "is": "8.19.2",
+    "from": {
+     "file": "deps/acorn/acorn/package.json",
+     "patterns": [
+      "\"version\": \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "acorn-walk",
+   "licence": "MIT",
+   "files": [
+    "deps/acorn/acorn-walk/"
+   ],
+   "texts": [
+    "src:deps/acorn/acorn-walk/LICENSE"
+   ],
+   "version": {
+    "is": "8.3.5",
+    "from": {
+     "file": "deps/acorn/acorn-walk/package.json",
+     "patterns": [
+      "\"version\": \"([^\"]+)\""
+     ]
+    }
+   }
+  },
+  {
+   "name": "undici",
+   "licence": "MIT",
+   "files": [
+    "deps/undici/"
+   ],
+   "texts": [
+    "src:deps/undici/LICENSE"
+   ],
+   "version": {
+    "is": "8.14.1",
+    "from": {
+     "file": "deps/undici/src/package.json",
+     "patterns": [
+      "\"version\": \"([^\"]+)\""
+     ]
+    }
+   },
+   "note": "Holds llhttp compiled to WebAssembly."
+  },
+  {
+   "name": "amaro",
+   "licence": "MIT",
+   "files": [
+    "deps/amaro/"
+   ],
+   "texts": [
+    "src:deps/amaro/LICENSE.md",
+    "src:deps/amaro/dist/LICENSE"
+   ],
+   "version": {
+    "is": "1.3.0",
+    "from": {
+     "file": "deps/amaro/package.json",
+     "patterns": [
+      "\"version\": \"([^\"]+)\""
+     ]
+    }
+   },
+   "note": "Holds swc compiled to WebAssembly: the crates are listed under \"amaro\"."
+  },
+  {
+   "name": "V8's profile tools",
+   "licence": "BSD-3-Clause",
+   "files": [
+    "deps/v8/tools/"
+   ],
+   "texts": [
+    "src:deps/v8/LICENSE"
+   ],
+   "version": {
+    "is": "15.6.75.60",
+    "from": {
+     "file": "deps/v8/include/v8-version.h",
+     "patterns": [
+      "V8_MAJOR_VERSION (\\d+)",
+      "V8_MINOR_VERSION (\\d+)",
+      "V8_BUILD_NUMBER (\\d+)",
+      "V8_PATCH_LEVEL (\\d+)"
+     ]
+    }
+   }
+  },
+  {
+   "name": "The crates built into node (deps/crates)",
+   "licence": "per crate, below",
+   "files": [
+    "deps/crates/"
+   ],
+   "texts": [],
+   "pinnedBy": [
+    "V8"
+   ]
+  }
+ ],
+ "kit": {
+  "version": "orivon-wasix 0.1.1",
+  "libraries": [
+   {
+    "name": "wasix-libc, with musl, cloudlibc and dlmalloc",
+    "licence": "Apache-2.0 WITH LLVM-exception, Apache-2.0 or MIT; musl MIT; cloudlibc BSD-2-Clause; dlmalloc CC0-1.0",
+    "libs": [
+     "c",
+     "m",
+     "dl",
+     "rt",
+     "pthread"
+    ],
+    "texts": [
+     "kit:wasix-libc-LICENSE",
+     "kit:wasix-libc-LICENSE-MIT",
+     "kit:wasix-libc-LICENSE-APACHE",
+     "kit:wasix-libc-LICENSE-APACHE-LLVM",
+     "kit:musl-COPYRIGHT",
+     "kit:cloudlibc-LICENSE",
+     "kit:CC0-1.0.txt"
+    ]
+   },
+   {
+    "name": "Orivon additions to the C library and libffi",
+    "licence": "MIT",
+    "libs": [
+     "ffi",
+     "atomic",
+     "orivon-main3"
+    ],
+    "texts": [
+     "kit:orivon-MIT.txt",
+     "kit:orivon-LICENSE"
+    ],
+    "note": "libatomic.a is empty."
+   },
+   {
+    "name": "libc++ and libc++abi",
+    "licence": "Apache-2.0 WITH LLVM-exception",
+    "libs": [
+     "c++",
+     "c++abi"
+    ],
+    "texts": [
+     "kit:libcxx-LICENSE.TXT",
+     "kit:libcxxabi-LICENSE.TXT"
+    ]
+   },
+   {
+    "name": "libunwind",
+    "licence": "Apache-2.0 WITH LLVM-exception",
+    "libs": [
+     "unwind"
+    ],
+    "texts": [
+     "kit:libunwind-LICENSE.TXT"
+    ]
+   },
+   {
+    "name": "compiler-rt builtins",
+    "licence": "Apache-2.0 WITH LLVM-exception",
+    "libs": [
+     "clang_rt.builtins-wasm32"
+    ],
+    "texts": [
+     "kit:compiler-rt-LICENSE.TXT"
+    ]
+   },
+   {
+    "name": "Linux kernel and other headers of the kit",
+    "licence": "Linux-syscall-note and others, as the kit names them",
+    "libs": [],
+    "texts": [
+     "kit:README",
+     "kit:linux-syscall-note.txt",
+     "kit:linux-GPL-2.0.txt",
+     "kit:simde-COPYING.txt",
+     "kit:emscripten-LICENSE.txt"
+    ],
+    "note": "Headers only, under terms that put no condition on a program that includes them."
+   }
+  ]
+ },
+ "rust": {
+  "std": {
+   "licence": "Apache-2.0 (offered as Apache-2.0 or MIT)",
+   "rustc": "1.97.1-dev",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ],
+   "crates": [
+    "std",
+    "core",
+    "alloc",
+    "compiler_builtins",
+    "panic_abort",
+    "unwind",
+    "std_detect",
+    "rustc_std_workspace_core",
+    "rustc_std_workspace_alloc",
+    "hashbrown",
+    "libc",
+    "libm",
+    "miniz_oxide",
+    "adler2",
+    "cfg_if",
+    "rustc_demangle",
+    "wasi",
+    "wasix"
+   ]
+  }
+ },
+ "amaro": {
+  "aho-corasick-1.1.5": {
+   "licence": "Unlicense OR MIT",
+   "source": "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate",
+   "repository": "https://github.com/BurntSushi/aho-corasick",
+   "elected": "Unlicense",
+   "texts": [
+    "repo:packaging/texts/unlicense"
+   ]
+  },
+  "anyhow-1.0.104": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/anyhow/anyhow-1.0.104.crate",
+   "repository": "https://github.com/dtolnay/anyhow",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "bitvec-1.1.1": {
+   "licence": "MIT",
+   "source": "https://static.crates.io/crates/bitvec/bitvec-1.1.1.crate",
+   "repository": "https://github.com/bitvecto-rs/bitvec",
+   "texts": [
+    "repo:packaging/texts/bitvec-1.1.1"
+   ]
+  },
+  "bytes-1.12.1": {
+   "licence": "MIT",
+   "source": "https://static.crates.io/crates/bytes/bytes-1.12.1.crate",
+   "repository": "https://github.com/tokio-rs/bytes",
+   "texts": [
+    "repo:packaging/texts/bytes-1.12.1"
+   ]
+  },
+  "bytes-str-0.2.9": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/bytes-str/bytes-str-0.2.9.crate",
+   "repository": "https://github.com/dudykr/ddbase.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "compact_str-0.7.1": {
+   "licence": "MIT",
+   "source": "https://static.crates.io/crates/compact_str/compact_str-0.7.1.crate",
+   "repository": "https://github.com/ParkMyCar/compact_str",
+   "texts": [
+    "repo:packaging/texts/compact_str-0.7.1"
+   ]
+  },
+  "dlmalloc-0.2.13": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/dlmalloc/dlmalloc-0.2.13.crate",
+   "repository": "https://github.com/alexcrichton/dlmalloc-rs",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "hashbrown-0.14.5": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/hashbrown/hashbrown-0.14.5.crate",
+   "repository": "https://github.com/rust-lang/hashbrown",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "hashbrown-0.17.1": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/hashbrown/hashbrown-0.17.1.crate",
+   "repository": "https://github.com/rust-lang/hashbrown",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "hstr-4.0.2": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/hstr/hstr-4.0.2.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "indexmap-2.14.2": {
+   "licence": "Apache-2.0 OR MIT",
+   "source": "https://static.crates.io/crates/indexmap/indexmap-2.14.2.crate",
+   "repository": "https://github.com/indexmap-rs/indexmap",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "itoa-1.0.18": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/itoa/itoa-1.0.18.crate",
+   "repository": "https://github.com/dtolnay/itoa",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "memchr-2.8.3": {
+   "licence": "Unlicense OR MIT",
+   "source": "https://static.crates.io/crates/memchr/memchr-2.8.3.crate",
+   "repository": "https://github.com/BurntSushi/memchr",
+   "elected": "Unlicense",
+   "texts": [
+    "repo:packaging/texts/unlicense"
+   ]
+  },
+  "num-bigint-0.4.8": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/num-bigint/num-bigint-0.4.8.crate",
+   "repository": "https://github.com/rust-num/num-bigint",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "once_cell-1.21.4": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
+   "repository": "https://github.com/matklad/once_cell",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "parking_lot_core-0.9.12": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/parking_lot_core/parking_lot_core-0.9.12.crate",
+   "repository": "https://github.com/Amanieu/parking_lot",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "phf_shared-0.11.3": {
+   "licence": "MIT",
+   "source": "https://static.crates.io/crates/phf_shared/phf_shared-0.11.3.crate",
+   "repository": "https://github.com/rust-phf/rust-phf",
+   "texts": [
+    "repo:packaging/texts/phf_shared-0.11.3"
+   ]
+  },
+  "regex-1.13.1": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/regex/regex-1.13.1.crate",
+   "repository": "https://github.com/rust-lang/regex",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "regex-automata-0.4.18": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/regex-automata/regex-automata-0.4.18.crate",
+   "repository": "https://github.com/rust-lang/regex",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "regex-syntax-0.8.11": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.11.crate",
+   "repository": "https://github.com/rust-lang/regex",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "rustc-demangle-0.1.27": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/rustc-demangle/rustc-demangle-0.1.27.crate",
+   "repository": "https://github.com/rust-lang/rustc-demangle",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "rustc-hash-2.1.3": {
+   "licence": "Apache-2.0 OR MIT",
+   "source": "https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.3.crate",
+   "repository": "https://github.com/rust-lang/rustc-hash",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "scoped-tls-1.0.1": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/scoped-tls/scoped-tls-1.0.1.crate",
+   "repository": "https://github.com/alexcrichton/scoped-tls",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "serde-wasm-bindgen-0.6.5": {
+   "licence": "MIT",
+   "source": "https://static.crates.io/crates/serde-wasm-bindgen/serde-wasm-bindgen-0.6.5.crate",
+   "repository": "https://github.com/RReverser/serde-wasm-bindgen",
+   "texts": [
+    "repo:packaging/texts/serde-wasm-bindgen-0.6.5"
+   ]
+  },
+  "serde_core-1.0.229": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
+   "repository": "https://github.com/serde-rs/serde",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "serde_json-1.0.154": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.154.crate",
+   "repository": "https://github.com/serde-rs/json",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_common-26.0.0": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_common/swc_common-26.0.0.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_ecma_ast-29.0.2": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ecma_ast/swc_ecma_ast-29.0.2.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_ecma_codegen-32.0.4": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ecma_codegen/swc_ecma_codegen-32.0.4.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_ecma_parser-46.1.1": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ecma_parser/swc_ecma_parser-46.1.1.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_ecma_transforms_base-50.0.2": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ecma_transforms_base/swc_ecma_transforms_base-50.0.2.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_ecma_transforms_typescript-56.0.0": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ecma_transforms_typescript/swc_ecma_transforms_typescript-56.0.0.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_ecma_utils-35.0.3": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ecma_utils/swc_ecma_utils-35.0.3.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "swc_sourcemap-10.0.2": {
+   "licence": "BSD-3-Clause",
+   "source": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-10.0.2.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "texts": [
+    "repo:packaging/texts/swc_sourcemap-10.0.2"
+   ]
+  },
+  "swc_ts_fast_strip-59.0.1": {
+   "licence": "Apache-2.0",
+   "source": "https://static.crates.io/crates/swc_ts_fast_strip/swc_ts_fast_strip-59.0.1.crate",
+   "repository": "https://github.com/swc-project/swc.git",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "triomphe-0.1.16": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/triomphe/triomphe-0.1.16.crate",
+   "repository": "https://github.com/Manishearth/triomphe",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "unicode-width-0.2.2": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/unicode-width/unicode-width-0.2.2.crate",
+   "repository": "https://github.com/unicode-rs/unicode-width",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "wasm-bindgen-0.2.100": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/wasm-bindgen/wasm-bindgen-0.2.100.crate",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "wasm-bindgen-futures-0.4.50": {
+   "licence": "MIT OR Apache-2.0",
+   "source": "https://static.crates.io/crates/wasm-bindgen-futures/wasm-bindgen-futures-0.4.50.crate",
+   "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures",
+   "elected": "Apache-2.0",
+   "texts": [
+    "src:deps/openssl/openssl/LICENSE.txt"
+   ]
+  },
+  "wyz-0.5.1": {
+   "licence": "MIT",
+   "source": "https://static.crates.io/crates/wyz/wyz-0.5.1.crate",
+   "repository": "https://github.com/myrrlyn/wyz",
+   "texts": [
+    "repo:packaging/texts/wyz-0.5.1"
+   ]
+  }
+ },
+ "npm": {
+  "licence": "Artistic-2.0",
+  "version": null,
+  "override": {
+   "qrcode-terminal": {
+    "licence": "Apache-2.0",
+    "note": "Holds QRCode for JavaScript (MIT) under vendor/."
+   }
+  },
+  "allowed": [
+   "ISC",
+   "MIT",
+   "BlueOak-1.0.0",
+   "Apache-2.0",
+   "BSD-2-Clause",
+   "BSD-3-Clause",
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "0BSD",
+   "Artistic-2.0"
+  ]
+ }
+}

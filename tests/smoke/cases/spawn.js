@@ -1,0 +1,8 @@
+const { spawn, spawnSync, execFileSync, fork } = require('child_process')
+console.log(execFileSync(process.execPath, ['-p', '6*7'], { encoding: 'utf8' }).trim())
+const s = spawnSync(process.execPath, ['-e', 'process.stdin.pipe(process.stdout); process.stderr.write(process.env.WHO); process.exitCode = 7'], { input: 'in', env: { WHO: 'me' } })
+console.log(s.status, String(s.stdout), String(s.stderr), s.signal)
+const c = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000); console.log("up")']); c.stdout.once('data', (d) => { console.log(String(d).trim()); c.kill() })
+c.on('exit', (code, signal) => { console.log(code, signal)
+  if (process.argv[2] !== 'child') { const f = fork(__filename.replace('spawn', 'fork-child')); f.on('message', (m) => { console.log('from the fork', m); f.send('bye') }); f.on('exit', (x) => console.log('fork', x)) } })
+spawn('/no/such').on('error', (e) => console.log(e.code, e.syscall))

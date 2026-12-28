@@ -1,0 +1,1 @@
+sqlite3 leveldown classic-level node-pty @parcel/watcher utf-8-validate bufferutil cpu-features ssh2 argon2 sodium-native secp256k1 keccak bigint-buffer farmhash snappy lz4 zeromq re2 isolated-vm canvas usb serialport @node-rs/argon2 @swc/core lightningcss

@@ -1,0 +1,203 @@
+diff --git a/deps/zlib/adler32.c b/deps/zlib/adler32.c
+index de78b4e..381e764 100644
+--- a/deps/zlib/adler32.c
++++ b/deps/zlib/adler32.c
+@@ -58,7 +58,7 @@
+ #endif
+ 
+ #include "cpu_features.h"
+-#if defined(ADLER32_SIMD_SSSE3) || defined(ADLER32_SIMD_NEON) || defined(ADLER32_SIMD_RVV)
++#if defined(ADLER32_SIMD_SSSE3) || defined(ADLER32_SIMD_NEON) || defined(ADLER32_SIMD_RVV) || defined(ADLER32_SIMD_WASM)
+ #include "adler32_simd.h"
+ #endif
+ 
+@@ -68,10 +68,10 @@ uLong ZEXPORT adler32_z(uLong adler, const Bytef *buf, z_size_t len) {
+     unsigned n;
+     /* TODO(cavalcantii): verify if this lengths are optimal for current CPUs. */
+ #if defined(ADLER32_SIMD_SSSE3) || defined(ADLER32_SIMD_NEON) \
+-    || defined(ADLER32_SIMD_RVV)
++    || defined(ADLER32_SIMD_RVV) || defined(ADLER32_SIMD_WASM)
+ #if defined(ADLER32_SIMD_SSSE3)
+     if (buf != Z_NULL && len >= 64 && x86_cpu_enable_ssse3)
+-#elif defined(ADLER32_SIMD_NEON)
++#elif defined(ADLER32_SIMD_NEON) || defined(ADLER32_SIMD_WASM)
+     if (buf != Z_NULL && len >= 64)
+ #elif defined(ADLER32_SIMD_RVV)
+     if (buf != Z_NULL && len >= 32 && riscv_cpu_enable_rvv)
+diff --git a/deps/zlib/adler32_simd.c b/deps/zlib/adler32_simd.c
+index ce4ce7c..7b7b202 100644
+--- a/deps/zlib/adler32_simd.c
++++ b/deps/zlib/adler32_simd.c
+@@ -199,6 +199,72 @@ uint32_t ZLIB_INTERNAL adler32_simd_(  /* SSSE3 */
+     return s1 | (s2 << 16);
+ }
+ 
++#elif defined(ADLER32_SIMD_WASM)
++
++#include <wasm_simd128.h>
++
++uint32_t ZLIB_INTERNAL adler32_simd_(  /* WebAssembly SIMD128 */
++    uint32_t adler,
++    const unsigned char *buf,
++    z_size_t len)
++{
++    uint32_t s1 = adler & 0xffff;
++    uint32_t s2 = adler >> 16;
++    const unsigned BLOCK_SIZE = 1 << 5;
++    z_size_t blocks = len / BLOCK_SIZE;
++    len -= blocks * BLOCK_SIZE;
++
++    const v128_t tap1 = wasm_u8x16_const(32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17);
++    const v128_t tap2 = wasm_u8x16_const(16,15,14,13,12,11,10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
++
++    while (blocks)
++    {
++        unsigned n = NMAX / BLOCK_SIZE;  /* The NMAX constraint. */
++        if (n > blocks)
++            n = (unsigned) blocks;
++        blocks -= n;
++
++        v128_t v_ps = wasm_u32x4_make(s1 * n, 0, 0, 0);
++        v128_t v_s2 = wasm_u32x4_make(s2, 0, 0, 0);
++        v128_t v_s1 = wasm_u32x4_const_splat(0);
++
++        do {
++            const v128_t a = wasm_v128_load(buf);
++            const v128_t b = wasm_v128_load(buf + 16);
++            v_ps = wasm_i32x4_add(v_ps, v_s1);
++            /* Pairs of bytes summed to 16 bits, then to 32. */
++            v_s1 = wasm_i32x4_add(v_s1, wasm_u32x4_extadd_pairwise_u16x8(
++                wasm_i16x8_add(wasm_u16x8_extadd_pairwise_u8x16(a),
++                               wasm_u16x8_extadd_pairwise_u8x16(b))));
++            /* byte * weight is at most 255 * 32, so it fits 16 unsigned bits. */
++            v_s2 = wasm_i32x4_add(v_s2, wasm_u32x4_extadd_pairwise_u16x8(wasm_u16x8_extmul_low_u8x16(a, tap1)));
++            v_s2 = wasm_i32x4_add(v_s2, wasm_u32x4_extadd_pairwise_u16x8(wasm_u16x8_extmul_high_u8x16(a, tap1)));
++            v_s2 = wasm_i32x4_add(v_s2, wasm_u32x4_extadd_pairwise_u16x8(wasm_u16x8_extmul_low_u8x16(b, tap2)));
++            v_s2 = wasm_i32x4_add(v_s2, wasm_u32x4_extadd_pairwise_u16x8(wasm_u16x8_extmul_high_u8x16(b, tap2)));
++            buf += BLOCK_SIZE;
++        } while (--n);
++
++        v_s2 = wasm_i32x4_add(v_s2, wasm_i32x4_shl(v_ps, 5));
++        v_s1 = wasm_i32x4_add(v_s1, wasm_i32x4_shuffle(v_s1, v_s1, 1, 0, 3, 2));
++        v_s1 = wasm_i32x4_add(v_s1, wasm_i32x4_shuffle(v_s1, v_s1, 2, 3, 0, 1));
++        s1 += wasm_u32x4_extract_lane(v_s1, 0);
++        v_s2 = wasm_i32x4_add(v_s2, wasm_i32x4_shuffle(v_s2, v_s2, 1, 0, 3, 2));
++        v_s2 = wasm_i32x4_add(v_s2, wasm_i32x4_shuffle(v_s2, v_s2, 2, 3, 0, 1));
++        s2 = wasm_u32x4_extract_lane(v_s2, 0);
++
++        s1 %= BASE;
++        s2 %= BASE;
++    }
++
++    while (len--) {
++        s2 += (s1 += *buf++);
++    }
++    s1 %= BASE;
++    s2 %= BASE;
++
++    return s1 | (s2 << 16);
++}
++
+ #elif defined(ADLER32_SIMD_NEON)
+ 
+ #include <arm_neon.h>
+diff --git a/deps/zlib/deflate.c b/deps/zlib/deflate.c
+index bcd5485..2906525 100644
+--- a/deps/zlib/deflate.c
++++ b/deps/zlib/deflate.c
+@@ -53,7 +53,8 @@
+ 
+ #include "cpu_features.h"
+ 
+-#if defined(DEFLATE_SLIDE_HASH_SSE2) || defined(DEFLATE_SLIDE_HASH_NEON)
++#if defined(DEFLATE_SLIDE_HASH_SSE2) || defined(DEFLATE_SLIDE_HASH_NEON) || \
++    defined(DEFLATE_SLIDE_HASH_WASM)
+ #include "slide_hash_simd.h"
+ #endif
+ 
+@@ -180,7 +181,8 @@ local const config configuration_table[10] = {
+ #  endif
+ #endif
+ local void slide_hash(deflate_state *s) {
+-#if defined(DEFLATE_SLIDE_HASH_SSE2) || defined(DEFLATE_SLIDE_HASH_NEON)
++#if defined(DEFLATE_SLIDE_HASH_SSE2) || defined(DEFLATE_SLIDE_HASH_NEON) || \
++    defined(DEFLATE_SLIDE_HASH_WASM)
+     slide_hash_simd(s->head, s->prev, s->w_size, s->hash_size);
+     s->slid = 1;
+     return;
+diff --git a/deps/zlib/slide_hash_simd.h b/deps/zlib/slide_hash_simd.h
+index 1000b77..2e4e0ff 100644
+--- a/deps/zlib/slide_hash_simd.h
++++ b/deps/zlib/slide_hash_simd.h
+@@ -38,6 +38,23 @@
+ 
+ typedef __m128i z_vec128i_u16x8_t;
+ 
++#elif defined(DEFLATE_SLIDE_HASH_WASM)
++
++#include <wasm_simd128.h>
++
++#define Z_SLIDE_INIT_SIMD(wsize) wasm_u16x8_splat((ush)(wsize))
++
++#define Z_SLIDE_HASH_SIMD(table, size, vector_wsize) \
++    for (const Posf* const end = table + size; table != end;) { \
++        v128_t vO = wasm_v128_load(table + 0); \
++        v128_t v8 = wasm_v128_load(table + 8); \
++        wasm_v128_store(table + 0, wasm_u16x8_sub_sat(vO, vector_wsize)); \
++        wasm_v128_store(table + 8, wasm_u16x8_sub_sat(v8, vector_wsize)); \
++        table += 8 + 8; \
++    }
++
++typedef v128_t z_vec128i_u16x8_t;
++
+ #elif defined(DEFLATE_SLIDE_HASH_NEON)
+ 
+ #include <arm_neon.h>  /* NEON */
+diff --git a/deps/zlib/zlib.gyp b/deps/zlib/zlib.gyp
+index 2cfd4ad..916837c 100644
+--- a/deps/zlib/zlib.gyp
++++ b/deps/zlib/zlib.gyp
+@@ -39,6 +39,13 @@
+             ['arm_fpu=="neon"', {
+               'defines': [ 'ADLER32_SIMD_NEON' ],
+             }],
++            ['target_arch=="wasm32"', {
++              'defines': [ 'ADLER32_SIMD_WASM' ],
++              'cflags': [ '-msimd128' ],
++              'direct_dependent_settings': {
++                'defines': [ 'ADLER32_SIMD_WASM' ],
++              },
++            }],
+           ],
+           'include_dirs': [ '<(ZLIB_ROOT)' ],
+           'direct_dependent_settings': {
+@@ -150,6 +157,15 @@
+           'target_name': 'zlib_data_chunk_simd',
+           'type': 'static_library',
+           'conditions': [
++            # chunkcopy.h's generic chunk is 16 bytes copied by the compiler,
++            # which with -msimd128 is one vector load and store.
++            ['target_arch=="wasm32"', {
++              'defines': [ 'INFLATE_CHUNK_GENERIC', 'INFLATE_CHUNK_READ_64LE' ],
++              'cflags': [ '-msimd128' ],
++              'direct_dependent_settings': {
++                'defines': [ 'INFLATE_CHUNK_GENERIC' ],
++              },
++            }],
+             ['target_arch in "ia32 x64" and OS!="ios"', {
+               'defines': [ 'INFLATE_CHUNK_SIMD_SSE2' ],
+               'conditions': [
+@@ -210,7 +226,12 @@
+               ],
+             }],
+             # Incorporate optimizations where possible.
+-            ['(target_arch in "ia32 x64" and OS!="ios") or arm_fpu=="neon"', {
++            ['target_arch=="wasm32"', {
++              'dependencies': [ 'zlib_adler32_simd' ],
++              'defines': [ 'DEFLATE_SLIDE_HASH_WASM', 'INFLATE_CHUNK_READ_64LE' ],
++              'cflags': [ '-msimd128' ],
++            }],
++            ['(target_arch in "ia32 x64" and OS!="ios") or arm_fpu=="neon" or target_arch=="wasm32"', {
+               'dependencies': [ 'zlib_data_chunk_simd' ],
+               'sources': [ '<(ZLIB_ROOT)/slide_hash_simd.h' ]
+             }, {

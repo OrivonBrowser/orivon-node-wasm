@@ -1,0 +1,17 @@
+diff --git a/src/node_process_methods.cc b/src/node_process_methods.cc
+index 2db5e36..74189c6 100644
+--- a/src/node_process_methods.cc
++++ b/src/node_process_methods.cc
+@@ -76,7 +76,12 @@ static void Abort(const FunctionCallbackInfo<Value>& args) {
+ // For internal testing only, not exposed to userland.
+ static void CauseSegfault(const FunctionCallbackInfo<Value>& args) {
+   // This should crash hard all platforms.
++#ifdef __orivon__
++  // Address 0 is memory like any other here; the last one is past its end.
++  void* volatile* d = reinterpret_cast<void* volatile*>(-sizeof(void*));
++#else
+   void* volatile* d = static_cast<void* volatile*>(nullptr);
++#endif
+   *d = nullptr;
+ }
+ 

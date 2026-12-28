@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0}
+.on-start{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px max(24px,50vw - 300px);overflow:auto;background:Canvas;color:CanvasText;font:16px/1.5 system-ui,sans-serif}
+.on-start>*{margin:0;flex:none}
+.on-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:on-line .6s .2s both}
+@keyframes on-line{from{opacity:0}}
+</style>
+</head>
+<body>
+<main class="on-start"><p class="on-line" role="status">Starting</p></main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index bfa7bcb3..2df102a5 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -496,6 +496,8 @@ uint32_t CodePointerTable() {
+ struct Value {
+   enum Kind : uint8_t { kUnknown, kLocal, kConst } kind = kUnknown;
+   uint32_t bits = 0;
++  // Of a local: how often it had been set.
++  uint32_t version = 0;
+ };
+ 
+ // How a function is written.
+@@ -567,6 +569,8 @@ class BodyWriter {
+     // local that has its result, or 0.
+     bool is_flat = false;
+     uint8_t result_code = 0;
++    // Of those around it, how many have one block more.
++    uint32_t inner_blocks_around = 0;
+     // A flat condition up to its `else` is one block more.
+     bool has_inner_block() const { return is_flat && opcode == kExprIf; }
+   };
+@@ -752,12 +756,13 @@ class BodyWriter {
+   }
+   uint32_t ResultLocal(uint8_t code) { return Temp(code, kResultTemp); }
+   uint32_t DepthHere(uint32_t depth) const {
+-    uint32_t here = depth;
+-    const size_t open = controls_.size();
+-    for (size_t i = 0; i < open && i <= depth; ++i) {
+-      here += controls_[open - 1 - i].has_inner_block();
+-    }
+-    return here;
++    if (controls_.empty()) return depth;
++    const Control& last = controls_.back();
++    const uint32_t open = last.inner_blocks_around + last.has_inner_block();
++    if (depth >= controls_.size()) return depth + open;
++    // A table may have thousands of targets, each under thousands of blocks.
++    return depth + open -
++           controls_[controls_.size() - 1 - depth].inner_blocks_around;
+   }
+   void PrepareBranch(uint32_t depth) {
+     if (depth < controls_.size() &&
+@@ -789,6 +794,9 @@ class BodyWriter {
+     if (values_.size() == Floor()) return {};
+     Value value = values_.back();
+     values_.pop_back();
++    if (value.kind == Value::kLocal && value.version != versions_[value.bits]) {
++      return {};
++    }
+     return value;
+   }
+   void Drop(size_t count) {
+@@ -811,9 +819,8 @@ class BodyWriter {
+             static_cast<uint32_t>(sig->return_count())};
+   }
+   void ForgetLocal(uint32_t local) {
+-    for (Value& value : values_) {
+-      if (value.kind == Value::kLocal && value.bits == local) value = {};
+-    }
++    // Of thousands of operands none is looked at.
++    ++versions_[local];
+     std::erase_if(facts_,
+                   [local](const Fact& fact) { return fact.local == local; });
+   }
+@@ -899,6 +906,8 @@ class BodyWriter {
+            root_local_ = 0;
+   // Where each local is set for the last time, from the start of the function.
+   std::vector<uint32_t> last_set_;
++  // How often each was set so far.
++  std::vector<uint32_t> versions_;
+   bool reachable_ = true;
+   bool gave_up_ = false;
+   bool instance_is_fresh_ = true;
+@@ -1642,6 +1651,7 @@ bool BodyWriter::Write() {
+     size_local_ = locals_->Add(kI32Code);
+   }
+   if (uses_globals_) globals_local_ = locals_->Add(kI32Code);
++  versions_.assign(last_set_.size(), 0);
+   out_.raw().reserve((end_ - start_) * 3);
+   Prologue();
+ 
+@@ -1669,7 +1679,12 @@ bool BodyWriter::Write() {
+         if (opcode == kExprIf) Pop();
+         const auto [parameters, results] = BlockArity(pc + 1);
+         Drop(parameters);
++        const uint32_t inner_blocks_around =
++            controls_.empty() ? 0
++                              : controls_.back().inner_blocks_around +
++                                    controls_.back().has_inner_block();
+         Control& control = controls_.emplace_back();
++        control.inner_blocks_around = inner_blocks_around;
+         control.opcode = opcode;
+         if (opcode == kExprIf) control.entry = CurrentState();
+         control.entry_is_reachable = reachable_;
+@@ -1788,7 +1803,7 @@ bool BodyWriter::Write() {
+       case kExprLocalGet: {
+         const uint32_t local = ReadU32(pc + 1);
+         out_.Get(LocalIndex(local));
+-        Push({Value::kLocal, local});
++        Push({Value::kLocal, local, versions_[local]});
+         break;
+       }
+       case kExprLocalSet:
+@@ -1801,7 +1816,7 @@ bool BodyWriter::Write() {
+           out_.Set(LocalIndex(local));
+         } else {
+           out_.Tee(LocalIndex(local));
+-          Push({Value::kLocal, local});
++          Push({Value::kLocal, local, versions_[local]});
+         }
+         break;
+       }

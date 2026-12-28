@@ -1,0 +1,124 @@
+diff --git a/deps/v8/test/debugger/debugger.status b/deps/v8/test/debugger/debugger.status
+index 68d35bf..8471bd1 100644
+--- a/deps/v8/test/debugger/debugger.status
++++ b/deps/v8/test/debugger/debugger.status
+@@ -131,7 +131,7 @@
+ 
+ ##############################################################################
+ # Tests requiring Sparkplug.
+-['arch not in (x64, arm64, ia32, arm, mips64el, loong64)', {
++['arch not in (x64, arm64, ia32, arm, mips64el, loong64, wasm)', {
+   'regress/regress-crbug-1199681': [SKIP],
+   'debug/regress/regress-crbug-1357554': [SKIP]
+ }],
+diff --git a/deps/v8/test/filecheck/filecheck.status b/deps/v8/test/filecheck/filecheck.status
+index 84b6b07..e5e78b4 100644
+--- a/deps/v8/test/filecheck/filecheck.status
++++ b/deps/v8/test/filecheck/filecheck.status
+@@ -51,7 +51,7 @@
+ # First, on 32 bit platforms we can't inline JS-to-Wasm wrappers with i64 args,
+ # and second, the wrapper inlining tests also enable Wasm-into-JS body inlining,
+ # which is not supported on 32 bit platforms.
+-['arch in (ia32, arm, riscv32)', {
++['arch in (ia32, arm, riscv32, wasm)', {
+   'wasm-in-js-inlining-turboshaft': [SKIP],
+   'wasm-in-js-inlining-turboshaft-stacktrace-api': [SKIP],
+   'wasm-gc-inlining-turboshaft': [SKIP],
+diff --git a/deps/v8/test/message/message.status b/deps/v8/test/message/message.status
+index 7dfcdfc..1128d89 100644
+--- a/deps/v8/test/message/message.status
++++ b/deps/v8/test/message/message.status
+@@ -51,7 +51,7 @@
+ }],  # ALWAYS
+ 
+ # Skip Liftoff tests on platforms that don't support Liftoff.
+-['arch != x64 and arch != ia32 and arch != arm64 and arch != arm and arch != s390x and arch != ppc64', {
++['arch not in (x64, ia32, arm64, arm, s390x, ppc64, wasm)', {
+   'wasm-trace-memory-liftoff': [SKIP],
+   'wasm-trace-memory64-liftoff': [SKIP],
+   'wasm-trace-liftoff': [SKIP],
+@@ -149,11 +149,11 @@
+ 
+ ##############################################################################
+ # 32-bit platforms
+-['arch in (ia32, arm, riscv32)', {
++['arch in (ia32, arm, riscv32, wasm)', {
+   # Needs >4GB of available contiguous memory.
+   'wasm-trace-memory64': [SKIP],
+   'wasm-trace-memory64-liftoff': [SKIP],
+-}],  # 'arch in (ia32, arm, riscv32)'
++}],  # 'arch in (ia32, arm, riscv32, wasm)'
+ 
+ ##############################################################################
+ # The output for Turbolev wrapper inlining tests can be different with these
+@@ -173,7 +173,7 @@
+ ['(arch != x64 and arch != arm64) or no_simd_hardware', {
+   'wasm-trace-deopt-64': [SKIP],
+ }],
+-['(arch != ia32 and arch != arm) or no_simd_hardware', {
++['arch not in (ia32, arm, wasm) or no_simd_hardware', {
+   'wasm-trace-deopt-32': [SKIP],
+ }],
+ 
+@@ -185,7 +185,7 @@
+ ['arch != x64 and arch != arm64', {
+   'js-wasm-wrapper-inlining-turbolev-64': [SKIP],
+ }],
+-['(arch != ia32 and arch != arm)', {
++['arch not in (ia32, arm, wasm)', {
+   'js-wasm-wrapper-inlining-turbolev-32': [SKIP],
+ }],
+ 
+diff --git a/deps/v8/test/mjsunit/mjsunit.status b/deps/v8/test/mjsunit/mjsunit.status
+index f227869..1237b08 100644
+--- a/deps/v8/test/mjsunit/mjsunit.status
++++ b/deps/v8/test/mjsunit/mjsunit.status
+@@ -1448,7 +1448,7 @@
+ 
+ ##############################################################################
+ # 32-bit platforms
+-['arch in (ia32, arm, riscv32)', {
++['arch in (ia32, arm, riscv32, wasm)', {
+   # Needs >2GB of available contiguous memory.
+   'wasm/grow-huge-memory': [SKIP],
+   'wasm/grow-huge-memory-resizable-buffer': [SKIP],
+@@ -1486,7 +1486,7 @@
+   'wasm/fast-api-calls-with-wellknown-imports-i64': [SKIP],
+   'wasm/fast-api-calls-with-wellknown-imports-conflict': [SKIP],
+   'regress/regress-508347341': [SKIP],
+-}],  # 'arch in (ia32, arm, riscv32)'
++}],  # 'arch in (ia32, arm, riscv32, wasm)'
+ 
+ ##############################################################################
+ ['arch == arm64', {
+@@ -1695,6 +1695,12 @@
+   'wasm/shared-memory-worker-gc-stress': [SKIP],
+ }],  # 'tsan == True'
+ 
++##############################################################################
++['arch == wasm', {
++  # WebAssembly has no mode that takes the smallest floats for 0.
++  'wasm/denormals': [SKIP],
++}],  # arch == wasm
++
+ ##############################################################################
+ ['arch == arm', {
+ 
+@@ -2544,7 +2550,7 @@
+ 
+ ##############################################################################
+ # Skip Liftoff tests on platforms that do not fully implement Liftoff.
+-['arch not in (x64, ia32, arm64, arm, s390x, ppc64, mips64el, loong64)', {
++['arch not in (x64, ia32, arm64, arm, s390x, ppc64, mips64el, loong64, wasm)', {
+   'wasm/liftoff': [SKIP],
+   'wasm/liftoff-debug': [SKIP],
+   'wasm/tier-up-testing-flag': [SKIP],
+@@ -2884,7 +2890,7 @@
+ 
+ ##############################################################################
+ # TODO(v8:11421): Port baseline compiler to other architectures.
+-['arch not in (x64, arm64, ia32, arm, mips64el, loong64, s390x, riscv64, riscv32) or (arch == s390x and pointer_compression)', {
++['arch not in (x64, arm64, ia32, arm, mips64el, loong64, s390x, riscv64, riscv32, wasm) or (arch == s390x and pointer_compression)', {
+   'baseline/*': [SKIP],
+   'regress/regress-1242306': [SKIP],
+ }],

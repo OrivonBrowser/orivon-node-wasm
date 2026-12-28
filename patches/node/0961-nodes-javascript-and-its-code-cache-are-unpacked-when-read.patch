@@ -1,0 +1,312 @@
+diff --git a/deps/v8/src/api/api.cc b/deps/v8/src/api/api.cc
+index 5686711..c8000f9 100644
+--- a/deps/v8/src/api/api.cc
++++ b/deps/v8/src/api/api.cc
+@@ -7828,7 +7828,8 @@ MaybeLocal<String> v8::String::NewExternalOneByte(
+     resource->Dispose();
+     return Utils::ToLocal(i_isolate->factory()->empty_string());
+   }
+-  CHECK_NOT_NULL(resource->data());
++  // What an uncacheable resource holds is asked for when the string is read.
++  CHECK(!resource->IsCacheable() || resource->data() != nullptr);
+   i::DirectHandle<i::String> string =
+       i_isolate->factory()
+           ->NewExternalStringFromOneByte(resource)
+diff --git a/node.gyp b/node.gyp
+index 26b2786..77afb3e 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -1671,6 +1671,11 @@
+         [ 'OS in "linux mac openharmony"', {
+           'defines': ['NODE_JS2C_USE_STRING_LITERALS'],
+         }],
++        # The program is one file that a browser fetches and holds.
++        [ 'target_arch=="wasm32"', {
++          'defines': ['NODE_JS2C_COMPRESS'],
++          'dependencies': [ 'deps/zstd/zstd.gyp:zstd#host' ],
++        }],
+         [ 'OS=="zos"', {
+           'dependencies+': [
+             '<(static_zoslib_gyp):zoslib',
+diff --git a/src/node_builtins.cc b/src/node_builtins.cc
+index e02f6b7..f337a13 100644
+--- a/src/node_builtins.cc
++++ b/src/node_builtins.cc
+@@ -285,6 +285,17 @@ const BuiltinSource* BuiltinLoader::AddExternalizedBuiltin(
+   return AddFromDisk(id, filename, UnionBytes(resource));
+ }
+ 
++BuiltinCodeCacheData BuiltinCodeCacheData::Unpacked() const {
++  if (unpacked_length == 0) return *this;
++  BuiltinCodeCacheData result(
++      static_cast<const uint8_t*>(
++          UnpackStaticData(data, length, unpacked_length)),
++      unpacked_length);
++  result.owning_ptr =
++      std::shared_ptr<void>(const_cast<uint8_t*>(result.data), free);
++  return result;
++}
++
+ MaybeLocal<Data> BuiltinLoader::LookupAndCompile(Local<Context> context,
+                                                  const char* id,
+                                                  Realm* optional_realm) {
+@@ -316,6 +327,8 @@ MaybeLocal<Data> BuiltinLoader::LookupAndCompile(
+       cached_data = cache_it->second;
+     }
+   }
++  // It lives as long as `cached_data`, which outlives the compiling.
++  cached_data = cached_data.Unpacked();
+ 
+   const bool has_cache = cached_data.data != nullptr;
+   ScriptCompiler::CompileOptions options =
+@@ -599,7 +612,7 @@ bool BuiltinLoader::CompileAllBuiltinsAndCopyCodeCache(
+ 
+   RwLock::ScopedReadLock lock(code_cache_->mutex);
+   for (const auto& [id, data] : code_cache_->map) {
+-    out->push_back({id, data});
++    out->push_back({id, data.Unpacked()});
+   }
+   return all_succeeded;
+ }
+diff --git a/src/node_builtins.h b/src/node_builtins.h
+index 89fe7f5..8c05d6f 100644
+--- a/src/node_builtins.h
++++ b/src/node_builtins.h
+@@ -47,13 +47,28 @@ class BuiltinCodeCacheData {
+   BuiltinCodeCacheData(const uint8_t* data, size_t length)
+       : data(data), length(length), owning_ptr(nullptr) {}
+ 
++  // Static data that was compressed from `unpacked_length` bytes.
++  BuiltinCodeCacheData(const uint8_t* data,
++                       size_t length,
++                       size_t unpacked_length)
++      : data(data),
++        length(length),
++        unpacked_length(unpacked_length),
++        owning_ptr(nullptr) {}
++
++  // The same, not compressed.
++  BuiltinCodeCacheData Unpacked() const;
++
+   const uint8_t* data;
+   size_t length;
++  // Not 0 where `data` is compressed.
++  size_t unpacked_length = 0;
+ 
+   // Returns a v8::ScriptCompiler::CachedData corresponding to this
+   // BuiltinCodeCacheData. The lifetime of the returned
+   // v8::ScriptCompiler::CachedData must not outlive that of the data.
+   std::unique_ptr<v8::ScriptCompiler::CachedData> AsCachedData() {
++    CHECK_EQ(unpacked_length, 0);
+     return std::make_unique<v8::ScriptCompiler::CachedData>(
+         data, length, v8::ScriptCompiler::CachedData::BufferNotOwned);
+   }
+diff --git a/src/node_snapshotable.cc b/src/node_snapshotable.cc
+index c2ac34e..82ef8fd 100644
+--- a/src/node_snapshotable.cc
++++ b/src/node_snapshotable.cc
+@@ -30,6 +30,7 @@
+ #include "node_v8_platform-inl.h"
+ #include "simdjson.h"
+ #include "timers.h"
++#include "zstd.h"
+ 
+ #if HAVE_INSPECTOR
+ #include "inspector/worker_inspector.h"  // ParentInspectorHandle
+@@ -800,11 +801,13 @@ void WriteByteVectorLiteral(std::ostream* ss,
+ 
+ static void WriteCodeCacheInitializer(std::ostream* ss,
+                                       const std::string& id,
+-                                      size_t size) {
++                                      size_t size,
++                                      size_t unpacked_size) {
+   std::string def_name = GetCodeCacheDefName(id);
+   *ss << "    { \"" << id << "\",\n";
+   *ss << "      {" << def_name << ",\n";
+   *ss << "       " << size << ",\n";
++  if (unpacked_size != 0) *ss << "       " << unpacked_size << ",\n";
+   *ss << "      }\n";
+   *ss << "    },\n";
+ }
+@@ -833,13 +836,22 @@ namespace node {
+ 
+   // Windows can't deal with too many large vector initializers.
+   // Store the data into static arrays first.
++  std::vector<std::vector<uint8_t>> packed;
+   for (const auto& item : data->code_cache) {
+     std::string var_name = GetCodeCacheDefName(item.id);
+-    WriteByteVectorLiteral(&ss,
+-                           item.data.data,
+-                           item.data.length,
+-                           var_name.c_str(),
+-                           use_array_literals);
++    const uint8_t* bytes = item.data.data;
++    size_t length = item.data.length;
++#ifdef __wasm__
++    // The program is one file, which a browser fetches and holds: what is read
++    // for a module that is asked for is compressed (BuiltinCodeCacheData).
++    std::vector<uint8_t>& into =
++        packed.emplace_back(ZSTD_compressBound(length));
++    into.resize(ZSTD_compress(into.data(), into.size(), bytes, length, 19));
++    bytes = into.data();
++    length = into.size();
++#endif
++    WriteByteVectorLiteral(
++        &ss, bytes, length, var_name.c_str(), use_array_literals);
+   }
+ 
+   ss << R"(const SnapshotData snapshot_data {
+@@ -868,8 +880,14 @@ namespace node {
+   ,
+   // -- code_cache begins --
+   {)";
+-  for (const auto& item : data->code_cache) {
+-    WriteCodeCacheInitializer(&ss, item.id, item.data.length);
++  for (size_t i = 0; i < data->code_cache.size(); i++) {
++    const auto& item = data->code_cache[i];
++    if (packed.empty()) {
++      WriteCodeCacheInitializer(&ss, item.id, item.data.length, 0);
++    } else {
++      WriteCodeCacheInitializer(
++          &ss, item.id, packed[i].size(), item.data.length);
++    }
+   }
+   ss << R"(
+   }
+diff --git a/src/node_union_bytes.h b/src/node_union_bytes.h
+index 4a3f679..a57658b 100644
+--- a/src/node_union_bytes.h
++++ b/src/node_union_bytes.h
+@@ -4,10 +4,16 @@
+ 
+ #if defined(NODE_WANT_INTERNALS) && NODE_WANT_INTERNALS
+ 
++#include <mutex>  // NOLINT(build/c++11)
++
+ #include "v8.h"
+ 
+ namespace node {
+ 
++// The `size` bytes that static data was compressed from (tools/js2c.cc, or
++// FormatBlob() in node_snapshotable.cc), in memory of malloc().
++void* UnpackStaticData(const uint8_t* packed, size_t packed_size, size_t size);
++
+ // An external resource intended to be used with static lifetime.
+ template <typename Char, typename IChar, typename Base>
+ class StaticExternalByteResource : public Base {
+@@ -20,9 +26,26 @@ class StaticExternalByteResource : public Base {
+                                       std::shared_ptr<void> owning_ptr)
+       : data_(data), length_(length), owning_ptr_(owning_ptr) {}
+ 
++  // Of data that was compressed. V8 asks an uncacheable resource for its data
++  // each time it reads the string, so what no one reads is never unpacked.
++  StaticExternalByteResource(const uint8_t* packed,
++                             size_t packed_size,
++                             size_t length)
++      : data_(nullptr),
++        length_(length),
++        packed_(packed),
++        packed_size_(packed_size) {}
++
+   const IChar* data() const override {
++    if (packed_ != nullptr) {
++      std::call_once(unpacked_, [this] {
++        data_ = static_cast<const Char*>(UnpackStaticData(
++            packed_, packed_size_, length_ * sizeof(Char)));
++      });
++    }
+     return reinterpret_cast<const IChar*>(data_);
+   }
++  bool IsCacheable() const override { return packed_ == nullptr; }
+   size_t length() const override { return length_; }
+ 
+   void Dispose() override {
+@@ -36,8 +59,11 @@ class StaticExternalByteResource : public Base {
+       delete;
+ 
+  private:
+-  const Char* data_;
++  mutable const Char* data_;
+   const size_t length_;
++  const uint8_t* const packed_ = nullptr;
++  const size_t packed_size_ = 0;
++  mutable std::once_flag unpacked_;
+   std::shared_ptr<void> owning_ptr_;
+ };
+ 
+diff --git a/src/util.cc b/src/util.cc
+index 1794749..83304a7 100644
+--- a/src/util.cc
++++ b/src/util.cc
+@@ -33,6 +33,7 @@
+ #include "node_v8_platform-inl.h"
+ #include "string_bytes.h"
+ #include "v8-value.h"
++#include "zstd.h"
+ 
+ #ifdef _WIN32
+ #include <io.h>  // _S_IREAD _S_IWRITE
+@@ -668,6 +669,13 @@ void SetConstructorFunction(Isolate* isolate,
+   that->Set(name, tmpl);
+ }
+ 
++void* UnpackStaticData(const uint8_t* packed, size_t packed_size, size_t size) {
++  void* data = UncheckedMalloc(size);
++  CHECK_NOT_NULL(data);
++  CHECK_EQ(ZSTD_decompress(data, size, packed, packed_size), size);
++  return data;
++}
++
+ Local<String> UnionBytes::ToStringChecked(Isolate* isolate) const {
+   if (is_one_byte()) {
+     return String::NewExternalOneByte(isolate, one_byte_resource_)
+diff --git a/tools/js2c.cc b/tools/js2c.cc
+index 2cb09f8..d3932bf 100644
+--- a/tools/js2c.cc
++++ b/tools/js2c.cc
+@@ -14,6 +14,9 @@
+ #include "executable_wrapper.h"
+ #include "simdutf.h"
+ #include "uv.h"
++#ifdef NODE_JS2C_COMPRESS
++#include "zstd.h"
++#endif
+ 
+ #if defined(_WIN32)
+ #include <io.h>  // _S_IREAD _S_IWRITE
+@@ -475,6 +478,35 @@ Fragment GetDefinitionImpl(const std::vector<char>& code,
+   size_t def_size = 512 + count * unit;
+ #endif
+ 
++#ifdef NODE_JS2C_COMPRESS
++  // The sources are read where a function of theirs is compiled or printed, and
++  // few of them are (StaticExternalByteResource in src/node_union_bytes.h).
++  std::vector<T> chars(count);
++  if constexpr (is_two_byte) {
++    count = simdutf::convert_utf8_to_utf16(
++        code.data(), code.size(), reinterpret_cast<char16_t*>(chars.data()));
++    assert(count != 0);
++  } else {
++    memcpy(chars.data(), code.data(), count);
++  }
++  size_t size = count * sizeof(T);
++  std::vector<uint8_t> packed(ZSTD_compressBound(size));
++  size_t packed_size =
++      ZSTD_compress(packed.data(), packed.size(), chars.data(), size, 19);
++  if (ZSTD_isError(packed_size)) {
++    fprintf(stderr, "%s: %s\n", var.c_str(), ZSTD_getErrorName(packed_size));
++    abort();
++  }
++  std::string text = "static const uint8_t *" + var + "_raw = ";
++  text += latin1_string_literal_start;
++  for (size_t i = 0; i < packed_size; ++i) text += GetOctalCode(packed[i]);
++  text += latin1_string_literal_end;
++  text += std::string("\nstatic ") + resource_type + " " + var +
++          "_resource(" + var + "_raw, size_t{" + std::to_string(packed_size) +
++          "}, size_t{" + std::to_string(count) + "});\n";
++  return Fragment(text.begin(), text.end());
++#endif
++
+   Fragment result(def_size, 0);
+ 
+   int cur = snprintf(

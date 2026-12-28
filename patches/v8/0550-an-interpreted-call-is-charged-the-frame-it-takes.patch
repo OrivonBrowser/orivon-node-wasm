@@ -1,0 +1,280 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 1a35bcb..d9ff7b5 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -1077,7 +1077,7 @@ void GenerateInterpreterDispatch(MacroAssembler* masm) {
+   __ LoadWord(kJavaScriptCallArgCountRegister, kFramePointerRegister,
+               StandardFrameConstants::kArgCOffset);
+   __ End();
+-  __ ReleaseHostFrame();
++  __ ReleaseCallHostFrame();
+   __ PushUniformBuiltinArgs();
+   __ TailCall(kJavaScriptCallCodeStartRegister);
+   __ End();
+@@ -1185,7 +1185,7 @@ void Builtins::Generate_InterpreterEntryTrampoline(
+ #endif
+   __ End();
+ 
+-  __ Prologue();
++  __ Prologue(StackFrame::INTERPRETED);
+   __ PushRegisterLocal(kStackPointerRegister);
+   __ I32Const(3 * kSystemPointerSize);
+   __ emit_op(WasmByte::kI32Sub);
+@@ -3147,7 +3147,7 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+     PushPcIsInBuiltin(masm, current_pc, entry);
+     __ If(WasmValType::kVoid);
+     __ Move(kFramePointerRegister, current_fp);
+-    __ AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
++    __ ChargeCallHostFrame();
+     __ PushUniformBuiltinArgs();
+     __ CallBuiltin(entry);
+     __ PopResultToRegister(kInterpreterAccumulatorRegister);
+@@ -3157,7 +3157,7 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   PushPcIsInBuiltin(masm, current_pc, Builtin::kJSConstructStubGeneric);
+   __ If(WasmValType::kVoid);
+   __ Move(kFramePointerRegister, current_fp);
+-  __ AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
++  __ ChargeCallHostFrame();
+   ConstructStubGenericAfterReceiver(masm);
+   __ Br(1);
+   __ End();
+@@ -3165,7 +3165,7 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+                     Builtin::kInterpreterPushArgsThenFastConstructFunction);
+   __ If(WasmValType::kVoid);
+   __ Move(kFramePointerRegister, current_fp);
+-  __ AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
++  __ ChargeCallHostFrame();
+   FastConstructAfterInvoke(masm);
+   __ Br(1);
+   __ End();
+@@ -3186,7 +3186,7 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   PushPcIsInBuiltin(masm, current_pc, Builtin::kRestartFrameTrampoline);
+   __ If(WasmValType::kVoid);
+   __ Move(kFramePointerRegister, current_fp);
+-  __ AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
++  __ ChargeCallHostFrame();
+   __ PushUniformBuiltinArgs();
+   __ CallBuiltin(Builtin::kRestartFrameTrampoline);
+   __ PopResultToRegister(kInterpreterAccumulatorRegister);
+@@ -3298,7 +3298,7 @@ void Generate_DeoptimizationEntry(MacroAssembler* masm, DeoptimizeKind kind) {
+   TestRoot(masm, kInterpreterAccumulatorRegister,
+            RootIndex::kTerminationException);
+   __ If(WasmValType::kVoid);
+-  __ AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
++  __ ChargeCallHostFrame();
+   __ PushUniformBuiltinArgs();
+   __ CallBuiltin(Builtin::kRestartFrameTrampoline);
+   __ PopResultToRegister(kInterpreterAccumulatorRegister);
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index 4ec06a1..e39d0ba 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -111,6 +111,7 @@ bool IsSimdReplaceLane(uint32_t index) {
+ }
+ 
+ struct HostFrameShape {
++  uint32_t i32_locals = 0;
+   uint32_t scalar_locals = 0;
+   uint32_t simd128_locals = 0;
+   uint32_t max_operand_depth = 0;
+@@ -137,8 +138,11 @@ HostFrameShape LocalsOf(base::Vector<const uint8_t> body) {
+   for (uint32_t groups = ReadU32V(&pc, end); groups > 0; --groups) {
+     const uint32_t count = ReadU32V(&pc, end);
+     CHECK_LT(pc, end);
+-    if (*pc++ == static_cast<uint8_t>(WasmValType::kV128)) {
++    const uint8_t type = *pc++;
++    if (type == static_cast<uint8_t>(WasmValType::kV128)) {
+       shape.simd128_locals += count;
++    } else if (type == static_cast<uint8_t>(WasmValType::kI32)) {
++      shape.i32_locals += count;
+     } else {
+       shape.scalar_locals += count;
+     }
+@@ -152,8 +156,9 @@ uint32_t HostFrameCharge(const HostFrameShape& shape,
+       shape.uses_simd128 || shape.simd128_locals > 0
+           ? wasm_builtin_abi::kHostSimd128OperandSlotSize
+           : wasm_builtin_abi::kHostOperandSlotSize;
+-  return wasm_builtin_abi::kHostLocalSlotSize *
+-             (parameter_count + shape.scalar_locals) +
++  return wasm_builtin_abi::kHostParameterSlotSize * parameter_count +
++         wasm_builtin_abi::kHostI32LocalSlotSize * shape.i32_locals +
++         wasm_builtin_abi::kHostLocalSlotSize * shape.scalar_locals +
+          wasm_builtin_abi::kHostSimd128LocalSlotSize * shape.simd128_locals +
+          operand_slot_size * shape.max_operand_depth +
+          wasm_builtin_abi::kHostFrameFixedSize;
+@@ -543,6 +548,9 @@ void Assembler::PatchHostFrameCharges() {
+   uint32_t charge = HostFrameCharge(shape, FunctionParameterCount());
+   if (options().generating_embedded_builtin) {
+     charge = BuiltinHostFrameCharge(charge);
++  } else {
++    charge += static_cast<uint32_t>(pc_offset()) /
++              wasm_builtin_abi::kHostCodeSizePerFrameByte;
+   }
+   CHECK_LE(charge, static_cast<uint32_t>(kMaxInt));
+   for (int position : host_frame_charge_positions_) {
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index 62db0fb..b8269bc 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -111,12 +111,29 @@ inline constexpr uint32_t kHostStackSize = 944 * 1024;
+ inline constexpr uint32_t kHostStackGap = 128 * 1024;
+ inline constexpr uint32_t kHostStackLimit = kHostStackSize - kHostStackGap;
+ inline constexpr uint32_t kHostEntrySize = 2048;
++// What a frame of the engine takes: fitted to Chromium's Liftoff and TurboFan
++// frames of 1,497 functions of generated code, whose larger one stays below the
++// charge by 43 bytes or more. Most operands are in registers, not in the frame.
++inline constexpr uint32_t kHostParameterSlotSize = 9;
++inline constexpr uint32_t kHostI32LocalSlotSize = 6;
+ inline constexpr uint32_t kHostLocalSlotSize = 9;
+ inline constexpr uint32_t kHostSimd128LocalSlotSize = 18;
+-inline constexpr uint32_t kHostOperandSlotSize = 8;
+-inline constexpr uint32_t kHostSimd128OperandSlotSize = 16;
+-inline constexpr uint32_t kHostFrameFixedSize = 244;
++inline constexpr uint32_t kHostOperandSlotSize = 4;
++inline constexpr uint32_t kHostSimd128OperandSlotSize = 8;
++inline constexpr uint32_t kHostFrameFixedSize = 80;
++// The engine's optimizing compiler spills values that are no local here, the
++// more the longer the function is: one byte is charged for this many of code.
++inline constexpr uint32_t kHostCodeSizePerFrameByte = 48;
++// Every builtin with a frame of its own is charged the same. The charge also
++// covers a bytecode handler that waits below it, which charges nothing.
+ inline constexpr uint32_t kHostBuiltinFrameSize = 1536;
++// The frames of a call from interpreted code: the function's own, and those of
++// the two builtins that `new` goes through. A call tail-calls from the bytecode
++// handler to the interpreter's entry, so one frame of the engine is all it
++// takes: 272 bytes measured in Chromium's Liftoff, 248 in its TurboFan. A `new`
++// takes 795 in all, for three of these. The number goes with the type of the
++// frame, since a frame that one builtin enters another may leave.
++inline constexpr uint32_t kHostCallFrameSize = 336;
+ 
+ #ifdef V8_JITLESS
+ inline constexpr uint32_t kMaxCCallArity = 8;
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 779149b..1c6a1f9 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -352,7 +352,17 @@ void MacroAssembler::PushCommonFrame() {
+   ChargeHostFrame();
+ }
+ 
+-void MacroAssembler::Prologue() {
++namespace {
++
++// Whether a frame is charged kHostCallFrameSize, not what its builtin is.
++bool IsHostCallFrame(StackFrame::Type type) {
++  return type == StackFrame::INTERPRETED || type == StackFrame::CONSTRUCT ||
++         type == StackFrame::FAST_CONSTRUCT;
++}
++
++}  // namespace
++
++void MacroAssembler::Prologue(StackFrame::Type type) {
+   static_assert(kPCOnStackSize == kSystemPointerSize);
+   PushRegisterLocal(kStackPointerRegister);
+   I32Const(4 * kSystemPointerSize + kPCOnStackSize);
+@@ -367,11 +377,16 @@ void MacroAssembler::Prologue() {
+   StoreWord(w15, 2 * kSystemPointerSize, kContextRegister);
+   StoreWord(w15, kSystemPointerSize, kJSFunctionRegister);
+   StoreWord(w15, 0, kJavaScriptCallArgCountRegister);
+-  ChargeHostFrame();
++  if (IsHostCallFrame(type)) {
++    ChargeCallHostFrame();
++  } else {
++    ChargeHostFrame();
++  }
+ }
+ 
+ void MacroAssembler::EnterFrame(StackFrame::Type type) {
+   static_assert(kPCOnStackSize == kSystemPointerSize);
++  DCHECK_NE(type, StackFrame::INTERPRETED);
+   if (StackFrame::IsJavaScript(type)) {
+     PushCommonFrame();
+     return;
+@@ -409,11 +424,19 @@ void MacroAssembler::EnterFrame(StackFrame::Type type) {
+   PushRegisterLocal(w15);
+   I32Const(static_cast<int32_t>(StackFrame::TypeToMarker(type)));
+   MemOp(WasmByte::kI32Store, 2, 0);
+-  ChargeHostFrame();
++  if (IsHostCallFrame(type)) {
++    ChargeCallHostFrame();
++  } else {
++    ChargeHostFrame();
++  }
+ }
+ 
+ void MacroAssembler::LeaveFrame(StackFrame::Type type) {
+-  ReleaseHostFrame();
++  if (IsHostCallFrame(type)) {
++    ReleaseCallHostFrame();
++  } else {
++    ReleaseHostFrame();
++  }
+   PublishCallerPCFromFrame();
+   Move(w15, kFramePointerRegister);
+   LoadWord(kFramePointerRegister, w15, 0);
+@@ -427,6 +450,15 @@ void MacroAssembler::AdjustHostStackUsed(int32_t delta) {
+   GlobalSet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+ }
+ 
++void MacroAssembler::ChargeCallHostFrame() {
++  AdjustHostStackUsed(wasm_builtin_abi::kHostCallFrameSize);
++}
++
++void MacroAssembler::ReleaseCallHostFrame() {
++  AdjustHostStackUsed(
++      -static_cast<int32_t>(wasm_builtin_abi::kHostCallFrameSize));
++}
++
+ void MacroAssembler::ChargeHostFrame() {
+   GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+   RecordHostFrameCharge(I32ConstPadded(0));
+@@ -477,6 +509,18 @@ uint32_t MacroAssembler::BuiltinHostFrameCharge(uint32_t cost) {
+     FATAL("Host frame cost %u of builtin %s exceeds the builtin bound %u", cost,
+           Builtins::name(builtin()), wasm_builtin_abi::kHostBuiltinFrameSize);
+   }
++  // The formula counts operands that the engine keeps in registers, so it may
++  // exceed the measured size a little; much more means the entry has grown.
++  if ((builtin() == Builtin::kInterpreterEntryTrampoline ||
++       builtin() == Builtin::kInterpreterEntryTrampolineForProfiling ||
++       builtin() == Builtin::kJSConstructStubGeneric ||
++       builtin() == Builtin::kInterpreterPushArgsThenFastConstructFunction) &&
++      cost > wasm_builtin_abi::kHostCallFrameSize +
++                 2 * wasm_builtin_abi::kHostFrameFixedSize) {
++    FATAL("Host frame cost %u of builtin %s exceeds a call's %u", cost,
++          Builtins::name(builtin()),
++          wasm_builtin_abi::kHostCallFrameSize);
++  }
+   BuiltinHostFrameCosts* costs = GetBuiltinHostFrameCosts();
+   base::MutexGuard guard(&costs->mutex);
+   if (cost > costs->largest_cost) {
+@@ -2644,7 +2688,7 @@ void MacroAssembler::FinishBaselineDispatch(int frame_size) {
+   emit_op(WasmByte::kI32Eq);
+   If();
+   ReleaseHostFrame();
+-  AdjustHostStackUsed(wasm_builtin_abi::kHostBuiltinFrameSize);
++  ChargeCallHostFrame();
+   PushUniformBuiltinArgs();
+   TailCallBuiltin(Builtin::kRestartFrameTrampoline);
+   End();
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index 7d30974..db21ee8 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -117,7 +117,7 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   void StoreCodeEntry(Register base, int32_t offset);
+   void LoadCodeEntry(Register base, int32_t offset);
+ 
+-  void Prologue();
++  void Prologue(StackFrame::Type type = StackFrame::MANUAL);
+   void EnterFrame(StackFrame::Type type);
+   void EnterFrame(StackFrame::Type type, bool load_constant_pool_pointer_reg) {
+     UNREACHABLE();
+@@ -133,6 +133,8 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+ 
+   void AdjustHostStackUsed(int32_t delta);
+   void ChargeHostFrame();
++  void ChargeCallHostFrame();
++  void ReleaseCallHostFrame();
+   void ReleaseHostFrame();
+   void SaveHostStackUsed();
+   void RestoreHostStackUsed();

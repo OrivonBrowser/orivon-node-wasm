@@ -1,0 +1,69 @@
+diff --git a/deps/v8/test/mjsunit/mjsunit.status b/deps/v8/test/mjsunit/mjsunit.status
+index 1237b08..b3bfd5f 100644
+--- a/deps/v8/test/mjsunit/mjsunit.status
++++ b/deps/v8/test/mjsunit/mjsunit.status
+@@ -172,14 +172,14 @@
+ 
+   # Slow tests.
+   'array-functions-prototype-misc': [PASS, SLOW],
+-  'array-tostring-stack-overflow': [PASS, SLOW, ['arch != x64', SKIP]],
++  'array-tostring-stack-overflow': [PASS, SLOW, ['arch not in (x64, wasm)', SKIP]],
+   'compiler/regress-461531853': [PASS, SLOW],
+   'compiler/regress-9017': [PASS, SLOW],
+   'compiler/regress-crbug-11564': [PASS, SLOW],
+   'copy-on-write-assert': [PASS, SLOW],
+-  'es6/promise-all-overflow-2': [PASS, SLOW, ['arch != x64', SKIP]],
++  'es6/promise-all-overflow-2': [PASS, SLOW, ['arch not in (x64, wasm)', SKIP]],
+   'es6/typedarray-construct-offset-not-smi': [PASS, SLOW],
+-  'harmony/promise-any-overflow-2': [PASS, SLOW, ['arch != x64', SKIP]],
++  'harmony/promise-any-overflow-2': [PASS, SLOW, ['arch not in (x64, wasm)', SKIP]],
+   'harmony/futex': [PASS, SLOW],
+   'harmony/regexp-property-script-extensions': [PASS, SLOW],
+   'harmony/sharedarraybuffer-stress': [PASS, SLOW],
+@@ -204,7 +204,7 @@
+   'regress/regress-crbug-1276923': [PASS, SLOW],
+   # Builds a chain of 80000 functions, which takes minutes with dchecks.
+   'regress/regress-crbug-388320179': [PASS, ['mode != release', SKIP]],
+-  'regress/regress-390568195': [PASS, SLOW, NO_VARIANTS, ['mode != release or dcheck_always_on', SKIP], ['arch != x64', SKIP]],
++  'regress/regress-390568195': [PASS, SLOW, NO_VARIANTS, ['mode != release or dcheck_always_on', SKIP], ['arch not in (x64, wasm)', SKIP]],
+   'regress/regress-447613219': [PASS, SLOW],
+   'regress/regress-494583765' : [PASS, SLOW],
+   'regress/regress-7558019': [PASS, SLOW],
+@@ -218,7 +218,7 @@
+   'sealed-array-reduce': [PASS, SLOW],
+   'string-replace-gc': [PASS, SLOW],
+   'tools/processor': [PASS, SLOW],
+-  'turboshaft/regress-380487911': [PASS, SLOW, NO_VARIANTS, ['arch != x64', SKIP], ['tsan', SKIP]],
++  'turboshaft/regress-380487911': [PASS, SLOW, NO_VARIANTS, ['arch not in (x64, wasm)', SKIP], ['tsan', SKIP]],
+   'wasm/futex': [PASS, SLOW],
+   'wasm/unreachable-validation': [PASS, SLOW],
+   'wasm/atomics-stress': [PASS, SLOW, NO_VARIANTS, ['mode != release or dcheck_always_on', SKIP], ['tsan', SKIP]],
+@@ -300,7 +300,7 @@
+   'string-forwarding-table': [SKIP],
+ 
+   # Requires a large --wasm-max-code-space-size-mb.
+-  'regress/wasm/regress-538378084': [PASS, ['arch not in (x64, ia32) or no_simd_hardware', SKIP]],
++  'regress/wasm/regress-538378084': [PASS, ['arch not in (x64, ia32, wasm) or no_simd_hardware', SKIP]],
+ 
+   # Slow tests in the lower_limits_mode.
+   # The lower limits makes EphemeronHashTables more inefficient by making hashes
+@@ -1457,8 +1457,8 @@
+   'wasm/bigint-opt': [SKIP],
+   'wasm/simd-lane-memory64': [SKIP],
+   'regress/regress-1320641': [SKIP],
+-  'regress/regress-354626177': [SKIP],
+-  'regress/wasm/regress-398439335': [SKIP],
++  'regress/regress-354626177': [PASS, ['arch != wasm', SKIP]],
++  'regress/wasm/regress-398439335': [PASS, ['arch != wasm', SKIP]],
+   'regress/wasm/regress-523591366': [SKIP],
+   'turbolev/regress-488090094': [SKIP],
+   'turbolev/dataview-deopt-oob': [SKIP],
+@@ -1485,7 +1485,7 @@
+   'compiler/fast-api-calls-64-bit-integer-values': [SKIP],
+   'wasm/fast-api-calls-with-wellknown-imports-i64': [SKIP],
+   'wasm/fast-api-calls-with-wellknown-imports-conflict': [SKIP],
+-  'regress/regress-508347341': [SKIP],
++  'regress/regress-508347341': [PASS, ['arch != wasm', SKIP]],
+ }],  # 'arch in (ia32, arm, riscv32, wasm)'
+ 
+ ##############################################################################

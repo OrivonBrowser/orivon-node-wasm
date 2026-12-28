@@ -1,0 +1,15 @@
+diff --git a/deps/v8/test/mjsunit/mjsunit.status b/deps/v8/test/mjsunit/mjsunit.status
+index 177a10a..e4ca2b8 100644
+--- a/deps/v8/test/mjsunit/mjsunit.status
++++ b/deps/v8/test/mjsunit/mjsunit.status
+@@ -1271,8 +1271,8 @@
+   'regress/wasm/regress-462045796': [SKIP],
+ 
+   # Turbolev
+-  'turbolev/regress-475583927': [SKIP],
+-  'turbolev/regress-477658238': [SKIP],
++  'turbolev/regress-475583927': [PASS, ['arch != wasm', SKIP]],
++  'turbolev/regress-477658238': [PASS, ['arch != wasm', SKIP]],
+ 
+   # --wasm-js-interop
+   'regress/wasm/regress-470127856': [SKIP],

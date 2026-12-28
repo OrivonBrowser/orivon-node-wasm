@@ -1,0 +1,175 @@
+diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
+index 2308d18..0c5354f 100644
+--- a/deps/v8/src/compiler/backend/code-generator.cc
++++ b/deps/v8/src/compiler/backend/code-generator.cc
+@@ -246,7 +246,9 @@ void CodeGenerator::AssembleCode() {
+ #else
+   masm()->CodeEntry();
+ #endif
+-#ifdef V8_NW_COUNT
++  // On wasm the function's head is written with the first block, and the count
++  // after it (AssembleBlockEntry).
++#if defined(V8_NW_COUNT) && !V8_TARGET_ARCH_WASM
+   if (Builtins::IsBuiltinId(info->builtin())) {
+     NwCount::Emit(masm(), NwCount::kBuiltin, static_cast<int>(info->builtin()));
+   }
+@@ -850,6 +852,18 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleInstruction(
+ #ifdef V8_NW_COUNT
+   NwCount::Emit(masm(), NwCount::kBackend,
+                 ArchOpcodeField::decode(instr->opcode()));
++#if V8_TARGET_ARCH_WASM
++  switch (ArchOpcodeField::decode(instr->opcode())) {
++    case kWasmSimd:
++    case kWasmSimdLane:
++    case kWasmS128MemOp:
++    case kWasmS128MemLaneOp:
++      NwCount::Emit(masm(), NwCount::kSimd, MiscField::decode(instr->opcode()));
++      break;
++    default:
++      break;
++  }
++#endif
+ #endif
+   // Assemble architecture-specific code for the instruction.
+   CodeGenResult result = AssembleArchInstruction(instr);
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 2e0edaa..83d1141 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -21,6 +21,7 @@
+ #include "src/compiler/backend/gap-resolver.h"
+ #include "src/compiler/backend/instruction-codes.h"
+ #include "src/deoptimizer/deoptimizer.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/frame-constants.h"
+ #include "src/execution/isolate-data.h"
+ #include "src/numbers/conversions-inl.h"
+@@ -1337,6 +1338,12 @@ void CodeGenerator::AssembleBlockEntry(const InstructionBlock* block) {
+         __ EmitUniformPrologue();
+       }
+     }
++#ifdef V8_NW_COUNT
++    if (Builtins::IsBuiltinId(info()->builtin())) {
++      NwCount::Emit(masm(), NwCount::kBuiltin,
++                    static_cast<int>(info()->builtin()));
++    }
++#endif
+     AssembleTestCodeParameters();
+ #ifndef V8_JITLESS
+     if (info()->code_kind() == CodeKind::TURBOFAN_JS && !info()->is_osr()) {
+diff --git a/deps/v8/src/diagnostics/nw-count.cc b/deps/v8/src/diagnostics/nw-count.cc
+index 36c2103..4bba4ea 100644
+--- a/deps/v8/src/diagnostics/nw-count.cc
++++ b/deps/v8/src/diagnostics/nw-count.cc
+@@ -20,6 +20,9 @@
+ #include "src/codegen/macro-assembler.h"
+ #include "src/compiler/backend/instruction-codes.h"
+ #include "src/maglev/maglev-ir.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/wasm/wasm-opcodes-inl.h"
++#endif
+ 
+ namespace v8 {
+ namespace internal {
+@@ -41,15 +44,31 @@ static_assert(maglev::kOpcodeCount <= NwCount::kMost);
+ int CountOf(int kind) {
+   return kind == NwCount::kBuiltin  ? Builtins::kBuiltinCount
+          : kind == NwCount::kMaglev ? maglev::kOpcodeCount
++         : kind == NwCount::kSimd   ? 512
+                                     : kBackendCount;
+ }
+ 
++// Null where WebAssembly has no vector operation of that number.
++const char* SimdName(int index) {
++#if V8_TARGET_ARCH_WASM
++  switch ((index < 0x100 ? 0xfd00 : 0xfd000) | index) {
++#define NAME(Name, opcode, ...) \
++  case opcode:                  \
++    return #Name;
++    FOREACH_SIMD_OPCODE(NAME)
++#undef NAME
++  }
++#endif
++  return nullptr;
++}
++
+ const char* NameOf(int kind, int index) {
+   return kind == NwCount::kBuiltin
+              ? Builtins::name(static_cast<Builtin>(index))
+          : kind == NwCount::kMaglev
+              ? maglev::OpcodeToString(static_cast<maglev::Opcode>(index))
+-             : kBackendNames[index];
++         : kind == NwCount::kSimd ? SimdName(index)
++                                  : kBackendNames[index];
+ }
+ 
+ // Written under another name first: several processes end at once, and what
+@@ -61,11 +80,13 @@ void WriteFile(const std::string& path, bool all) {
+     fprintf(stderr, "NW_COUNT_DIR: %s cannot be written\n", part.c_str());
+     return;
+   }
+-  static const char* const kKindNames[] = {"builtin", "maglev", "backend"};
++  static const char* const kKindNames[] = {"builtin", "maglev", "backend",
++                                           "simd"};
+   for (int kind = 0; kind < NwCount::kKinds; kind++) {
+     for (int i = 0; i < CountOf(kind); i++) {
+       int at = kind * NwCount::kMost + i;
+       if (!all && ran[at] == 0 && emitted[at] == 0) continue;
++      if (kind == NwCount::kSimd && SimdName(i) == nullptr) continue;
+       fprintf(f, "%s\t%s\t%u\t%u\n", kKindNames[kind], NameOf(kind, i),
+               all ? 0 : emitted[at].load(), all ? 0 : ran[at]);
+     }
+@@ -127,9 +148,28 @@ void NwCount::Emit(MacroAssembler* masm, Kind kind, int index) {
+   masm->incl(Operand(kScratchRegister, offset));
+   if (keep) masm->popq(kScratchRegister);
+ #elif V8_TARGET_ARCH_WASM
+-  masm->LoadAddress(w15, table);
+-  masm->PushRegisterLocal(w15);
+-  masm->PushRegisterLocal(w15);
++  // All of it on the operand stack: at the entry of an assembly builtin, and
++  // between two instructions of a compiler, any register may hold a value.
++  // These are called from C++, with the isolate's root in the first register.
++  const bool from_c =
++      kind == kBuiltin &&
++      (index == static_cast<int>(Builtin::kWasmStackStart) ||
++       index == static_cast<int>(Builtin::kWasmFXStackStart) ||
++       index == static_cast<int>(Builtin::kFreshHostStackStart));
++  auto push_table = [&]() {
++    if (!masm->options().isolate_independent_code) {
++      masm->I32Const(static_cast<int32_t>(table.address()));
++      return;
++    }
++    masm->MemOp(
++        WasmByte::kI32Load, 2,
++        masm->PushAddress(
++            from_c ? w0 : kRootRegister,
++            MacroAssembler::RootRegisterOffsetForExternalReferenceTableEntry(
++                masm->isolate(), table)));
++  };
++  push_table();
++  push_table();
+   masm->MemOp(WasmByte::kI32Load, 2, offset);
+   masm->I32Const(1);
+   masm->emit_op(WasmByte::kI32Add);
+diff --git a/deps/v8/src/diagnostics/nw-count.h b/deps/v8/src/diagnostics/nw-count.h
+index 1bb8b7f..e5d7b40 100644
+--- a/deps/v8/src/diagnostics/nw-count.h
++++ b/deps/v8/src/diagnostics/nw-count.h
+@@ -25,11 +25,14 @@ class MacroAssembler;
+ 
+ class V8_EXPORT_PRIVATE NwCount {
+  public:
+-  enum Kind { kBuiltin, kMaglev, kBackend, kKinds };
++  // kSimd: on wasm a few backend instructions stand for all vector operations,
++  // so each of those is counted by its own number too.
++  enum Kind { kBuiltin, kMaglev, kBackend, kSimd, kKinds };
+   static constexpr int kMost = 4096;
+ 
+-  // Counts one emission and adds the instructions that count each run. The
+-  // scratch register and the flags must be free, and the root register set.
++  // Counts one emission and adds the instructions that count each run. The root
++  // register must be set; on x64 the scratch register and the flags must be
++  // free, on wasm nothing is changed.
+   static void Emit(MacroAssembler* masm, Kind kind, int index);
+ 
+   // What the emitted code adds to, found through an external reference.

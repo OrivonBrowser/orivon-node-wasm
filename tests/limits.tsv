@@ -1,0 +1,44 @@
+# suite	test	reason (native-addon, memory-over-4gb, other-processor, no-such-thing-in-a-tab)	a sentence
+node	sea/test-build-sea-elf-segments	other-processor	It reads the segments of an ELF file of 64 bits; the program here is a WebAssembly file.
+node	parallel/test-heap-pointer-compression-warning	other-processor	Node gives the warning, that pointers could be compressed, only where a pointer has 64 bits.
+node	wasm-allocation/test-wasm-allocation	other-processor	It counts the guard regions that V8 reserves around memories on x64 and arm64.
+node	wasm-allocation/test-wasm-allocation-memory64	other-processor	It counts the guard regions that V8 reserves around memories on x64 and arm64.
+node	tick-processor/test-tick-processor-cpp-core	other-processor	It wants samples inside C++, and WebAssembly has no program counter to read.
+message	js-wasm-wrapper-inlining-turbolev-64	other-processor	It prints what the compiler makes for a processor with registers of 64 bits.
+message	wasm-trace-deopt-64	other-processor	It prints what the compiler makes for a processor with registers of 64 bits.
+message	wasm-trace-memory64	memory-over-4gb	It traces accesses to a memory with addresses over 4 GB.
+message	wasm-trace-memory64-liftoff	memory-over-4gb	It traces accesses to a memory with addresses over 4 GB.
+cctest	test-unwinder-code-pages/PCIsInV8_BadState_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/PCIsInV8_InAllCodePages_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/PCIsInV8_InJSEntryRange_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/PCIsInV8_LargeCodeObject_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/PCIsInV8_ValidStateNullPC_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_BadState_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_BuiltinPCAtStart_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_BuiltinPCInMiddle_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_CodeObjectPCInMiddle_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_JSEntryBeforeFrame_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_JSEntry_Fail_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_StackBounds_Basic_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_StackBounds_WithUnwinding_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+cctest	test-unwinder-code-pages/Unwind_TwoJSFrames_Success_CodePagesAPI	other-processor	It gives V8 the registers of an x64 or arm processor to unwind from; WebAssembly shows a program none.
+node	pummel/test-blob-slice-with-large-size	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	pummel/test-buffer-indexof-large	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	pummel/test-buffer-large-size-buffer-alloc	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	pummel/test-buffer-large-size-buffer-alloc-unsafe	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	pummel/test-buffer-large-size-buffer-alloc-unsafe-slow	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	pummel/test-buffer-large-size-buffer-write	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	pummel/test-buffer-large-size-copy	memory-over-4gb	It asks for a Buffer of 4 GB and 16 bytes; all of the memory here is 4 GB.
+node	pummel/test-string-decoder-large-buffer	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	sequential/test-buffer-creation-regression	memory-over-4gb	It asks for an ArrayBuffer of 4 GB and 1,000 bytes; all of the memory here is 4 GB.
+node	parallel/test-buffer-tostring-4gb	memory-over-4gb	It asks for a Buffer of 4 GB and 19 bytes; all of the memory here is 4 GB.
+node	parallel/test-fs-write-buffer-large	memory-over-4gb	It asks for a Buffer of 2 GB (2^31 bytes) or more, one byte past the most that V8 gives a processor of 32 bits (JSArrayBuffer::kMaxByteLength).
+node	parallel/test-strace-openat-openssl	no-such-thing-in-a-tab	It watches the calls of a program with strace, and a tab has no tracer.
+node	parallel/test-openssl-unreadable-config	no-such-thing-in-a-tab	It makes user and mount namespaces of Linux.
+node	ffi/test-ffi-no-rx-memory	other-processor	It leaves itself out on a processor that FFI has no fast calls for.
+node	ffi/test-ffi-readonly-write	no-such-thing-in-a-tab	It writes to a page that a library made read-only and waits for the crash; the memory of a WebAssembly program has no read-only pages.
+node	parallel/test-tls-renegotiate-servername	other-processor	It hands a C `long` over as 64 bits; it has 32 here, as on ia32 and arm, where the test leaves itself out. With 32 it passes.
+node	parallel/test-cluster-bind-privileged-port	no-such-thing-in-a-tab	It needs a port that is refused to ordinary users; every port is free here.
+node	parallel/test-fs-readfilesync-utf8-sizes	no-such-thing-in-a-tab	It needs a list of memory mappings over 8 KB; a WebAssembly program has three mappings.
+node	parallel/test-cluster-shared-handle-bind-privileged-port	no-such-thing-in-a-tab	It needs a port that is refused to ordinary users; every port is free here.
+node	parallel/test-fs-readfile-one-roundtrip	no-such-thing-in-a-tab	It needs a list of memory mappings over 4 KB; a WebAssembly program has three mappings.

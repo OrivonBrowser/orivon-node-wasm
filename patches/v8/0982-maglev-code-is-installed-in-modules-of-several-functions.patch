@@ -1,0 +1,134 @@
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index ae23c54..46c0cea 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -698,6 +698,13 @@ class Registry {
+     }
+   }
+ 
++  std::pair<uint32_t, std::shared_ptr<CodeRecord>> At(Address start) {
++    base::MutexGuard guard(&mutex_);
++    auto it = ids_by_start_.find(start);
++    if (it == ids_by_start_.end()) return {kInvalidCodeId, nullptr};
++    return {it->second, records_[it->second]};
++  }
++
+   bool Find(Address pc, CodeDispatch::CodeLayout* layout) {
+     if (registered_count_.load(std::memory_order_acquire) == 0) return false;
+     base::MutexGuard guard(&mutex_);
+@@ -1062,6 +1069,15 @@ CodeDispatch::BatchScope::~BatchScope() {
+   if (--batch.depth == 0) batch.Flush();
+ }
+ 
++void CodeDispatch::JoinBatch(Address start) {
++  BatchState& batch = CurrentBatchState();
++  DCHECK_LT(0, batch.depth);
++  auto installed = GetRegistry()->At(start);
++  if (installed.second == nullptr) return;
++  batch.pending.push_back(std::move(installed));
++  if (batch.pending.size() >= kMaxSlabFunctions) batch.Flush();
++}
++
+ void CodeDispatch::RegisterInPlaceCode(const CodeDesc& desc) {
+   const bool is_js_abi = desc.origin != nullptr && desc.origin->is_js_abi();
+   InstallCode(reinterpret_cast<Address>(desc.buffer),
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.h b/deps/v8/src/codegen/wasm/code-dispatch-wasm.h
+index 7d77106..3cdf3f6 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.h
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.h
+@@ -29,6 +29,10 @@ class V8_EXPORT_PRIVATE CodeDispatch : public AllStatic {
+     BatchScope& operator=(const BatchScope&) = delete;
+   };
+ 
++  // Code that another thread registered goes into the module of this thread's
++  // batch, as code does that is registered here.
++  static void JoinBatch(Address start);
++
+   struct CodeLayout {
+     Address start;
+     uint32_t id;
+diff --git a/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc b/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc
+index e78b377..ff887c0 100644
+--- a/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc
++++ b/deps/v8/src/maglev/maglev-concurrent-dispatcher.cc
+@@ -311,6 +311,9 @@ class MaglevConcurrentDispatcher::JobTask final : public v8::JobTask {
+         // handle, so it must never reach the outgoing queue.
+         CHECK_NE(status, CompilationJob::RETRY_ON_MAIN_THREAD);
+         outgoing_queue()->Enqueue(std::move(job));
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++        if (!dispatcher_->ShouldInstallNow(delegate)) continue;
++#endif
+         // Requests the interrupt that finalizes the job on the main thread,
+         // which happens even in case of failure.
+         // TODO(victorgomes): Consider renaming this to
+@@ -387,6 +390,32 @@ void MaglevConcurrentDispatcher::EnqueueJob(
+   job_handle_->NotifyConcurrencyIncrease();
+ }
+ 
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++// Functions that are finalized together become one module, and the engine takes
++// nearly as long for a module of one function as for one of many: half a
++// millisecond of the main thread. So while others wait to be compiled, or the
++// last request is a moment ago, the finished ones wait too. A thread that finds
++// more to compile does that first; whoever finishes the last job asks.
++bool MaglevConcurrentDispatcher::ShouldInstallNow(JobDelegate* delegate) {
++  constexpr size_t kModuleFunctions = 16;
++  constexpr int64_t kInterval = 4000, kStep = 500;  // microseconds
++  while (outgoing_queue_.size() < kModuleFunctions) {
++    if (!incoming_queue_.IsEmpty()) return false;
++    const int64_t since =
++        (base::TimeTicks::Now() - base::TimeTicks()).InMicroseconds() -
++        last_install_request_.load(std::memory_order_relaxed);
++    if (since >= kInterval || delegate->ShouldYield()) break;
++    // Another thread asked for these as well.
++    if (outgoing_queue_.IsEmpty()) return false;
++    base::OS::Sleep(base::TimeDelta::FromMicroseconds(kStep));
++  }
++  last_install_request_.store(
++      (base::TimeTicks::Now() - base::TimeTicks()).InMicroseconds(),
++      std::memory_order_relaxed);
++  return true;
++}
++#endif
++
+ void MaglevConcurrentDispatcher::FinalizeFinishedJobs() {
+   HandleScope handle_scope(isolate_);
+ #if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
+@@ -401,6 +430,14 @@ void MaglevConcurrentDispatcher::FinalizeFinishedJobs() {
+     RCS_SCOPE(isolate_,
+               RuntimeCallCounterId::kOptimizeConcurrentFinalizeMaglev);
+     Compiler::FinalizeMaglevCompilationJob(job.get(), isolate_);
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++    // Its code was made in the background, which is no part of the batch.
++    IndirectHandle<Code> code;
++    if (v8_flags.maglev_build_code_on_background &&
++        job->code().ToHandle(&code)) {
++      CodeDispatch::JoinBatch(code->instruction_start());
++    }
++#endif
+     job->DisposeOnMainThread(isolate_);
+     if (v8_flags.maglev_destroy_on_background) {
+       // Maglev jobs aren't cheap to destruct, so re-enqueue them for
+diff --git a/deps/v8/src/maglev/maglev-concurrent-dispatcher.h b/deps/v8/src/maglev/maglev-concurrent-dispatcher.h
+index aa71cea..a9c67e6 100644
+--- a/deps/v8/src/maglev/maglev-concurrent-dispatcher.h
++++ b/deps/v8/src/maglev/maglev-concurrent-dispatcher.h
+@@ -7,6 +7,7 @@
+ 
+ #ifdef V8_ENABLE_MAGLEV
+ 
++#include <atomic>
+ #include <memory>
+ 
+ #include "src/codegen/compiler.h"  // For OptimizedCompilationJob.
+@@ -104,6 +105,10 @@ class V8_EXPORT_PRIVATE MaglevConcurrentDispatcher final {
+   std::unique_ptr<JobHandle> job_handle_;
+   QueueT incoming_queue_;
+   QueueT outgoing_queue_;
++#if V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++  bool ShouldInstallNow(JobDelegate* delegate);
++  std::atomic<int64_t> last_install_request_{0};
++#endif
+   QueueT destruction_queue_;
+ };
+ 

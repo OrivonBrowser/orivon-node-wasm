@@ -1,0 +1,81 @@
+diff --git a/deps/v8/src/baseline/baseline.cc b/deps/v8/src/baseline/baseline.cc
+index 3a88961..7a82b14 100644
+--- a/deps/v8/src/baseline/baseline.cc
++++ b/deps/v8/src/baseline/baseline.cc
+@@ -19,12 +19,24 @@
+ namespace v8 {
+ namespace internal {
+ 
++#if V8_TARGET_ARCH_WASM
++thread_local bool BaselineAskedForScope::asked_for_ = false;
++#endif
++
+ bool CanCompileWithBaseline(Isolate* isolate,
+                             Tagged<SharedFunctionInfo> shared) {
+   DisallowGarbageCollection no_gc;
+ 
+   // Check that baseline compiler is enabled.
++#if V8_TARGET_ARCH_WASM
++  if (!v8_flags.sparkplug &&
++      (!BaselineAskedForScope::IsOpen() || v8_flags.jitless ||
++       v8_flags.max_opt < 1)) {
++    return false;
++  }
++#else
+   if (!v8_flags.sparkplug) return false;
++#endif
+ 
+   // Check that short builtin calls are enabled if needed.
+   if (v8_flags.sparkplug_needs_short_builtins &&
+diff --git a/deps/v8/src/baseline/baseline.h b/deps/v8/src/baseline/baseline.h
+index ab3a16a..c15628e 100644
+--- a/deps/v8/src/baseline/baseline.h
++++ b/deps/v8/src/baseline/baseline.h
+@@ -14,6 +14,25 @@ class Code;
+ class SharedFunctionInfo;
+ class MacroAssembler;
+ 
++#if V8_TARGET_ARCH_WASM
++// Sparkplug is off here unless a flag asks for it, since going from the
++// interpreter straight to Maglev warms up faster. %CompileBaseline names the
++// compiler itself: while this scope is open in a thread, the flag's default
++// does not refuse it.
++class V8_NODISCARD BaselineAskedForScope final {
++ public:
++  BaselineAskedForScope() : previous_(asked_for_) { asked_for_ = true; }
++  ~BaselineAskedForScope() { asked_for_ = previous_; }
++  BaselineAskedForScope(const BaselineAskedForScope&) = delete;
++  BaselineAskedForScope& operator=(const BaselineAskedForScope&) = delete;
++  static bool IsOpen() { return asked_for_; }
++
++ private:
++  static thread_local bool asked_for_;
++  const bool previous_;
++};
++#endif
++
+ bool CanCompileWithBaseline(Isolate* isolate,
+                             Tagged<SharedFunctionInfo> shared);
+ 
+diff --git a/deps/v8/src/runtime/runtime-test.cc b/deps/v8/src/runtime/runtime-test.cc
+index 9deff85..ff56f90 100644
+--- a/deps/v8/src/runtime/runtime-test.cc
++++ b/deps/v8/src/runtime/runtime-test.cc
+@@ -16,6 +16,7 @@
+ #include "src/base/macros.h"
+ #include "src/base/numbers/double.h"
+ #include "src/base/strong-alias.h"
++#include "src/baseline/baseline.h"
+ #include "src/codegen/compiler.h"
+ #include "src/codegen/pending-optimization-table.h"
+ #include "src/common/globals.h"
+@@ -462,6 +463,9 @@ RUNTIME_FUNCTION(Runtime_CompileBaseline) {
+                                          Compiler::CLEAR_EXCEPTION,
+                                          &is_compiled_scope));
+ 
++#if V8_TARGET_ARCH_WASM && defined(V8_ENABLE_SPARKPLUG)
++  BaselineAskedForScope asked_for;
++#endif
+   CHECK_UNLESS_FUZZING(Compiler::CompileBaseline(
+       isolate, function, Compiler::CLEAR_EXCEPTION, &is_compiled_scope));
+ 

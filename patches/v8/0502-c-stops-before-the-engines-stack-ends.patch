@@ -1,0 +1,323 @@
+diff --git a/deps/v8/src/codegen/compiler.cc b/deps/v8/src/codegen/compiler.cc
+index 28ee9bd..891355d 100644
+--- a/deps/v8/src/codegen/compiler.cc
++++ b/deps/v8/src/codegen/compiler.cc
+@@ -1955,8 +1955,13 @@ void BackgroundCompileTask::Run(
+ 
+   bool toplevel_script_compilation = flags_.is_toplevel();
+ 
++#if V8_TARGET_ARCH_WASM
++  const size_t stack_size = StackGuard::HostStackSizeForCpp(stack_size_ * KB);
++#else
++  const size_t stack_size = stack_size_ * KB;
++#endif
+   ParseInfo info(isolate, flags_, &compile_state_, reusable_state,
+-                 GetCurrentStackPosition() - stack_size_ * KB);
++                 GetCurrentStackPosition() - stack_size);
+   info.set_character_stream(std::move(character_stream_));
+   info.SetCompileHintCallbackAndData(compile_hint_callback_,
+                                      compile_hint_callback_data_);
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index 94e586f..24b663e 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -8249,8 +8249,10 @@ bool StackLimitCheck::JsHasOverflowed(uintptr_t gap) const {
+   if (v8_wasm_get_host_stack_used() > wasm_builtin_abi::kHostStackLimit) {
+     return true;
+   }
+-#endif
++  return GetCurrentStackPosition() - gap < stack_guard->real_jslimit();
++#else
+   return GetCurrentStackPosition() - gap < stack_guard->real_climit();
++#endif
+ }
+ 
+ #if V8_ENABLE_WEBASSEMBLY
+@@ -8279,7 +8281,11 @@ bool StackLimitCheck::WasmHasOverflowed(uintptr_t gap) const {
+     if (jssp - gap < stack_guard->real_jslimit()) return true;
+ #endif  // USE_SIMULATOR
+     sp = GetCurrentStackPosition();
++#if V8_TARGET_ARCH_WASM
++    limit = stack_guard->real_jslimit();
++#else
+     limit = stack_guard->real_climit();
++#endif
+   }
+ #if V8_TARGET_ARCH_WASM
+   if (v8_wasm_get_host_stack_used() > wasm_builtin_abi::kHostStackLimit) {
+diff --git a/deps/v8/src/execution/isolate.h b/deps/v8/src/execution/isolate.h
+index 53248e9..a32bc46 100644
+--- a/deps/v8/src/execution/isolate.h
++++ b/deps/v8/src/execution/isolate.h
+@@ -3223,6 +3223,9 @@ class StackLimitCheck {
+ 
+  private:
+   Isolate* const isolate_;
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack_;
++#endif
+ };
+ 
+ // This macro may be used in context that disallows JS execution.
+diff --git a/deps/v8/src/execution/local-isolate.cc b/deps/v8/src/execution/local-isolate.cc
+index f3838e8..053fb5b 100644
+--- a/deps/v8/src/execution/local-isolate.cc
++++ b/deps/v8/src/execution/local-isolate.cc
+@@ -23,7 +23,13 @@ LocalIsolate::LocalIsolate(Isolate* isolate, ThreadKind kind)
+       thread_id_(ThreadId::Current()),
+       stack_limit_(kind == ThreadKind::kMain
+                        ? isolate->stack_guard()->real_climit()
++#if V8_TARGET_ARCH_WASM
++                       : GetCurrentStackPosition() -
++                             StackGuard::HostStackSizeForCpp(
++                                 v8_flags.stack_size * KB))
++#else
+                        : GetCurrentStackPosition() - v8_flags.stack_size * KB)
++#endif
+ #ifdef V8_INTL_SUPPORT
+       ,
+       default_locale_(isolate->DefaultLocale())
+diff --git a/deps/v8/src/execution/stack-guard.cc b/deps/v8/src/execution/stack-guard.cc
+index 33f0a51..b36d837 100644
+--- a/deps/v8/src/execution/stack-guard.cc
++++ b/deps/v8/src/execution/stack-guard.cc
+@@ -16,6 +16,10 @@
+ #include "src/tracing/trace-event.h"
+ #include "src/utils/memcopy.h"
+ 
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/builtin-abi-wasm.h"
++#endif
++
+ #ifdef V8_ENABLE_SPARKPLUG
+ #include "src/baseline/baseline-batch-compiler.h"
+ #endif
+@@ -238,10 +242,40 @@ char* StackGuard::RestoreStackGuard(char* from) {
+   return from + sizeof(ThreadLocal);
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++size_t StackGuard::HostStackSizeForCpp(size_t size) {
++  return std::min<size_t>(
++      size, wasm_builtin_abi::kHostStackLimit / kHostStackPerMemory);
++}
++
++uintptr_t StackGuard::HostStackLimitForCpp() const {
++  const uint32_t used = v8_wasm_get_host_stack_used();
++  const uint32_t left = used < wasm_builtin_abi::kHostStackLimit
++                            ? wasm_builtin_abi::kHostStackLimit - used
++                            : 0;
++  // Where C++ took over: from a CEntry, from a direct call, or at the start.
++  Address start = Isolate::c_entry_fp(isolate_->thread_local_top());
++  if (start == kNullAddress) {
++    start = isolate_->isolate_data()->fast_c_call_caller_fp();
++  }
++  if (start == kNullAddress) {
++    // Not the limit plus --stack-size: an embedder sets limits of its own.
++    static thread_local const uintptr_t stack_start =
++        base::Stack::GetStackStart();
++    start = stack_start;
++  }
++  return start - left / kHostStackPerMemory;
++}
++#endif
++
+ void StackGuard::FreeThreadResources() {
+   Isolate::PerIsolateThreadData* per_thread =
+       isolate_->FindOrAllocatePerThreadDataForThisThread();
++#if V8_TARGET_ARCH_WASM
++  per_thread->set_stack_limit(real_jslimit());
++#else
+   per_thread->set_stack_limit(real_climit());
++#endif
+ }
+ 
+ void StackGuard::ThreadLocal::Initialize(Isolate* isolate,
+diff --git a/deps/v8/src/execution/stack-guard.h b/deps/v8/src/execution/stack-guard.h
+index 29ac411..fd4a38d 100644
+--- a/deps/v8/src/execution/stack-guard.h
++++ b/deps/v8/src/execution/stack-guard.h
+@@ -5,6 +5,8 @@
+ #ifndef V8_EXECUTION_STACK_GUARD_H_
+ #define V8_EXECUTION_STACK_GUARD_H_
+ 
++#include <algorithm>
++
+ #include "include/v8-internal.h"
+ #include "src/base/atomicops.h"
+ #include "src/common/globals.h"
+@@ -108,7 +110,9 @@ class V8_EXPORT_PRIVATE V8_NODISCARD StackGuard final {
+   }
+ 
+   uintptr_t climit() {
+-#ifdef USE_SIMULATOR
++#if V8_TARGET_ARCH_WASM
++    return std::max(thread_local_.jslimit(), HostStackLimitForCpp());
++#elif defined(USE_SIMULATOR)
+     return thread_local_.climit();
+ #else
+     return thread_local_.jslimit();
+@@ -119,13 +123,27 @@ class V8_EXPORT_PRIVATE V8_NODISCARD StackGuard final {
+   // thread.  There are no locks protecting this, but it is assumed that you
+   // have the global V8 lock if you are using multiple V8 threads.
+   uintptr_t real_climit() {
+-#ifdef USE_SIMULATOR
++#if V8_TARGET_ARCH_WASM
++    return std::max(thread_local_.real_jslimit_, HostStackLimitForCpp());
++#elif defined(USE_SIMULATOR)
+     return thread_local_.real_climit_;
+ #else
+     return thread_local_.real_jslimit_;
+ #endif
+   }
+   uintptr_t real_jslimit() { return thread_local_.real_jslimit_; }
++#if V8_TARGET_ARCH_WASM
++  // Where the stack in memory of C++ ends, so that the engine's stack, which
++  // holds the frames themselves, does not end first: that ends the process.
++  // C++ cannot see how much of it is used, but a recursion that checks its
++  // stack was measured to take at most kHostStackPerMemory times what it takes
++  // in memory. What generated code below it uses is known. The answer holds
++  // until C++ calls generated code.
++  static constexpr uint32_t kHostStackPerMemory = 4;
++  uintptr_t HostStackLimitForCpp() const;
++  // The same for the stack of a thread that runs C++ alone.
++  static size_t HostStackSizeForCpp(size_t size);
++#endif
+   Address address_of_jslimit() {
+     return reinterpret_cast<Address>(&thread_local_.jslimit_);
+   }
+diff --git a/deps/v8/src/parsing/parser-base.h b/deps/v8/src/parsing/parser-base.h
+index 54dde68..fe71cc6 100644
+--- a/deps/v8/src/parsing/parser-base.h
++++ b/deps/v8/src/parsing/parser-base.h
+@@ -3708,6 +3708,11 @@ ParserBase<Impl>::ParseBinaryContinuation(ExpressionT x, int prec, int prec1) {
+ 
+         const bool is_right_associative = op == Token::kExp;
+         const int next_prec = is_right_associative ? prec1 : prec1 + 1;
++#if V8_TARGET_ARCH_WASM
++        // A chain of ** comes back here for each, and nothing else checks.
++        HostStackFrame host_stack[2];
++        CheckStackOverflow();
++#endif
+         y = ParseBinaryExpression(next_prec);
+       }
+ 
+@@ -3775,6 +3780,9 @@ typename ParserBase<Impl>::ExpressionT ParserBase<Impl>::ParseBinaryExpression(
+ template <typename Impl>
+ typename ParserBase<Impl>::ExpressionT
+ ParserBase<Impl>::ParseUnaryOrPrefixExpression() {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack[2];
++#endif
+   Token::Value op = Next();
+   int pos = position();
+ 
+diff --git a/deps/v8/src/regexp/regexp-ast.cc b/deps/v8/src/regexp/regexp-ast.cc
+index d154b41..1436f7e 100644
+--- a/deps/v8/src/regexp/regexp-ast.cc
++++ b/deps/v8/src/regexp/regexp-ast.cc
+@@ -38,6 +38,9 @@ bool StackLimiter::IsOverflowed() {
+ }
+ 
+ Interval Group::CaptureRegisters(StackLimiter limiter) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;
++#endif
+   if (limiter.IsOverflowed()) return Interval::Invalid();
+   return body_->CaptureRegisters(limiter - 1);
+ }
+@@ -45,6 +48,9 @@ Interval Group::CaptureRegisters(StackLimiter limiter) {
+ namespace {
+ 
+ Interval ListCaptureRegisters(StackLimiter limiter, ZoneList<Tree*>* children) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;
++#endif
+   if (limiter.IsOverflowed()) return Interval::Invalid();
+   Interval result = Interval::Empty();
+   for (int i = 0; i < children->length(); i++) {
+@@ -64,17 +70,26 @@ Interval Disjunction::CaptureRegisters(StackLimiter limiter) {
+ }
+ 
+ Interval Lookaround::CaptureRegisters(StackLimiter limiter) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;
++#endif
+   if (limiter.IsOverflowed()) return Interval::Invalid();
+   return body()->CaptureRegisters(limiter - 1);
+ }
+ 
+ Interval Capture::CaptureRegisters(StackLimiter limiter) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;
++#endif
+   if (limiter.IsOverflowed()) return Interval::Invalid();
+   Interval self(StartRegister(index()), EndRegister(index()));
+   return self.Union(body()->CaptureRegisters(limiter - 1));
+ }
+ 
+ Interval Quantifier::CaptureRegisters(StackLimiter limiter) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;
++#endif
+   if (limiter.IsOverflowed()) return Interval::Invalid();
+   return body()->CaptureRegisters(limiter - 1);
+ }
+diff --git a/deps/v8/src/regexp/regexp-compiler-tonode.cc b/deps/v8/src/regexp/regexp-compiler-tonode.cc
+index cfdfad0..5e7669d 100644
+--- a/deps/v8/src/regexp/regexp-compiler-tonode.cc
++++ b/deps/v8/src/regexp/regexp-compiler-tonode.cc
+@@ -69,6 +69,11 @@ constexpr uint32_t kMaxUtf16CodeUnitU = 0xffff;
+ // Tree to graph conversion
+ 
+ Node* Tree::ToNode(Compiler* compiler, Node* on_success) {
++#if V8_TARGET_ARCH_WASM
++  // Three functions of the recursion have no other: this one, ToNodeImpl, and
++  // the static ToNode of a capture or a quantifier.
++  HostStackFrame host_stack[3];
++#endif
+ #ifdef V8_ENABLE_REGEXP_DIAGNOSTICS
+   TraceTreeScope trace_tree_scope(compiler->diagnostics());
+   if (V8_UNLIKELY(v8_flags.trace_regexp_graph_building)) {
+diff --git a/deps/v8/src/regexp/regexp-compiler.cc b/deps/v8/src/regexp/regexp-compiler.cc
+index ca1bae7..d8cb4ad 100644
+--- a/deps/v8/src/regexp/regexp-compiler.cc
++++ b/deps/v8/src/regexp/regexp-compiler.cc
+@@ -6288,6 +6288,9 @@ class Analysis : public NodeVisitor {
+ 
+   void VisitLoopChoice(LoopChoiceNode* that) override {
+     DCHECK_EQ(that->alternatives()->length(), 2);  // Just loop and continue.
++#if V8_TARGET_ARCH_WASM
++    HostStackFrame host_stack;
++#endif
+ 
+     // First propagate all information from the continuation node.
+     EnsureAnalyzed(that->continue_node());
+diff --git a/deps/v8/src/utils/utils.h b/deps/v8/src/utils/utils.h
+index e4e6b70..b31aeed 100644
+--- a/deps/v8/src/utils/utils.h
++++ b/deps/v8/src/utils/utils.h
+@@ -759,6 +759,23 @@ bool StringToIndex(Stream* stream, index_t* index);
+ // return an address significantly above the actual current stack position.
+ V8_EXPORT_PRIVATE V8_NOINLINE uintptr_t GetCurrentStackPosition();
+ 
++#if V8_TARGET_ARCH_WASM
++// A stack check looks at the stack in memory, and the frames of C++ are on the
++// engine's. A function that keeps almost nothing in memory could recurse until
++// the engine's stack ends, which ends the process: with one of these it takes
++// memory for its frame, see StackGuard::HostStackLimitForCpp: with 32 bytes a
++// node of a regexp is charged about 250 for the 207 it takes. It has to be a
++// variable of the function that calls itself, not of one that only checks.
++class HostStackFrame {
++ public:
++  // The compiler must believe that somebody looks at it.
++  V8_INLINE HostStackFrame() { asm volatile("" : : "r"(bytes_)); }
++
++ private:
++  uint8_t bytes_[32];
++};
++#endif
++
+ template <typename V>
+ static inline V ByteReverse(V value) {
+   size_t size_of_v = sizeof(value);

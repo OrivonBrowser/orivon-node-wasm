@@ -1,0 +1,16 @@
+diff --git a/deps/v8/src/execution/simulator.h b/deps/v8/src/execution/simulator.h
+index 9e2981f..e3def75 100644
+--- a/deps/v8/src/execution/simulator.h
++++ b/deps/v8/src/execution/simulator.h
+@@ -114,6 +114,11 @@ class SimulatorStack : public v8::internal::AllStatic {
+       v8::internal::Isolate* isolate) {
+     uintptr_t upper_bound = base::Stack::GetStackStart();
+     size_t size = isolate->stack_size() + JSStackLimitMargin();
++#if defined(__orivon__)
++    // The main thread's stack ends at address 0, and the size may have been set
++    // for another thread's: below 0 the lower end would be the highest address.
++    if (size > upper_bound) size = upper_bound;
++#endif
+     uintptr_t lower_bound = upper_bound - size;
+     return base::VectorOf(reinterpret_cast<uint8_t*>(lower_bound), size);
+   }

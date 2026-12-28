@@ -1,0 +1,51 @@
+diff --git a/src/node_options.cc b/src/node_options.cc
+index f35f0cc..6080f4d 100644
+--- a/src/node_options.cc
++++ b/src/node_options.cc
+@@ -262,10 +262,18 @@ void PerIsolateOptions::HandleMaxOldSpaceSizePercentage(
+   // reported by uv.
+   uint64_t total_memory =
+       std::min(uv_get_total_memory(), kMaxPointerCompressionHeap);  // 4 GiB
++#elif defined(__orivon__)
++  // What a heap may take of the 4 GiB that a program can address here, V8's
++  // kAllocatorLimitOnMaxOldGenerationSize: of more, 90% and 100% are the same.
++  constexpr uint64_t kMaxHeap = uint64_t{3600} * 1024 * 1024;
++  uint64_t total_memory = std::min(uv_get_total_memory(), kMaxHeap);
+ #else
+   uint64_t total_memory = uv_get_total_memory();
+ #endif
+   uint64_t constrained_memory = uv_get_constrained_memory();
++#if defined(__orivon__)
++  if (constrained_memory > kMaxHeap) constrained_memory = kMaxHeap;
++#endif
+ 
+   // Use constrained memory if available, otherwise use total memory
+   // This logic correctly handles the documented guarantees.
+diff --git a/test/parallel/test-max-old-space-size-percentage.js b/test/parallel/test-max-old-space-size-percentage.js
+index 88db602..fdf5e89 100644
+--- a/test/parallel/test-max-old-space-size-percentage.js
++++ b/test/parallel/test-max-old-space-size-percentage.js
+@@ -5,7 +5,8 @@
+ const common = require('../common');
+ // This flag utilizes --max-old-space-size, which is unreliable on
+ // 32-bit platforms due to integer overflow issues.
+-common.skipIf32Bits();
++if (process.arch !== 'wasm32') // 32 bits, and what is tested is there.
++  common.skipIf32Bits();
+ 
+ const assert = require('node:assert');
+ const { spawnSync } = require('child_process');
+diff --git a/test/pummel/test-blob-large-file-backed.js b/test/pummel/test-blob-large-file-backed.js
+index e920494..d7d86ad 100644
+--- a/test/pummel/test-blob-large-file-backed.js
++++ b/test/pummel/test-blob-large-file-backed.js
+@@ -6,7 +6,8 @@
+ 
+ const common = require('../common');
+ 
+-common.skipIf32Bits();
++if (process.arch !== 'wasm32') // 32 bits, and what is tested is there.
++  common.skipIf32Bits();
+ 
+ const assert = require('assert');
+ const fs = require('fs');

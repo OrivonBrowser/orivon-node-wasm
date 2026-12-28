@@ -1,0 +1,7 @@
+{
+  "name": "plain-http",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "devDependencies": { "orivon-sdk": "*", "orivon-node-wasm": "*" }
+}

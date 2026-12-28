@@ -1,0 +1,213 @@
+diff --git a/deps/v8/test/cctest/cctest.status b/deps/v8/test/cctest/cctest.status
+index 3df7a4ab..b267cf06 100644
+--- a/deps/v8/test/cctest/cctest.status
++++ b/deps/v8/test/cctest/cctest.status
+@@ -603,111 +603,6 @@
+ 
+ }],  # 'arch == ppc64 or arch == s390x'
+ 
+-['arch == wasm', {
+-  'test-api/CallICFastApi_TrivialSignatureWithProfiler': [SKIP],
+-  'test-api/FastReturnValuesWithProfiler': [SKIP],
+-  'test-api/FunctionTemplateWithProfiler': [SKIP],
+-  'test-api/InterceptorCallICFastApi_TrivialSignatureWithProfiler': [SKIP],
+-  'test-api/LoadICFastApi_DirectCall_GCMoveStubWithProfiler': [SKIP],
+-  'test-api/SimpleCallbackWithProfiler': [SKIP],
+-  'test-api/WasmCodeFlushingOnMemoryPressure': [SKIP],
+-  'test-api/WasmSetJitCodeEventHandler': [SKIP],
+-  'test-cpu-profiler/BoundFunctionCall': [SKIP],
+-  'test-cpu-profiler/Bug9151StaleCodeEntries': [SKIP],
+-  'test-cpu-profiler/CanStartStopProfilerWithTitlesAndIds': [SKIP],
+-  'test-cpu-profiler/CodeEntriesMemoryLeak': [SKIP],
+-  'test-cpu-profiler/CodeMapClearedBetweenProfilesWithLazyLogging': [SKIP],
+-  'test-cpu-profiler/CodeMapNotClearedBetweenProfilesWithEagerLogging': [SKIP],
+-  'test-cpu-profiler/CollectCpuProfileCallerLineNumbers': [SKIP],
+-  'test-cpu-profiler/CollectCpuProfileSamplesOrder': [SKIP],
+-  'test-cpu-profiler/CollectSampleAPI': [SKIP],
+-  'test-cpu-profiler/ContextFilterMovedNativeContext': [SKIP],
+-  'test-cpu-profiler/ContextIsolation': [SKIP],
+-  'test-cpu-profiler/CpuProfileDeepStack': [SKIP],
+-  'test-cpu-profiler/CpuProfileJSONSerialization': [SKIP],
+-  'test-cpu-profiler/CpuProfileJSONSerializationWithEscapedStrings': [SKIP],
+-  'test-cpu-profiler/CrashIfStoppingLastNonExistentProfile': [SKIP],
+-  'test-cpu-profiler/CrashReusedProfiler': [SKIP],
+-  'test-cpu-profiler/CrossScriptInliningCallerLineNumbers': [SKIP],
+-  'test-cpu-profiler/CrossScriptInliningCallerLineNumbers2': [SKIP],
+-  'test-cpu-profiler/DebugNaming': [SKIP],
+-  'test-cpu-profiler/DeleteAllCpuProfiles': [SKIP],
+-  'test-cpu-profiler/DeleteCpuProfile': [SKIP],
+-  'test-cpu-profiler/DontStopOnFinishedProfileDelete': [SKIP],
+-  'test-cpu-profiler/EmbedderContextIsolation': [SKIP],
+-  'test-cpu-profiler/EmbedderStatePropagate': [SKIP],
+-  'test-cpu-profiler/EmbedderStatePropagateNativeContextMove': [SKIP],
+-  'test-cpu-profiler/FastStopProfiling': [SKIP],
+-  'test-cpu-profiler/FunctionApplySample': [SKIP],
+-  'test-cpu-profiler/FunctionCallSample': [SKIP],
+-  'test-cpu-profiler/FunctionDetails': [SKIP],
+-  'test-cpu-profiler/IdleTime': [SKIP],
+-  'test-cpu-profiler/Issue763073': [SKIP],
+-  'test-cpu-profiler/LowPrecisionSamplingStartStopPublic': [SKIP],
+-  'test-cpu-profiler/MaxSimultaneousProfiles': [SKIP],
+-  'test-cpu-profiler/MultipleIsolates': [SKIP],
+-  'test-cpu-profiler/MultipleProfilers': [SKIP],
+-  'test-cpu-profiler/MultipleProfilersSampleIndependently': [SKIP],
+-  'test-cpu-profiler/MultipleThreadsSingleIsolate': [SKIP],
+-  'test-cpu-profiler/NativeAccessorMonomorphicIC': [SKIP],
+-  'test-cpu-profiler/NativeAccessorUninitializedIC': [SKIP],
+-  'test-cpu-profiler/NativeMethodMonomorphicIC': [SKIP],
+-  'test-cpu-profiler/NativeMethodUninitializedIC': [SKIP],
+-  'test-cpu-profiler/ProfileStartEndTime': [SKIP],
+-  'test-cpu-profiler/SampleLimit': [SKIP],
+-  'test-cpu-profiler/SkipEstimatedSizeWhenActiveProfiling': [SKIP],
+-  'test-cpu-profiler/StandardNaming': [SKIP],
+-  'test-cpu-profiler/StartProfilingAfterOsr': [SKIP],
+-  'test-cpu-profiler/TracingCpuProfiler': [SKIP],
+-  'test-fuzzer-steps/*': [SKIP],
+-  'test-js-to-wasm/*': [SKIP],
+-  'test-liftoff-for-fuzzing/*': [SKIP],
+-  'test-profile-generator/LineNumber': [SKIP],
+-  'test-profile-generator/ProfileNodeScriptId': [SKIP],
+-  'test-profile-generator/RecordStackTraceAtStartProfiling': [SKIP],
+-  'test-run-wasm-64/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-64/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-atomics/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-atomics/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-atomics64/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-atomics64/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-bulk-memory/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-bulk-memory/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-exceptions/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-exceptions/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-js/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-js/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-relaxed-simd/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-relaxed-simd/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-relaxed-simd/RunWasm_RegressFmaReg_liftoff': [SKIP],
+-  'test-run-wasm-sign-extension/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-sign-extension/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm-simd-liftoff/*': [SKIP],
+-  'test-run-wasm-simd/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm-simd/RunWasmTurbofan*': [SKIP],
+-  'test-run-wasm/RunWasmLiftoff*': [SKIP],
+-  'test-run-wasm/RunWasmTurbofan*': [SKIP],
+-  'test-streaming-compilation/AsyncTestDeserializationBypassesCompilation': [SKIP],
+-  'test-streaming-compilation/AsyncTestDeserializationFails': [SKIP],
+-  'test-streaming-compilation/AsyncTestIncrementalCaching': [SKIP],
+-  'test-streaming-compilation/AsyncTestProfilingMidStreaming': [SKIP],
+-  'test-streaming-compilation/SingleThreadedTestDeserializationBypassesCompilation': [SKIP],
+-  'test-streaming-compilation/SingleThreadedTestDeserializationFails': [SKIP],
+-  'test-streaming-compilation/SingleThreadedTestIncrementalCaching': [SKIP],
+-  'test-streaming-compilation/SingleThreadedTestProfilingMidStreaming': [SKIP],
+-  'test-wasm-breakpoints/RunWasmLiftoff*': [SKIP],
+-  'test-wasm-breakpoints/RunWasmTurbofan*': [SKIP],
+-  'test-wasm-import-wrapper-cache/*': [SKIP],
+-  'test-wasm-metrics/*': [SKIP],
+-  'test-wasm-serialization/*': [SKIP],
+-  'test-wasm-shared-engine/RunImportedWithDenormalsMismatchAndSourceUrl': [SKIP],
+-  'test-wasm-shared-engine/RunThreadedTierUp': [SKIP],
+-  'test-wasm-stack/RunWasmLiftoff*': [SKIP],
+-  'test-wasm-stack/RunWasmTurbofan*': [SKIP],
+-  'test-wasm-trap-position/RunWasmLiftoff*': [SKIP],
+-  'test-wasm-trap-position/RunWasmTurbofan*': [SKIP],
+-}],
+-
+ ['arch == wasm and has_jitless', {
+   'test-concurrent-allocation/ConcurrentRecordRelocSlot': [SKIP],
+   'test-field-type-tracking/ReconfigureDataFieldAttribute_DataConstantToAccConstantAfterTargetMap': [SKIP],
+@@ -801,15 +696,19 @@
+ }],  # not has_webassembly or variant == jitless
+ 
+ ##############################################################################
+-['has_wasm_interpreter', {
++['has_wasm_interpreter and arch != wasm', {
+   # Skip tests that require Wasm experimental features not supported by the
+-  # Wasm interpreter.
++  # Wasm interpreter. Where the target is wasm the interpreter is there beside
++  # the compilers.
+ 
+   # --wasm-memory64
+   'test-run-wasm-memory64/*': [SKIP],
++}],  # has_wasm_interpreter and arch != wasm
+ 
++['has_wasm_interpreter', {
+   # --wasm-fp16
+-  'test-run-wasm-f16/*': [SKIP],
++  'test-run-wasm-f16/RunWasmInterpreter_*': [SKIP],
++
+   'test-run-wasm/RunWasmInterpreter_Float32*': [SKIP],
+ 
+   # --wasm-wide-arithmetic
+diff --git a/deps/v8/test/debugger/debugger.status b/deps/v8/test/debugger/debugger.status
+index 8471bd1a..58857fd8 100644
+--- a/deps/v8/test/debugger/debugger.status
++++ b/deps/v8/test/debugger/debugger.status
+@@ -23,7 +23,7 @@
+   'debug/es6/debug-scope-default-param-with-eval': [FAIL, CRASH],
+ 
+   # Too slow in debug mode and on slow platforms.
+-  'regress/regress-2318': [PASS, HEAVY, ['mode == debug or (arch != ia32 and arch != x64) or asan == True or msan == True', SKIP]],
++  'regress/regress-2318': [PASS, HEAVY, ['mode == debug or (arch != ia32 and arch != x64 and arch != wasm) or asan == True or msan == True', SKIP]],
+ 
+   # forcing weak callback in asan build change break order
+   'debug/debug-stepin-builtin-callback': [['asan == True or msan == True', SKIP]],
+diff --git a/deps/v8/test/inspector/inspector.status b/deps/v8/test/inspector/inspector.status
+index 2a5bbb71..ec518172 100644
+--- a/deps/v8/test/inspector/inspector.status
++++ b/deps/v8/test/inspector/inspector.status
+@@ -251,7 +251,7 @@
+ }],  # 'clang_coverage and mode == debug'
+ 
+ ##############################################################################
+-['((arch != x64 and arch != arm64 and arch != ia32 and arch != arm and arch != ppc64 and arch != s390x) or (simulator_run and direct_handle))', {
++['((arch != x64 and arch != arm64 and arch != ia32 and arch != arm and arch != ppc64 and arch != s390x and arch != wasm) or (simulator_run and direct_handle))', {
+   # Stack switching is only supported on x64/arm64/ia32/arm.
+   'debugger/wasm-jspi-async-stack': [SKIP],
+ }],  # (arch != x64 and arch != arm64 and arch != ia32 and arch != arm and arch != ppc64 and arch != s390x)
+diff --git a/deps/v8/test/message/message.status b/deps/v8/test/message/message.status
+index 1128d89a..62912387 100644
+--- a/deps/v8/test/message/message.status
++++ b/deps/v8/test/message/message.status
+@@ -135,12 +135,12 @@
+ }],  # no_simd_hardware == True
+ 
+ ##############################################################################
+-['not (arch == x64 and mode == release)', {
++['not (arch in (x64, wasm) and mode == release)', {
+   # Only run these known slow tests on bots that we think to be reasonably
+   # fast.
+   'fail/map-grow-failed': [SKIP],
+   'fail/set-grow-failed': [SKIP],
+-}],  # not (arch == x64 and mode == release)
++}],  # not (arch in (x64, wasm) and mode == release)
+ 
+ ##############################################################################
+ ['arch == riscv32', {
+diff --git a/deps/v8/test/unittests/unittests.status b/deps/v8/test/unittests/unittests.status
+index f2ac57b7..55a8260e 100644
+--- a/deps/v8/test/unittests/unittests.status
++++ b/deps/v8/test/unittests/unittests.status
+@@ -219,24 +219,6 @@
+   'LoggingTest.SourceLocation': [SKIP]  # issue-174
+ }],  # (arch == riscv64 or arch == riscv32) and not clang
+ 
+-['arch == wasm', {
+-  'LogAllTest.LogAll': [SKIP],
+-  'LogFunctionEventsTest.LogFunctionEvents': [SKIP],
+-  'LogInterpretedFramesNativeStackTest.LogInterpretedFramesNativeStack': [SKIP],
+-  'LogInterpretedFramesNativeStackWithSerializationTest.LogInterpretedFramesNativeStackWithSerialization': [SKIP],
+-  'LogMapsCodeTest.LogMapsDetailsCode': [SKIP],
+-  'LogMapsTest.LogMapsDetailsContexts': [SKIP],
+-  'LogMapsTest.LogMapsDetailsStartup': [SKIP],
+-  'LogMapsTest.TraceMaps': [SKIP],
+-  'LogTest.BuiltinsNotLoggedAsLazyCompile': [SKIP],
+-  'LogTest.Issue539892': [SKIP],
+-  'LogTest.LogAccessorCallbacks': [SKIP],
+-  'LogTest.LogCallbacks': [SKIP],
+-  'LogTest.LogVersion': [SKIP],
+-  'LogTimerTest.ConsoleTimeEvents': [SKIP],
+-  'MemoryAllocationPermissionsTest.DoTest': [SKIP],
+-}],
+-
+ ['arch == wasm and has_jitless', {
+   'ApiWasmTest.WasmEnableDisableCustomDescriptors': [SKIP],
+   'LogExternalInterpretedFramesNativeStackTest.ExternalLogEventListenerWithInterpretedFramesNativeStack': [SKIP],

@@ -1,0 +1,111 @@
+diff --git a/src/node_credentials.cc b/src/node_credentials.cc
+index d1f7c6e..7c49265 100644
+--- a/src/node_credentials.cc
++++ b/src/node_credentials.cc
+@@ -4,6 +4,10 @@
+ #include "node_internals.h"
+ #include "util-inl.h"
+ 
++#ifdef __orivon__
++#include <atomic>
++#endif
++
+ #ifdef NODE_IMPLEMENTS_POSIX_CREDENTIALS
+ #include <grp.h>  // getgrnam()
+ #include <pwd.h>  // getpwnam()
+@@ -67,13 +71,28 @@ static bool HasOnly(int capability) {
+ }
+ #endif
+ 
++#ifdef __orivon__
++constexpr int kUnknown = -1;
++static std::atomic<int> lookup_allowed{kUnknown};
++#endif
++
+ // Look up the environment variable and allow the lookup if the current
+ // process only has the capability CAP_NET_BIND_SERVICE set. If the current
+ // process does not have any capabilities set and the process is running as
+ // setuid root then lookup will not be allowed.
+ bool SafeGetenv(const char* key, std::string* text, Environment* env) {
+ #if !defined(__CloudABI__) && !defined(_WIN32)
+-#if defined(__linux__)
++#if defined(__orivon__)
++  // Seven calls to the kernel's thread for each of the sixteen variables a
++  // start looks up: asked again only once something here has set an id.
++  int allowed = lookup_allowed.load();
++  if (allowed == kUnknown) {
++    allowed = !((!HasOnly(CAP_NET_BIND_SERVICE) && linux_at_secure()) ||
++                getuid() != geteuid() || getgid() != getegid());
++    lookup_allowed = allowed;
++  }
++  if (!allowed)
++#elif defined(__linux__)
+   if ((!HasOnly(CAP_NET_BIND_SERVICE) && linux_at_secure()) ||
+       getuid() != geteuid() || getgid() != getegid())
+ #else
+@@ -287,6 +306,9 @@ static void GetEGid(const FunctionCallbackInfo<Value>& args) {
+ }
+ 
+ static void SetGid(const FunctionCallbackInfo<Value>& args) {
++#ifdef __orivon__
++  auto forget = OnScopeLeave([]() { lookup_allowed = kUnknown; });
++#endif
+   Environment* env = Environment::GetCurrent(args);
+   CHECK(env->owns_process_state());
+ 
+@@ -308,6 +330,9 @@ static void SetGid(const FunctionCallbackInfo<Value>& args) {
+ }
+ 
+ static void SetEGid(const FunctionCallbackInfo<Value>& args) {
++#ifdef __orivon__
++  auto forget = OnScopeLeave([]() { lookup_allowed = kUnknown; });
++#endif
+   Environment* env = Environment::GetCurrent(args);
+   CHECK(env->owns_process_state());
+ 
+@@ -329,6 +354,9 @@ static void SetEGid(const FunctionCallbackInfo<Value>& args) {
+ }
+ 
+ static void SetUid(const FunctionCallbackInfo<Value>& args) {
++#ifdef __orivon__
++  auto forget = OnScopeLeave([]() { lookup_allowed = kUnknown; });
++#endif
+   Environment* env = Environment::GetCurrent(args);
+   CHECK(env->owns_process_state());
+ 
+@@ -350,6 +378,9 @@ static void SetUid(const FunctionCallbackInfo<Value>& args) {
+ }
+ 
+ static void SetEUid(const FunctionCallbackInfo<Value>& args) {
++#ifdef __orivon__
++  auto forget = OnScopeLeave([]() { lookup_allowed = kUnknown; });
++#endif
+   Environment* env = Environment::GetCurrent(args);
+   CHECK(env->owns_process_state());
+ 
+diff --git a/src/node_i18n.cc b/src/node_i18n.cc
+index d97eda0..9724f59 100644
+--- a/src/node_i18n.cc
++++ b/src/node_i18n.cc
+@@ -67,6 +67,9 @@
+ #include <unicode/uvernum.h>
+ #include <unicode/uversion.h>
+ #include "nbytes.h"
++#ifdef __orivon__
++#include <unistd.h>  // access()
++#endif
+ 
+ #ifdef NODE_HAVE_SMALL_ICU
+ #include <unicode/udata.h>
+@@ -590,6 +593,11 @@ bool InitializeICUDirectory(const std::string& path, std::string* error) {
+ #endif  // !NODE_HAVE_SMALL_ICU
+   } else {
+     u_setDataDirectory(path.c_str());
++#ifdef __orivon__
++    // u_init() reads the data's list of converters to learn that it is there:
++    // ten calls to the kernel's thread, for what most programs never use.
++    if (access((path + "/icudt.dat").c_str(), R_OK) == 0) return true;
++#endif
+     u_init(&status);
+   }
+   if (status == U_ZERO_ERROR) {

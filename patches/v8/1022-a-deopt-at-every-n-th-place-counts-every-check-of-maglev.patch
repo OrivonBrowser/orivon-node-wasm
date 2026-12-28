@@ -1,0 +1,84 @@
+diff --git a/deps/v8/src/codegen/wasm/deopt-stress-wasm.h b/deps/v8/src/codegen/wasm/deopt-stress-wasm.h
+index 861adfe2..ed41b8de 100644
+--- a/deps/v8/src/codegen/wasm/deopt-stress-wasm.h
++++ b/deps/v8/src/codegen/wasm/deopt-stress-wasm.h
+@@ -12,23 +12,29 @@
+ namespace v8::internal {
+ 
+ // --deopt-every-n-times: counts this deopt point and pushes an i32, 1 where it
+-// is the n-th, which begins the count anew. Only w15 changes, so the condition
+-// that is asked next may be on the operand stack or in its local already.
++// is the n-th, which begins the count anew. It changes no register, so whatever
++// the point is about to ask may lie on the operand stack or in any local.
+ inline void PushDeoptStress(MacroAssembler* masm) {
+-  const MemOperand counter = masm->ExternalReferenceAsOperand(
+-      ExternalReference::Create(IsolateFieldId::kStressDeoptCount), w15);
++  const MemOperand counter =
++      masm->ExternalReferenceAsOperand(IsolateFieldId::kStressDeoptCount);
++  const auto push_count = [&] {
++    const uint32_t at = masm->PushAddress(counter.base(), counter.offset());
++    masm->MemOp(WasmByte::kI32Load, 2, at);
++  };
++  const auto push_next = [&] {
++    push_count();
++    masm->I32Const(1);
++    masm->emit_op(WasmByte::kI32Sub);
++  };
+   const uint32_t to = masm->PushAddress(counter.base(), counter.offset());
+-  const uint32_t from = masm->PushAddress(counter.base(), counter.offset());
+-  masm->MemOp(WasmByte::kI32Load, 2, from);
+-  masm->I32Const(1);
+-  masm->emit_op(WasmByte::kI32Sub);
+-  masm->TeeRegisterLocal(w15);
++  push_next();
+   masm->I32Const(v8_flags.deopt_every_n_times);
+-  masm->PushRegisterLocal(w15);
++  push_next();
+   masm->emit_op(WasmByte::kSelect);
+   masm->MemOp(WasmByte::kI32Store, 2, to);
+-  masm->PushRegisterLocal(w15);
+-  masm->emit_op(WasmByte::kI32Eqz);
++  push_count();
++  masm->I32Const(v8_flags.deopt_every_n_times);
++  masm->emit_op(WasmByte::kI32Eq);
+ }
+ 
+ }  // namespace v8::internal
+diff --git a/deps/v8/src/maglev/maglev-assembler.h b/deps/v8/src/maglev/maglev-assembler.h
+index 688ec2e4..37faa879 100644
+--- a/deps/v8/src/maglev/maglev-assembler.h
++++ b/deps/v8/src/maglev/maglev-assembler.h
+@@ -1123,6 +1123,9 @@ inline Label* MaglevAssembler::GetDeoptLabel(NodeT* node,
+       deopt_info->set_reason(reason);
+       RegisterStructuredMaglevDeopt(label, DeoptimizeKind::kEager);
+     }
++    // Most checks here are a branch of their own and no JumpIf, so a deopt point
++    // is counted where it asks for its label: before the node changed anything.
++    EmitEagerDeoptStress(label);
+     return label;
+   }
+ #endif
+@@ -1130,6 +1133,9 @@ inline Label* MaglevAssembler::GetDeoptLabel(NodeT* node,
+     code_gen_state()->PushEagerDeopt(deopt_info);
+     deopt_info->set_reason(reason);
+   }
++#if V8_TARGET_ARCH_WASM
++  EmitEagerDeoptStress(deopt_info->deopt_entry_label());
++#endif
+   return node->eager_deopt_info()->deopt_entry_label();
+ }
+ 
+diff --git a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+index a14d8cb0..aa4d9c39 100644
+--- a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
++++ b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+@@ -1542,9 +1542,6 @@ inline void MaglevAssembler::EmitEagerDeoptStress(Label* target) {
+ 
+ inline void MaglevAssembler::JumpIf(Condition cond, Label* target,
+                                     Label::Distance) {
+-  if (V8_UNLIKELY(v8_flags.deopt_every_n_times > 0) && IsDeoptLabel(target)) {
+-    EmitEagerDeoptStress(target);
+-  }
+   PushMaglevFlagCondition(cond);
+   BranchIf(target);
+ }

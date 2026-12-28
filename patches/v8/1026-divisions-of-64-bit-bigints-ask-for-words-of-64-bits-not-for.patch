@@ -1,0 +1,22 @@
+diff --git a/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h b/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
+index 17567c9..2a38598 100644
+--- a/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
++++ b/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
+@@ -2374,7 +2374,7 @@ class MachineLoweringReducer : public Next {
+           }
+         } else {
+           DCHECK_EQ(rep, WordRepresentation::Word64());
+-          DCHECK(Is64());
++          DCHECK(HasWord64());
+           V<Word64> left_w64 = V<Word64>::Cast(left);
+           V<Word64> right_w64 = V<Word64>::Cast(right);
+ 
+@@ -2451,7 +2451,7 @@ class MachineLoweringReducer : public Next {
+           return result;
+         } else {
+           DCHECK_EQ(rep, WordRepresentation::Word64());
+-          DCHECK(Is64());
++          DCHECK(HasWord64());
+           V<Word64> left_w64 = V<Word64>::Cast(left);
+           V<Word64> right_w64 = V<Word64>::Cast(right);
+ 

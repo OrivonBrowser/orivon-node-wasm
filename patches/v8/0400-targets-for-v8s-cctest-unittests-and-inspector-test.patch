@@ -1,0 +1,454 @@
+diff --git a/configure.py b/configure.py
+index 0561545..8344ff4 100755
+--- a/configure.py
++++ b/configure.py
+@@ -852,6 +852,13 @@ parser.add_argument('--enable-d8',
+     default=None,
+     help=argparse.SUPPRESS)  # Unsupported, undocumented.
+ 
++parser.add_argument('--enable-v8-tests',
++    action='store_true',
++    dest='enable_v8_tests',
++    default=None,
++    help='Have targets for cctest, v8_unittests and inspector-test, the '
++         'programs that V8\'s own suites run besides d8.')
++
+ parser.add_argument('--enable-v8windbg',
+     action='store_true',
+     dest='enable_v8windbg',
+@@ -2363,6 +2370,7 @@ def configure_v8(o, configs):
+   o['variables']['node_use_bundled_v8'] = b(not options.without_bundled_v8)
+   o['variables']['force_dynamic_crt'] = 1 if options.shared else 0
+   o['variables']['node_enable_d8'] = b(options.enable_d8)
++  o['variables']['node_enable_v8_tests'] = b(options.enable_v8_tests)
+   o['variables']['node_enable_v8windbg'] = b(options.enable_v8windbg)
+   o['variables']['node_enable_v8debughelper'] = b(options.enable_v8debughelper)
+   if options.enable_d8:
+diff --git a/deps/v8/test/unittests/run-all-unittests.cc b/deps/v8/test/unittests/run-all-unittests.cc
+index 1e2a561..0e2e75b 100644
+--- a/deps/v8/test/unittests/run-all-unittests.cc
++++ b/deps/v8/test/unittests/run-all-unittests.cc
+@@ -14,7 +14,16 @@
+ #include "src/base/compiler-specific.h"
+ #include "src/base/logging.h"
+ #include "src/base/page-allocator.h"
++
++// Node ships googletest without googlemock; the tests that need it are then not
++// part of this program (tools/v8_gypfiles/v8_tests.gyp).
++#if __has_include("gmock/gmock.h")
+ #include "testing/gmock/include/gmock/gmock.h"
++#define V8_TEST_INIT testing::InitGoogleMock
++#else
++#include "testing/gtest-support.h"
++#define V8_TEST_INIT testing::InitGoogleTest
++#endif
+ 
+ #ifdef V8_ENABLE_FUZZTEST
+ #include "test/unittests/fuzztest-init-adapter.h"
+@@ -61,7 +70,7 @@ int main(int argc, char** argv) {
+   // Most V8 unit-tests are multi-threaded, so enable thread-safe death-tests.
+   GTEST_FLAG_SET(death_test_style, "threadsafe");
+ 
+-  testing::InitGoogleMock(&argc, argv);
++  V8_TEST_INIT(&argc, argv);
+   testing::AddGlobalTestEnvironment(new CppGCEnvironment);
+ 
+ #ifdef V8_ENABLE_SANDBOX_HARDWARE_SUPPORT
+diff --git a/node.gyp b/node.gyp
+index ddfcc6f..5df4a30 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -1866,5 +1866,19 @@
+        },
+      ],
+    }], # end win section
++    [ 'node_enable_v8_tests=="true"', {
++      'targets': [
++        {
++          # Not a dependency of node: built only when it is asked for.
++          'target_name': 'v8_tests',
++          'type': 'none',
++          'dependencies': [
++            'tools/v8_gypfiles/v8_tests.gyp:v8_cctest',
++            'tools/v8_gypfiles/v8_tests.gyp:v8_unittests',
++            'tools/v8_gypfiles/v8_tests.gyp:inspector-test',
++          ],
++        },
++      ],
++    }],
+   ], # end conditions block
+ }
+diff --git a/tools/v8_gypfiles/gn_test_sources.py b/tools/v8_gypfiles/gn_test_sources.py
+new file mode 100644
+index 0000000..e9f3d4f
+--- /dev/null
++++ b/tools/v8_gypfiles/gn_test_sources.py
+@@ -0,0 +1,131 @@
++# Copyright 2026 the orivon-node-wasm authors. MIT licence.
++"""The sources a target of a V8 test BUILD.gn has for this build.
++
++GN-scraper.py takes one list. The test targets add to theirs under conditions,
++by processor and by feature, so this reads the block and evaluates them:
++
++  gn_test_sources.py <BUILD.gn> <target> <needs gmock: keep|drop> name=value...
++
++With `drop`, a source that includes gmock or fuzztest, itself or through a
++header, is left out, and its name goes to out/v8-tests-left-out.txt: Node ships
++googletest without googlemock.
++"""
++import os
++import re
++import sys
++
++NODE_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
++V8_ROOT = os.path.join(NODE_ROOT, 'deps', 'v8')
++INCLUDE = re.compile(r'^\s*#\s*include\s+["<]([^">]+)[">]', re.M)
++
++
++def Block(text, target):
++  start = re.search(r'\(\s*"%s"\s*\)\s*\{' % re.escape(target), text)
++  if not start:
++    raise Exception('no target "%s"' % target)
++  depth, i = 1, start.end()
++  while depth:
++    depth += {'{': 1, '}': -1}.get(text[i], 0)
++    i += 1
++  return text[start.end():i - 1]
++
++
++def Evaluate(condition, names):
++  words = re.findall(r'"[^"]*"|\w+|&&|\|\||==|!=|!|\(|\)', condition)
++  out = []
++  for w in words:
++    if w in ('&&', '||', '!'):
++      out.append({'&&': ' and ', '||': ' or ', '!': ' not '}[w])
++    elif w[0] == '"' or w in ('==', '!=', '(', ')'):
++      out.append(w)
++    else:
++      if w not in names:
++        raise Exception('gn_test_sources: "%s" has no value (in: %s)' % (w, condition))
++      out.append(repr(names[w]))
++  return bool(eval(''.join(out), {'__builtins__': {}}))
++
++
++def Sources(block, names):
++  block = re.sub(r'#[^\n]*', '', block)
++  token = re.compile(r'\bif\s*\(|\belse\b|\bsources\s*(\+=|-=|=)\s*\[([^\]]*)\]|\{|\}|\S')
++  live, files, i, pending, last = [], [], 0, None, True
++  while True:
++    m = token.search(block, i)
++    if not m:
++      return files
++    i, t = m.end(), m.group(0)
++    if t.startswith('if'):
++      depth, j = 1, i
++      while depth:
++        depth += {'(': 1, ')': -1}.get(block[j], 0)
++        j += 1
++      # An `else if` runs only when what came before it did not.
++      ready = pending[1] if pending and pending[0] == 'else' else True
++      outer = all(l[0] for l in live)
++      holds = outer and ready and Evaluate(block[i:j - 1], names)
++      pending, i = ('if', holds, (not ready) or holds), j
++    elif t == 'else':
++      pending = ('else', not last)
++    elif t == '{':
++      if pending and pending[0] == 'if':
++        live.append((pending[1], pending[2]))
++      elif pending:
++        live.append((pending[1], True))
++      else:
++        live.append((True, True))
++      pending = None
++    elif t == '}':
++      last = live.pop()[1]
++    elif m.group(1) and all(l[0] for l in live):
++      named = re.findall(r'"([^"$]+)"', m.group(2))
++      if m.group(1) == '-=':
++        files = [f for f in files if f not in named]
++      else:
++        files += named
++
++
++def NeedsGmock(path, seen):
++  if path in seen:
++    return seen[path]
++  seen[path] = False
++  with open(path, encoding='utf-8') as f:
++    text = f.read()
++  for name in INCLUDE.findall(text):
++    if 'gmock' in name or 'fuzztest' in name:
++      # The runner's main includes both, behind conditions of its own.
++      seen[path] = not path.endswith('unittests/run-all-unittests.cc')
++      break
++    for base in (V8_ROOT, os.path.dirname(path)):
++      inner = os.path.normpath(os.path.join(base, name))
++      if os.path.isfile(inner):
++        # What a test builds on lies beside it; V8's own sources use neither.
++        if re.search('/test/|/testing/|/crdtp/', inner):
++          seen[path] = seen[path] or NeedsGmock(inner, seen)
++        break
++    if seen[path]:
++      break
++  return seen[path]
++
++
++def DoMain(args):
++  gn_file, target, gmock = args[:3]
++  names = {'true': True, 'false': False}
++  for pair in args[3:]:
++    name, value = pair.split('=')
++    names[name] = {'0': False, '1': True, 'true': True, 'false': False}.get(value, value)
++  with open(gn_file, encoding='utf-8') as f:
++    files = Sources(Block(f.read(), target), names)
++  root = os.path.dirname(gn_file)
++  files = [f for f in files if f.endswith('.cc')]
++  if gmock == 'drop':
++    seen = {}
++    out = [f for f in files if NeedsGmock(os.path.abspath(os.path.join(root, f)), seen)]
++    files = [f for f in files if f not in out]
++    os.makedirs(os.path.join(NODE_ROOT, 'out'), exist_ok=True)
++    with open(os.path.join(NODE_ROOT, 'out', 'v8-tests-left-out.%s.txt' % target), 'w') as f:
++      f.write(''.join(name + '\n' for name in sorted(out)))
++  return ' '.join('"%s/%s"' % (root, f) for f in files)
++
++
++if __name__ == '__main__':
++  print(DoMain(sys.argv[1:]))
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock-actions.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock-actions.h
+new file mode 100644
+index 0000000..bc07d0a
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock-actions.h
+@@ -0,0 +1 @@
++#include <gmock/gmock-actions.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock-matchers.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock-matchers.h
+new file mode 100644
+index 0000000..6472746
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock-matchers.h
+@@ -0,0 +1 @@
++#include <gmock/gmock-matchers.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock.h
+new file mode 100644
+index 0000000..9678b68
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googlemock/include/gmock/gmock.h
+@@ -0,0 +1 @@
++#include <gmock/gmock.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-death-test.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-death-test.h
+new file mode 100644
+index 0000000..a2e80e9
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-death-test.h
+@@ -0,0 +1 @@
++#include <gtest/gtest-death-test.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-message.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-message.h
+new file mode 100644
+index 0000000..2c5fd23
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-message.h
+@@ -0,0 +1 @@
++#include <gtest/gtest-message.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-param-test.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-param-test.h
+new file mode 100644
+index 0000000..227ae4e
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-param-test.h
+@@ -0,0 +1 @@
++#include <gtest/gtest-param-test.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-spi.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-spi.h
+new file mode 100644
+index 0000000..5581a20
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest-spi.h
+@@ -0,0 +1 @@
++#include <gtest/gtest-spi.h>
+diff --git a/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest.h b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest.h
+new file mode 100644
+index 0000000..2180533
+--- /dev/null
++++ b/tools/v8_gypfiles/test-include/third_party/googletest/src/googletest/include/gtest/gtest.h
+@@ -0,0 +1 @@
++#include <gtest/gtest.h>
+diff --git a/tools/v8_gypfiles/v8.gyp b/tools/v8_gypfiles/v8.gyp
+index a2febf6..9035fab 100644
+--- a/tools/v8_gypfiles/v8.gyp
++++ b/tools/v8_gypfiles/v8.gyp
+@@ -1498,6 +1498,11 @@
+       'dependencies': [
+         'torque_base',
+       ],
++      'conditions': [
++        ['node_shared_abseil=="false"', {
++          'dependencies': ['abseil.gyp:abseil'],
++        }],
++      ],
+       'defines!': [
+         '_HAS_EXCEPTIONS=0',
+         'BUILDING_V8_SHARED=1',
+diff --git a/tools/v8_gypfiles/v8_tests.gyp b/tools/v8_gypfiles/v8_tests.gyp
+new file mode 100644
+index 0000000..de97f99
+--- /dev/null
++++ b/tools/v8_gypfiles/v8_tests.gyp
+@@ -0,0 +1,124 @@
++# Copyright 2026 the orivon-node-wasm authors. MIT licence.
++
++# What V8's own suites run besides d8: cctest (v8_cctest here, node has a cctest too), v8_unittests and inspector-test.
++# BUILD.gn has them, node's gyp files do not. configure --enable-v8-tests.
++{
++  'variables': {
++    'V8_ROOT': '../../deps/v8',
++    'v8_code': 1,
++    # googlemock is no part of the googletest that node ships. With it beside
++    # googletest the unit tests that need it are built too; without it they are
++    # left out, named in out/v8-tests-left-out.*.txt.
++    'gmock_root': '../../deps/googletest/googlemock',
++    'have_gmock': '<!(python3 -c "import os; print(int(os.path.isdir(os.path.join(\'<(DEPTH)\', \'deps\', \'googletest\', \'googlemock\'))))")',
++  },
++  'includes': ['toolchain.gypi', 'features.gypi'],
++  'target_defaults': {
++    'include_dirs': [
++      '<(V8_ROOT)',
++      '<(V8_ROOT)/include',
++      '<(DEPTH)',
++      '<(SHARED_INTERMEDIATE_DIR)',
++      # src/inspector/protocol/*.h, which a program of BUILD.gn has in one place.
++      '<(SHARED_INTERMEDIATE_DIR)/inspector-generated-output-root',
++      # third_party/googletest/..., which V8 takes from its own checkout.
++      'test-include',
++    ],
++    # The tests are written for clang with warnings of their own.
++    'cflags_cc': [ '-w' ],
++    'dependencies': [
++      'v8.gyp:v8',
++      'v8.gyp:v8_libbase',
++      'v8.gyp:v8_libplatform',
++      'v8.gyp:v8_maybe_icu',
++      'v8.gyp:generate_bytecode_builtins_list#target',
++      'v8.gyp:run_torque#target',
++      'v8.gyp:fp16',
++      'v8.gyp:v8_inspector_headers',
++    ],
++    'conditions': [
++      ['node_shared_abseil=="false"', {
++        'dependencies': ['abseil.gyp:abseil'],
++      }],
++      ['v8_enable_i18n_support==1', {
++        'dependencies': [
++          '<(icu_gyp_path):icui18n',
++          '<(icu_gyp_path):icuuc',
++        ],
++      }],
++      ['v8_enable_temporal_support==1 and node_shared_temporal_capi=="false"', {
++        'dependencies': [ '../../deps/crates/crates.gyp:temporal_capi' ],
++      }],
++    ],
++  },
++  'targets': [
++    {
++      'target_name': 'wasm_test_common',
++      'type': 'static_library',
++      'sources': [
++        '<(V8_ROOT)/test/common/wasm/fuzzer-common.cc',
++        '<(V8_ROOT)/test/common/wasm/wasm-module-runner.cc',
++        '<(V8_ROOT)/test/common/wasm/wasm-run-utils.cc',
++        '<(V8_ROOT)/test/fuzzer/fuzzer-support.cc',
++      ],
++    },
++    {
++      'target_name': 'v8_cctest',
++      'includes': ['v8_tests_gn_values.gypi'],
++      'type': 'executable',
++      'dependencies': [
++        'wasm_test_common',
++        'v8.gyp:v8_init',
++        'v8_debug_helper.gyp:v8_debug_helper',
++      ],
++      'sources': [
++        '<(V8_ROOT)/test/cctest/cctest.cc',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/test/cctest/BUILD.gn" cctest_sources keep <(gn_values))',
++      ],
++    },
++    {
++      'target_name': 'v8_unittests',
++      'includes': ['v8_tests_gn_values.gypi'],
++      'type': 'executable',
++      'dependencies': [
++        'wasm_test_common',
++        'v8.gyp:v8_init',
++        'v8.gyp:torque_ls_base',
++        'v8.gyp:torque_base',
++        '../../deps/googletest/googletest.gyp:gtest',
++      ],
++      'variables': {
++        'conditions': [
++          ['have_gmock==1', { 'gmock_files': 'keep' }, { 'gmock_files': 'drop' }],
++        ],
++      },
++      'sources': [
++        '<(V8_ROOT)/test/unittests/run-all-unittests.cc',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/test/unittests/BUILD.gn" v8_unittests_sources <(gmock_files) <(gn_values))',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/test/unittests/BUILD.gn" cppgc_unittests_sources <(gmock_files) <(gn_values))',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/test/unittests/BUILD.gn" v8_heap_base_unittests_sources <(gmock_files) <(gn_values))',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/test/unittests/BUILD.gn" inspector_unittests_sources <(gmock_files) <(gn_values))',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/third_party/inspector_protocol/BUILD.gn" crdtp_test <(gmock_files) <(gn_values))',
++        '<!@pymod_do_main(gn_test_sources "<(V8_ROOT)/third_party/inspector_protocol/BUILD.gn" crdtp_test_platform <(gmock_files) <(gn_values))',
++      ],
++      'conditions': [
++        ['have_gmock==1', {
++          'include_dirs': [ '<(gmock_root)', '<(gmock_root)/include' ],
++          'sources': [ '<(gmock_root)/src/gmock-all.cc' ],
++        }],
++      ],
++    },
++    {
++      'target_name': 'inspector-test',
++      'type': 'executable',
++      'sources': [
++        '<(V8_ROOT)/test/inspector/devtools-session.cc',
++        '<(V8_ROOT)/test/inspector/inspector-test.cc',
++        '<(V8_ROOT)/test/inspector/isolate-data.cc',
++        '<(V8_ROOT)/test/inspector/task-runner.cc',
++        '<(V8_ROOT)/test/inspector/tasks.cc',
++        '<(V8_ROOT)/test/inspector/utils.cc',
++      ],
++    },
++  ],
++}
+diff --git a/tools/v8_gypfiles/v8_tests_gn_values.gypi b/tools/v8_gypfiles/v8_tests_gn_values.gypi
+new file mode 100644
+index 0000000..0c2a997
+--- /dev/null
++++ b/tools/v8_gypfiles/v8_tests_gn_values.gypi
+@@ -0,0 +1,29 @@
++# Copyright 2026 the orivon-node-wasm authors. MIT licence.
++# Included by the targets of v8_tests.gyp.
++{
++  'variables': {
++    # What the conditions in BUILD.gn ask.
++    'gn_values': [
++      'v8_enable_turbofan=1',
++      'v8_enable_webassembly=<(v8_enable_webassembly)',
++      'v8_enable_i18n_support=<(v8_enable_i18n_support)',
++      'v8_enable_fuzztest=0',
++      'v8_enable_runtime_call_stats=0',
++      'v8_enable_wasm_gdb_remote_debugging=0',
++      'v8_enable_etw_stack_walking=0',
++      'cppgc_enable_young_generation=0',
++      'cppgc_is_standalone=0',
++      'v8_use_perfetto=0',
++      'v8_target_is_simulator=0',
++      'is_component_build=0',
++      'is_posix=1',
++      'is_linux=1',
++      'is_mac=0',
++      'is_win=0',
++      'symbol_level=0',
++      'current_os=linux',
++      'current_cpu=<(v8_target_arch)',
++      'v8_current_cpu=<(v8_target_arch)',
++    ],
++  },
++}

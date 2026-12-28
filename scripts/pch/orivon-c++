@@ -1,0 +1,33 @@
+#!/bin/bash
+# orivon-c++ in front of the kit's: V8's files spend five sixths of their compile time reading the same headers, so those are read once into a precompiled header.
+# On by putting this folder first in PATH (scripts/build.sh does). The object is what the kit's compiler makes from the same file; a file the header does not suit is compiled plainly.
+here=$(dirname "$(readlink -f "$0")"); real=$KIT/bin/orivon-c++; src= out= dep= last= args=()
+for a in "$@"; do case $last in -o) out=$a ;; -MF) dep=$a ;; esac; case $a in *.cc) src=$a ;; esac; last=$a; done
+case $out in
+  *v8_initializers.*-gen.o | *v8_initializers.*-tq-csa.o) kind=csa ;;
+  *src/compiler/turboshaft/*.o | *v8_*compiler.turboshaft*.o | *src/wasm/*turboshaft*.o) kind=turboshaft ;;
+  *v8_base_without_compiler.*.o | *v8_compiler*.o | *v8_turboshaft.*.o | *v8_initializers.*.o | *v8_init.*.o | *v8_cctest.*.o | *v8_unittests.*.o | *wasm_test_common.*.o) kind=base ;;
+  *) exec "$real" "$@" ;;
+esac
+[ -n "$src" ] && [ -n "$dep" ] || exec "$real" "$@"
+last=; for a in "$@"; do
+  case $last in -o | -MF) last=; continue ;; esac
+  case $a in -o | -MF) last=$a ;; -c | -MMD | "$src") ;; *) args+=("$a") ;; esac; done
+# A header made with other definitions, options or paths is another header; only the folders of the inspector and zlib differ, and are given to it always.
+for i in deps/v8/third_party/inspector_protocol deps/v8/third_party/zlib deps/v8/third_party/zlib/google; do args+=("-I../../$i"); done
+args+=(-Igen/inspector-generated-output-root -Igen/inspector-generated-output-root/include)
+# The header is named by a path in the build's own folder, so that the objects do not depend on where this repository lies.
+for h in base $kind; do cmp -s "$here/$h.h" pch/$h.h || { mkdir -p pch; cp "$here/$h.h" pch/$h.h.$$; mv pch/$h.h.$$ pch/$h.h; }; done
+key=$(printf '%s\n' "$kind" "${args[@]}" | grep -vE 'third_party/(zlib|inspector_protocol)|inspector-generated' | sha256sum | cut -c1-12); dir=pch/$key; mkdir -p $dir
+fresh () { [ -s $dir/$kind.pch ] && [ "$(tr -d '\\\n' < $dir/$kind.d | sed 's/^[^:]*://' | tr -s ' ' '\n' | sed '/^$/d' | xargs ls -t $dir/$kind.pch 2>&1 | head -1)" = "$dir/$kind.pch" ]; }
+( flock 9
+  # One look every 20 seconds is enough: headers do not change while a build runs.
+  [ -n "$(find $dir/looked -newermt '-20 seconds' 2> /dev/null)" ] || { fresh || { rm -f $dir/$kind.pch
+      timeout -k 5 900 "$real" "${args[@]}" -x c++-header pch/$kind.h -MMD -MF $dir/$kind.d -fpch-instantiate-templates -c -o $dir/$kind.pch > $dir/$kind.log 2>&1 || rm -f $dir/$kind.pch; }; touch $dir/looked; }
+) 9> $dir/lock
+[ -s $dir/$kind.pch ] || exec "$real" "$@"
+if "$real" -include-pch $dir/$kind.pch "$@" 2> "$out.err"; then
+  # What the precompiled header read, the object depends on too.
+  { printf ' \\\n'; sed '1s/^[^:]*://' $dir/$kind.d; } > "$dep.pch"; sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$dep"; { printf '%s' "$(cat "$dep")"; cat "$dep.pch"; } > "$dep.all"; mv "$dep.all" "$dep"; rm -f "$dep.pch" "$out.err"; exit 0
+fi
+rm -f "$out.err"; exec "$real" "$@"

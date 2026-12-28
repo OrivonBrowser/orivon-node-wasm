@@ -1,0 +1,236 @@
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index 1cd5cffd..d8e10948 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -599,7 +599,9 @@ void Assembler::PatchHostFrameCharges() {
+   if (options().generating_embedded_builtin) {
+     charge = BuiltinHostFrameCharge(charge);
+   } else {
+-    charge += static_cast<uint32_t>(pc_offset()) /
++    // A larger one goes to the engine in parts, of which one runs at a time.
++    charge += std::min(static_cast<uint32_t>(pc_offset()),
++                       static_cast<uint32_t>(wasm::kV8MaxWasmFunctionSize)) /
+               wasm_builtin_abi::kHostCodeSizePerFrameByte;
+     // What cuts it also counts the blocks of a dispatch that never got a
+     // segment: at most as many as it has, and some.
+@@ -1018,6 +1020,12 @@ void Assembler::LocalSet(uint32_t index) {
+   }
+   emit_u32v(index);
+   PopOperands(1);
++  // The engine takes no function of 8 MB, and code that nothing branches in has
++  // no other place where it can be cut.
++  constexpr int kStraightCodeCutDistance = 512 * KB;
++  if (V8_UNLIKELY(pc_offset() - last_cut_point_ >= kStraightCodeCutDistance)) {
++    RecordCutPoint(kStraightCodeCutDistance);
++  }
+ }
+ 
+ void Assembler::LocalTee(uint32_t index) {
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.cc b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+index 7a0848cc..1caba96b 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.cc
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+@@ -110,6 +110,15 @@ class SplitterBase {
+     const uint8_t* const end = input_.body.end();
+     std::vector<uint32_t> open;
+     instructions_.clear();
++    if (input_.body.size() > input_.part_bytes) {
++      // Of so many instructions there is no room for two lists, which it takes
++      // to make one longer.
++      size_t count = 0;
++      for (const uint8_t* pc = code_ + first_instruction_; pc < end; ++count) {
++        pc += wasm::OpcodeLength(pc, end);
++      }
++      instructions_.reserve(count);
++    }
+     constructs_.clear();
+     // The function itself.
+     constructs_.push_back({wasm::kExprBlock, true, kNone, 0, 0});
+@@ -246,7 +255,10 @@ class Splitter : public SplitterBase {
+ 
+   bool Run() {
+     if (!ReadLocals() || !ReadInstructions()) return false;
+-    if (constructs_.size() <= input_.max_whole_joins) return false;
++    if (constructs_.size() <= input_.max_whole_joins &&
++        input_.body.size() <= input_.part_bytes) {
++      return false;
++    }
+     if (!FindShell()) return false;
+     ChooseCuts();
+     if (cuts_.size() == 1) return false;
+@@ -335,16 +347,20 @@ class Splitter : public SplitterBase {
+     };
+     std::optional<Place> best;
+     const uint32_t part_joins = std::max(input_.part_joins, 1u);
++    uint32_t begin = first_instruction_;
+     for (uint32_t index = 0; index < instructions_.size(); ++index) {
++      const uint32_t bytes = instructions_[index].start - begin;
+       // The last instructions are no part.
+-      if (edges >= part_joins && possible[index] &&
++      if ((edges >= part_joins || bytes >= input_.part_bytes / 2) &&
++          possible[index] &&
+           index + 16 < instructions_.size() && MayCutBefore(index) &&
+           (!best || loops <= best->loops)) {
+         best = {index, loops};
+       }
+-      if (best && edges / 2 >= part_joins) {
++      if (best && (edges / 2 >= part_joins || bytes >= input_.part_bytes)) {
+         cuts.insert(best->index);
+         index = best->index;
++        begin = instructions_[index].start;
+         loops = best->loops;
+         best.reset();
+         edges = 0;
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.h b/deps/v8/src/codegen/wasm/function-split-wasm.h
+index b4463ebe..06a2282b 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.h
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.h
+@@ -11,6 +11,7 @@
+ #include <vector>
+ 
+ #include "src/base/vector.h"
++#include "src/common/globals.h"
+ 
+ namespace v8 {
+ namespace internal {
+@@ -52,6 +53,9 @@ struct SplitInput {
+   // them: then each is in one part, in the order of `body`, and no part repeats
+   // what stands around it.
+   bool keeps_order = false;
++  // With more bytes it is cut too, in parts of about so many: the engine takes
++  // no function of more than wasm::kV8MaxWasmFunctionSize.
++  uint32_t part_bytes = 4 * MB;
+ };
+ 
+ // A body with fewer bytes for each block, loop and condition it may have is never
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 785846b1..370e39a7 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -328,6 +328,8 @@ struct DirectFunction {
+   uint32_t constructs = 0;
+   // The position in the function of each place that can be on the stack.
+   std::vector<uint32_t> sites;
++
++  size_t size() const { return code.locals.size() + code.body.size(); }
+ };
+ 
+ class ModuleMaker {
+@@ -404,7 +406,9 @@ class ModuleMaker {
+ 
+   NativeModule* native_module() const { return native_module_; }
+   const WasmModule* module() const { return module_; }
+-  Zone* zone() { return &zone_; }
++  // A module may have more functions with the most locals than there is memory
++  // for their types at once, so each function has a zone of its own.
++  AccountingAllocator* allocator() { return &allocator_; }
+ 
+  private:
+   friend class EntryAndExit;
+@@ -934,9 +938,9 @@ bool BodyWriter::Scan() {
+   if (!IsNumeric(sig_)) return false;
+   // With what is passed beside the parameters, the engine's own limit.
+   if (sig_->parameter_count() + 3 > kV8MaxWasmFunctionParams) return false;
++  Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+-  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_,
+-                   maker_->zone());
++  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
+   for (uint32_t i = 0; i < decls.num_locals; ++i) {
+     if (!NumericCode(decls.local_types[i])) return false;
+   }
+@@ -1080,8 +1084,7 @@ bool BodyWriter::Scan() {
+   }
+   obstacle_.reset();
+   reason_ = "its size";
+-  if (end_ - start_ > abi::kMaxGeneratedFunctionSize / 2 ||
+-      (f_->outlined_checks && joins > abi::kMaxGeneratedFunctionJoins)) {
++  if (f_->outlined_checks && joins > abi::kMaxGeneratedFunctionJoins) {
+     return false;
+   }
+   std::sort(large_blocks_.begin(), large_blocks_.end());
+@@ -1593,9 +1596,9 @@ void BodyWriter::CopyMemory() {
+ }
+ 
+ bool BodyWriter::Write() {
++  Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+-  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_,
+-                   maker_->zone());
++  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
+   locals_.emplace(&f_->code, stack() + 2);
+   for (uint32_t i = 0; i < decls.num_locals;) {
+     uint32_t same = i + 1;
+@@ -1889,7 +1892,8 @@ bool BodyWriter::FinishFrame() {
+       (has_vectors_ ? abi::kHostSimd128LocalSlotSize
+                     : abi::kHostLocalSlotSize) *
+           most_operands_ +
+-      code_size / abi::kHostCodeSizePerFrameByte)));
++      std::min(code_size, kV8MaxWasmFunctionSize) /
++          abi::kHostCodeSizePerFrameByte)));
+   const int length = f_->frame_number_length;
+   // The last byte of a number that is not below 0 has its sixth bit clear.
+   if (size >= 1 << (7 * length - 1)) {
+@@ -2797,6 +2801,9 @@ bool ModuleMaker::Split(uint32_t func_index) {
+   CHECK_EQ(count, whole_count);
+   // What lies in a loop that cannot be cut, for one, stays together.
+   if (most_constructs > abi::kMaxGeneratedFunctionJoins) return false;
++  for (const SplitFunction::Part& part : split.parts) {
++    if (part.body.size() > kV8MaxWasmFunctionSize) return false;
++  }
+   f.constructs = most_constructs;
+   CHECK_EQ(patches.size(), numbers.size());
+   f.address_patches = std::move(patches);
+@@ -2851,7 +2858,8 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+       }
+     };
+     write(Way::kPlain);
+-    if (functions_[i].constructs > v8_flags.wasm_code_max_whole_joins) {
++    if (functions_[i].constructs > v8_flags.wasm_code_max_whole_joins ||
++        functions_[i].size() > kV8MaxWasmFunctionSize) {
+       const size_t helpers = helpers_.size();
+       if (!write(Way::kForParts) || !functions_[i].eligible) {
+         write(Way::kPlain);
+@@ -2866,6 +2874,13 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+             split ? helpers_.size() - helpers + 1 : 1,
+             functions_[i].constructs);
+       }
++      // What is written for a division, a conversion or a store may be many
++      // times as large as they are, and has conditions that nobody took out.
++      if (functions_[i].size() > kV8MaxWasmFunctionSize ||
++          functions_[i].constructs > abi::kMaxGeneratedFunctionJoins) {
++        functions_[i] = {};
++        reason = "the size of what was made";
++      }
+     }
+     if (functions_[i].eligible) {
+       functions_[i].code.type = DirectType(module_->functions[imported + i].sig);
+@@ -2924,8 +2939,19 @@ bool ModuleMaker::Run() {
+   base::ElapsedTimer timer;
+   timer.Start();
+   const uint32_t imported = module_->num_imported_functions;
++  // An entry is a function too, so there are about twice as many as the module
++  // has, and the engine takes no more of them than V8.
++  if (2 * size_t{module_->num_declared_functions} > kV8MaxWasmDefinedFunctions) {
++    return false;
++  }
+   const std::vector<uint32_t> direct = Translate();
+   if (direct.empty()) return false;
++  // The entries, and what Build() makes for each signature of them.
++  const size_t more = 2 * direct.size() + 1;
++  if (functions_.size() + helpers_.size() + more > kV8MaxWasmDefinedFunctions ||
++      type_count_ + more > kV8MaxWasmTypes) {
++    return false;
++  }
+ 
+   // A code object for each: its places on the stack are the bytes after the
+   // header, one for each site.
+@@ -2953,7 +2979,7 @@ bool ModuleMaker::Run() {
+     DirectFunction& f = functions_[direct[i] - imported];
+     starts.push_back(added[i]->instruction_start());
+     registered.push_back(
+-        {starts[i], codes[i].size, f.code.locals.size() + f.code.body.size()});
++        {starts[i], codes[i].size, f.size()});
+   }
+   CodeDispatch::DirectModule made =
+       Build(base::VectorOf(direct), base::VectorOf(starts));

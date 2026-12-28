@@ -1,0 +1,37 @@
+arithmetic interpreter 17,7,60,2.4,2,248832,13,9,4,384,0,0,1012,-988,12000,0.012,12,144,1004,996,8,96,6,6,Infinity,3072,0,0,100012,-99988,1200000,0.00012,12,Infinity,100012,100012,0,12,12,12,false,false,false,true,false,true,true,true,-12,-13,false,number,NaN,bigint,-3,13,13,9,s5w,s5_const,1,undefined,2,2,1,1,2,6
+arithmetic baseline 17,7,60,2.4,2,248832,13,9,4,384,0,0,1012,-988,12000,0.012,12,144,1004,996,8,96,6,6,Infinity,3072,0,0,100012,-99988,1200000,0.00012,12,Infinity,100012,100012,0,12,12,12,false,false,false,true,false,true,true,true,-12,-13,false,number,NaN,bigint,-3,13,13,9,s5w,s5_const,1,undefined,2,2,1,1,2,6
+arithmetic maglev 17,7,60,2.4,2,248832,13,9,4,384,0,0,1012,-988,12000,0.012,12,144,1004,996,8,96,6,6,Infinity,3072,0,0,100012,-99988,1200000,0.00012,12,Infinity,100012,100012,0,12,12,12,false,false,false,true,false,true,true,true,-12,-13,false,number,NaN,bigint,-3,13,13,9,s5w,s5_const,1,undefined,2,2,1,1,2,6
+arithmetic turbofan 17,7,60,2.4,2,248832,13,9,4,384,0,0,1012,-988,12000,0.012,12,144,1004,996,8,96,6,6,Infinity,3072,0,0,100012,-99988,1200000,0.00012,12,Infinity,100012,100012,0,12,12,12,false,false,false,true,false,true,true,true,-12,-13,false,number,NaN,bigint,-3,13,13,9,s5w,s5_const,1,undefined,2,2,1,1,2,6
+properties interpreter m455,9,m459,true,false,{"a":5,"key5":2,"b":[5,1.5,"z"],"c":7,"key51":8},5,3,true,true,{"b":[5,1.5,"z"],"c":7,"key51":8},[5,1.5,"z",null,4,5,6],{"b":[5,1.5,"z"],"c":7,"key51":8,"z":1},0,b,b,5,1.5,z,f,f() { return this.a; },c,7,key51,8,up,3,x|y5,5,number,undefined,11,5,2,2,1,5,5,9,2,7,{"b":[5,1.5,"z"],"key51":8},5,10,3
+properties baseline m455,9,m459,true,false,{"a":5,"key5":2,"b":[5,1.5,"z"],"c":7,"key51":8},5,3,true,true,{"b":[5,1.5,"z"],"c":7,"key51":8},[5,1.5,"z",null,4,5,6],{"b":[5,1.5,"z"],"c":7,"key51":8,"z":1},0,b,b,5,1.5,z,f,f() { return this.a; },c,7,key51,8,up,3,x|y5,5,number,undefined,11,5,2,2,1,5,5,9,2,7,{"b":[5,1.5,"z"],"key51":8},5,10,3
+properties maglev m455,9,m459,true,false,{"a":5,"key5":2,"b":[5,1.5,"z"],"c":7,"key51":8},5,3,true,true,{"b":[5,1.5,"z"],"c":7,"key51":8},[5,1.5,"z",null,4,5,6],{"b":[5,1.5,"z"],"c":7,"key51":8,"z":1},0,b,b,5,1.5,z,f,f() { return this.a; },c,7,key51,8,up,3,x|y5,5,number,undefined,11,5,2,2,1,5,5,9,2,7,{"b":[5,1.5,"z"],"key51":8},5,10,3
+properties turbofan m455,9,m459,true,false,{"a":5,"key5":2,"b":[5,1.5,"z"],"c":7,"key51":8},5,3,true,true,{"b":[5,1.5,"z"],"c":7,"key51":8},[5,1.5,"z",null,4,5,6],{"b":[5,1.5,"z"],"c":7,"key51":8,"z":1},0,b,b,5,1.5,z,f,f() { return this.a; },c,7,key51,8,up,3,x|y5,5,number,undefined,11,5,2,2,1,5,5,9,2,7,{"b":[5,1.5,"z"],"key51":8},5,10,3
+calls interpreter 0:,1:5,2:5,2,3:5,2,3,m0,m15,m25,2,m35,2,3,3:1,2,3,m45,1,2,3,5,1,1,2,3,5,9,5,2,1,2,3,5,5,5,9,1:5,3:1,2,3,4:1,2,3,5,m71,2,3,5,1,2,3,m41,2,3,1,true,6,ReferenceError,1,3,1,2,3,0,1,1,2,TypeError,5,f,ReferenceError,five,six
+calls baseline 0:,1:5,2:5,2,3:5,2,3,m0,m15,m25,2,m35,2,3,3:1,2,3,m45,1,2,3,5,1,1,2,3,5,9,5,2,1,2,3,5,5,5,9,1:5,3:1,2,3,4:1,2,3,5,m71,2,3,5,1,2,3,m41,2,3,1,true,6,ReferenceError,1,3,1,2,3,0,1,1,2,TypeError,5,f,ReferenceError,five,six
+calls maglev 0:,1:5,2:5,2,3:5,2,3,m0,m15,m25,2,m35,2,3,3:1,2,3,m45,1,2,3,5,1,1,2,3,5,9,5,2,1,2,3,5,5,5,9,1:5,3:1,2,3,4:1,2,3,5,m71,2,3,5,1,2,3,m41,2,3,1,true,6,ReferenceError,1,3,1,2,3,0,1,1,2,TypeError,5,f,ReferenceError,five,six
+calls turbofan 0:,1:5,2:5,2,3:5,2,3,m0,m15,m25,2,m35,2,3,3:1,2,3,m45,1,2,3,5,1,1,2,3,5,9,5,2,1,2,3,5,5,5,9,1:5,3:1,2,3,4:1,2,3,5,m71,2,3,5,1,2,3,m41,2,3,1,true,6,ReferenceError,1,3,1,2,3,0,1,1,2,TypeError,5,f,ReferenceError,five,six
+jumps interpreter 1,,,n,o,,true,h,c,a,b,a,1,2,5,[{"v":1},{"w":1},{"v":1},{}]
+jumps baseline 1,,,n,o,,true,h,c,a,b,a,1,2,5,[{"v":1},{"w":1},{"v":1},{}]
+jumps maglev 1,,,n,o,,true,h,c,a,b,a,1,2,5,[{"v":1},{"w":1},{"v":1},{}]
+jumps turbofan 1,,,n,o,,true,h,c,a,b,a,1,2,5,[{"v":1},{"w":1},{"v":1},{}]
+generators interpreter gotA,end,5,6,7,7,8,{"value":8,"done":true},end,{"value":4,"done":true},end,r
+generators baseline gotA,end,5,6,7,7,8,{"value":8,"done":true},end,{"value":4,"done":true},end,r
+generators maglev gotA,end,5,6,7,7,8,{"value":8,"done":true},end,{"value":4,"done":true},end,r
+generators turbofan gotA,end,5,6,7,7,8,{"value":8,"done":true},end,{"value":4,"done":true},end,r
+iterators interpreter 5,2,1,2,1,,5,3,3,7,1,3,a,b,2,0,closed,4,TypeError,TypeError,closed,t,closed,0,2,3,0123
+iterators baseline 5,2,1,2,1,,5,3,3,7,1,3,a,b,2,0,closed,4,TypeError,TypeError,closed,t,closed,0,2,3,0123
+iterators maglev 5,2,1,2,1,,5,3,3,7,1,3,a,b,2,0,closed,4,TypeError,TypeError,closed,t,closed,0,2,3,0123
+iterators turbofan 5,2,1,2,1,,5,3,3,7,1,3,a,b,2,0,closed,4,TypeError,TypeError,closed,t,closed,0,2,3,0123
+jumps, more constants 1,,,n,o,,true,h,c,a,b,a,1,2,5,[{"v":1},{"w":1},{"v":1},{}]
+jumps, most constants 1,,,n,o,,true,h,c,a,b,a,1,2,5,[{"v":1},{"w":1},{"v":1},{}]
+lookup 1,number,1,number,5,number,3,undefined,g2,o3,5,6,object,undefined,number,5,number,2,6,number,5,number,3,number,undefined,object,1,object,1,g4,2,9,8,number,2,9,8,4,4,true,true,true,true,0,g5,function,function,false,g6,true,
+lookup, no registers 1,number,1,number,5,number,3,undefined,g2,o3,5,6,object,undefined,number,5,number,2,6,number,5,number,3,number,undefined,object,1,object,1,g4,2,9,8,number,2,9,8,4,4,true,true,true,true,0,g5,function,function,false,g6,true,
+contexts 37,7,7,19,26,7,13,6,40,66,true,50,3,2,true,58,41,42,3
+many yields 6,7,3
+many cases true
+class fields true
+super 3m3
+generator of many registers true
+block counters 1,2
+modules 5,16,8,number
+async 0,1,closed,g0,g1,g2

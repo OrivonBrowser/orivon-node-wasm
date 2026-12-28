@@ -1,0 +1,434 @@
+diff --git a/deps/v8/BUILD.gn b/deps/v8/BUILD.gn
+index a2f005d..ce3ffbb 100644
+--- a/deps/v8/BUILD.gn
++++ b/deps/v8/BUILD.gn
+@@ -6425,6 +6425,7 @@ v8_cluster_source_set("v8_base_without_compiler") {
+     "src/diagnostics/disassembler.cc",
+     "src/diagnostics/eh-frame.cc",
+     "src/diagnostics/gdb-jit.cc",
++    "src/diagnostics/nw-count.cc",
+     "src/diagnostics/objects-debug.cc",
+     "src/diagnostics/objects-printer.cc",
+     "src/diagnostics/perf-jit.cc",
+diff --git a/deps/v8/src/base/platform/platform-posix.cc b/deps/v8/src/base/platform/platform-posix.cc
+index 7c0da80..5afd54a 100644
+--- a/deps/v8/src/base/platform/platform-posix.cc
++++ b/deps/v8/src/base/platform/platform-posix.cc
+@@ -975,6 +975,9 @@ int OS::GetCurrentThreadIdInternal() {
+ }
+ 
+ void OS::ExitProcess(int exit_code) {
++#ifdef V8_NW_COUNT
++  if (nw_before_exit != nullptr) nw_before_exit();
++#endif
+   // Use _exit instead of exit to avoid races between isolate
+   // threads and static destructors.
+   fflush(stdout);
+diff --git a/deps/v8/src/base/platform/platform.h b/deps/v8/src/base/platform/platform.h
+index 7692528..0e8e7b0 100644
+--- a/deps/v8/src/base/platform/platform.h
++++ b/deps/v8/src/base/platform/platform.h
+@@ -334,6 +334,10 @@ class V8_BASE_EXPORT OS {
+       size_t alignment);
+ 
+   [[noreturn]] static void ExitProcess(int exit_code);
++#ifdef V8_NW_COUNT
++  // Called by ExitProcess, which runs no destructor (src/diagnostics/nw-count.h).
++  static inline void (*nw_before_exit)() = nullptr;
++#endif
+ 
+   // Whether the platform supports mapping a given address in another location
+   // in the address space.
+diff --git a/deps/v8/src/builtins/setup-builtins-internal.cc b/deps/v8/src/builtins/setup-builtins-internal.cc
+index 58b21f9..f771e4f 100644
+--- a/deps/v8/src/builtins/setup-builtins-internal.cc
++++ b/deps/v8/src/builtins/setup-builtins-internal.cc
+@@ -20,6 +20,7 @@
+ #include "src/compiler/pipeline.h"
+ #include "src/compiler/turboshaft/builtin-compiler.h"
+ #include "src/compiler/turboshaft/phase.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/isolate.h"
+ #include "src/handles/handles-inl.h"
+ #include "src/heap/heap-inl.h"
+@@ -192,6 +193,12 @@ V8_NOINLINE Tagged<Code> BuildWithMacroAssembler(
+   masm.set_builtin(builtin);
+   DCHECK(!masm.has_frame());
+   masm.CodeEntry();
++#ifdef V8_NW_COUNT
++  // Those entered from C++ count themselves once they have a root register.
++  if (!Builtins::IsJSEntryVariant(builtin)) {
++    NwCount::Emit(&masm, NwCount::kBuiltin, static_cast<int>(builtin));
++  }
++#endif
+   generator(&masm);
+ 
+   int handler_table_offset = 0;
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index f0542c4..25baf85 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -15,6 +15,7 @@
+ #include "src/codegen/macro-assembler-inl.h"
+ #include "src/codegen/register-configuration.h"
+ #include "src/deoptimizer/deoptimizer.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/frame-constants.h"
+ #include "src/execution/frames.h"
+ #include "src/execution/isolate-data.h"
+@@ -631,6 +632,9 @@ void FastConstructAfterInvoke(MacroAssembler* masm) {
+ void Builtins::Generate_Adaptor(MacroAssembler* masm,
+                                 int formal_parameter_count, Address address) {
+   __ CodeEntry();
++#ifdef V8_NW_COUNT
++  NwCount::Emit(masm, NwCount::kBuiltin, static_cast<int>(masm->builtin()));
++#endif
+   if (formal_parameter_count > JSParameterCount(0)) {
+     TestCondition(masm, kJavaScriptCallArgCountRegister, WasmByte::kI32LtS,
+                   formal_parameter_count);
+@@ -797,6 +801,9 @@ namespace {
+ void Generate_JSEntryVariant(MacroAssembler* masm, StackFrame::Type type,
+                              Builtin entry_trampoline) {
+   __ Move(kRootRegister, w0);
++#ifdef V8_NW_COUNT
++  NwCount::Emit(masm, NwCount::kBuiltin, static_cast<int>(masm->builtin()));
++#endif
+   __ I32Const(0);
+   __ GlobalSet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
+   __ EnterFrame(type);
+diff --git a/deps/v8/src/builtins/x64/builtins-x64.cc b/deps/v8/src/builtins/x64/builtins-x64.cc
+index a5a151b..6dfe33e 100644
+--- a/deps/v8/src/builtins/x64/builtins-x64.cc
++++ b/deps/v8/src/builtins/x64/builtins-x64.cc
+@@ -16,6 +16,7 @@
+ #include "src/codegen/x64/assembler-x64.h"
+ #include "src/common/globals.h"
+ #include "src/deoptimizer/deoptimizer.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/frame-constants.h"
+ #include "src/execution/frames.h"
+ #include "src/heap/heap-inl.h"
+@@ -44,6 +45,9 @@ namespace internal {
+ void Builtins::Generate_Adaptor(MacroAssembler* masm,
+                                 int formal_parameter_count, Address address) {
+   __ CodeEntry();
++#ifdef V8_NW_COUNT
++  NwCount::Emit(masm, NwCount::kBuiltin, static_cast<int>(masm->builtin()));
++#endif
+ 
+   __ LoadAddress(kJavaScriptCallExtraArg1Register,
+                  ExternalReference::Create(address));
+@@ -416,6 +420,9 @@ void Generate_JSEntryVariant(MacroAssembler* masm, StackFrame::Type type,
+                         IsolateData::cage_base_offset());
+ #endif
+   }
++#ifdef V8_NW_COUNT
++  NwCount::Emit(masm, NwCount::kBuiltin, static_cast<int>(masm->builtin()));
++#endif
+ 
+   // Save copies of the top frame descriptor on the stack.
+   Operand c_entry_fp_operand = __ AsMemOperand(IsolateFieldId::kCEntryFP);
+diff --git a/deps/v8/src/codegen/external-reference.h b/deps/v8/src/codegen/external-reference.h
+index 35c0311..10cd130 100644
+--- a/deps/v8/src/codegen/external-reference.h
++++ b/deps/v8/src/codegen/external-reference.h
+@@ -113,7 +113,14 @@ enum class IsolateFieldId : uint8_t;
+ #define EXTERNAL_REFERENCE_LIST_REGEXP_DIAGNOSTICS(V)
+ #endif  // V8_ENABLE_REGEXP_DIAGNOSTICS
+ 
++#ifdef V8_NW_COUNT
++#define EXTERNAL_REFERENCE_LIST_NW_COUNT(V) V(nw_count_table, "NwCount::table()")
++#else
++#define EXTERNAL_REFERENCE_LIST_NW_COUNT(V)
++#endif
++
+ #define EXTERNAL_REFERENCE_LIST(V)                                             \
++  EXTERNAL_REFERENCE_LIST_NW_COUNT(V)                                          \
+   V(abort_with_reason, "abort_with_reason")                                    \
+   V(abort_with_sandbox_violation, "abort_with_sandbox_violation")              \
+   V(address_of_log_or_trace_osr, "v8_flags.log_or_trace_osr")                  \
+diff --git a/deps/v8/src/compiler/backend/code-generator.cc b/deps/v8/src/compiler/backend/code-generator.cc
+index c461137..f4493d4 100644
+--- a/deps/v8/src/compiler/backend/code-generator.cc
++++ b/deps/v8/src/compiler/backend/code-generator.cc
+@@ -17,6 +17,7 @@
+ #include "src/compiler/pipeline.h"
+ #include "src/deoptimizer/translated-state.h"
+ #include "src/diagnostics/eh-frame.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/frames.h"
+ #include "src/flags/flags.h"
+ #include "src/logging/counters.h"
+@@ -245,6 +246,11 @@ void CodeGenerator::AssembleCode() {
+ #else
+   masm()->CodeEntry();
+ #endif
++#ifdef V8_NW_COUNT
++  if (Builtins::IsBuiltinId(info->builtin())) {
++    NwCount::Emit(masm(), NwCount::kBuiltin, static_cast<int>(info->builtin()));
++  }
++#endif
+ 
+ #ifdef V8_ENABLE_SANDBOX_HARDWARE_SUPPORT
+   // TODO(saelo): should there also be a info->IsJS()?
+@@ -834,6 +840,10 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleInstruction(
+   if (info()->trace_turbo_json()) {
+     instr_starts_[instruction_index].arch_instr_pc_offset = masm()->pc_offset();
+   }
++#ifdef V8_NW_COUNT
++  NwCount::Emit(masm(), NwCount::kBackend,
++                ArchOpcodeField::decode(instr->opcode()));
++#endif
+   // Assemble architecture-specific code for the instruction.
+   CodeGenResult result = AssembleArchInstruction(instr);
+   if (result != kSuccess) return result;
+diff --git a/deps/v8/src/diagnostics/nw-count.cc b/deps/v8/src/diagnostics/nw-count.cc
+new file mode 100644
+index 0000000..36c2103
+--- /dev/null
++++ b/deps/v8/src/diagnostics/nw-count.cc
+@@ -0,0 +1,145 @@
++// Copyright 2026 the orivon-node-wasm authors.
++// Licensed under the GNU Affero General Public License, version 3 or later.
++
++#include "src/diagnostics/nw-count.h"
++
++#ifdef V8_NW_COUNT
++
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++
++#include "src/base/platform/platform.h"
++#include "src/builtins/builtins.h"
++#include "src/codegen/external-reference.h"
++#include "src/codegen/macro-assembler.h"
++#include "src/compiler/backend/instruction-codes.h"
++#include "src/maglev/maglev-ir.h"
++
++namespace v8 {
++namespace internal {
++namespace {
++
++uint32_t ran[NwCount::kKinds * NwCount::kMost];
++std::atomic<uint32_t> emitted[NwCount::kKinds * NwCount::kMost];
++
++const char* const kBackendNames[] = {
++#define NAME(Name) #Name,
++    ARCH_OPCODE_LIST(NAME)
++#undef NAME
++};
++constexpr int kBackendCount = arraysize(kBackendNames);
++static_assert(kBackendCount <= NwCount::kMost);
++static_assert(Builtins::kBuiltinCount <= NwCount::kMost);
++static_assert(maglev::kOpcodeCount <= NwCount::kMost);
++
++int CountOf(int kind) {
++  return kind == NwCount::kBuiltin  ? Builtins::kBuiltinCount
++         : kind == NwCount::kMaglev ? maglev::kOpcodeCount
++                                    : kBackendCount;
++}
++
++const char* NameOf(int kind, int index) {
++  return kind == NwCount::kBuiltin
++             ? Builtins::name(static_cast<Builtin>(index))
++         : kind == NwCount::kMaglev
++             ? maglev::OpcodeToString(static_cast<maglev::Opcode>(index))
++             : kBackendNames[index];
++}
++
++// Written under another name first: several processes end at once, and what
++// joins the files must never read half of one.
++void WriteFile(const std::string& path, bool all) {
++  std::string part = path + ".part" + std::to_string(getpid());
++  FILE* f = fopen(part.c_str(), "w");
++  if (f == nullptr) {
++    fprintf(stderr, "NW_COUNT_DIR: %s cannot be written\n", part.c_str());
++    return;
++  }
++  static const char* const kKindNames[] = {"builtin", "maglev", "backend"};
++  for (int kind = 0; kind < NwCount::kKinds; kind++) {
++    for (int i = 0; i < CountOf(kind); i++) {
++      int at = kind * NwCount::kMost + i;
++      if (!all && ran[at] == 0 && emitted[at] == 0) continue;
++      fprintf(f, "%s\t%s\t%u\t%u\n", kKindNames[kind], NameOf(kind, i),
++              all ? 0 : emitted[at].load(), all ? 0 : ran[at]);
++    }
++  }
++  fclose(f);
++  rename(part.c_str(), path.c_str());
++}
++
++void Write() {
++  static std::atomic<bool> written{false};
++  const char* folder = getenv("NW_COUNT_DIR");
++  if (folder == nullptr || written.exchange(true)) return;
++  std::string base = folder;
++  struct stat about;
++  if (stat((base + "/names.tsv").c_str(), &about) != 0) {
++    WriteFile(base + "/names.tsv", true);
++  }
++  // A process number comes again within a long run; the time does not.
++  WriteFile(base + "/count." + std::to_string(getpid()) + "." +
++                std::to_string(base::OS::TimeCurrentMillis()) + ".tsv",
++            false);
++}
++
++// d8 and mksnapshot end through OS::ExitProcess, which runs no destructor; node
++// ends through exit().
++struct AtEnd {
++  AtEnd() {
++    atexit(Write);
++    base::OS::nw_before_exit = Write;
++  }
++} at_end;
++
++}  // namespace
++
++uint32_t* NwCount::table() { return ran; }
++
++ExternalReference ExternalReference::nw_count_table() {
++  return ExternalReference(reinterpret_cast<Address>(NwCount::table()));
++}
++
++void NwCount::Emit(MacroAssembler* masm, Kind kind, int index) {
++  DCHECK_LT(index, CountOf(kind));
++  emitted[kind * kMost + index].fetch_add(1, std::memory_order_relaxed);
++  ExternalReference table = ExternalReference::nw_count_table();
++  const int offset = OffsetOf(kind, index);
++#if V8_TARGET_ARCH_X64
++  // The trap handler leaves the faulting address in the scratch register.
++  const bool keep =
++      kind == kBuiltin &&
++      index == static_cast<int>(Builtin::kWasmTrapHandlerLandingPad);
++  if (keep) masm->pushq(kScratchRegister);
++  // Code called from C++, as the tests' own is, has no root register yet: only
++  // builtins, whose code cannot hold an address, look the table up through it.
++  if (masm->options().isolate_independent_code) {
++    masm->LoadAddress(kScratchRegister, table);
++  } else {
++    masm->Move(kScratchRegister, table);
++  }
++  masm->incl(Operand(kScratchRegister, offset));
++  if (keep) masm->popq(kScratchRegister);
++#elif V8_TARGET_ARCH_WASM
++  masm->LoadAddress(w15, table);
++  masm->PushRegisterLocal(w15);
++  masm->PushRegisterLocal(w15);
++  masm->MemOp(WasmByte::kI32Load, 2, offset);
++  masm->I32Const(1);
++  masm->emit_op(WasmByte::kI32Add);
++  masm->MemOp(WasmByte::kI32Store, 2, offset);
++#else
++#error NW_COUNT is written for x64 and wasm
++#endif
++}
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_NW_COUNT
+diff --git a/deps/v8/src/diagnostics/nw-count.h b/deps/v8/src/diagnostics/nw-count.h
+new file mode 100644
+index 0000000..1bb8b7f
+--- /dev/null
++++ b/deps/v8/src/diagnostics/nw-count.h
+@@ -0,0 +1,46 @@
++// Copyright 2026 the orivon-node-wasm authors.
++// Licensed under the GNU Affero General Public License, version 3 or later.
++
++// Which parts of V8's compilers a run of the tests reaches: how often each
++// builtin, Maglev node and backend instruction was emitted, and how often what
++// was emitted ran. Built with NW_COUNT=1 only (tools/v8_gypfiles/features.gypi).
++//
++// A process started with NW_COUNT_DIR=<folder> writes what it counted there;
++// tests/coverage.sh joins the files. Builtins are emitted by mksnapshot, so the
++// build is given the folder too.
++
++#ifndef V8_DIAGNOSTICS_NW_COUNT_H_
++#define V8_DIAGNOSTICS_NW_COUNT_H_
++
++#ifdef V8_NW_COUNT
++
++#include <cstdint>
++
++#include "src/base/macros.h"
++
++namespace v8 {
++namespace internal {
++
++class MacroAssembler;
++
++class V8_EXPORT_PRIVATE NwCount {
++ public:
++  enum Kind { kBuiltin, kMaglev, kBackend, kKinds };
++  static constexpr int kMost = 4096;
++
++  // Counts one emission and adds the instructions that count each run. The
++  // scratch register and the flags must be free, and the root register set.
++  static void Emit(MacroAssembler* masm, Kind kind, int index);
++
++  // What the emitted code adds to, found through an external reference.
++  static uint32_t* table();
++  static constexpr int OffsetOf(Kind kind, int index) {
++    return (kind * kMost + index) * sizeof(uint32_t);
++  }
++};
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_NW_COUNT
++#endif  // V8_DIAGNOSTICS_NW_COUNT_H_
+diff --git a/deps/v8/src/maglev/maglev-code-generator.cc b/deps/v8/src/maglev/maglev-code-generator.cc
+index b19738c..4a3f58d 100644
+--- a/deps/v8/src/maglev/maglev-code-generator.cc
++++ b/deps/v8/src/maglev/maglev-code-generator.cc
+@@ -30,6 +30,7 @@
+ #include "src/deoptimizer/deoptimizer.h"
+ #include "src/deoptimizer/frame-translation-builder.h"
+ #include "src/diagnostics/gdb-jit.h"
++#include "src/diagnostics/nw-count.h"
+ #include "src/execution/frame-constants.h"
+ #include "src/execution/isolate-data.h"
+ #include "src/flags/flags.h"
+@@ -1188,6 +1189,10 @@ class MaglevCodeGeneratingNodeProcessor {
+     }
+ 
+     PatchJumps(node);
++#ifdef V8_NW_COUNT
++    NwCount::Emit(masm(), NwCount::kMaglev,
++                  static_cast<int>(NodeBase::opcode_of<NodeT>));
++#endif
+ 
+     // Emit Phi moves before visiting the control node.
+     if (std::is_base_of_v<UnconditionalControlNode, NodeT>) {
+diff --git a/tools/v8_gypfiles/features.gypi b/tools/v8_gypfiles/features.gypi
+index 613a55b..82e2116 100644
+--- a/tools/v8_gypfiles/features.gypi
++++ b/tools/v8_gypfiles/features.gypi
+@@ -116,6 +116,9 @@
+     # Sets -dENABLE_DISASSEMBLER.
+     'v8_enable_disassembler%': 0,
+ 
++    # Sets -DV8_NW_COUNT: src/diagnostics/nw-count.h. NW_COUNT=1 configure ...
++    'v8_nw_count%': '<!(echo ${NW_COUNT:-0})',
++
+     # Sets the number of internal fields on promise objects.
+     'v8_promise_internal_field_count%': 0,
+ 
+@@ -348,6 +351,9 @@
+       ['v8_embedder_string!=""', {
+         'defines': ['V8_EMBEDDER_STRING="<(v8_embedder_string)"',],
+       }],
++      ['v8_nw_count==1', {
++        'defines': ['V8_NW_COUNT',],
++      }],
+       ['v8_enable_disassembler==1', {
+         'defines': ['ENABLE_DISASSEMBLER',],
+       }],

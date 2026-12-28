@@ -1,0 +1,31 @@
+diff --git a/deps/v8/src/flags/flag-definitions.h b/deps/v8/src/flags/flag-definitions.h
+index 44c6bea..cffbd7a 100644
+--- a/deps/v8/src/flags/flag-definitions.h
++++ b/deps/v8/src/flags/flag-definitions.h
+@@ -3432,7 +3432,8 @@ DEFINE_BOOL(regexp_interpret_all, false, "interpret all regexp code")
+ #else
+ #define REGEXP_PEEPHOLE_OPTIMIZATION_BOOL true
+ #endif
+-// The regexp engine runs in one of three modes. The default is single-tier:
++// The regexp engine runs in one of three modes. The default is single-tier
++// (but on V8_TARGET_ARCH_WASM, see below):
+ // compile directly to native code on first use, expressed as tier-up with a
+ // zero-tick threshold so that regexp_tier_up_ticks stays a usable knob. A
+ // nonzero tick count selects the two-tier pipeline (interpret, then compile);
+@@ -3447,7 +3448,15 @@ DEFINE_BOOL(regexp_tier_up, true,
+             "enable regexp interpreter and tier up to the compiler after the "
+             "number of executions set by the tier up ticks flag")
+ DEFINE_NEG_IMPLICATION(regexp_interpret_all, regexp_tier_up)
+-DEFINE_SMI(regexp_tier_up_ticks, 0,
++#if V8_TARGET_ARCH_WASM
++// Here native code is a WebAssembly module that the engine underneath compiles
++// and links first: 0.5 ms for a small regexp, where the interpreter runs it in
++// 0.1 ms with its compilation and loses about 1 us in each execution after.
++#define DEFAULT_REGEXP_TIER_UP_TICKS 50
++#else
++#define DEFAULT_REGEXP_TIER_UP_TICKS 0
++#endif
++DEFINE_SMI(regexp_tier_up_ticks, DEFAULT_REGEXP_TIER_UP_TICKS,
+            "set the number of executions for the regexp interpreter before "
+            "tiering-up to the compiler")
+ DEFINE_REQUIREMENT(v8_flags.regexp_tier_up_ticks >= 0)

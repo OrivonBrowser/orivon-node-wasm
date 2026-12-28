@@ -1,0 +1,309 @@
+diff --git a/deps/v8/src/codegen/external-reference.cc b/deps/v8/src/codegen/external-reference.cc
+index 2d63e519..4c15f994 100644
+--- a/deps/v8/src/codegen/external-reference.cc
++++ b/deps/v8/src/codegen/external-reference.cc
+@@ -588,8 +588,19 @@ ExternalReference ExternalReference::address_of_deoptimizer_lazy_throw(
+   return ExternalReference(isolate->deoptimizer_lazy_throw_address());
+ }
+ 
++ExternalReference ExternalReference::address_of_has_materialized_objects(
++    Isolate* isolate) {
++  return ExternalReference(isolate->has_materialized_objects_address());
++}
++
+ namespace {
+ 
++int32_t ForgetUnwoundFrames(Isolate* isolate, Address fp) {
++  DisallowGarbageCollection no_gc;
++  isolate->materialized_object_store()->RemoveBelow(fp);
++  return 0;
++}
++
+ int FindLazyDeoptTrampolinePc(Isolate* isolate, Address pc, Tagged<Code> code) {
+   if (code->is_maglevved()) {
+     MaglevSafepointTable table(isolate, pc, code);
+@@ -618,6 +629,7 @@ int32_t MaglevFindExceptionHandler(Isolate* isolate, Address code_start,
+                                    Address pc, Address fp) {
+   DisallowGarbageCollection no_gc;
+   Tagged<Code> code = isolate->heap()->FindCodeForInnerPointer(pc);
++  isolate->materialized_object_store()->RemoveBelow(fp);
+   if (code.is_null() || !code->has_handler_table()) {
+     isolate->materialized_object_store()->Remove(fp);
+     return -1;
+@@ -680,6 +692,7 @@ Address WasmFindExceptionHandler(Isolate* isolate, Address pc) {
+ 
+ }  // namespace
+ 
++FUNCTION_REFERENCE(forget_unwound_frames_function, ForgetUnwoundFrames)
+ FUNCTION_REFERENCE(restart_frame_lazy_deopt_exit_function,
+                    RestartFrameLazyDeoptExit)
+ FUNCTION_REFERENCE(wasm_code_start_for_pc_function,
+diff --git a/deps/v8/src/codegen/external-reference.h b/deps/v8/src/codegen/external-reference.h
+index a54efbf4..df2a5ef1 100644
+--- a/deps/v8/src/codegen/external-reference.h
++++ b/deps/v8/src/codegen/external-reference.h
+@@ -92,8 +92,11 @@ enum class IsolateFieldId : uint8_t;
+ #define EXTERNAL_REFERENCE_LIST_WITH_ISOLATE_WASM_JIT(V) \
+   V(address_of_deopt_loop, "Isolate::deopt_loop_address()") \
+   V(address_of_deoptimizer_lazy_throw,                   \
+-    "Isolate::deoptimizer_lazy_throw_address()")
++    "Isolate::deoptimizer_lazy_throw_address()")         \
++  V(address_of_has_materialized_objects,                 \
++    "Isolate::has_materialized_objects_address()")
+ #define EXTERNAL_REFERENCE_LIST_WASM_JIT(V)                                  \
++  V(forget_unwound_frames_function, "ForgetUnwoundFrames")                   \
+   V(restart_frame_lazy_deopt_exit_function, "RestartFrameLazyDeoptExit")     \
+   V(wasm_code_start_for_pc_function, "CodeDispatch::CodeStartForPc")         \
+   V(wasm_resume_segment_for_pc_function, "CodeDispatch::ResumeSegmentForPc") \
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 779149bb..35552506 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -2144,6 +2144,21 @@ void MacroAssembler::RecordWrite(Register object, Register slot, Register value,
+   EmitRecordWriteSlot(object, slot, value, Builtin::kRecordWriteIgnoreFP);
+ }
+ 
++#ifndef V8_JITLESS
++void MacroAssembler::ForgetUnwoundFrames(Isolate* isolate) {
++  LoadAddress(w15,
++              ExternalReference::address_of_has_materialized_objects(isolate));
++  Load(w15, w15, 0, WasmByte::kI32Load8U, 0);
++  PushRegisterLocal(w15);
++  RecordBranchHint(false);
++  If();
++  LoadAddress(kCArgRegs[0], ExternalReference::isolate_address());
++  Move(kCArgRegs[1], kFramePointerRegister);
++  CallCFunction(ExternalReference::forget_unwound_frames_function(), 2, 0);
++  End();
++}
++#endif
++
+ void MacroAssembler::CallCFunction(uint32_t type_index) {
+   const int return_address = PublishReturnAddress();
+   CallIndirect(type_index, wasm_builtin_abi::kFunctionTableIndex);
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index 7d309740..9bdd5256 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -365,6 +365,11 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   void CallRuntime(Runtime::FunctionId fid);
+   void CallRuntime(Runtime::FunctionId fid, int num_arguments);
+   void CallCFunction(uint32_t type_index);
++#ifndef V8_JITLESS
++  // For the code that catches an exception, before anything else runs: see
++  // MaterializedObjectStore::RemoveBelow. Changes w0, w1, w14 and w15.
++  void ForgetUnwoundFrames(Isolate* isolate);
++#endif
+   void PrepareCallCFunction(int num_reg_arguments,
+                             int num_double_registers = 0);
+   void CallCFunction(ExternalReference function, int num_reg_arguments,
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 1188bd50..ff24c9b5 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -1312,6 +1312,12 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       __ Throw(wasm_builtin_abi::kExceptionTagIndex);
+       __ End();
+     }
++#endif
++#ifndef V8_JITLESS
++    // wasm::exception_is_catchable does it for a WebAssembly function.
++    if (!wasm_function && isolate() != nullptr) {
++      __ ForgetUnwoundFrames(isolate());
++    }
+ #endif
+     __ LoadAddress(w15, ExternalReference::Create(IsolateFieldId::kException));
+     __ LoadWord(kReturnRegister0, w15, 0);
+diff --git a/deps/v8/src/deoptimizer/materialized-object-store.cc b/deps/v8/src/deoptimizer/materialized-object-store.cc
+index 0a5c7ea9..a60d5208 100644
+--- a/deps/v8/src/deoptimizer/materialized-object-store.cc
++++ b/deps/v8/src/deoptimizer/materialized-object-store.cc
+@@ -29,6 +29,9 @@ void MaterializedObjectStore::Set(
+   if (!index.has_value()) {
+     index = base::checked_cast<uint32_t>(frame_fps_.size());
+     frame_fps_.push_back(fp);
++#if V8_TARGET_ARCH_WASM
++    isolate()->set_has_materialized_objects(true);
++#endif
+   }
+ 
+   DirectHandle<FixedArray> array = EnsureStackEntries(*index + 1);
+@@ -41,6 +44,9 @@ bool MaterializedObjectStore::Remove(Address fp) {
+   uint32_t index = static_cast<uint32_t>(std::distance(frame_fps_.begin(), it));
+ 
+   frame_fps_.erase(it);
++#if V8_TARGET_ARCH_WASM
++  isolate()->set_has_materialized_objects(!frame_fps_.empty());
++#endif
+   Tagged<FixedArray> array = isolate()->heap()->materialized_objects();
+ 
+   CHECK_LT(index, array->ulength().value());
+@@ -52,6 +58,14 @@ bool MaterializedObjectStore::Remove(Address fp) {
+   return true;
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++void MaterializedObjectStore::RemoveBelow(Address fp) {
++  for (size_t i = frame_fps_.size(); i-- > 0;) {
++    if (frame_fps_[i] < fp) Remove(frame_fps_[i]);
++  }
++}
++#endif
++
+ std::optional<uint32_t> MaterializedObjectStore::StackIdToIndex(Address fp) {
+   auto it = std::find(frame_fps_.begin(), frame_fps_.end(), fp);
+   return it == frame_fps_.end() ? std::nullopt
+diff --git a/deps/v8/src/deoptimizer/materialized-object-store.h b/deps/v8/src/deoptimizer/materialized-object-store.h
+index 753d9d43..5369ca7d 100644
+--- a/deps/v8/src/deoptimizer/materialized-object-store.h
++++ b/deps/v8/src/deoptimizer/materialized-object-store.h
+@@ -24,6 +24,13 @@ class MaterializedObjectStore {
+   DirectHandle<FixedArray> Get(Address fp);
+   void Set(Address fp, DirectHandle<FixedArray> materialized_objects);
+   bool Remove(Address fp);
++#if V8_TARGET_ARCH_WASM
++  // Forgets the objects of all frames below {fp}. An exception leaves
++  // generated code as a WebAssembly exception, which unwinds frames without
++  // running anything in them: whoever catches it calls this, or the next
++  // optimized frame at the same address takes the objects of a dead one.
++  void RemoveBelow(Address fp);
++#endif
+ 
+  private:
+   Isolate* isolate() const { return isolate_; }
+diff --git a/deps/v8/src/execution/execution.cc b/deps/v8/src/execution/execution.cc
+index e031b5db..958da51e 100644
+--- a/deps/v8/src/execution/execution.cc
++++ b/deps/v8/src/execution/execution.cc
+@@ -7,6 +7,7 @@
+ #include "include/cppgc/macros.h"
+ #include "src/api/api-inl.h"
+ #include "src/debug/debug.h"
++#include "src/deoptimizer/materialized-object-store.h"
+ #include "src/execution/frames.h"
+ #include "src/execution/isolate-inl.h"
+ #include "src/execution/vm-state-inl.h"
+@@ -522,6 +523,11 @@ V8_WARN_UNUSED_RESULT MaybeHandle<Object> Invoke(Isolate* isolate,
+   bool has_exception = IsExceptionHole(value);
+   DCHECK_EQ(has_exception, isolate->has_exception());
+   if (has_exception) {
++#if V8_TARGET_ARCH_WASM
++    // {params} lies in a caller's frame, above every frame this call made.
++    isolate->materialized_object_store()->RemoveBelow(
++        reinterpret_cast<Address>(&params));
++#endif
+     isolate->ReportPendingMessages(params.message_handling ==
+                                    Execution::MessageHandling::kReport);
+     return MaybeHandle<Object>();
+@@ -710,7 +716,13 @@ void Execution::CallWasm(Isolate* isolate, DirectHandle<Code> wrapper_code,
+     Address result =
+         stub_entry.CallSandboxed(wasm_call_target.value(), (*object_ref).ptr(),
+                                  packed_args, saved_c_entry_fp);
+-    if (result != kNullAddress) isolate->set_exception(Tagged<Object>(result));
++    if (result != kNullAddress) {
++      isolate->set_exception(Tagged<Object>(result));
++#if V8_TARGET_ARCH_WASM
++      isolate->materialized_object_store()->RemoveBelow(
++          reinterpret_cast<Address>(&stack_handler));
++#endif
++    }
+   }
+ 
+   isolate->thread_local_top()->handler_ = stack_handler.next;
+diff --git a/deps/v8/src/execution/isolate.h b/deps/v8/src/execution/isolate.h
+index 0f9ec039..24f6e8d7 100644
+--- a/deps/v8/src/execution/isolate.h
++++ b/deps/v8/src/execution/isolate.h
+@@ -1409,6 +1409,14 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+   Address deoptimizer_lazy_throw_address() {
+     return reinterpret_cast<Address>(&deoptimizer_lazy_throw_);
+   }
++  Address has_materialized_objects_address() {
++    return reinterpret_cast<Address>(&has_materialized_objects_);
++  }
++#endif
++#if V8_TARGET_ARCH_WASM
++  void set_has_materialized_objects(bool value) {
++    has_materialized_objects_ = value;
++  }
+ #endif
+   void InitializeThreadLocal();
+   ThreadLocalTop* thread_local_top() {
+@@ -2723,6 +2731,9 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+ #if V8_TARGET_ARCH_WASM
+   // The innermost loop of a DeoptimizationEntry builtin: DeoptLoopField.
+   Address deopt_loop_[kDeoptLoopFieldCount] = {};
++  // Whether {materialized_object_store_} holds anything: generated code reads
++  // it where it catches an exception.
++  bool has_materialized_objects_ = false;
+ #endif
+   MaterializedObjectStore* materialized_object_store_ = nullptr;
+   bool capture_stack_trace_for_uncaught_exceptions_ = false;
+diff --git a/deps/v8/src/maglev/maglev-code-generator.cc b/deps/v8/src/maglev/maglev-code-generator.cc
+index 4557080b..57fd2239 100644
+--- a/deps/v8/src/maglev/maglev-code-generator.cc
++++ b/deps/v8/src/maglev/maglev-code-generator.cc
+@@ -1288,6 +1288,7 @@ class MaglevCodeGeneratingNodeProcessor {
+             (total_frame_slots -
+              StandardFrameConstants::kFixedSlotCountAboveFp) *
+                 kSystemPointerSize);
++        masm_->ForgetUnwoundFrames(masm_->isolate());
+         // Rethrow termination exceptions directly to BeginRestartFrameCatch.
+         masm_->LoadWord(w14, kRootRegister,
+                         IsolateData::GetOffset(IsolateFieldId::kException));
+diff --git a/deps/v8/src/runtime/runtime-internal.cc b/deps/v8/src/runtime/runtime-internal.cc
+index f8cbe6da..db5346d8 100644
+--- a/deps/v8/src/runtime/runtime-internal.cc
++++ b/deps/v8/src/runtime/runtime-internal.cc
+@@ -28,6 +28,7 @@
+ 
+ #if V8_TARGET_ARCH_WASM
+ #include "src/codegen/wasm/code-dispatch-wasm.h"
++#include "src/deoptimizer/materialized-object-store.h"
+ #endif
+ 
+ namespace v8 {
+@@ -92,6 +93,9 @@ RUNTIME_FUNCTION(Runtime_InterpreterFindExceptionHandler) {
+   Tagged<Object> exception = isolate->exception();
+   ReadOnlyRoots roots(isolate);
+   JavaScriptStackFrameIterator it(isolate);
++  if (!it.done()) {
++    isolate->materialized_object_store()->RemoveBelow(it.frame()->fp());
++  }
+   if (it.done() || !it.frame()->is_interpreted()) {
+     return roots.exception();
+   }
+@@ -126,6 +130,9 @@ RUNTIME_FUNCTION_RETURN_PAIR(Runtime_BaselineFindExceptionHandler) {
+   Tagged<Object> exception = isolate->exception();
+   ReadOnlyRoots roots(isolate);
+   JavaScriptStackFrameIterator it(isolate);
++  if (!it.done()) {
++    isolate->materialized_object_store()->RemoveBelow(it.frame()->fp());
++  }
+   if (it.done() || !it.frame()->is_baseline()) {
+     return MakePair(roots.exception(), Smi::zero());
+   }
+diff --git a/deps/v8/src/wasm/wasm-external-refs.cc b/deps/v8/src/wasm/wasm-external-refs.cc
+index 0b1fec70..84db77a7 100644
+--- a/deps/v8/src/wasm/wasm-external-refs.cc
++++ b/deps/v8/src/wasm/wasm-external-refs.cc
+@@ -51,6 +51,7 @@
+ 
+ #include "src/base/memory.h"
+ #include "src/base/overflowing-math.h"
++#include "src/deoptimizer/materialized-object-store.h"
+ #include "src/utils/utils.h"
+ #include "src/wasm/wasm-external-refs.h"
+ 
+@@ -1514,6 +1515,11 @@ Address load_old_fp(Isolate* isolate) {
+ 
+ int32_t exception_is_catchable(Isolate* isolate) {
+   DisallowGarbageCollection no_gc;
++#if V8_TARGET_ARCH_WASM
++  // The caller is the frame that catches.
++  isolate->materialized_object_store()->RemoveBelow(
++      isolate->isolate_data()->fast_c_call_caller_fp());
++#endif
+   return isolate->is_catchable_by_wasm(isolate->exception());
+ }
+ 

@@ -1,0 +1,1 @@
+for (const [n,mk] of [['a?',k=>'a?'.repeat(k)],['nest',k=>'('.repeat(k)+'a'+')a'.repeat(k)],['ncnest',k=>'(?:'.repeat(k)+'a'+')'.repeat(k)],[' +',k=>' +'.repeat(k)],['A',k=>'A'.repeat(k)],['alt',k=>'(a|b)'.repeat(k)]]){let lo=1,hi=40000;while(hi-lo>lo/50+1){const m=(lo+hi)>>1;let ok=true;try{new RegExp(mk(m)).exec('zz')}catch(e){ok=false}if(ok)lo=m;else hi=m}print(n,lo)}

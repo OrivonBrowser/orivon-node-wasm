@@ -1,0 +1,32 @@
+diff --git a/deps/v8/src/flags/flag-definitions.h b/deps/v8/src/flags/flag-definitions.h
+index 47ad6f1..fae48f2 100644
+--- a/deps/v8/src/flags/flag-definitions.h
++++ b/deps/v8/src/flags/flag-definitions.h
+@@ -2300,7 +2300,7 @@ DEFINE_BOOL_READONLY(wasm_memory64_trap_handling, false,
+ // DrumBrake flags.
+ DEFINE_EXPERIMENTAL_FEATURE(wasm_jitless,
+                             "Execute all wasm code in the Wasm interpreter")
+-#if defined(V8_OS_TVOS) || V8_TARGET_ARCH_WASM
++#if defined(V8_OS_TVOS)
+ // Enable wasm_jitless on tvOS where jit is not available.
+ DEFINE_IMPLICATION(jitless, wasm_jitless)
+ #endif
+diff --git a/deps/v8/src/init/v8.cc b/deps/v8/src/init/v8.cc
+index 24f2ee8..3b4bca8 100644
+--- a/deps/v8/src/init/v8.cc
++++ b/deps/v8/src/init/v8.cc
+@@ -191,9 +191,13 @@ void V8::Initialize() {
+ #if V8_TARGET_ARCH_WASM
+   // A host that takes no code is one where memory is never executable. The
+   // program that writes the builtins holds none yet and runs none: what it
+-  // writes is the same on every host.
++  // writes is the same on every host. WebAssembly is there on such a host, run
++  // by the interpreter; who asks for --jitless gets none, as everywhere.
+   if (v8_Default_embedded_blob_code_size_ != 0 && !CodeHost::IsAvailable()) {
+     v8_flags.jitless = true;
++#ifdef V8_ENABLE_DRUMBRAKE
++    v8_flags.wasm_jitless = true;
++#endif
+   }
+ #endif
+ 

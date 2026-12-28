@@ -1,0 +1,35 @@
+diff --git a/deps/v8/src/heap/memory-pool.cc b/deps/v8/src/heap/memory-pool.cc
+index aa8cc80..1d6b224 100644
+--- a/deps/v8/src/heap/memory-pool.cc
++++ b/deps/v8/src/heap/memory-pool.cc
+@@ -524,13 +524,30 @@ void MemoryPool::PostDelayedReleaseTaskIfNeeded(Isolate* isolate) {
+   const size_t pool_timeout = config_.timeout_in_sec;
+   if (pool_timeout == 0 || task_disabled_.load()) return;
+ 
++#ifdef __orivon__
++  const base::TimeDelta delta = base::TimeDelta::FromSeconds(pool_timeout);
++  USE(kTimeSlack);
++#else
+   const base::TimeDelta delta =
+       base::TimeDelta::FromSeconds(pool_timeout) + kTimeSlack;
++#endif
+   const base::TimeTicks now = base::TimeTicks::Now();
+   const base::TimeTicks deadline =
+       posted_time_.load(std::memory_order_relaxed) + delta;
+   if (now > deadline) {
++#ifdef __orivon__
++    // A task for later takes a thread that waits and a thread that works, and
++    // each takes tens of milliseconds to begin, just as a Worker's end is
++    // followed by the next one's start. What is freed goes back to the C
++    // library and not to the computer, so it can wait for the next page that
++    // is pooled: those that lay here for the whole time since the last look go
++    // then.
++    posted_time_.store(now, std::memory_order_relaxed);
++    const Epoch epoch = current_epoch_.fetch_add(1, std::memory_order_relaxed);
++    if (epoch > 0) ReleaseUpTo(epoch - 1);
++#else
+     PostDelayedReleaseTask(isolate, base::TimeDelta());
++#endif
+   }
+ }
+ 

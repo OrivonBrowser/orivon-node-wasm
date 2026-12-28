@@ -1,0 +1,42 @@
+diff --git a/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h b/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
+index ba3a4382..17567c90 100644
+--- a/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
++++ b/deps/v8/src/compiler/turboshaft/machine-lowering-reducer-inl.h
+@@ -3425,6 +3425,37 @@ class MachineLoweringReducer : public Next {
+         //
+         // {value} is a float64.
+         IF_NOT (LIKELY(__ Int32LessThan(HOLEY_SMI_ELEMENTS, elements_kind))) {
++          if constexpr (SmiValuesAre31Bits()) {
++            // An int32 is not known to be a Smi, so the result of
++            // `a.map(x => x + 1)` gets here. As long as each one is a Smi the
++            // array stays what the builtin makes of it: a call that meets both
++            // a Smi and a double array is not inlined again.
++            V<Float64> float_value = V<Float64>::Cast(value);
++            V<Word32> int_value =
++                __ TruncateFloat64ToInt32OverflowUndefined(float_value);
++            IF (LIKELY(__ Float64Equal(float_value,
++                                       __ ChangeInt32ToFloat64(int_value)))) {
++              Label<> not_smi(this);
++              // Zero may be -0, which is no Smi.
++              GOTO_IF(__ Word32BitwiseAnd(
++                          __ Word32Equal(int_value, 0),
++                          __ Int32LessThan(
++                              __ Float64ExtractHighWord32(float_value), 0)),
++                      not_smi);
++              V<Tuple<Word32, Word32>> tagged =
++                  __ Int32AddCheckOverflow(int_value, int_value);
++              GOTO_IF(UNLIKELY(__ template Projection<1>(tagged)), not_smi);
++              V<Object> elements = __ template LoadField<Object>(
++                  array, AccessBuilder::ForJSObjectElements());
++              __ StoreNonArrayBufferElement(
++                  elements,
++                  AccessBuilder::ForFixedArrayElement(HOLEY_SMI_ELEMENTS),
++                  index,
++                  __ BitcastWord32ToSmi(__ template Projection<0>(tagged)));
++              GOTO(done);
++              BIND(not_smi);
++            }
++          }
+           // Transition {array} from HOLEY_SMI_ELEMENTS to
+           // HOLEY_DOUBLE_ELEMENTS.
+           TransitionElementsTo(array, HOLEY_SMI_ELEMENTS, HOLEY_DOUBLE_ELEMENTS,

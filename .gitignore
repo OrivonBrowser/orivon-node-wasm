@@ -1,0 +1,7 @@
+/src/
+/build/
+/dist/
+out/
+node_modules/
+*.wasm
+__pycache__/

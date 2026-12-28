@@ -1,0 +1,678 @@
+diff --git a/deps/v8/src/ast/ast.h b/deps/v8/src/ast/ast.h
+index b036f59..2638d4a 100644
+--- a/deps/v8/src/ast/ast.h
++++ b/deps/v8/src/ast/ast.h
+@@ -15,6 +15,9 @@
+ #include "src/codegen/bailout-reason.h"
+ #include "src/codegen/handler-table.h"
+ #include "src/codegen/label.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
+ #include "src/common/globals.h"
+ #include "src/heap/factory.h"
+ #include "src/objects/elements-kind.h"
+@@ -3025,6 +3028,25 @@ class AstVisitor {
+     FAILURE_NODE_LIST(GENERATE_FAILURE_CASE) \
+   }
+ 
++#if V8_TARGET_ARCH_WASM
++// Returns from Visit() when {node} was visited on another stack of the engine.
++// Three functions are called for a level, and some visitors keep nothing in
++// memory in any of them: see HostStackFrame.
++#define AST_VISIT_ON_FRESH_STACK_IF_WANTED(node)                 \
++  HostStackFrame host_stack[3];                                  \
++  if (FreshHostStack::IsWanted(stack_limit_)) {                  \
++    const uintptr_t limit = stack_limit_;                        \
++    const bool visited = FreshHostStack::Call([this, node]() {   \
++      stack_limit_ = FreshHostStack::Limit();                    \
++      VisitNoStackOverflowCheck(node);                           \
++    });                                                          \
++    stack_limit_ = limit;                                        \
++    if (visited) return;                                         \
++  }
++#else
++#define AST_VISIT_ON_FRESH_STACK_IF_WANTED(node)
++#endif
++
+ #define DEFINE_AST_VISITOR_SUBCLASS_MEMBERS()               \
+  public:                                                    \
+   void VisitNoStackOverflowCheck(AstNode* node) {           \
+@@ -3033,6 +3055,7 @@ class AstVisitor {
+                                                             \
+   void Visit(AstNode* node) {                               \
+     if (CheckStackOverflow()) return;                       \
++    AST_VISIT_ON_FRESH_STACK_IF_WANTED(node)                \
+     VisitNoStackOverflowCheck(node);                        \
+   }                                                         \
+                                                             \
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index b4e6bb8..0c8e71a 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -568,6 +568,8 @@ void InvokeFunctionCode(MacroAssembler* masm, Register new_target,
+     __ BindReturnAddress(return_address);
+     __ PopResultToRegister(kReturnRegister0);
+   } else {
++    // The function may be a builtin, whose own code does not ask.
++    __ ContinueOnFreshHostStackIfFull();
+     __ TailCallEntryFast(kJavaScriptCallCodeStartRegister, /*js_call=*/true);
+   }
+ }
+@@ -820,6 +822,18 @@ void PushHostStackOfCpp(MacroAssembler* masm) {
+   __ LoadWord(w10, kFramePointerRegister,
+               EntryFrameConstants::kNextFastCallFrameFPOffset);
+   __ End();
++  // It may have gone on, on another stack of the engine since (FreshHostStack).
++  __ IndirectLoadExternalReference(
++      w15, ExternalReference::address_of_fresh_stack_call(masm->isolate()));
++  __ LoadWord(w15, w15, Isolate::kFreshStackCppStart * kSystemPointerSize);
++  __ PushRegisterLocal(w15);
++  __ I32Const(1);
++  __ emit_op(WasmByte::kI32Sub);
++  __ PushRegisterLocal(w10);
++  __ emit_op(WasmByte::kI32LtU);
++  __ If(WasmValType::kVoid);
++  __ Move(w10, w15);
++  __ End();
+   __ Sub(w10, w10, kFramePointerRegister);
+   // A WebAssembly stack calls C++ on the central one: that says nothing.
+   TestCondition(masm, w10, WasmByte::kI32GtU, static_cast<int32_t>(1 * MB));
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index a229cb1..0d6fd38 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -130,9 +130,13 @@ inline constexpr uint32_t kHostFrameFixedSize = 80;
+ // The engine's optimizing compiler spills values that are no local here, the
+ // more the longer the function is: one byte is charged for this many of code.
+ inline constexpr uint32_t kHostCodeSizePerFrameByte = 48;
+-// Every builtin with a frame of its own is charged the same. The charge also
+-// covers a bytecode handler that waits below it, which charges nothing.
++// Every builtin written in assembler that has a frame of its own is charged the
++// same. The charge also covers a bytecode handler that waits below it, which
++// charges nothing.
+ inline constexpr uint32_t kHostBuiltinFrameSize = 1536;
++// The part of a compiled builtin's charge that is for such a handler: the
++// largest of the 190 takes 307 by the formula above.
++inline constexpr uint32_t kHostBytecodeHandlerFrameSize = 336;
+ // The frames of a call from interpreted code: the function's own, and those of
+ // the two builtins that `new` goes through. A call tail-calls from the bytecode
+ // handler to the interpreter's entry, so one frame of the engine is all it
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index 7b00249..84b29b6 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -15,6 +15,7 @@
+ #include "src/base/logging.h"
+ #include "src/builtins/builtins-inl.h"
+ #include "src/codegen/wasm/builtin-abi-wasm.h"
++#include "src/codegen/wasm/fresh-stack-wasm.h"
+ #include "src/execution/isolate-inl.h"
+ #include "src/execution/simulator.h"
+ #include "src/objects/code-inl.h"
+@@ -46,6 +47,11 @@ void orivon_context_own_stack(uint64_t id, v8::internal::Address low,
+ void v8_wasm_set_install_list(const uint32_t* ids);
+ void v8_wasm_stack_main();
+ void v8_wasm_fresh_stack_main();
++uint32_t v8_wasm_get_host_stack_used();
++void v8_wasm_set_host_stack_used(uint32_t used);
++v8::internal::Address v8_wasm_get_stack_pointer();
++void v8_wasm_call_at(void (*function)(void*), void* argument,
++                     v8::internal::Address stack_pointer);
+ 
+ [[noreturn]] void v8_wasm_switch_refused(int error) {
+   FATAL("The host did not switch stacks (error %d)", error);
+@@ -359,6 +365,11 @@ struct FreshStack {
+   uint64_t id = HostStack::kFirst;
+   uint64_t caller = HostStack::kFirst;
+   FreshStack* below = nullptr;
++  // What it runs, where that is C++ (FreshHostStack) and no function of
++  // JavaScript.
++  void (*function)(void*) = nullptr;
++  void* argument = nullptr;
++  Address stack_pointer = kNullAddress;
+   // For the C++ that enters generated code. The call itself has its frames
+   // where its caller has them.
+   alignas(16) uint8_t memory[16 * KB];
+@@ -367,8 +378,57 @@ struct FreshStack {
+ constexpr size_t kFreshStacksKept = 8;
+ thread_local FreshStack* running_fresh_stack = nullptr;
+ thread_local std::vector<FreshStack*> idle_fresh_stacks;
++thread_local Address fresh_stack_start = kNullAddress;
+ }  // namespace
+ 
++// static
++Address FreshHostStack::start() { return fresh_stack_start; }
++
++// static
++bool FreshHostStack::HasRoom() {
++  Isolate* isolate = Isolate::TryGetCurrent();
++  return isolate != nullptr && isolate->thread_id() == ThreadId::Current() &&
++         GetCurrentStackPosition() - 2 * kMargin >
++             isolate->stack_guard()->real_jslimit();
++}
++
++// static
++bool FreshHostStack::IsWanted(Isolate* isolate) {
++  return IsWanted(isolate->stack_guard()->real_climit());
++}
++
++// static
++uintptr_t FreshHostStack::Limit() {
++  return Isolate::Current()->stack_guard()->real_climit();
++}
++
++// static
++bool FreshHostStack::CallImpl(void (*function)(void*), void* argument) {
++  const uint64_t* id = v8_wasm_enter_fresh_stack();
++  if (id == nullptr) return false;
++  FreshStack* stack = running_fresh_stack;
++  stack->function = function;
++  stack->argument = argument;
++  stack->stack_pointer = v8_wasm_get_stack_pointer();
++  const uint32_t used = v8_wasm_get_host_stack_used();
++  const Address start = fresh_stack_start;
++  Isolate* isolate = Isolate::Current();
++  auto set_start = [isolate](Address address) {
++    fresh_stack_start = address;
++    // For generated code: PushHostStackOfCpp.
++    reinterpret_cast<Address*>(isolate->fresh_stack_call_address())
++        [Isolate::kFreshStackCppStart] = address;
++  };
++  set_start(stack->stack_pointer);
++  const int error = v8_wasm_try_switch_host_stack(id);
++  set_start(start);
++  v8_wasm_set_host_stack_used(used);
++  if (error == 0) return true;
++  stack->function = nullptr;
++  v8_wasm_refuse_fresh_stack();
++  return false;
++}
++
+ // static
+ bool HostStack::IsAvailable() {
+   static thread_local const bool available = [] {
+@@ -449,6 +509,14 @@ const uint64_t* v8_wasm_leave_fresh_stack() {
+ // What v8_wasm_fresh_stack_main runs, once for each use of a stack.
+ extern "C" const uint64_t* v8_wasm_run_fresh_stack() {
+   using v8::internal::Address;
++  v8::internal::FreshStack* stack = v8::internal::running_fresh_stack;
++  if (stack->function != nullptr) {
++    void (*function)(void*) = stack->function;
++    stack->function = nullptr;
++    v8_wasm_set_host_stack_used(v8::internal::wasm_builtin_abi::kHostEntrySize);
++    v8_wasm_call_at(function, stack->argument, stack->stack_pointer);
++    return v8_wasm_leave_fresh_stack();
++  }
+   v8::internal::Isolate* isolate = v8::internal::Isolate::Current();
+   using StackStart = v8::internal::GeneratedCode<Address(Address)>;
+   StackStart start = StackStart::FromAddress(
+diff --git a/deps/v8/src/codegen/wasm/fresh-stack-wasm.h b/deps/v8/src/codegen/wasm/fresh-stack-wasm.h
+new file mode 100644
+index 0000000..69a344f
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/fresh-stack-wasm.h
+@@ -0,0 +1,62 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++// C++ that calls itself as deep as a page's input says (a parser, a visitor of
++// a tree, JSON.stringify) keeps its variables on V8's stack in memory, but its
++// frames on the engine's, which ends first by far. Where such a recursion goes
++// round, it asks IsWanted(), and makes the call that goes deeper through
++// Call(): that runs it on another stack of the engine, with the stack in memory
++// going on below the caller's.
++
++#ifndef V8_CODEGEN_WASM_FRESH_STACK_WASM_H_
++#define V8_CODEGEN_WASM_FRESH_STACK_WASM_H_
++
++#include <type_traits>
++
++#include "src/base/macros.h"
++#include "src/common/globals.h"
++#include "src/utils/utils.h"
++
++namespace v8 {
++namespace internal {
++
++class Isolate;
++
++class V8_EXPORT_PRIVATE FreshHostStack : public AllStatic {
++ public:
++  // Asked this far before the limit, which a recursion that is refused another
++  // stack still has.
++  static constexpr uintptr_t kMargin = 16 * KB;
++
++  // For C++ that asks the isolate for its limit at each check.
++  static bool IsWanted(Isolate* isolate);
++  // For C++ that keeps the limit it was given. It has to take Limit() within
++  // the call, and its own again after it.
++  V8_INLINE static bool IsWanted(uintptr_t stack_limit) {
++    return V8_UNLIKELY(GetCurrentStackPosition() < stack_limit + kMargin) &&
++           HasRoom();
++  }
++  static uintptr_t Limit();
++
++  // False, and nothing has run, where the host makes no other stack.
++  template <typename Function>
++  static bool Call(Function&& function) {
++    using F = std::remove_reference_t<Function>;
++    return CallImpl([](void* f) { (*static_cast<F*>(f))(); }, &function);
++  }
++
++  // Where the stack in memory of the innermost Call() begins, or null.
++  static Address start();
++
++ private:
++  // Only in a thread that runs an isolate, whose stack in memory is as large as
++  // --stack-size says.
++  static bool HasRoom();
++  static bool CallImpl(void (*function)(void*), void* argument);
++};
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_CODEGEN_WASM_FRESH_STACK_WASM_H_
+diff --git a/deps/v8/src/codegen/wasm/host-stack-wasm.S b/deps/v8/src/codegen/wasm/host-stack-wasm.S
+index f9531f8..6bb6853 100644
+--- a/deps/v8/src/codegen/wasm/host-stack-wasm.S
++++ b/deps/v8/src/codegen/wasm/host-stack-wasm.S
+@@ -28,6 +28,30 @@ v8_wasm_get_host_stack_used:
+   global.set v8_wasm_host_stack_used
+   end_function
+ 
++.globl v8_wasm_get_stack_pointer
++.globl v8_wasm_call_at
++.globaltype __stack_pointer, i32
++
++v8_wasm_get_stack_pointer:
++  .functype v8_wasm_get_stack_pointer () -> (i32)
++  global.get __stack_pointer
++  end_function
++
++# Calls function(argument) with its frames in memory below the given place.
++v8_wasm_call_at:
++  .functype v8_wasm_call_at (i32, i32, i32) -> ()
++  .local i32
++  global.get __stack_pointer
++  local.set 3
++  local.get 2
++  global.set __stack_pointer
++  local.get 1
++  local.get 0
++  call_indirect (i32) -> ()
++  local.get 3
++  global.set __stack_pointer
++  end_function
++
+ # Where the start function of a generated module finds the numbers of its
+ # functions (code-host-wasm.h).
+ .globl v8_wasm_install_list
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 00c569c..53e5d4e 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -523,6 +523,16 @@ void MacroAssembler::ContinueOnFreshHostStackIfFull(bool may_resume) {
+ 
+ uint32_t MacroAssembler::BuiltinHostFrameCharge(uint32_t cost) {
+   CHECK(Builtins::IsBuiltinId(builtin()));
++  // Only a builtin written with this assembler enters a frame that another one
++  // leaves. The rest are charged what they take, like code that is made while
++  // the program runs, and a bytecode handler that waits below them.
++  const Builtins::Kind kind = Builtins::KindOf(builtin());
++  if (kind != Builtins::ASM && kind != Builtins::CPP) {
++    return cost +
++           static_cast<uint32_t>(pc_offset()) /
++               wasm_builtin_abi::kHostCodeSizePerFrameByte +
++           wasm_builtin_abi::kHostBytecodeHandlerFrameSize;
++  }
+   if (cost > wasm_builtin_abi::kHostBuiltinFrameSize) {
+     FATAL("Host frame cost %u of builtin %s exceeds the builtin bound %u", cost,
+           Builtins::name(builtin()), wasm_builtin_abi::kHostBuiltinFrameSize);
+diff --git a/deps/v8/src/execution/isolate.h b/deps/v8/src/execution/isolate.h
+index 0578034..dc70a9e 100644
+--- a/deps/v8/src/execution/isolate.h
++++ b/deps/v8/src/execution/isolate.h
+@@ -1433,6 +1433,9 @@ class V8_EXPORT_PRIVATE Isolate final : private HiddenFactory {
+     kFreshStackCallCallerPc = 14,
+     kFreshStackCallThrew,
+     kFreshStackCallResult,
++    // Where C++ went on, on another stack: FreshHostStack::start(). Not a part
++    // of a call.
++    kFreshStackCppStart,
+     kFreshStackCallFieldCount
+   };
+   Address fresh_stack_call_address() {
+diff --git a/deps/v8/src/execution/stack-guard.cc b/deps/v8/src/execution/stack-guard.cc
+index 663e378..1463647 100644
+--- a/deps/v8/src/execution/stack-guard.cc
++++ b/deps/v8/src/execution/stack-guard.cc
+@@ -18,6 +18,7 @@
+ 
+ #if V8_TARGET_ARCH_WASM
+ #include "src/codegen/wasm/builtin-abi-wasm.h"
++#include "src/codegen/wasm/fresh-stack-wasm.h"
+ #endif
+ 
+ #ifdef V8_ENABLE_SPARKPLUG
+@@ -273,6 +274,10 @@ uintptr_t StackGuard::HostStackLimitForCpp() const {
+         base::Stack::GetStackStart();
+     start = stack_start;
+   }
++  // On another stack of the engine since then. This one is the later when it is
++  // the lower.
++  const Address fresh = FreshHostStack::start();
++  if (fresh != kNullAddress && fresh < start) start = fresh;
+   return start - left / kHostStackPerMemory;
+ }
+ #endif
+diff --git a/deps/v8/src/interpreter/bytecode-generator.cc b/deps/v8/src/interpreter/bytecode-generator.cc
+index 1d5a033..6a13ae7 100644
+--- a/deps/v8/src/interpreter/bytecode-generator.cc
++++ b/deps/v8/src/interpreter/bytecode-generator.cc
+@@ -5500,6 +5500,19 @@ Expression* BytecodeGenerator::GetDestructuringDefaultValue(
+ void BytecodeGenerator::BuildDestructuringArrayAssignment(
+     ArrayLiteral* pattern, Token::Value op,
+     LookupHoistingMode lookup_hoisting_mode) {
++#if V8_TARGET_ARCH_WASM
++  // A pattern in a pattern comes here without a Visit() that checks.
++  if (CheckStackOverflow()) return;
++  if (FreshHostStack::IsWanted(stack_limit_)) {
++    const uintptr_t limit = stack_limit_;
++    const bool built = FreshHostStack::Call([&]() {
++      stack_limit_ = FreshHostStack::Limit();
++      BuildDestructuringArrayAssignment(pattern, op, lookup_hoisting_mode);
++    });
++    stack_limit_ = limit;
++    if (built) return;
++  }
++#endif
+   // A pattern can use the fast destructuring bytecode if the feature flag is
+   // enabled and all targets are simple variable assignments without defaults,
+   // holes, spreads, or property assignments that could trigger observable side
+@@ -5718,6 +5731,19 @@ void BytecodeGenerator::BuildDestructuringArrayAssignment(
+ void BytecodeGenerator::BuildDestructuringObjectAssignment(
+     ObjectLiteral* pattern, Token::Value op,
+     LookupHoistingMode lookup_hoisting_mode) {
++#if V8_TARGET_ARCH_WASM
++  // A pattern in a pattern comes here without a Visit() that checks.
++  if (CheckStackOverflow()) return;
++  if (FreshHostStack::IsWanted(stack_limit_)) {
++    const uintptr_t limit = stack_limit_;
++    const bool built = FreshHostStack::Call([&]() {
++      stack_limit_ = FreshHostStack::Limit();
++      BuildDestructuringObjectAssignment(pattern, op, lookup_hoisting_mode);
++    });
++    stack_limit_ = limit;
++    if (built) return;
++  }
++#endif
+   RegisterAllocationScope register_scope(this);
+ 
+   // Store the assignment value in a register.
+diff --git a/deps/v8/src/json/json-parser.cc b/deps/v8/src/json/json-parser.cc
+index 0a2e3d9..be5c1f0 100644
+--- a/deps/v8/src/json/json-parser.cc
++++ b/deps/v8/src/json/json-parser.cc
+@@ -13,6 +13,10 @@
+ #include "src/base/small-vector.h"
+ #include "src/base/strings.h"
+ #include "src/builtins/builtins.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
++
+ #include "src/common/assert-scope.h"
+ #include "src/common/globals.h"
+ #include "src/common/message-template.h"
+@@ -330,6 +334,17 @@ bool JsonParseInternalizer::RecurseAndApply(Handle<JSReceiver> holder,
+                                             Handle<String> name,
+                                             Handle<Object> val_node,
+                                             Handle<Object> snapshot) {
++#if V8_TARGET_ARCH_WASM
++  if (FreshHostStack::IsWanted(isolate_)) {
++    bool result;
++    if (FreshHostStack::Call([&]() {
++          result =
++              RecurseAndApply<reviver_mode>(holder, name, val_node, snapshot);
++        })) {
++      return result;
++    }
++  }
++#endif
+   STACK_CHECK(isolate_, false);
+   DCHECK(IsCallable(*reviver_));
+   DirectHandle<Object> result;
+diff --git a/deps/v8/src/json/json-stringifier.cc b/deps/v8/src/json/json-stringifier.cc
+index c7f692a..6c42281 100644
+--- a/deps/v8/src/json/json-stringifier.cc
++++ b/deps/v8/src/json/json-stringifier.cc
+@@ -9,6 +9,10 @@
+ #include "absl/functional/overload.h"
+ #include "hwy/highway.h"
+ #include "src/base/strings.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
++
+ #include "src/common/assert-scope.h"
+ #include "src/common/globals.h"
+ #include "src/common/message-template.h"
+@@ -962,6 +966,18 @@ template <bool deferred_string_key>
+ JsonStringifier::Result JsonStringifier::Serialize_(Handle<JSAny> object,
+                                                     bool comma,
+                                                     Handle<Object> key) {
++#if V8_TARGET_ARCH_WASM
++  // At some of the levels alone: the margin is for more of them.
++  if (V8_UNLIKELY(stack_.size() % 8 == 7) && !IsSmi(*object) &&
++      FreshHostStack::IsWanted(isolate_)) {
++    Result result;
++    if (FreshHostStack::Call([&]() {
++          result = Serialize_<deferred_string_key>(object, comma, key);
++        })) {
++      return result;
++    }
++  }
++#endif
+   StackLimitCheck interrupt_check(isolate_);
+   if (interrupt_check.InterruptRequested() &&
+       IsExceptionHole(isolate_->stack_guard()->HandleInterrupts())) {
+diff --git a/deps/v8/src/objects/value-serializer.cc b/deps/v8/src/objects/value-serializer.cc
+index 36a784b..4ff1adc 100644
+--- a/deps/v8/src/objects/value-serializer.cc
++++ b/deps/v8/src/objects/value-serializer.cc
+@@ -10,6 +10,9 @@
+ #include "include/v8-value-serializer-version.h"
+ #include "include/v8-value-serializer.h"
+ #include "include/v8-wasm.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
+ #include "src/api/api-inl.h"
+ #include "src/base/logging.h"
+ #include "src/base/platform/memory.h"
+@@ -603,6 +606,14 @@ void ValueSerializer::WriteString(DirectHandle<String> string) {
+ 
+ Maybe<bool> ValueSerializer::WriteJSReceiver(
+     DirectHandle<JSReceiver> receiver) {
++#if V8_TARGET_ARCH_WASM
++  if (FreshHostStack::IsWanted(isolate_)) {
++    Maybe<bool> result = Nothing<bool>();
++    if (FreshHostStack::Call([&]() { result = WriteJSReceiver(receiver); })) {
++      return result;
++    }
++  }
++#endif
+   // If the object has already been serialized, just write its ID.
+   auto find_result = id_map_.FindOrInsert(receiver);
+   if (find_result.already_exists) {
+@@ -1666,6 +1677,12 @@ MaybeDirectHandle<Object> ValueDeserializer::ReadObjectWrapper() {
+ 
+ MaybeDirectHandle<Object> ValueDeserializer::ReadObject() {
+   DisallowJavascriptExecution no_js(isolate_);
++#if V8_TARGET_ARCH_WASM
++  if (FreshHostStack::IsWanted(isolate_)) {
++    MaybeDirectHandle<Object> read;
++    if (FreshHostStack::Call([&]() { read = ReadObject(); })) return read;
++  }
++#endif
+   // If we are at the end of the stack, abort. This function may recurse.
+   STACK_CHECK(isolate_, MaybeDirectHandle<Object>());
+ 
+diff --git a/deps/v8/src/parsing/parser-base.h b/deps/v8/src/parsing/parser-base.h
+index 82a81ff..b51cc15 100644
+--- a/deps/v8/src/parsing/parser-base.h
++++ b/deps/v8/src/parsing/parser-base.h
+@@ -19,6 +19,10 @@
+ #include "src/base/pointer-with-payload.h"
+ #include "src/base/strong-alias.h"
+ #include "src/codegen/bailout-reason.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
++
+ #include "src/common/globals.h"
+ #include "src/common/message-template.h"
+ #include "src/logging/log.h"
+@@ -943,6 +947,22 @@ class ParserBase {
+     if (GetCurrentStackPosition() < stack_limit_) set_stack_overflow();
+   }
+ 
++#if V8_TARGET_ARCH_WASM
++  // Runs {function} on another stack of the engine when this one is nearly
++  // full. False when it did not.
++  template <typename Function>
++  V8_INLINE bool OnFreshStackIfWanted(Function function) {
++    if (V8_LIKELY(!FreshHostStack::IsWanted(stack_limit_))) return false;
++    const uintptr_t limit = stack_limit_;
++    const bool ran = FreshHostStack::Call([this, &function]() {
++      stack_limit_ = FreshHostStack::Limit();
++      function();
++    });
++    stack_limit_ = limit;
++    return ran;
++  }
++#endif
++
+   V8_INLINE Token::Value peek() { return scanner()->peek(); }
+ 
+   // Returns the position past the following semicolon (if it exists), and the
+@@ -3278,6 +3298,12 @@ ParserBase<Impl>::ParseAssignmentExpressionCoverGrammar() {
+   //   ArrowFunction
+   //   YieldExpression
+   //   LeftHandSideExpression AssignmentOperator AssignmentExpression
++#if V8_TARGET_ARCH_WASM
++  if (std::optional<ExpressionT> result; OnFreshStackIfWanted(
++          [&]() { result.emplace(ParseAssignmentExpressionCoverGrammar()); })) {
++    return *result;
++  }
++#endif
+   int lhs_beg_pos = peek_position();
+ 
+   if (peek() == Token::kYield && is_generator()) {
+@@ -3701,6 +3727,8 @@ ParserBase<Impl>::ParseBinaryContinuation(ExpressionT x, int prec, int prec1) {
+         // A chain of ** comes back here for each, and nothing else checks.
+         HostStackFrame host_stack[2];
+         CheckStackOverflow();
++        if (!OnFreshStackIfWanted(
++                [&]() { y = ParseBinaryExpression(next_prec); }))
+ #endif
+         y = ParseBinaryExpression(next_prec);
+       }
+@@ -3865,6 +3893,12 @@ ParserBase<Impl>::ParseAwaitExpression() {
+ template <typename Impl>
+ typename ParserBase<Impl>::ExpressionT
+ ParserBase<Impl>::ParseUnaryExpression() {
++#if V8_TARGET_ARCH_WASM
++  if (std::optional<ExpressionT> result; OnFreshStackIfWanted(
++          [&]() { result.emplace(ParseUnaryExpression()); })) {
++    return *result;
++  }
++#endif
+   // UnaryExpression ::
+   //   PostfixExpression
+   //   'delete' UnaryExpression
+@@ -5871,6 +5905,12 @@ typename ParserBase<Impl>::StatementT ParserBase<Impl>::ParseStatement(
+     ZonePtrList<const AstRawString>* labels,
+     ZonePtrList<const AstRawString>* own_labels,
+     AllowLabelledFunctionStatement allow_function) {
++#if V8_TARGET_ARCH_WASM
++  if (std::optional<StatementT> result; OnFreshStackIfWanted(
++          [&]() { result.emplace(ParseStatement(labels, own_labels, allow_function)); })) {
++    return *result;
++  }
++#endif
+   // Statement ::
+   //   Block
+   //   VariableStatement
+diff --git a/deps/v8/src/parsing/parser.h b/deps/v8/src/parsing/parser.h
+index 5226a2c..2c3623b 100644
+--- a/deps/v8/src/parsing/parser.h
++++ b/deps/v8/src/parsing/parser.h
+@@ -260,6 +260,10 @@ class V8_EXPORT_PRIVATE Parser : public NON_EXPORTED_BASE(ParserBase<Parser>) {
+       reusable_preparser_->set_allow_eval_cache(allow_eval_cache());
+       preparse_data_buffer_.reserve(128);
+     }
++#if V8_TARGET_ARCH_WASM
++    // This parser may be on another stack of the engine than it was then.
++    reusable_preparser_->set_stack_limit(stack_limit_);
++#endif
+     return reusable_preparser_;
+   }
+ 
+diff --git a/deps/v8/src/regexp/regexp-compiler-tonode.cc b/deps/v8/src/regexp/regexp-compiler-tonode.cc
+index 4355101..dff0cf0 100644
+--- a/deps/v8/src/regexp/regexp-compiler-tonode.cc
++++ b/deps/v8/src/regexp/regexp-compiler-tonode.cc
+@@ -3,6 +3,9 @@
+ // found in the LICENSE file.
+ 
+ #include "src/common/globals.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
+ #include "src/execution/isolate.h"
+ #include "src/objects/string.h"
+ #include "src/regexp/regexp-ast-printer.h"
+@@ -73,6 +76,12 @@ Node* Tree::ToNode(Compiler* compiler, Node* on_success) {
+   // Three functions of the recursion have no other: this one, ToNodeImpl, and
+   // the static ToNode of a capture or a quantifier.
+   HostStackFrame host_stack[3];
++  if (FreshHostStack::IsWanted(compiler->isolate())) {
++    Node* node;
++    if (FreshHostStack::Call([&]() { node = ToNode(compiler, on_success); })) {
++      return node;
++    }
++  }
+ #endif
+ #ifdef V8_ENABLE_REGEXP_DIAGNOSTICS
+   TraceTreeScope trace_tree_scope(compiler->diagnostics());
+diff --git a/deps/v8/src/regexp/regexp-compiler.cc b/deps/v8/src/regexp/regexp-compiler.cc
+index dcb65c2..404f977 100644
+--- a/deps/v8/src/regexp/regexp-compiler.cc
++++ b/deps/v8/src/regexp/regexp-compiler.cc
+@@ -8,6 +8,9 @@
+ #include <optional>
+ #include <string_view>
+ 
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
+ #include "src/base/bits.h"
+ #include "src/base/numerics/safe_conversions.h"
+ #include "src/execution/isolate.h"
+@@ -6204,6 +6207,12 @@ class Analysis : public NodeVisitor {
+       : isolate_(isolate), is_one_byte_(is_one_byte), error_(Error::kNone) {}
+ 
+   void EnsureAnalyzed(Node* that) {
++#if V8_TARGET_ARCH_WASM
++    if (FreshHostStack::IsWanted(isolate()) &&
++        FreshHostStack::Call([this, that]() { EnsureAnalyzed(that); })) {
++      return;
++    }
++#endif
+     StackLimitCheck check(isolate());
+     if (check.HasOverflowed()) {
+       fail(Error::kAnalysisStackOverflow);

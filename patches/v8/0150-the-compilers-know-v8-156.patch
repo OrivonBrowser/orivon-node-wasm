@@ -1,0 +1,381 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index f0542c4..74b2bec 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -585,7 +585,7 @@ void GenerateConstructResult(MacroAssembler* masm, int receiver_offset,
+   __ End();
+   __ End();
+   __ LoadWord(kReturnRegister0, kFramePointerRegister, receiver_offset);
+-  TestRoot(masm, kReturnRegister0, RootIndex::kTheHoleValue);
++  TestRoot(masm, kReturnRegister0, RootIndex::kTdzHoleValue);
+   __ If(WasmValType::kVoid);
+   __ LoadWord(kContextRegister, kFramePointerRegister, context_offset);
+   CallRuntime(masm, Runtime::kThrowConstructorReturnedNonObject, 0);
+@@ -677,7 +677,7 @@ void Builtins::Generate_JSConstructStubGeneric(MacroAssembler* masm) {
+               static_cast<int32_t>(FunctionKind::kDefaultDerivedConstructor),
+               static_cast<int32_t>(FunctionKind::kDerivedConstructor));
+   __ If(WasmValType::kVoid);
+-  __ LoadRoot(kReturnRegister0, RootIndex::kTheHoleValue);
++  __ LoadRoot(kReturnRegister0, RootIndex::kTdzHoleValue);
+   __ Else();
+   static_assert(FastNewObjectDescriptor::TargetRegister() ==
+                 kJSFunctionRegister);
+@@ -703,7 +703,7 @@ void Builtins::Generate_JSBuiltinsConstructStub(MacroAssembler* masm) {
+             StandardFrameConstants::kCallerSPOffset + kSystemPointerSize);
+   __ SubImm(w6, kJavaScriptCallArgCountRegister, kJSArgcReceiverSlots);
+   PushArray(masm, w5, w6, w1, PushArrayOrder::kNormal);
+-  __ LoadRoot(w5, RootIndex::kTheHoleValue);
++  __ LoadRoot(w5, RootIndex::kTdzHoleValue);
+   __ PushWord(w5);
+   InvokeFunctionWithNewTarget(masm, InvokeType::kCall);
+   __ LoadWord(w5, kFramePointerRegister,
+@@ -1383,7 +1383,7 @@ void Builtins::Generate_InterpreterPushArgsThenFastConstructFunction(
+ 
+   StackOverflowCheck(masm, argc);
+   __ EnterFrame(StackFrame::FAST_CONSTRUCT);
+-  __ LoadRoot(w2, RootIndex::kTheHoleValue);
++  __ LoadRoot(w2, RootIndex::kTdzHoleValue);
+   __ PushWord(kContextRegister);
+   __ PushWord(w2);
+   __ SubImm(w6, argc, kJSArgcReceiverSlots);
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 502706b..35dfcee 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -782,6 +782,19 @@ void MacroAssembler::LoadRoot(Register destination, RootIndex index) {
+   LoadRootRelative(destination, RootRegisterOffsetForRootIndex(index));
+ }
+ 
++void MacroAssembler::StoreTaggedRoot(const MemOperand& destination,
++                                     RootIndex index) {
++  // On the operand stack, so no register is needed.
++  const uint32_t memarg_offset =
++      destination.has_index()
++          ? PushScaledAddress(destination.base(), destination.index(),
++                              destination.shift(), destination.offset())
++          : PushAddress(destination.base(), destination.offset());
++  MemOp(WasmByte::kI32Load, 2,
++        PushAddress(kRootRegister, RootRegisterOffsetForRootIndex(index)));
++  MemOp(WasmByte::kI32Store, 2, memarg_offset);
++}
++
+ void MacroAssembler::LoadRootRelative(Register destination, int32_t offset) {
+   LoadWord(destination, kRootRegister, offset);
+ }
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index 579ec1a..7d30974 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -182,6 +182,7 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   void LoadTaggedRoot(Register destination, RootIndex index) {
+     LoadRoot(destination, index);
+   }
++  void StoreTaggedRoot(const MemOperand& destination, RootIndex index);
+   void LoadMap(Register destination, Register object);
+   void LoadNativeContextSlot(Register destination, int index);
+   void LoadInterpreterDataBytecodeArray(Register destination,
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 7c9a338..f12aa3c 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -160,7 +160,14 @@ class WasmOperandConverter final : public InstructionOperandConverter {
+     }
+     int32_t displacement = InputInt32(index++);
+     *first_index = index;
+-    if (displacement >= 0) return static_cast<uint32_t>(displacement);
++    // The processor adds the offset of an instruction without wrapping, while
++    // the optimizer moves a constant out of an index as if it did: in
++    // a[(i + 100000000) | 0] the sum of base and index may lie below 0. Only an
++    // offset smaller than any address of the heap cannot pass 4 GiB then.
++    constexpr int32_t kMaxFoldedOffset = 0xffff;
++    if (displacement >= 0 && displacement <= kMaxFoldedOffset) {
++      return static_cast<uint32_t>(displacement);
++    }
+     masm->I32Const(displacement);
+     masm->emit_op(WasmByte::kI32Add);
+     return 0;
+@@ -525,9 +532,17 @@ void PushSimdInput(MacroAssembler* masm, WasmOperandConverter& i,
+     case MachineRepresentation::kFloat32:
+       i.PushFloatInput(masm, index, true);
+       return;
+-    default:
++    case MachineRepresentation::kBit:
++    case MachineRepresentation::kWord8:
++    case MachineRepresentation::kWord16:
++    case MachineRepresentation::kWord32:
++    case MachineRepresentation::kTaggedSigned:
++    case MachineRepresentation::kTaggedPointer:
++    case MachineRepresentation::kTagged:
+       i.PushInt32Input(masm, index);
+       return;
++    default:
++      UNREACHABLE();
+   }
+ }
+ 
+@@ -544,9 +559,17 @@ void PopSimdOutput(MacroAssembler* masm, WasmOperandConverter& i,
+     case MachineRepresentation::kFloat32:
+       i.PopFloatOutput(masm, true);
+       return;
+-    default:
++    case MachineRepresentation::kBit:
++    case MachineRepresentation::kWord8:
++    case MachineRepresentation::kWord16:
++    case MachineRepresentation::kWord32:
++    case MachineRepresentation::kTaggedSigned:
++    case MachineRepresentation::kTaggedPointer:
++    case MachineRepresentation::kTagged:
+       i.PopInt32Output(masm);
+       return;
++    default:
++      UNREACHABLE();
+   }
+ }
+ 
+@@ -790,7 +813,7 @@ void AssembleWasmTrap(CodeGenerator* gen, Instruction* instr) {
+   LoadWasmStubEntry(masm, trap_id, w15);
+   masm->PushUniformBuiltinArgs();
+   masm->CallBuiltinEntry(w15);
+-  gen->RecordSafepoint(gen->zone()->New<ReferenceMap>(gen->zone()));
++  gen->RecordSafepointWithoutTaggedSlots();
+   masm->Trap();
+ }
+ #endif
+@@ -1720,10 +1743,7 @@ CodeGenerator::CodeGenResult CodeGenerator::AssembleArchInstruction(
+       break;
+     case kArchStoreWithWriteBarrier:
+     case kArchAtomicStoreWithWriteBarrier: {
+-      RecordWriteMode mode =
+-          arch_opcode == kArchStoreWithWriteBarrier
+-              ? RecordWriteModeField::decode(opcode)
+-              : AtomicStoreRecordWriteModeField::decode(opcode);
++      RecordWriteMode mode = RecordWriteModeField::decode(opcode);
+       size_t index = 0;
+       Register object = i.InputRegister(index);
+       uint32_t offset = i.PushMemoryOperand(masm(), &index);
+diff --git a/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc b/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
+index b4c4ee7..fb923f6 100644
+--- a/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
+@@ -287,12 +287,10 @@ void VisitStoreWithWriteBarrier(InstructionSelector* selector, OpIndex node,
+   } else {
+     const RecordWriteMode record_write_mode =
+         WriteBarrierKindToRecordWriteMode(write_barrier_kind);
+-    code = atomic_order
+-               ? kArchAtomicStoreWithWriteBarrier |
+-                     AtomicMemoryOrderField::encode(*atomic_order) |
+-                     AtomicStoreRecordWriteModeField::encode(record_write_mode)
+-               : kArchStoreWithWriteBarrier |
+-                     RecordWriteModeField::encode(record_write_mode);
++    code = atomic_order ? kArchAtomicStoreWithWriteBarrier |
++                              AtomicMemoryOrderField::encode(*atomic_order)
++                        : kArchStoreWithWriteBarrier;
++    code |= RecordWriteModeField::encode(record_write_mode);
+   }
+   code |= AddressingModeField::encode(mode);
+   selector->Emit(code, 0, nullptr, input_count, inputs);
+@@ -570,6 +568,7 @@ RRO_OP_LIST(RRO_VISITOR)
+   V(ChangeFloat16RawBitsToFloat64)
+ 
+ #define UNREACHABLE_OP_LIST(V) \
++  V(Uint64Add3WithCarry)       \
+   V(UnalignedLoad)             \
+   V(UnalignedStore)            \
+   V(Word64ReverseBytes)        \
+@@ -1368,7 +1367,8 @@ SIMD_REPLACE_LANE_LIST(SIMD_REPLACE_LANE_VISITOR)
+ void InstructionSelector::VisitS128Const(OpIndex node) {
+   WasmOperandGenerator g(this);
+   uint32_t words[kSimd128Size / sizeof(uint32_t)];
+-  memcpy(words, Cast<turboshaft::Simd128ConstantOp>(node).value, kSimd128Size);
++  memcpy(words, Cast<turboshaft::Simd128ConstantOp>(node).value.data(),
++         kSimd128Size);
+   InstructionOperand output = g.DefineAsRegister(node);
+   InstructionOperand inputs[] = {
+       g.UseImmediate(words[0]), g.UseImmediate(words[1]),
+@@ -1390,7 +1390,7 @@ void InstructionSelector::VisitI8x16Shuffle(OpIndex node) {
+       Cast<turboshaft::Simd128ShuffleOp>(node);
+   DCHECK_EQ(shuffle.kind, turboshaft::Simd128ShuffleOp::Kind::kI8x16);
+   uint32_t words[kSimd128Size / sizeof(uint32_t)];
+-  memcpy(words, shuffle.shuffle, kSimd128Size);
++  memcpy(words, shuffle.shuffle.data(), kSimd128Size);
+   InstructionOperand output = g.DefineAsRegister(node);
+   InstructionOperand inputs[] = {
+       g.UseRegister(shuffle.left()), g.UseRegister(shuffle.right()),
+diff --git a/deps/v8/src/maglev/maglev-code-generator.cc b/deps/v8/src/maglev/maglev-code-generator.cc
+index b19738c..4557080 100644
+--- a/deps/v8/src/maglev/maglev-code-generator.cc
++++ b/deps/v8/src/maglev/maglev-code-generator.cc
+@@ -171,8 +171,10 @@ bool CanEmitStructuredMaglev(
+   static const bool disabled =
+       std::getenv("V8_WASM_NO_MAGLEV_STRUCTURED") != nullptr;
+   if (disabled) return false;
+-  if (v8_flags.slow_debug_code || v8_flags.debug_code) {
+-    // Debug assertions (e.g. LoadThinStringValue) can emit local Labels.
++  if (v8_flags.slow_debug_code || v8_flags.debug_code ||
++      v8_flags.verify_write_barriers) {
++    // Debug assertions (LoadThinStringValue, AssertElidedWriteBarrier) emit
++    // local labels and deferred code.
+     return false;
+   }
+ 
+diff --git a/deps/v8/src/maglev/maglev-ir.cc b/deps/v8/src/maglev/maglev-ir.cc
+index 3b204ec..3dc8be3 100644
+--- a/deps/v8/src/maglev/maglev-ir.cc
++++ b/deps/v8/src/maglev/maglev-ir.cc
+@@ -10322,14 +10322,26 @@ void HoleyFloat64IsUndefinedOrHole::GenerateCode(MaglevAssembler* masm,
+   Register scratch = temps.Acquire();
+   DoubleRegister value = ToDoubleRegister(ValueInput());
+   Label done;
++#if V8_TARGET_ARCH_WASM
++  __ BeginStructuredForwardLabelIfActive(&done);
++  __ BeginStructuredForwardLabelIfActive(*if_undefined_or_hole);
++#endif
+   // TODO(nicohartmann): Consider using a combined JumpIfUndefinedOrHoleNan.
+   __ JumpIfUndefinedNan(value, scratch, *if_undefined_or_hole, Label::kNear);
+   __ JumpIfHoleNan(value, scratch, *if_undefined_or_hole, Label::kNear);
+   __ LoadRoot(ToRegister(result()), RootIndex::kFalseValue);
+   __ Jump(&done);
++#if V8_TARGET_ARCH_WASM
++  __ EndStructuredForwardLabelOrBind(*if_undefined_or_hole);
++#else
+   __ bind(*if_undefined_or_hole);
++#endif
+   __ LoadRoot(ToRegister(result()), RootIndex::kTrueValue);
++#if V8_TARGET_ARCH_WASM
++  __ EndStructuredForwardLabelOrBind(&done);
++#else
+   __ bind(&done);
++#endif
+ }
+ 
+ #else
+@@ -10345,12 +10357,24 @@ void HoleyFloat64IsHole::GenerateCode(MaglevAssembler* masm,
+   Register scratch = temps.Acquire();
+   DoubleRegister value = ToDoubleRegister(ValueInput());
+   Label done, if_not_hole;
++#if V8_TARGET_ARCH_WASM
++  __ BeginStructuredForwardLabelIfActive(&done);
++  __ BeginStructuredForwardLabelIfActive(&if_not_hole);
++#endif
+   __ JumpIfNotHoleNan(value, scratch, &if_not_hole, Label::kNear);
+   __ LoadRoot(ToRegister(result()), RootIndex::kTrueValue);
+   __ Jump(&done);
++#if V8_TARGET_ARCH_WASM
++  __ EndStructuredForwardLabelOrBind(&if_not_hole);
++#else
+   __ bind(&if_not_hole);
++#endif
+   __ LoadRoot(ToRegister(result()), RootIndex::kFalseValue);
++#if V8_TARGET_ARCH_WASM
++  __ EndStructuredForwardLabelOrBind(&done);
++#else
+   __ bind(&done);
++#endif
+ }
+ 
+ #endif  // V8_ENABLE_UNDEFINED_DOUBLE
+diff --git a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+index 22f15eb..5f2c256 100644
+--- a/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
++++ b/deps/v8/src/maglev/wasm/maglev-assembler-wasm-inl.h
+@@ -536,6 +536,14 @@ inline void MaglevAssembler::LoadDataViewElement(Register result,
+   LoadSignedField(result, element_address, element_size);
+ }
+ 
++inline void MaglevAssembler::LoadUnsignedDataViewElement(Register result,
++                                                         Register data_pointer,
++                                                         Register index,
++                                                         int element_size) {
++  MemOperand element_address(data_pointer, index);
++  LoadUnsignedField(result, element_address, element_size);
++}
++
+ inline void MaglevAssembler::LoadTaggedFieldByIndex(Register result,
+                                                     Register object,
+                                                     Register index, int scale,
+@@ -683,6 +691,22 @@ inline void MaglevAssembler::StoreField(MemOperand operand, Register value,
+   }
+ }
+ 
++inline void MaglevAssembler::ReverseByteOrderUnsigned(Register value,
++                                                      int size) {
++  ReverseByteOrder(value, size);
++  if (size == 2) {
++    // ReverseByteOrder extends the sign of 16 bits.
++    PushRegisterLocal(value);
++    I32Const(0xffff);
++    emit_op(WasmByte::kI32And);
++    PopResultToRegister(value);
++  }
++}
++
++inline void MaglevAssembler::MemoryBarrier(AtomicMemoryOrder order) {
++  AtomicFence();
++}
++
+ inline void MaglevAssembler::ReverseByteOrder(Register value, int size) {
+   if (size == 2) {
+     PushRegisterLocal(value);
+@@ -927,6 +951,48 @@ inline void MaglevAssembler::StoreFloat64(MemOperand dst, DoubleRegister src) {
+   StoreFp(dst, src, WasmByte::kF64Store, 3);
+ }
+ 
++inline void MaglevAssembler::LoadUnalignedFloat32(DoubleRegister dst,
++                                                  Register base,
++                                                  Register index) {
++  const uint32_t memarg_offset = PushScaledAddress(base, index, 0);
++  MemOp(WasmByte::kF32Load, 0, memarg_offset);
++  emit_op(WasmByte::kF64PromoteF32);
++  PopResultToDoubleRegister(dst);
++}
++
++inline void MaglevAssembler::LoadUnalignedFloat32AndReverseByteOrder(
++    DoubleRegister dst, Register base, Register index) {
++  TemporaryRegisterScope temps(this);
++  Register scratch = temps.AcquireScratch();
++  Load(scratch, MemOperand(base, index), WasmByte::kI32Load, 0);
++  ReverseByteOrder(scratch, 4);
++  PushRegisterLocal(scratch);
++  emit_op(WasmByte::kF32ReinterpretI32);
++  emit_op(WasmByte::kF64PromoteF32);
++  PopResultToDoubleRegister(dst);
++}
++
++inline void MaglevAssembler::StoreUnalignedFloat32(Register base,
++                                                   Register index,
++                                                   DoubleRegister src) {
++  const uint32_t memarg_offset = PushScaledAddress(base, index, 0);
++  PushDoubleRegisterLocal(src);
++  emit_op(WasmByte::kF32DemoteF64);
++  MemOp(WasmByte::kF32Store, 0, memarg_offset);
++}
++
++inline void MaglevAssembler::ReverseByteOrderAndStoreUnalignedFloat32(
++    Register base, Register index, DoubleRegister src) {
++  TemporaryRegisterScope temps(this);
++  Register scratch = temps.AcquireScratch();
++  PushDoubleRegisterLocal(src);
++  emit_op(WasmByte::kF32DemoteF64);
++  emit_op(WasmByte::kI32ReinterpretF32);
++  PopResultToRegister(scratch);
++  ReverseByteOrder(scratch, 4);
++  Store(MemOperand(base, index), scratch, WasmByte::kI32Store, 0);
++}
++
+ inline void MaglevAssembler::LoadUnalignedFloat64(DoubleRegister dst,
+                                                   Register base,
+                                                   Register index) {
+diff --git a/deps/v8/src/wasm/wasm-code-manager.cc b/deps/v8/src/wasm/wasm-code-manager.cc
+index f9b44f6..46e0bf5 100644
+--- a/deps/v8/src/wasm/wasm-code-manager.cc
++++ b/deps/v8/src/wasm/wasm-code-manager.cc
+@@ -1209,8 +1209,7 @@ WasmCode* NativeModule::AddCodeForTesting(const WasmCompilationResult& result,
+ #if V8_TARGET_ARCH_WASM
+   CodeDispatch::RegisterInstalledCode(
+       reinterpret_cast<Address>(dst_code_bytes.begin()),
+-      code->instruction_size(), reloc_info.as_vector(),
+-      CodeDispatch::Mobility::kFixed);
++      desc.instruction_size(), reloc_info, CodeDispatch::Mobility::kFixed);
+ #endif
+   // Flush the i-cache after relocation.
+   FlushInstructionCache(dst_code_bytes.begin(), dst_code_bytes.size());

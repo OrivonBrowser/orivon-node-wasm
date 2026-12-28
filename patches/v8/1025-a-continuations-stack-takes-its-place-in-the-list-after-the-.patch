@@ -1,0 +1,22 @@
+diff --git a/deps/v8/src/runtime/runtime-wasm.cc b/deps/v8/src/runtime/runtime-wasm.cc
+index 0e88eba9..deeba31b 100644
+--- a/deps/v8/src/runtime/runtime-wasm.cc
++++ b/deps/v8/src/runtime/runtime-wasm.cc
+@@ -3018,7 +3018,6 @@ RUNTIME_FUNCTION(Runtime_WasmAllocateContinuation) {
+   stack->jmpbuf()->stack_limit = stack->jslimit();
+   stack->jmpbuf()->is_on_central_stack = false;
+   stack->jmpbuf()->parent = nullptr;
+-  stack->set_index(isolate->wasm_stacks().size());
+   // TODO(thibaudm): Store the WasmCodePointer instead.
+   wasm::StackEntryWrapperCacheKey key{sig};
+   std::shared_ptr<wasm::WasmWrapperHandle> wrapper =
+@@ -3035,6 +3034,9 @@ RUNTIME_FUNCTION(Runtime_WasmAllocateContinuation) {
+   stack->set_func_ref(*func_ref);
+   stack->set_current_continuation(*cont);
+   stack->set_stack_obj(*stack_obj);
++  // A collection frees the stacks of continuations nobody has, and the list is
++  // shorter after it: the index is known once nothing more is allocated.
++  stack->set_index(isolate->wasm_stacks().size());
+   isolate->wasm_stacks().emplace_back(std::move(stack));
+   return *cont;
+ }

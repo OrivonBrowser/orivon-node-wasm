@@ -1,0 +1,1204 @@
+diff --git a/deps/v8/BUILD.gn b/deps/v8/BUILD.gn
+index d37b82e..095941c 100644
+--- a/deps/v8/BUILD.gn
++++ b/deps/v8/BUILD.gn
+@@ -5766,6 +5766,7 @@ v8_header_set("v8_internal_headers") {
+       "src/codegen/wasm/builtin-abi-wasm.h",
+       "src/codegen/wasm/code-dispatch-wasm.h",
+       "src/codegen/wasm/code-host-wasm.h",
++      "src/codegen/wasm/function-split-wasm.h",
+       "src/codegen/wasm/constants-wasm.h",
+       "src/codegen/wasm/float32-local-wasm.h",
+       "src/codegen/wasm/interface-descriptors-wasm-inl.h",
+@@ -7268,6 +7269,7 @@ v8_cluster_source_set("v8_base_without_compiler") {
+       "src/codegen/wasm/call-entry-wasm.S",
+       "src/codegen/wasm/code-dispatch-wasm.cc",
+       "src/codegen/wasm/code-host-wasm.cc",
++      "src/codegen/wasm/function-split-wasm.cc",
+       "src/codegen/wasm/cpu-wasm.cc",
+       "src/codegen/wasm/host-stack-wasm.S",
+       "src/codegen/wasm/macro-assembler-wasm.cc",
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index ef250c6..b6e3d1e 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -47,6 +47,7 @@ bool IsRewrittenAtInstall(WasmRelocation::Kind kind) {
+     case WasmRelocation::Kind::kBranchHintFalse:
+     case WasmRelocation::Kind::kBranchHintTrue:
+     case WasmRelocation::Kind::kSegmentStart:
++    case WasmRelocation::Kind::kCutPoint:
+     case WasmRelocation::Kind::kHeapBase:
+       return false;
+   }
+@@ -354,7 +355,8 @@ std::vector<WasmRelocation> Assembler::ReadWasmRelocations(
+         static_cast<WasmRelocation::Kind>(reference->data());
+     if (kind == WasmRelocation::Kind::kBranchHintFalse ||
+         kind == WasmRelocation::Kind::kBranchHintTrue ||
+-        kind == WasmRelocation::Kind::kSegmentStart) {
++        kind == WasmRelocation::Kind::kSegmentStart ||
++        kind == WasmRelocation::Kind::kCutPoint) {
+       relocations.push_back(
+           {kind, static_cast<uint32_t>(offset),
+            kind == WasmRelocation::Kind::kBranchHintTrue ? 1u : 0u});
+@@ -398,6 +400,7 @@ void Assembler::BeginFunctionBody(uint32_t type_index) {
+   operand_depth_ = 0;
+   max_operand_depth_ = 0;
+   uses_simd128_ = false;
++  last_cut_point_ = 0;
+   local_compaction_enabled_ = false;
+   local_decl_start_ = -1;
+   local_decl_size_ = 0;
+@@ -1239,6 +1242,7 @@ void Assembler::Block(WasmValType type) {
+ }
+ 
+ void Assembler::Loop(WasmValType type) {
++  RecordCutPoint(0);
+   EnsureSpace ensure_space(this);
+   emit(WasmByte::kLoop);
+   emit_valtype(type);
+@@ -1257,6 +1261,16 @@ void Assembler::If(WasmValType type) {
+   BeginOperandFrame(type);
+ }
+ 
++void Assembler::RecordCutPoint(int distance) {
++  if (options().generating_embedded_builtin || !has_code_header_) return;
++  if (operand_frames_.empty() || operand_depth_ != 0) return;
++  if (pc_offset() - last_cut_point_ < distance) return;
++  last_cut_point_ = pc_offset();
++  EnsureSpace ensure_space(this);
++  RecordRelocInfo(RelocInfo::WASM_ABI_REFERENCE,
++                  static_cast<intptr_t>(WasmRelocation::Kind::kCutPoint));
++}
++
+ void Assembler::RecordBranchHint(bool likely) {
+   if (options().generating_embedded_builtin) return;
+   EnsureSpace ensure_space(this);
+@@ -1286,7 +1300,10 @@ void Assembler::End() {
+   }
+   --control_depth_;
+   EndOperandFrame();
+-  if (control_depth_ != 0) return;
++  if (control_depth_ != 0) {
++    RecordCutPoint(kCutPointDistance);
++    return;
++  }
+   CompactLocals();
+   PatchHostFrameCharges();
+   if (has_code_header_) {
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.h b/deps/v8/src/codegen/wasm/assembler-wasm.h
+index 6e0cf5b..bae4bda 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.h
+@@ -582,6 +582,9 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   void PatchCodeBodySize();
+   int PushEntryRelativeCodeAddress(int target_offset);
+   void PatchHostFrameCharges();
++  // Says that a large function may be cut here (function-split-wasm.h), where
++  // no operand is on the stack and the last such place is `distance` away.
++  void RecordCutPoint(int distance);
+   void ApplyOperandEffect(uint32_t pops, uint32_t pushes);
+   void TrackOperandEffect(WasmByte opcode);
+   void BeginOperandFrame(WasmValType type);
+@@ -619,6 +622,7 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+     uint32_t loop_depth;
+   };
+ 
++  static constexpr int kCutPointDistance = 512;
+   static constexpr uint32_t kFirstDispatchChunkCapacity = 64;
+   static constexpr uint32_t kMaxDispatchChunkCapacityShift = 9;
+ 
+@@ -642,6 +646,7 @@ class V8_EXPORT_PRIVATE Assembler : public AssemblerBase {
+   uint32_t operand_depth_ = 0;
+   uint32_t max_operand_depth_ = 0;
+   bool uses_simd128_ = false;
++  int last_cut_point_ = 0;
+   std::vector<ConstantPoolSlot> constant_pool_slots_;
+   std::vector<ConstantPoolUse> constant_pool_uses_;
+   std::map<EmbeddedObjectIndex, uint32_t> constant_pool_object_slots_;
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index f1b3cfc..3ab473c 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -81,6 +81,7 @@ struct WasmRelocation {
+     kBranchHintFalse,
+     kBranchHintTrue,
+     kSegmentStart,
++    kCutPoint,
+     kHeapBase,
+   };
+   static constexpr uint8_t kKindCount =
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index ae23c54..05dbd18 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -28,6 +28,7 @@
+ #include "src/codegen/wasm/assembler-wasm.h"
+ #include "src/codegen/wasm/builtin-abi-wasm.h"
+ #include "src/codegen/wasm/code-host-wasm.h"
++#include "src/codegen/wasm/function-split-wasm.h"
+ #include "src/execution/isolate.h"
+ #include "src/init/v8.h"
+ #include "src/snapshot/embedded/embedded-file-writer-interface.h"
+@@ -252,6 +253,8 @@ void EmitSection(std::vector<uint8_t>* out, uint8_t id,
+ }
+ 
+ struct StaticModuleFragments {
++  // The types without their number.
++  std::vector<uint8_t> types;
+   std::vector<uint8_t> type_section;
+   std::vector<uint8_t> prefix_imports;
+   std::vector<uint8_t> suffix_imports;
+@@ -260,6 +263,9 @@ struct StaticModuleFragments {
+   StaticModuleFragments() {
+     std::vector<uint8_t> type_payload;
+     wasm_builtin_abi::EmitTypeSection(&type_payload);
++    static_assert(wasm_builtin_abi::kTypeCount < 0x4000);
++    types.assign(type_payload.begin() + (type_payload[0] < 0x80 ? 1 : 2),
++                 type_payload.end());
+     EmitSection(&type_section, wasm::kTypeSectionCode, type_payload);
+ 
+     // Prefix imports: kAbiGlobalCount globals (matches WasmModuleBuilder order).
+@@ -390,6 +396,45 @@ void EmitStartBody(std::vector<uint8_t>* out,
+ 
+ DEFINE_LAZY_LEAKY_OBJECT_GETTER(StaticModuleFragments, GetStaticModuleFragments)
+ 
++// In order, one for each place.
++std::vector<std::pair<uint32_t, uint8_t>> BranchHintsOf(
++    const CodeRecord& record) {
++  std::vector<std::pair<uint32_t, uint8_t>> hints;
++  for (const WasmRelocation& relocation : record.relocations) {
++    if (relocation.kind == WasmRelocation::Kind::kBranchHintFalse ||
++        relocation.kind == WasmRelocation::Kind::kBranchHintTrue) {
++      hints.emplace_back(relocation.offset - kCodeHeaderSize,
++                         static_cast<uint8_t>(relocation.value));
++    }
++  }
++  const auto before = [](const auto& a, const auto& b) {
++    return a.first < b.first;
++  };
++  std::sort(hints.begin(), hints.end(), before);
++  hints.erase(std::unique(hints.begin(), hints.end(),
++                          [](const auto& a, const auto& b) {
++                            return a.first == b.first;
++                          }),
++              hints.end());
++  return hints;
++}
++
++base::Vector<const uint8_t> ParametersOf(const CodeRecord& record) {
++  const uint32_t wanted = record.is_js_abi
++                              ? wasm_builtin_abi::kJsFunctionTypeIndex
++                              : wasm_builtin_abi::kBuiltinTypeIndex;
++  base::Vector<const uint8_t> found;
++  uint32_t index = 0;
++  wasm_builtin_abi::ForEachType([&](base::Vector<const uint8_t> parameters,
++                                    base::Vector<const uint8_t> results) {
++    if (index++ != wanted) return;
++    CHECK(results.size() == 1 &&
++          results[0] == static_cast<uint8_t>(WasmValType::kI32));
++    found = parameters;
++  });
++  return found;
++}
++
+ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   CHECK(!inputs.empty());
+   const StaticModuleFragments* fragments = GetStaticModuleFragments();
+@@ -443,6 +488,88 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   const uint32_t total_function_imports =
+       static_cast<uint32_t>(import_indices.size());
+ 
++  const auto write_body = [&](size_t index, uint8_t* body) {
++    const Address start = inputs[index].start;
++    const CodeRecord& record = *inputs[index].record;
++    const size_t body_size = record.size - kCodeHeaderSize;
++    std::memcpy(body, reinterpret_cast<const uint8_t*>(start) + kCodeHeaderSize,
++                body_size);
++    for (const WasmRelocation& relocation : record.relocations) {
++      uint8_t* field = body + (relocation.offset - kCodeHeaderSize);
++      switch (relocation.kind) {
++        case WasmRelocation::Kind::kFunctionIndex:
++          Assembler::WritePaddedI32(
++              field, static_cast<int32_t>(
++                         builtin_import_map.map[relocation.value]));
++          break;
++        case WasmRelocation::Kind::kCallEntryFunctionIndex:
++          Assembler::WritePaddedI32(field,
++                                    static_cast<int32_t>(*call_entry_import));
++          break;
++        case WasmRelocation::Kind::kSelfFunctionIndex:
++          Assembler::WritePaddedI32(
++              field, static_cast<int32_t>(total_function_imports + index));
++          break;
++        case WasmRelocation::Kind::kFunctionPointer: {
++          CHECK_LT(relocation.value, Builtins::kBuiltinCount);
++          const Builtin target =
++              Builtins::FromInt(static_cast<int>(relocation.value));
++          CHECK_EQ(MacroAssembler::BuiltinTypeIndex(target),
++                   wasm_builtin_abi::kBuiltinTypeIndex);
++          const Address entry = Builtins::CallEntrypointOf(target);
++          CHECK_LE(entry, static_cast<Address>(kMaxInt));
++          Assembler::WritePaddedI32(field, static_cast<int32_t>(entry));
++          break;
++        }
++        case WasmRelocation::Kind::kCodeOffset:
++          ResolveCodeOffsetInBody(body, body_size, relocation, start,
++                                  record.mobility, record.is_js_abi);
++          break;
++        case WasmRelocation::Kind::kHeapBase:
++          UNREACHABLE();
++        case WasmRelocation::Kind::kBranchHintFalse:
++        case WasmRelocation::Kind::kBranchHintTrue:
++        case WasmRelocation::Kind::kSegmentStart:
++        case WasmRelocation::Kind::kCutPoint:
++          break;
++        case WasmRelocation::Kind::kCodeAddress:
++        case WasmRelocation::Kind::kTypeIndex:
++        case WasmRelocation::Kind::kTableNumber:
++        case WasmRelocation::Kind::kGlobalIndex:
++        case WasmRelocation::Kind::kTagIndex:
++          UNREACHABLE();
++      }
++    }
++  };
++
++  const uint32_t start_function =
++      total_function_imports + static_cast<uint32_t>(inputs.size());
++  // The functions that go to the engine in parts, whose other parts come after
++  // the start function.
++  std::vector<SplitFunction> splits(inputs.size());
++  uint32_t part_count = 0;
++  uint32_t part_type_count = 0;
++  for (size_t index = 0; index < inputs.size(); ++index) {
++    const CodeRecord& record = *inputs[index].record;
++    if (record.size - kCodeHeaderSize < kMinSplitBodySize) continue;
++    std::vector<uint8_t> body(record.size - kCodeHeaderSize);
++    write_body(index, body.data());
++    std::vector<uint32_t> cut_points;
++    for (const WasmRelocation& relocation : record.relocations) {
++      if (relocation.kind == WasmRelocation::Kind::kCutPoint) {
++        cut_points.push_back(relocation.offset - kCodeHeaderSize);
++      }
++    }
++    const std::vector<std::pair<uint32_t, uint8_t>> hints =
++        BranchHintsOf(record);
++    if (SplitForEngine({base::VectorOf(body), ParametersOf(record), cut_points,
++                        hints, start_function + 1 + part_count},
++                       &splits[index])) {
++      part_count += static_cast<uint32_t>(splits[index].parts.size()) - 1;
++      ++part_type_count;
++    }
++  }
++
+   std::vector<uint8_t> out;
+   out.reserve(fragments->type_section.size() +
+               fragments->prefix_imports.size() +
+@@ -455,9 +582,27 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+                                              0x01, 0x00, 0x00, 0x00};
+   out.insert(out.end(), kWasmHeader, kWasmHeader + 8);
+ 
+-  // Section 1: Type (precomputed).
+-  out.insert(out.end(), fragments->type_section.begin(),
+-             fragments->type_section.end());
++  // Section 1: Type (precomputed, but for those of parts).
++  if (part_type_count == 0) {
++    out.insert(out.end(), fragments->type_section.begin(),
++               fragments->type_section.end());
++  } else {
++    std::vector<uint8_t> payload;
++    EmitU32V(&payload, wasm_builtin_abi::kTypeCount + part_type_count);
++    payload.insert(payload.end(), fragments->types.begin(),
++                   fragments->types.end());
++    for (const SplitFunction& split : splits) {
++      if (split.parts.empty()) continue;
++      payload.push_back(wasm::kWasmFunctionTypeCode);
++      EmitU32V(&payload, static_cast<uint32_t>(split.part_parameters.size()));
++      payload.insert(payload.end(), split.part_parameters.begin(),
++                     split.part_parameters.end());
++      // Every function made while the program runs answers one word.
++      payload.push_back(1);
++      payload.push_back(static_cast<uint8_t>(WasmValType::kI32));
++    }
++    EmitSection(&out, wasm::kTypeSectionCode, payload);
++  }
+ 
+   // Section 2: Import (prefix globals + dynamic func imports + suffix).
+   {
+@@ -484,18 +629,24 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   {
+     std::vector<uint8_t> payload;
+     payload.reserve(inputs.size() * 2 + 6);
+-    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + 1));
++    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + 1 + part_count));
+     for (const ModuleInput& input : inputs) {
+       EmitU32V(&payload, input.record->is_js_abi
+                              ? wasm_builtin_abi::kJsFunctionTypeIndex
+                              : wasm_builtin_abi::kBuiltinTypeIndex);
+     }
+     EmitU32V(&payload, kStartTypeIndex);
++    uint32_t part_type = wasm_builtin_abi::kTypeCount;
++    for (const SplitFunction& split : splits) {
++      if (split.parts.empty()) continue;
++      for (size_t part = 1; part < split.parts.size(); ++part) {
++        EmitU32V(&payload, part_type);
++      }
++      ++part_type;
++    }
+     EmitSection(&out, wasm::kFunctionSectionCode, payload);
+   }
+ 
+-  const uint32_t start_function =
+-      total_function_imports + static_cast<uint32_t>(inputs.size());
+   // Section 8: Start.
+   {
+     std::vector<uint8_t> payload;
+@@ -519,48 +670,38 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+ 
+   // Custom section: metadata.code.branch_hint (must precede Code section).
+   {
+-    std::vector<std::vector<std::pair<uint32_t, uint8_t>>> per_func_hints;
++    std::vector<uint8_t> functions;
+     uint32_t hinted_function_count = 0;
+-    for (size_t index = 0; index < inputs.size(); ++index) {
+-      std::vector<std::pair<uint32_t, uint8_t>> hints;
+-      for (const WasmRelocation& relocation :
+-           inputs[index].record->relocations) {
+-        if (relocation.kind == WasmRelocation::Kind::kBranchHintFalse ||
+-            relocation.kind == WasmRelocation::Kind::kBranchHintTrue) {
+-          hints.emplace_back(relocation.offset - kCodeHeaderSize,
+-                             static_cast<uint8_t>(relocation.value));
+-        }
+-      }
+-      if (!hints.empty()) {
+-        std::sort(hints.begin(), hints.end(),
+-                  [](const auto& a, const auto& b) {
+-                    return a.first < b.first;
+-                  });
+-        hints.erase(std::unique(hints.begin(), hints.end(),
+-                                [](const auto& a, const auto& b) {
+-                                  return a.first == b.first;
+-                                }),
+-                    hints.end());
+-        if (per_func_hints.empty()) per_func_hints.resize(inputs.size());
+-        per_func_hints[index] = std::move(hints);
+-        ++hinted_function_count;
++    const auto emit_hints =
++        [&](uint32_t function,
++            const std::vector<std::pair<uint32_t, uint8_t>>& hints) {
++          if (hints.empty()) return;
++          ++hinted_function_count;
++          EmitU32V(&functions, function);
++          EmitU32V(&functions, static_cast<uint32_t>(hints.size()));
++          for (const auto& [offset, direction] : hints) {
++            EmitU32V(&functions, offset);
++            EmitU32V(&functions, 1);
++            functions.push_back(direction);
++          }
++        };
++    for (uint32_t index = 0; index < inputs.size(); ++index) {
++      emit_hints(total_function_imports + index,
++                 splits[index].parts.empty()
++                     ? BranchHintsOf(*inputs[index].record)
++                     : splits[index].parts[0].hints);
++    }
++    uint32_t function = start_function + 1;
++    for (const SplitFunction& split : splits) {
++      for (size_t part = 1; part < split.parts.size(); ++part) {
++        emit_hints(function++, split.parts[part].hints);
+       }
+     }
+     if (hinted_function_count > 0) {
+       std::vector<uint8_t> payload;
+       EmitString(&payload, "metadata.code.branch_hint", 25);
+       EmitU32V(&payload, hinted_function_count);
+-      for (uint32_t index = 0; index < inputs.size(); ++index) {
+-        const auto& hints = per_func_hints[index];
+-        if (hints.empty()) continue;
+-        EmitU32V(&payload, total_function_imports + index);
+-        EmitU32V(&payload, static_cast<uint32_t>(hints.size()));
+-        for (const auto& [offset, direction] : hints) {
+-          EmitU32V(&payload, offset);
+-          EmitU32V(&payload, 1);
+-          payload.push_back(direction);
+-        }
+-      }
++      payload.insert(payload.end(), functions.begin(), functions.end());
+       EmitSection(&out, wasm::kUnknownSectionCode, payload);
+     }
+   }
+@@ -569,68 +710,31 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> inputs) {
+   {
+     std::vector<uint8_t> payload;
+     payload.reserve(total_body_bytes + inputs.size() * 48 + 32);
+-    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + 1));
++    EmitU32V(&payload, static_cast<uint32_t>(inputs.size() + 1 + part_count));
+     for (size_t index = 0; index < inputs.size(); ++index) {
+-      const Address start = inputs[index].start;
+-      const CodeRecord& record = *inputs[index].record;
+-      const size_t body_size = record.size - kCodeHeaderSize;
++      if (!splits[index].parts.empty()) {
++        const std::vector<uint8_t>& body = splits[index].parts[0].body;
++        EmitU32V(&payload, static_cast<uint32_t>(body.size()));
++        payload.insert(payload.end(), body.begin(), body.end());
++        continue;
++      }
++      const size_t body_size = inputs[index].record->size - kCodeHeaderSize;
+       EmitU32V(&payload, static_cast<uint32_t>(body_size));
+       const size_t body_pos = payload.size();
+       payload.resize(body_pos + body_size);
+-      uint8_t* const body = payload.data() + body_pos;
+-      std::memcpy(body,
+-                  reinterpret_cast<const uint8_t*>(start) + kCodeHeaderSize,
+-                  body_size);
+-      for (const WasmRelocation& relocation : record.relocations) {
+-        uint8_t* field = body + (relocation.offset - kCodeHeaderSize);
+-        switch (relocation.kind) {
+-          case WasmRelocation::Kind::kFunctionIndex:
+-            Assembler::WritePaddedI32(
+-                field, static_cast<int32_t>(
+-                           builtin_import_map.map[relocation.value]));
+-            break;
+-          case WasmRelocation::Kind::kCallEntryFunctionIndex:
+-            Assembler::WritePaddedI32(field,
+-                                      static_cast<int32_t>(*call_entry_import));
+-            break;
+-          case WasmRelocation::Kind::kSelfFunctionIndex:
+-            Assembler::WritePaddedI32(
+-                field, static_cast<int32_t>(total_function_imports + index));
+-            break;
+-          case WasmRelocation::Kind::kFunctionPointer: {
+-            CHECK_LT(relocation.value, Builtins::kBuiltinCount);
+-            const Builtin target =
+-                Builtins::FromInt(static_cast<int>(relocation.value));
+-            CHECK_EQ(MacroAssembler::BuiltinTypeIndex(target),
+-                     wasm_builtin_abi::kBuiltinTypeIndex);
+-            const Address entry = Builtins::CallEntrypointOf(target);
+-            CHECK_LE(entry, static_cast<Address>(kMaxInt));
+-            Assembler::WritePaddedI32(field, static_cast<int32_t>(entry));
+-            break;
+-          }
+-          case WasmRelocation::Kind::kCodeOffset:
+-            ResolveCodeOffsetInBody(body, body_size, relocation, start,
+-                                    record.mobility, record.is_js_abi);
+-            break;
+-          case WasmRelocation::Kind::kHeapBase:
+-            UNREACHABLE();
+-          case WasmRelocation::Kind::kBranchHintFalse:
+-          case WasmRelocation::Kind::kBranchHintTrue:
+-          case WasmRelocation::Kind::kSegmentStart:
+-            break;
+-          case WasmRelocation::Kind::kCodeAddress:
+-          case WasmRelocation::Kind::kTypeIndex:
+-          case WasmRelocation::Kind::kTableNumber:
+-          case WasmRelocation::Kind::kGlobalIndex:
+-          case WasmRelocation::Kind::kTagIndex:
+-            UNREACHABLE();
+-        }
+-      }
++      write_body(index, payload.data() + body_pos);
+     }
+     std::vector<uint8_t> start_body;
+     EmitStartBody(&start_body, inputs, total_function_imports);
+     EmitU32V(&payload, static_cast<uint32_t>(start_body.size()));
+     payload.insert(payload.end(), start_body.begin(), start_body.end());
++    for (const SplitFunction& split : splits) {
++      for (size_t part = 1; part < split.parts.size(); ++part) {
++        const std::vector<uint8_t>& body = split.parts[part].body;
++        EmitU32V(&payload, static_cast<uint32_t>(body.size()));
++        payload.insert(payload.end(), body.begin(), body.end());
++      }
++    }
+     EmitSection(&out, wasm::kCodeSectionCode, payload);
+   }
+ 
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.cc b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+new file mode 100644
+index 0000000..cf9e785
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+@@ -0,0 +1,610 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "src/codegen/wasm/function-split-wasm.h"
++
++#include <algorithm>
++#include <array>
++#include <set>
++
++#include "src/base/logging.h"
++#include "src/wasm/function-body-decoder.h"
++#include "src/wasm/leb-helper.h"
++#include "src/wasm/wasm-constants.h"
++#include "src/wasm/wasm-opcodes.h"
++
++namespace v8 {
++namespace internal {
++
++namespace {
++
++using wasm::WasmOpcode;
++
++// A function with fewer blocks, loops and conditions stays whole.
++constexpr uint32_t kMaxWholeConstructs = 3000;
++// A part ends at the first cut point after this many of them begin or end.
++constexpr uint32_t kPartEdges = 2000;
++
++constexpr uint32_t kNone = 0xffffffff;
++
++struct Construct {
++  uint8_t opcode;
++  // Whether a part may begin directly in it: it and all around it are blocks,
++  // loops and try blocks that leave no operand. The arms of a condition stay
++  // whole.
++  bool may_cut;
++  uint32_t parent;
++  // Of its first instruction and of its `end`.
++  uint32_t start;
++  uint32_t end;
++};
++
++struct Instruction {
++  uint32_t start;
++  uint32_t length;
++  // The innermost construct around it; for one that begins a construct or ends
++  // it, that construct.
++  uint32_t construct;
++};
++
++uint32_t ReadU32V(const uint8_t** pc) {
++  uint32_t result = 0;
++  for (int shift = 0;; shift += 7) {
++    const uint8_t byte = *(*pc)++;
++    result |= static_cast<uint32_t>(byte & 0x7f) << shift;
++    if ((byte & 0x80) == 0) return result;
++  }
++}
++
++bool IsBlockLike(uint8_t opcode) {
++  return opcode == wasm::kExprBlock || opcode == wasm::kExprLoop ||
++         opcode == wasm::kExprIf || opcode == wasm::kExprTryTable;
++}
++
++struct TryCatch {
++  uint8_t kind;
++  uint32_t tag;
++  uint32_t depth;
++  bool has_tag() const {
++    return kind == wasm::kCatch || kind == wasm::kCatchRef;
++  }
++};
++
++std::vector<TryCatch> ReadCatches(const uint8_t* pc) {
++  DCHECK_EQ(*pc, wasm::kExprTryTable);
++  pc += 2;
++  std::vector<TryCatch> catches(ReadU32V(&pc));
++  for (TryCatch& one : catches) {
++    one.kind = *pc++;
++    one.tag = one.has_tag() ? ReadU32V(&pc) : 0;
++    one.depth = ReadU32V(&pc);
++  }
++  return catches;
++}
++
++class Splitter {
++ public:
++  Splitter(const SplitInput& input, SplitFunction* result)
++      : input_(input), code_(input.body.begin()), result_(result) {}
++
++  bool Run() {
++    if (!ReadLocals() || !ReadInstructions()) return false;
++    if (constructs_.size() <= kMaxWholeConstructs) return false;
++    ChooseCuts();
++    if (cuts_.size() == 1) return false;
++    FindTargets();
++    result_->part_parameters = locals_;
++    result_->part_parameters.push_back(wasm::kI32Code);
++    result_->parts.resize(cuts_.size());
++    is_target_.resize(constructs_.size());
++    PositionsOf(Role::kLabel).assign(constructs_.size(), kNone);
++    PositionsOf(Role::kAfterLoop).assign(constructs_.size(), kNone);
++    PositionsOf(Role::kStart).assign(1, kNone);
++    PositionsOf(Role::kPart).assign(cuts_.size(), kNone);
++    for (uint32_t part = 0; part < cuts_.size(); ++part) EmitPart(part);
++    return true;
++  }
++
++ private:
++  bool ReadLocals() {
++    locals_.assign(input_.parameters.begin(), input_.parameters.end());
++    const uint8_t* pc = code_;
++    for (uint32_t groups = ReadU32V(&pc); groups > 0; --groups) {
++      const uint32_t count = ReadU32V(&pc);
++      const uint8_t type = *pc++;
++      if (type != wasm::kI32Code && type != wasm::kI64Code &&
++          type != wasm::kF32Code && type != wasm::kF64Code &&
++          type != wasm::kS128Code) {
++        return false;
++      }
++      locals_.insert(locals_.end(), count, type);
++    }
++    first_instruction_ = static_cast<uint32_t>(pc - code_);
++    // One more is passed on: where the part begins.
++    return locals_.size() < wasm::kV8MaxWasmFunctionParams;
++  }
++
++  bool ReadInstructions() {
++    const uint8_t* const end = input_.body.end();
++    std::vector<uint32_t> open;
++    // The function itself.
++    constructs_.push_back({wasm::kExprBlock, true, kNone, 0, 0});
++    open.push_back(0);
++    for (const uint8_t* pc = code_ + first_instruction_; pc < end;) {
++      if (open.empty()) return false;
++      const uint8_t opcode = *pc;
++      const uint32_t start = static_cast<uint32_t>(pc - code_);
++      if (IsBlockLike(opcode)) {
++        // The code generators name no block type by its index.
++        if ((pc[1] & 0x80) != 0 || pc[1] < 0x40) return false;
++        constructs_.push_back(
++            {opcode,
++             constructs_[open.back()].may_cut && pc[1] == wasm::kVoidCode &&
++                 opcode != wasm::kExprIf,
++             open.back(), start, 0});
++        open.push_back(static_cast<uint32_t>(constructs_.size() - 1));
++      }
++      if (opcode == wasm::kExprTry || opcode == wasm::kExprBrOnNull ||
++          opcode == wasm::kExprBrOnNonNull || opcode == wasm::kGCPrefix) {
++        return false;
++      }
++      const uint32_t length = wasm::OpcodeLength(pc, end);
++      instructions_.push_back({start, length, open.back()});
++      if (opcode == wasm::kExprEnd) {
++        constructs_[open.back()].end = start;
++        open.pop_back();
++      }
++      pc += length;
++    }
++    return open.empty();
++  }
++
++  // The instruction that begins at `offset`.
++  uint32_t InstructionAt(uint32_t offset) const {
++    auto it = std::lower_bound(
++        instructions_.begin(), instructions_.end(), offset,
++        [](const Instruction& one, uint32_t value) { return one.start < value; });
++    if (it == instructions_.end() || it->start != offset) return kNone;
++    return static_cast<uint32_t>(it - instructions_.begin());
++  }
++
++  // What is open before instruction `index`, the outermost first, without the
++  // function itself.
++  std::vector<uint32_t> OpenBefore(uint32_t index) const {
++    const Instruction& instruction = instructions_[index];
++    uint32_t construct = instruction.construct;
++    if (IsBlockLike(code_[instruction.start])) {
++      construct = constructs_[construct].parent;
++    }
++    std::vector<uint32_t> open;
++    for (; construct != 0; construct = constructs_[construct].parent) {
++      open.push_back(construct);
++    }
++    std::reverse(open.begin(), open.end());
++    return open;
++  }
++
++  bool MayCutBefore(uint32_t index) const {
++    const Instruction& instruction = instructions_[index];
++    const Construct& construct = constructs_[instruction.construct];
++    return IsBlockLike(code_[instruction.start])
++               ? constructs_[construct.parent].may_cut
++               : construct.may_cut;
++  }
++
++  // `cuts_` gets the first instruction of each part.
++  void ChooseCuts() {
++    std::set<uint32_t> cuts;
++    std::vector<bool> possible(instructions_.size());
++    for (uint32_t offset : input_.cut_points) {
++      const uint32_t index = InstructionAt(offset);
++      if (index != kNone && index != 0) possible[index] = true;
++    }
++    uint32_t edges = 0;
++    for (uint32_t index = 0; index < instructions_.size(); ++index) {
++      // The last instructions are no part.
++      if (edges >= kPartEdges && possible[index] &&
++          index + 16 < instructions_.size() && MayCutBefore(index)) {
++        cuts.insert(index);
++        edges = 0;
++      }
++      const uint8_t opcode = code_[instructions_[index].start];
++      if (IsBlockLike(opcode) || opcode == wasm::kExprEnd) ++edges;
++    }
++    // Only the beginning of a part can be reached from another, so a loop that
++    // is cut begins one. Where it cannot, it stays whole.
++    std::vector<uint32_t> heads;
++    for (const Construct& construct : constructs_) {
++      if (construct.opcode != wasm::kExprLoop) continue;
++      const uint32_t head = InstructionAt(construct.start);
++      const uint32_t end = InstructionAt(construct.end);
++      auto first = cuts.upper_bound(head);
++      if (first == cuts.end() || *first > end) continue;
++      if (head == 0 || (possible[head] && MayCutBefore(head))) {
++        heads.push_back(head);
++      } else {
++        cuts.erase(first, cuts.upper_bound(end));
++      }
++    }
++    // A head may lie in a loop that stays whole only if that has no cut at all,
++    // and then this head has none either.
++    cuts.insert(heads.begin(), heads.end());
++    // The function itself has another type than its parts, so a loop that is its
++    // first instruction is in the second one, and the first only calls that.
++    const bool begins_with_head =
++        std::find(heads.begin(), heads.end(), 0u) != heads.end();
++    cuts.insert(0);
++    cuts_.assign(cuts.begin(), cuts.end());
++    if (begins_with_head) cuts_.insert(cuts_.begin(), 0);
++  }
++
++  uint32_t PartOf(uint32_t offset) const {
++    auto it = std::upper_bound(cuts_.begin(), cuts_.end(), offset,
++                               [this](uint32_t value, uint32_t cut) {
++                                 return value < instructions_[cut].start;
++                               });
++    return static_cast<uint32_t>(it - cuts_.begin()) - 1;
++  }
++
++  // The construct a branch over `depth` others goes to, from inside `around_`.
++  uint32_t TargetAt(uint32_t depth) const {
++    DCHECK_LT(depth, around_.size());
++    return around_[around_.size() - 1 - depth];
++  }
++
++  // `around_` is what is open around the instruction that is looked at.
++  void EnterPart(uint32_t part) {
++    around_.assign(1, 0);
++    if (part == 0) return;
++    const std::vector<uint32_t> open = OpenBefore(cuts_[part]);
++    around_.insert(around_.end(), open.begin(), open.end());
++  }
++  void Pass(const Instruction& instruction) {
++    const uint8_t opcode = code_[instruction.start];
++    if (IsBlockLike(opcode)) {
++      around_.push_back(instruction.construct);
++    } else if (opcode == wasm::kExprEnd) {
++      around_.pop_back();
++    }
++  }
++
++  uint32_t EndOfPart(uint32_t part) const {
++    return part + 1 < cuts_.size()
++               ? cuts_[part + 1]
++               : static_cast<uint32_t>(instructions_.size());
++  }
++
++  // Calls `visit` with each construct an instruction may branch to.
++  template <typename Visit>
++  void ForEachTarget(const Instruction& instruction, Visit visit) const {
++    const uint8_t* pc = code_ + instruction.start;
++    switch (*pc++) {
++      case wasm::kExprBr:
++      case wasm::kExprBrIf:
++        visit(TargetAt(ReadU32V(&pc)));
++        return;
++      case wasm::kExprBrTable:
++        for (uint32_t count = ReadU32V(&pc) + 1; count > 0; --count) {
++          visit(TargetAt(ReadU32V(&pc)));
++        }
++        return;
++      case wasm::kExprTryTable:
++        for (const TryCatch& one : ReadCatches(code_ + instruction.start)) {
++          visit(TargetAt(one.depth));
++        }
++        return;
++      default:
++        return;
++    }
++  }
++
++  // Which constructs each part branches to, and through which each is entered.
++  void FindTargets() {
++    targets_.resize(cuts_.size());
++    entries_.resize(cuts_.size());
++    entry_of_.assign(constructs_.size(), kNone);
++    std::vector<uint32_t> last_part(constructs_.size(), kNone);
++    for (uint32_t part = 0; part < cuts_.size(); ++part) {
++      std::vector<uint32_t>& targets = targets_[part];
++      const auto add = [&](uint32_t construct) {
++        if (last_part[construct] == part) return;
++        last_part[construct] = part;
++        targets.push_back(construct);
++      };
++      EnterPart(part);
++      // What a part begins in the middle of catches there too.
++      const std::vector<uint32_t> open = around_;
++      around_.clear();
++      for (uint32_t construct : open) {
++        if (construct != 0 &&
++            constructs_[construct].opcode == wasm::kExprTryTable) {
++          add(construct);
++          ForEachTarget(
++              instructions_[InstructionAt(constructs_[construct].start)], add);
++        }
++        around_.push_back(construct);
++      }
++      for (uint32_t index = cuts_[part]; index < EndOfPart(part); ++index) {
++        ForEachTarget(instructions_[index], add);
++        Pass(instructions_[index]);
++      }
++      for (uint32_t construct : targets) {
++        if (construct == 0 || entry_of_[construct] != kNone ||
++            constructs_[construct].opcode == wasm::kExprLoop) {
++          continue;
++        }
++        const uint32_t to = PartOf(constructs_[construct].end);
++        if (to == part) continue;
++        entries_[to].push_back(construct);
++        entry_of_[construct] = static_cast<uint32_t>(entries_[to].size());
++      }
++    }
++  }
++
++  void Emit(uint8_t byte) { out_->push_back(byte); }
++  void EmitU32V(uint32_t value) {
++    const size_t position = out_->size();
++    out_->resize(position + wasm::LEBHelper::sizeof_u32v(value));
++    uint8_t* cursor = out_->data() + position;
++    wasm::LEBHelper::write_u32v(&cursor, value);
++  }
++  void EmitI32Const(int32_t value) {
++    Emit(wasm::kExprI32Const);
++    const size_t position = out_->size();
++    out_->resize(position + wasm::LEBHelper::sizeof_i32v(value));
++    uint8_t* cursor = out_->data() + position;
++    wasm::LEBHelper::write_i32v(&cursor, value);
++  }
++  void EmitBlock() {
++    Emit(wasm::kExprBlock);
++    Emit(wasm::kVoidCode);
++  }
++
++  // What a branch in the part being written goes to: a label of the function,
++  // the instruction after a loop, the first instruction, or the call of another
++  // part. Each is open once at most.
++  enum class Role : uint8_t { kLabel, kAfterLoop, kStart, kPart };
++
++  std::vector<uint32_t>& PositionsOf(Role role) {
++    return positions_[static_cast<size_t>(role)];
++  }
++  void Open(Role role, uint32_t id) {
++    PositionsOf(role)[id] = static_cast<uint32_t>(open_.size());
++    open_.push_back({role, id});
++  }
++  void Close() {
++    PositionsOf(open_.back().first)[open_.back().second] = kNone;
++    open_.pop_back();
++    Emit(wasm::kExprEnd);
++  }
++  bool IsOpen(Role role, uint32_t id) { return PositionsOf(role)[id] != kNone; }
++  uint32_t DepthOf(Role role, uint32_t id) {
++    const uint32_t size = static_cast<uint32_t>(open_.size());
++    if (role == Role::kLabel && id == 0) return size;
++    CHECK(IsOpen(role, id));
++    return size - 1 - PositionsOf(role)[id];
++  }
++
++  void EmitGoTo(uint32_t part, uint32_t entry) {
++    EmitI32Const(static_cast<int32_t>(entry));
++    Emit(wasm::kExprLocalSet);
++    EmitU32V(entry_local());
++    Emit(wasm::kExprBr);
++    EmitU32V(DepthOf(Role::kPart, part));
++  }
++  void EmitGoToEndOf(uint32_t construct) {
++    CHECK_NE(entry_of_[construct], kNone);
++    EmitGoTo(PartOf(constructs_[construct].end), entry_of_[construct]);
++  }
++
++  uint32_t entry_local() const {
++    return static_cast<uint32_t>(locals_.size());
++  }
++
++  // With `around_` as it is before the instruction.
++  void EmitTryTable(uint32_t construct) {
++    const uint8_t* const pc = code_ + constructs_[construct].start;
++    Emit(wasm::kExprTryTable);
++    Emit(pc[1]);
++    const std::vector<TryCatch> catches = ReadCatches(pc);
++    EmitU32V(static_cast<uint32_t>(catches.size()));
++    for (const TryCatch& one : catches) {
++      Emit(one.kind);
++      if (one.has_tag()) EmitU32V(one.tag);
++      EmitU32V(DepthOf(Role::kLabel, TargetAt(one.depth)));
++    }
++  }
++
++  void EmitPart(uint32_t part) {
++    out_ = &result_->parts[part].body;
++    DCHECK(open_.empty());
++    const uint32_t begin = cuts_[part];
++    const bool is_last = part + 1 == cuts_.size();
++    for (uint32_t construct : targets_[part]) is_target_[construct] = true;
++
++    if (part == 0) {
++      const uint8_t* pc = code_;
++      const uint32_t groups = ReadU32V(&pc);
++      EmitU32V(groups + 1);
++      out_->insert(out_->end(), pc, code_ + first_instruction_);
++      EmitU32V(1);
++      Emit(wasm::kI32Code);
++    } else {
++      EmitU32V(0);
++    }
++
++    // The parts this one goes on in.
++    std::set<uint32_t> next;
++    if (!is_last) next.insert(part + 1);
++    for (uint32_t construct : targets_[part]) {
++      if (construct == 0) continue;
++      const bool is_loop = constructs_[construct].opcode == wasm::kExprLoop;
++      const uint32_t to = PartOf(is_loop ? constructs_[construct].start
++                                         : constructs_[construct].end);
++      if (to != part) next.insert(to);
++    }
++    for (uint32_t to : next) {
++      EmitBlock();
++      Open(Role::kPart, to);
++    }
++
++    const std::vector<uint32_t>& entries = entries_[part];
++    EnterPart(part);
++    const std::vector<uint32_t> around = around_;
++    around_.assign(1, 0);
++    for (uint32_t construct : around) {
++      if (construct == 0) continue;
++      const uint8_t opcode = constructs_[construct].opcode;
++      const bool is_entry = entry_of_[construct] != kNone &&
++                            PartOf(constructs_[construct].end) == part;
++      if (opcode == wasm::kExprTryTable) {
++        EmitTryTable(construct);
++        Open(Role::kLabel, construct);
++      } else if (is_target_[construct] || is_entry) {
++        if (opcode == wasm::kExprLoop) {
++          EmitBlock();
++          Open(Role::kAfterLoop, construct);
++        }
++        EmitBlock();
++        Open(Role::kLabel, construct);
++      }
++      around_.push_back(construct);
++    }
++    if (!entries.empty()) {
++      EmitBlock();
++      Open(Role::kStart, 0);
++      Emit(wasm::kExprLocalGet);
++      EmitU32V(entry_local());
++      Emit(wasm::kExprBrTable);
++      EmitU32V(static_cast<uint32_t>(entries.size()) + 1);
++      EmitU32V(0);
++      for (uint32_t construct : entries) {
++        EmitU32V(DepthOf(Role::kLabel, construct));
++      }
++      EmitU32V(0);
++      Close();
++    }
++
++    auto hint = std::lower_bound(
++        input_.hints.begin(), input_.hints.end(),
++        std::pair<uint32_t, uint8_t>(instructions_[begin].start, 0));
++    for (uint32_t index = begin; index < EndOfPart(part); ++index) {
++      const Instruction& instruction = instructions_[index];
++      if (hint != input_.hints.end() && hint->first == instruction.start) {
++        result_->parts[part].hints.emplace_back(
++            static_cast<uint32_t>(out_->size()), hint->second);
++        ++hint;
++      }
++      EmitInstruction(instruction, begin);
++      Pass(instruction);
++    }
++
++    if (!is_last) EmitGoTo(part + 1, 0);
++    while (!open_.empty() && open_.back().first != Role::kPart) {
++      const auto [role, construct] = open_.back();
++      Close();
++      if (role != Role::kLabel || !is_target_[construct]) continue;
++      if (constructs_[construct].opcode != wasm::kExprLoop) {
++        EmitGoToEndOf(construct);
++      } else if (constructs_[construct].start < instructions_[begin].start) {
++        EmitGoTo(PartOf(constructs_[construct].start), 0);
++      }
++    }
++    Emit(wasm::kExprUnreachable);
++    while (!open_.empty()) {
++      const uint32_t to = open_.back().second;
++      Close();
++      for (uint32_t local = 0; local <= entry_local(); ++local) {
++        Emit(wasm::kExprLocalGet);
++        EmitU32V(local);
++      }
++      Emit(wasm::kExprReturnCall);
++      EmitU32V(input_.first_part_index + to - 1);
++    }
++    Emit(wasm::kExprEnd);
++    for (uint32_t construct : targets_[part]) is_target_[construct] = false;
++  }
++
++  void EmitInstruction(const Instruction& instruction, uint32_t begin) {
++    const uint8_t* pc = code_ + instruction.start;
++    const uint32_t construct = instruction.construct;
++    switch (*pc) {
++      case wasm::kExprBlock:
++      case wasm::kExprLoop:
++      case wasm::kExprIf:
++        Emit(*pc);
++        Emit(pc[1]);
++        Open(Role::kLabel, construct);
++        return;
++      case wasm::kExprTryTable:
++        EmitTryTable(construct);
++        Open(Role::kLabel, construct);
++        return;
++      case wasm::kExprEnd:
++        if (construct == 0) {
++          Emit(wasm::kExprReturn);
++        } else if (IsOpen(Role::kLabel, construct)) {
++          const bool from_before =
++              constructs_[construct].opcode == wasm::kExprLoop &&
++              constructs_[construct].start < instructions_[begin].start;
++          if (from_before) {
++            Emit(wasm::kExprBr);
++            EmitU32V(DepthOf(Role::kAfterLoop, construct));
++          }
++          Close();
++          if (from_before) {
++            EmitGoTo(PartOf(constructs_[construct].start), 0);
++            Close();
++          }
++        }
++        return;
++      case wasm::kExprBr:
++      case wasm::kExprBrIf:
++        Emit(*pc++);
++        EmitU32V(DepthOf(Role::kLabel, TargetAt(ReadU32V(&pc))));
++        return;
++      case wasm::kExprBrTable: {
++        Emit(*pc++);
++        const uint32_t count = ReadU32V(&pc);
++        EmitU32V(count);
++        for (uint32_t i = 0; i <= count; ++i) {
++          EmitU32V(DepthOf(Role::kLabel, TargetAt(ReadU32V(&pc))));
++        }
++        return;
++      }
++      default:
++        out_->insert(out_->end(), pc, pc + instruction.length);
++        return;
++    }
++  }
++
++  const SplitInput& input_;
++  const uint8_t* const code_;
++  SplitFunction* const result_;
++  std::vector<uint8_t> locals_;
++  uint32_t first_instruction_ = 0;
++  std::vector<Construct> constructs_;
++  std::vector<Instruction> instructions_;
++  std::vector<uint32_t> cuts_;
++  std::vector<uint32_t> around_;
++  std::vector<std::vector<uint32_t>> targets_;
++  std::vector<std::vector<uint32_t>> entries_;
++  // The number of the entry behind the `end` of a construct, from 1 on.
++  std::vector<uint32_t> entry_of_;
++  // Of the part being written.
++  std::vector<uint8_t>* out_ = nullptr;
++  std::vector<bool> is_target_;
++  std::vector<std::pair<Role, uint32_t>> open_;
++  std::array<std::vector<uint32_t>, 4> positions_;
++};
++
++}  // namespace
++
++bool SplitForEngine(const SplitInput& input, SplitFunction* result) {
++  if (input.body.size() < kMinSplitBodySize) return false;
++  return Splitter(input, result).Run();
++}
++
++}  // namespace internal
++}  // namespace v8
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.h b/deps/v8/src/codegen/wasm/function-split-wasm.h
+new file mode 100644
+index 0000000..cec993c
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.h
+@@ -0,0 +1,57 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef V8_CODEGEN_WASM_FUNCTION_SPLIT_WASM_H_
++#define V8_CODEGEN_WASM_FUNCTION_SPLIT_WASM_H_
++
++#include <cstddef>
++#include <cstdint>
++#include <utility>
++#include <vector>
++
++#include "src/base/vector.h"
++
++namespace v8 {
++namespace internal {
++
++// The optimizing compiler of the engine that runs our code needs memory that
++// grows with the square of the places where control flow joins in one function:
++// 1 GB for 11,000 of them, and from about 12,000 on it runs out of memory, which
++// ends the process, or the tab. A function of 40 KB in a WebAssembly module
++// comes to that. So a large function is given to the engine as several that call
++// each other in tail position and pass on every local.
++struct SplitFunction {
++  struct Part {
++    std::vector<uint8_t> body;
++    // Offset in the body, and whether the branch there is likely.
++    std::vector<std::pair<uint32_t, uint8_t>> hints;
++  };
++  // The first is the function itself, with its type; the others have
++  // `part_parameters` as parameters and the results of the function.
++  std::vector<Part> parts;
++  std::vector<uint8_t> part_parameters;
++};
++
++struct SplitInput {
++  // A valid function body: its locals and its instructions.
++  base::Vector<const uint8_t> body;
++  base::Vector<const uint8_t> parameters;
++  // Offsets, in order, before instructions where no operand is on the stack.
++  const std::vector<uint32_t>& cut_points;
++  // In order.
++  const std::vector<std::pair<uint32_t, uint8_t>>& hints;
++  // The index of the second part in the module; the others follow it.
++  uint32_t first_part_index;
++};
++
++// Bodies smaller than this are never looked at.
++inline constexpr size_t kMinSplitBodySize = 96 * 1024;
++
++// Whether `input` was worth splitting and could be.
++bool SplitForEngine(const SplitInput& input, SplitFunction* result);
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_CODEGEN_WASM_FUNCTION_SPLIT_WASM_H_
+diff --git a/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc b/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc
+index 8387b79..f6e5e3c 100644
+--- a/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc
++++ b/deps/v8/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc
+@@ -521,6 +521,7 @@ void PlatformEmbeddedFileWriterWasm::EmitCodeSection() {
+         case WasmRelocation::Kind::kBranchHintFalse:
+         case WasmRelocation::Kind::kBranchHintTrue:
+         case WasmRelocation::Kind::kSegmentStart:
++        case WasmRelocation::Kind::kCutPoint:
+           UNREACHABLE();
+         case WasmRelocation::Kind::kCodeAddress: {
+           CHECK_LT(relocation.value, size);

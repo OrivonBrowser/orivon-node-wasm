@@ -1,0 +1,142 @@
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index c5ea520..74c4aff 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -1516,10 +1516,12 @@ class ThreadTable {
+     constexpr int64_t kWorthReporting = 1 * MB;
+     if (std::abs(unreported_) < kWorthReporting) return;
+     v8::Isolate* isolate = v8::Isolate::TryGetCurrent();
+-    if (isolate == nullptr || isolate == asked_) return;
++    if (isolate == nullptr) return;
++    const int isolate_id = reinterpret_cast<Isolate*>(isolate)->id();
++    if (isolate_id == asked_) return;
+     // V8 may collect as it is told, which it cannot below a call that is being
+     // made: it is told at the next place where it takes interrupts.
+-    asked_ = isolate;
++    asked_ = isolate_id;
+     isolate->RequestInterrupt(
+         [](v8::Isolate* isolate, void*) {
+           if (registered_thread_table != nullptr) {
+@@ -1531,10 +1533,11 @@ class ThreadTable {
+ 
+  private:
+   void Report(v8::Isolate* isolate) {
+-    asked_ = nullptr;
++    asked_ = kNoIsolate;
+     // Another isolate of this thread was told of the code before.
+-    if (isolate != reported_to_) reported_ = 0;
+-    reported_to_ = isolate;
++    const int isolate_id = reinterpret_cast<Isolate*>(isolate)->id();
++    if (isolate_id != reported_to_) reported_ = 0;
++    reported_to_ = isolate_id;
+     const int64_t change = std::max(unreported_, -reported_);
+     unreported_ = 0;
+     reported_ += change;
+@@ -1545,9 +1548,11 @@ class ThreadTable {
+   std::vector<size_t> engine_bytes_;
+   int64_t unreported_ = 0;
+   int64_t reported_ = 0;
+-  v8::Isolate* reported_to_ = nullptr;
++  // Isolates are known by their ids: another one may be made where one was.
++  static constexpr int kNoIsolate = -1;
++  int reported_to_ = kNoIsolate;
+   // The isolate that is to call Report().
+-  v8::Isolate* asked_ = nullptr;
++  int asked_ = kNoIsolate;
+ };
+ 
+ ThreadTable& CurrentThreadTable() {
+diff --git a/deps/v8/test/cctest/test-code-dispatch-wasm.cc b/deps/v8/test/cctest/test-code-dispatch-wasm.cc
+index c47ea87..e02ffde 100644
+--- a/deps/v8/test/cctest/test-code-dispatch-wasm.cc
++++ b/deps/v8/test/cctest/test-code-dispatch-wasm.cc
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ #include <memory>
++#include <vector>
+ 
+ #include "include/libplatform/libplatform.h"
+ #include "include/v8-isolate.h"
+@@ -127,6 +128,81 @@ TEST(RetiredCodeIdIsReusedOnceAnIdleIsolateAcknowledges) {
+   thread.Join();
+ }
+ 
++namespace {
++
++using Buffers = std::vector<std::unique_ptr<TestingAssemblerBuffer>>;
++
++class AnIsolate {
++ public:
++  AnIsolate() {
++    v8::Isolate::CreateParams params;
++    params.array_buffer_allocator = CcTest::array_buffer_allocator();
++    isolate_ = v8::Isolate::New(params);
++  }
++  ~AnIsolate() { isolate_->Dispose(); }
++
++  v8::Isolate* address() const { return isolate_; }
++
++  // The engine is reckoned to take over 8 KB for each: 2 MB and more.
++  void CallNewCode(Buffers* buffers, int count = 256) {
++    v8::Isolate::Scope isolate_scope(isolate_);
++    Isolate* isolate = reinterpret_cast<Isolate*>(isolate_);
++    HandleScope handles(isolate);
++    for (int i = 0; i < count; ++i) {
++      buffers->push_back(AssembleAdd(isolate, i));
++      CHECK_EQ(23 + i, CallAdd(isolate, *buffers->back(), 23));
++    }
++  }
++
++  // What it was told of memory outside of its heap, once it took interrupts.
++  int64_t ExternalMemory() {
++    v8::Isolate::Scope isolate_scope(isolate_);
++    v8::HandleScope handles(isolate_);
++    v8::Local<v8::Context> context = v8::Context::New(isolate_);
++    v8::Context::Scope scope(context);
++    CompileRun("for (let i = 0; i < 10; i++) (() => i)();");
++    return isolate_->AdjustAmountOfExternalAllocatedMemory(0);
++  }
++
++ private:
++  v8::Isolate* isolate_;
++};
++
++// One where another was that is gone.
++std::unique_ptr<AnIsolate> IsolateAt(v8::Isolate* address) {
++  std::vector<std::unique_ptr<AnIsolate>> others;
++  for (int i = 0; i < 20; ++i) {
++    auto isolate = std::make_unique<AnIsolate>();
++    if (isolate->address() == address) return isolate;
++    others.push_back(std::move(isolate));
++  }
++  FATAL("no isolate at the address of the one before");
++}
++
++}  // namespace
++
++TEST(AnIsolateWhereAnotherWasIsToldOfItsOwnCodeAlone) {
++  Buffers first, second, third;
++  auto isolate = std::make_unique<AnIsolate>();
++  v8::Isolate* const address = isolate->address();
++  isolate->CallNewCode(&first);
++  CHECK_LT(1 * MB, isolate->ExternalMemory());
++
++  // The code that the first was told of goes: nothing of the second's.
++  isolate.reset();
++  isolate = IsolateAt(address);
++  first.clear();
++  isolate->CallNewCode(&second, 1);
++  CHECK_LE(0, isolate->ExternalMemory());
++
++  // The second goes before it takes the interrupt that would tell it.
++  isolate->CallNewCode(&second);
++  isolate.reset();
++  isolate = IsolateAt(address);
++  isolate->CallNewCode(&third);
++  CHECK_LT(1 * MB, isolate->ExternalMemory());
++}
++
+ }  // namespace test_code_dispatch_wasm
+ }  // namespace internal
+ }  // namespace v8

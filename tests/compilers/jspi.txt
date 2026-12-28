@@ -1,0 +1,18 @@
+1 true
+sum 12
+no wait 7
+waiting 4000
+wrong 0
+total 234000
+deep value 210
+deep value 510
+deep RangeError: 
+trap value 1
+trap RuntimeError: divide by zero
+refused Error: refused -5
+caught value -1
+caught value 12
+inner SuspendError
+through value 30 31
+without SuspendError
+end

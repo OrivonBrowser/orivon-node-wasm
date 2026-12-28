@@ -1,0 +1,98 @@
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index f12aa3c..1188bd5 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -2558,6 +2558,36 @@ void CodeGenerator::AssembleConstructFrame() {
+   }
+   if (required_slots > 0) {
+     DCHECK(frame_access_state()->has_frame());
++#if V8_ENABLE_WEBASSEMBLY
++    const int32_t stack_space =
++        required_slots * kSystemPointerSize + GetStackCheckOffset();
++    if (info()->IsWasm() && stack_space > 4 * KB) {
++      // The runtime needs stack to throw the overflow, so a big frame is
++      // checked before it is there. Below the stack lies other memory, not a
++      // guard page.
++      __ Block();
++      if (stack_space < v8_flags.stack_size * KB) {
++        __ LoadStackLimit(w15, StackLimitKind::kRealStackLimit);
++        __ PushRegisterLocal(kStackPointerRegister);
++        __ PushRegisterLocal(w15);
++        __ emit_op(WasmByte::kI32GtU);
++        __ PushRegisterLocal(kStackPointerRegister);
++        __ PushRegisterLocal(w15);
++        __ emit_op(WasmByte::kI32Sub);
++        __ I32Const(stack_space);
++        __ emit_op(WasmByte::kI32GeU);
++        __ emit_op(WasmByte::kI32And);
++        __ BrIf(0);
++      }
++      LoadWasmStubEntry(masm(),
++                        static_cast<Address>(Builtin::kWasmStackOverflow), w15);
++      __ PushUniformBuiltinArgs();
++      __ CallBuiltinEntry(w15);
++      RecordSafepointWithoutTaggedSlots();
++      __ Trap();
++      __ End();
++    }
++#endif
+     __ SubImm(kStackPointerRegister, kStackPointerRegister,
+               required_slots * kSystemPointerSize);
+   }
+diff --git a/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc b/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
+index fb923f6..fd8b415 100644
+--- a/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/instruction-selector-wasm.cc
+@@ -293,7 +293,10 @@ void VisitStoreWithWriteBarrier(InstructionSelector* selector, OpIndex node,
+     code |= RecordWriteModeField::encode(record_write_mode);
+   }
+   code |= AddressingModeField::encode(mode);
+-  selector->Emit(code, 0, nullptr, input_count, inputs);
++  // PreCheckSkippedWriteBarrier needs a register of its own.
++  InstructionOperand temps[] = {g.TempRegister()};
++  const size_t temp_count = write_barrier_kind == kSkippedWriteBarrier ? 1 : 0;
++  selector->Emit(code, 0, nullptr, input_count, inputs, temp_count, temps);
+ }
+ 
+ void VisitWord32AtomicPair(InstructionSelector* selector, OpIndex node,
+diff --git a/deps/v8/src/wasm/wasm-js.cc b/deps/v8/src/wasm/wasm-js.cc
+index efffb94..7bb8946 100644
+--- a/deps/v8/src/wasm/wasm-js.cc
++++ b/deps/v8/src/wasm/wasm-js.cc
+@@ -3338,6 +3338,18 @@ void WasmJs::PrepareForSnapshot(Isolate* isolate) {
+   }
+ }
+ 
++namespace {
++// Suspending a WebAssembly stack takes a second stack of the machine. On
++// WebAssembly that would be the host's, and there is no call for it: a program
++// that asks for WebAssembly.promising is told that it is not there, where the
++// builtins would trap.
++#if V8_TARGET_ARCH_WASM
++constexpr bool kHasJSPI = false;
++#else
++constexpr bool kHasJSPI = true;
++#endif
++}  // namespace
++
+ void WasmJs::InstallModule(Isolate* isolate,
+                            DirectHandle<JSObject> webassembly) {
+   DirectHandle<JSGlobalObject> global = isolate->global_object();
+@@ -3468,7 +3480,7 @@ void WasmJs::Install(Isolate* isolate) {
+ 
+   // Initialize and install JSPI feature.
+   // JSPI is not supported by Wasm interpreter.
+-  if (!v8_flags.wasm_jitless) {
++  if (kHasJSPI && !v8_flags.wasm_jitless) {
+     CHECK(native_context->is_wasm_jspi_installed() == Smi::zero());
+     isolate->WasmInitJSPIFeature();
+     InstallJSPromiseIntegration(isolate, native_context, webassembly);
+@@ -3495,7 +3507,7 @@ void WasmJs::InstallConditionalFeatures(Isolate* isolate,
+   // }
+ 
+   // Install JSPI-related features.
+-  if (!v8_flags.wasm_jitless) {
++  if (kHasJSPI && !v8_flags.wasm_jitless) {
+     if (context->is_wasm_jspi_installed() == Smi::zero()) {
+       isolate->WasmInitJSPIFeature();
+       if (InstallJSPromiseIntegration(isolate, context, webassembly)) {

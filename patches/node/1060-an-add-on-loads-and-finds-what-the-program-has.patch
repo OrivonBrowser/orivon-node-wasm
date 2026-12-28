@@ -1,0 +1,714 @@
+diff --git a/deps/sqlite/dlfcn_wasm32.c b/deps/sqlite/dlfcn_wasm32.c
+index 19fe40c2..b4f9ae4a 100644
+--- a/deps/sqlite/dlfcn_wasm32.c
++++ b/deps/sqlite/dlfcn_wasm32.c
+@@ -1,4 +1,3 @@
+-/* The C library of this system has no dlopen. libuv has one that says why each
+- * library cannot be loaded; this is the same one, for a program that links
+- * SQLite without libuv. */
++/* The C library of a program linked statically has no dlopen. libuv has one;
++ * this is the same, for a program that links SQLite without libuv. */
+ #include "../uv/src/unix/dl-static.h"
+diff --git a/deps/uv/src/unix/dl-static.h b/deps/uv/src/unix/dl-static.h
+index cbf01b99..b98c9a69 100644
+--- a/deps/uv/src/unix/dl-static.h
++++ b/deps/uv/src/unix/dl-static.h
+@@ -1,96 +1,179 @@
+-/* dlopen and its kind for a program without shared libraries. Every library fails
+- * with the words Linux has for that file: a package that carries an add-on for
+- * several systems reads them to choose another, and a person learns which file.
++/* dlopen and its kind for a program linked statically. The host loads the
++ * library: it finds what the library uses of the program in the list that
++ * tools/orivon/symbols.py writes, and gives every thread the library. What
++ * fails says so with the words Linux has for that file: a package that carries
++ * an add-on for several systems reads them to choose another, and a person
++ * learns which file it was.
+  * The program has the first copy of these that is linked: they are weak, and
+  * the same wherever this file is included. */
+ #include <dlfcn.h>
+ #include <elf.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#include <stdarg.h>
++#include <stdint.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
+ 
+ #define DL_STATIC __attribute__((weak, visibility("default")))
++#define DL_HOST(name) \
++  __attribute__((import_module("wasix_32v1"), import_name(#name)))
++
++DL_HOST(dlopen)
++int uv__dl_host_open(const char* path, size_t path_length, int flags,
++                     char* why, size_t why_length,
++                     const char* folders, size_t folders_length,
++                     uint32_t* handle);
++DL_HOST(dlsym)
++int uv__dl_host_symbol(uint32_t handle, const char* name, size_t name_length,
++                       char* why, size_t why_length, uintptr_t* address);
++DL_HOST(dl_invalid_handle)
++int uv__dl_host_invalid(uint32_t handle);
++/* Number 10040, with a handle: as often closed as opened, the library is loaded
++ * anew by the next dlopen of its path. */
++__attribute__((import_module("orivon_32v1"), import_name("syscall")))
++long long uv__dl_host_ask(int number, long long a, long long b, long long c,
++                          long long d, long long e, long long f);
+ 
+ DL_STATIC _Thread_local char uv__dl_message[1024];
+ DL_STATIC _Thread_local int uv__dl_failed;
++/* The path each handle was opened by, for the message of dlsym. Entries are
++ * added at the head and never change or go: nothing is unloaded. */
++struct uv__dl_opened {
++  struct uv__dl_opened* next;
++  uint32_t handle;
++  char path[];
++};
++DL_STATIC struct uv__dl_opened* _Atomic uv__dl_all;
+ 
+ 
+-DL_STATIC void* dlopen(const char* filename, int flags) {
+-  const char* why;
++static void* uv__dl_say(const char* path, const char* why) {
++  uv__dl_failed = 1;
++  snprintf(uv__dl_message, sizeof(uv__dl_message), "%s%s%s",
++           path, *path == '\0' ? "" : ": ", why);
++  return NULL;
++}
++
++
++static const char* uv__dl_path(uint32_t handle) {
++  struct uv__dl_opened* at;
++
++  for (at = uv__dl_all; at != NULL; at = at->next)
++    if (at->handle == handle)
++      return at->path;
++  return "";
++}
++
++
++/* Why the file is no library this system loads, or NULL. */
++static const char* uv__dl_look(const char* filename, char* buffer, size_t size) {
+   unsigned char head[sizeof(Elf32_Ehdr)];
+-  ssize_t size;
+-  int saved;
++  ssize_t length;
+   int fd;
+ 
+-  saved = errno;
+-  uv__dl_failed = 1;
+-  if (filename == NULL) {
+-    strcpy(uv__dl_message, "Dynamic loading not supported");
+-    return NULL;
+-  }
+-
+-  /* A name without a slash is looked for among the system's libraries, and
+-   * there are none. */
+-  errno = ENOENT;
+-  fd = -1;
+-  if (strchr(filename, '/') != NULL)
+-    fd = open(filename, O_RDONLY | O_CLOEXEC);
++  fd = open(filename, O_RDONLY | O_CLOEXEC);
+   if (fd < 0) {
+-    snprintf(uv__dl_message,
+-             sizeof(uv__dl_message),
+-             "%s: cannot open shared object file: %s",
+-             filename,
++    snprintf(buffer, size, "cannot open shared object file: %s",
+              strerror(errno));
+-    errno = saved;
+-    return NULL;
++    return buffer;
+   }
+-
+   do
+-    size = read(fd, head, sizeof(head));
+-  while (size < 0 && errno == EINTR);
+-  if (size < 0) {
+-    snprintf(uv__dl_message,
+-             sizeof(uv__dl_message),
+-             "%s: cannot read file data: %s",
+-             filename,
+-             strerror(errno));
+-    close(fd);
+-    errno = saved;
++    length = read(fd, head, sizeof(head));
++  while (length < 0 && errno == EINTR);
++  if (length < 0)
++    snprintf(buffer, size, "cannot read file data: %s", strerror(errno));
++  close(fd);
++  if (length < 0)
++    return buffer;
++  if (length >= 4 && memcmp(head, "\0asm", 4) == 0)
+     return NULL;
++  if ((size_t) length < sizeof(head))
++    return "file too short";
++  if (memcmp(head, ELFMAG, SELFMAG) != 0)
++    return "invalid ELF header";
++  if (head[EI_CLASS] == ELFCLASS64)
++    return "wrong ELF class: ELFCLASS64";
++  return "cannot open shared object file: No such file or directory";
++}
++
++
++DL_STATIC void* dlopen(const char* filename, int flags) {
++  static const char loading[] = "failed to load module: ";
++  struct uv__dl_opened* opened;
++  const char* folders;
++  const char* why;
++  char buffer[sizeof(uv__dl_message)];
++  uint32_t handle;
++  size_t length;
++  int saved;
++
++  saved = errno;
++  handle = 0;
++  /* Null is the program itself. */
++  length = filename == NULL ? 0 : strlen(filename);
++  if (filename != NULL && strchr(filename, '/') != NULL) {
++    why = uv__dl_look(filename, buffer, sizeof(buffer));
++    errno = saved;
++    if (why != NULL)
++      return uv__dl_say(filename, why);
++  }
++  folders = getenv("LD_LIBRARY_PATH");
++  if (folders == NULL)
++    folders = "";
++  buffer[0] = '\0';
++  if (uv__dl_host_open(filename, length, flags, buffer, sizeof(buffer),
++                       folders, strlen(folders), &handle) != 0) {
++    errno = saved;
++    why = buffer;
++    if (strncmp(why, loading, sizeof(loading) - 1) == 0)
++      why += sizeof(loading) - 1;
++    /* A name without a slash that is in none of the folders. */
++    if (strchr(filename, '/') == NULL && strncmp(why, "Failed to find", 14) == 0)
++      why = "cannot open shared object file: No such file or directory";
++    return uv__dl_say(filename, why);
++  }
++  if (filename != NULL && *uv__dl_path(handle) == '\0') {
++    opened = malloc(sizeof(*opened) + length + 1);
++    if (opened != NULL) {
++      opened->handle = handle;
++      memcpy(opened->path, filename, length + 1);
++      opened->next = uv__dl_all;
++      while (!__c11_atomic_compare_exchange_weak(&uv__dl_all, &opened->next,
++                                                 opened, __ATOMIC_SEQ_CST,
++                                                 __ATOMIC_SEQ_CST)) {}
++    }
+   }
+-  close(fd);
+   errno = saved;
+-
+-  if ((size_t) size < sizeof(head))
+-    why = "file too short";
+-  else if (memcmp(head, "\0asm", 4) == 0)
+-    why = "Dynamic loading not supported";
+-  else if (memcmp(head, ELFMAG, SELFMAG) != 0)
+-    why = "invalid ELF header";
+-  else if (head[EI_CLASS] == ELFCLASS64)
+-    why = "wrong ELF class: ELFCLASS64";
+-  else
+-    why = "cannot open shared object file: No such file or directory";
+-  snprintf(uv__dl_message, sizeof(uv__dl_message), "%s: %s", filename, why);
+-  return NULL;
++  return (void*) (uintptr_t) handle;
+ }
+ 
+ 
+ DL_STATIC void* dlsym(void* restrict handle, const char* restrict name) {
+-  uv__dl_failed = 1;
+-  snprintf(uv__dl_message,
+-           sizeof(uv__dl_message),
+-           "undefined symbol: %s",
+-           name);
+-  return NULL;
++  char buffer[sizeof(uv__dl_message)];
++  uintptr_t address;
++
++  address = 0;
++  if (uv__dl_host_symbol((uint32_t) (uintptr_t) handle, name, strlen(name),
++                         buffer, sizeof(buffer), &address) == 0)
++    return (void*) address;
++  snprintf(buffer, sizeof(buffer), "undefined symbol: %s", name);
++  return uv__dl_say(uv__dl_path((uint32_t) (uintptr_t) handle), buffer);
+ }
+ 
+ 
+ DL_STATIC int dlclose(void* handle) {
+-  uv__dl_failed = 1;
+-  strcpy(uv__dl_message, "Invalid library handle");
++  uint32_t number;
++  long long failed;
++
++  number = (uint32_t) (uintptr_t) handle;
++  failed = uv__dl_host_ask(10040, number, 0, 0, 0, 0, 0);
++  if (failed == -ENOSYS)
++    failed = uv__dl_host_invalid(number);
++  if (failed == 0)
++    return 0;
++  uv__dl_say("", "invalid handle");
+   return -1;
+ }
+ 
+@@ -101,3 +184,14 @@ DL_STATIC char* dlerror(void) {
+   uv__dl_failed = 0;
+   return uv__dl_message;
+ }
++
++
++/* What the C library's own part of this (dladdr1, dlinfo) reports by. */
++DL_STATIC void __dl_seterr(const char* format, ...) {
++  va_list list;
++
++  va_start(list, format);
++  vsnprintf(uv__dl_message, sizeof(uv__dl_message), format, list);
++  va_end(list);
++  uv__dl_failed = 1;
++}
+diff --git a/deps/uv/src/unix/dl.c b/deps/uv/src/unix/dl.c
+index e17ec9be..028d5612 100644
+--- a/deps/uv/src/unix/dl.c
++++ b/deps/uv/src/unix/dl.c
+@@ -30,17 +30,10 @@
+ static int uv__dlerror(uv_lib_t* lib);
+ 
+ #if defined(__orivon__)
+-/* The C library of a program that throws C++ exceptions has no shared
+- * libraries, and not these functions either. Here they are for the whole
+- * program: OpenSSL and SQLite call them too.
++/* The C library of a program linked statically leaves these out. Here they are
++ * for the whole program: OpenSSL and SQLite call them too.
+  */
+ #include "dl-static.h"
+-
+-
+-__attribute__((weak, visibility("default")))
+-int dladdr(const void* address, Dl_info* info) {
+-  return 0;
+-}
+ #endif
+ 
+ 
+diff --git a/node.gyp b/node.gyp
+index 26b27868..6755921e 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -665,6 +665,58 @@
+             'deps/histogram/histogram.gyp:histogram',
+           ],
+         }],
++        ['target_arch=="wasm32"', {
++          # What add-ons find of this program: tools/orivon/symbols.py.
++          'variables': {
++            'v8_archives': '<(obj_dir)/tools/v8_gypfiles/<(STATIC_LIB_PREFIX)',
++            'listed_archives': [
++              '<(obj_dir)/<(STATIC_LIB_PREFIX)node_base<(STATIC_LIB_SUFFIX)',
++              '<(obj_dir)/deps/uv/<(STATIC_LIB_PREFIX)uv<(STATIC_LIB_SUFFIX)',
++              '<(v8_archives)v8_base_without_compiler<(STATIC_LIB_SUFFIX)',
++              '<(v8_archives)v8_libbase<(STATIC_LIB_SUFFIX)',
++              '<(v8_archives)v8_libplatform<(STATIC_LIB_SUFFIX)',
++            ],
++            'zlib_archive':
++              '<(obj_dir)/deps/zlib/<(STATIC_LIB_PREFIX)zlib<(STATIC_LIB_SUFFIX)',
++            'openssl_archive': '<(obj_dir)/deps/openssl/<(openssl_product)',
++            'openssl_names': 'deps/openssl/openssl/util',
++          },
++          # The list takes the place of -rdynamic: an engine makes an object for
++          # each export in every thread. The tags are those that longjmp and C++
++          # throw with.
++          'ldflags': [
++            '-Wl,--no-export-dynamic',
++            '-Wl,--export-if-defined=__orivon_symbols',
++            '-Wl,--export-if-defined=__c_longjmp',
++            '-Wl,--export-if-defined=__cpp_exception',
++          ],
++          'actions': [{
++            'action_name': 'orivon_symbols',
++            'process_outputs_as_sources': 1,
++            'inputs': [
++              'tools/orivon/symbols.py',
++              '<@(listed_archives)',
++              '<(zlib_archive)',
++              '<(openssl_archive)',
++            ],
++            'outputs': [
++              '<(SHARED_INTERMEDIATE_DIR)/orivon_symbols.S',
++              '<(PRODUCT_DIR)/addon-symbols.txt',
++            ],
++            'action': [
++              '<(python)', 'tools/orivon/symbols.py',
++              '-o', '<(SHARED_INTERMEDIATE_DIR)/orivon_symbols.S',
++              '--names', '<(PRODUCT_DIR)/addon-symbols.txt',
++              '--headers', 'deps/v8/include',
++              '<@(listed_archives)',
++              '--public-libc', '<!(echo ${CC:-orivon-cc})',
++              '--held', 'deps/zlib/zlib.h', '<(zlib_archive)',
++              '--held',
++              '<(openssl_names)/libcrypto.num,<(openssl_names)/libssl.num',
++              '<(openssl_archive)',
++            ],
++          }],
++        }],
+         [ 'OS=="zos" and node_shared=="true"', {
+           'sources+': [
+             'src/zos_setlibpath.cc',
+diff --git a/src/js_native_api.h b/src/js_native_api.h
+index 2a36c4e3..8ceabbf7 100644
+--- a/src/js_native_api.h
++++ b/src/js_native_api.h
+@@ -12,7 +12,7 @@
+ #ifndef NAPI_EXTERN
+ #ifdef _WIN32
+ #define NAPI_EXTERN __declspec(dllexport)
+-#elif defined(__wasm__)
++#elif defined(__wasm__) && !defined(__orivon__)
+ #define NAPI_EXTERN                                                            \
+   __attribute__((visibility("default")))                                       \
+   __attribute__((__import_module__("napi")))
+diff --git a/src/node_api.h b/src/node_api.h
+index 46dbb02b..54460425 100644
+--- a/src/node_api.h
++++ b/src/node_api.h
+@@ -5,7 +5,7 @@
+ #ifdef _WIN32
+ // Building native addon against node
+ #define NAPI_EXTERN __declspec(dllimport)
+-#elif defined(__wasm__)
++#elif defined(__wasm__) && !defined(__orivon__)
+ #define NAPI_EXTERN __attribute__((__import_module__("napi")))
+ #endif
+ #endif
+@@ -50,7 +50,7 @@ typedef struct napi_module {
+   NAPI_MODULE_INITIALIZER_X_HELPER(base, version)
+ #define NAPI_MODULE_INITIALIZER_X_HELPER(base, version) base##version
+ 
+-#ifdef __wasm__
++#if defined(__wasm__) && !defined(__orivon__)
+ #define NAPI_MODULE_INITIALIZER_BASE napi_register_wasm_v
+ #else
+ #define NAPI_MODULE_INITIALIZER_BASE napi_register_module_v
+diff --git a/tools/orivon/symbols.py b/tools/orivon/symbols.py
+new file mode 100644
+index 00000000..a48aeeb0
+--- /dev/null
++++ b/tools/orivon/symbols.py
+@@ -0,0 +1,317 @@
++#!/usr/bin/env python3
++"""Writes the list of what this program gives an add-on, as assembly.
++
++A program linked statically has no symbol table that a loader could read. The
++host that loads a library into one (dlopen) looks names up in a datum of the
++program, __orivon_symbols:
++
++  struct {
++    uint32_t functions, data;
++    struct { const char* name; const void* address; } entries[];
++  };
++
++`functions` entries that are functions, then `data` that are not, each part
++sorted by name. The names are those that Linux's linker would export from the
++same objects: defined, global and of default visibility, which is what
++NODE_EXTERN, NAPI_EXTERN, UV_EXTERN and V8_EXPORT mark, and the C library's.
++
++  symbols.py -o symbols.S <file.a>... --public-libc <compiler>
++             --held <names> <file.a>...
++
++--public-libc takes what the C library of that compiler defines and one of its
++headers names: its objects are all of hidden visibility.
++
++--held takes the functions of an archive whose names are words of the text
++files <names> (headers, lists; commas between them), whatever their visibility, and lists them
++where the program has them anyway: the list does not bring them in. Such an
++entry has the address 0 where the program does not.
++
++Names inside v8::internal and v8::base are left out unless a public header of
++V8, below --headers, names them: V8 marks many for its own tests.
++"""
++
++import argparse
++import os
++import re
++import subprocess
++import sys
++import tempfile
++
++LOCAL, WEAK, HIDDEN, UNDEFINED = 2, 1, 4, 0x10
++FUNCTION, DATA = 0, 1
++TLS, ABSOLUTE = 0x100, 0x200
++VALUES = {0x7f: 'i32', 0x7e: 'i64', 0x7d: 'f32', 0x7c: 'f64', 0x7b: 'v128',
++          0x70: 'funcref', 0x6f: 'externref', 0x69: 'exnref'}
++
++
++class Reader:
++  def __init__(self, data, at=0):
++    self.data, self.at = data, at
++
++  def byte(self):
++    self.at += 1
++    return self.data[self.at - 1]
++
++  def number(self):
++    value = shift = 0
++    while True:
++      byte = self.byte()
++      value |= (byte & 0x7f) << shift
++      shift += 7
++      if byte < 0x80:
++        return value
++
++  def text(self):
++    size = self.number()
++    self.at += size
++    return self.data[self.at - size:self.at].decode('latin1')
++
++  def limits(self):
++    flags = self.byte()
++    self.number()
++    if flags & 1:
++      self.number()
++
++
++def members(path):
++  """The objects of an archive, a thin one too, or the file itself."""
++  with open(path, 'rb') as file:
++    data = file.read()
++  if data[:4] == b'\0asm':
++    yield data
++    return
++  thin = data[:8] == b'!<thin>\n'
++  if not thin and data[:8] != b'!<arch>\n':
++    sys.exit(f'{path}: neither an object nor an archive')
++  at, names = 8, b''
++  while at + 60 <= len(data):
++    head = data[at:at + 60]
++    name, size = head[:16].decode().rstrip(), int(head[48:58])
++    at += 60
++    special = name in ('/', '//', '/SYM64/')
++    if name == '//':
++      names = data[at:at + size]
++    if special or not thin:
++      if not special and data[at:at + 4] == b'\0asm':
++        yield data[at:at + size]
++      at += size + size % 2
++      continue
++    start = int(name[1:])
++    file = names[start:names.index(b'\n', start)].decode().rstrip('/')
++    with open(os.path.join(os.path.dirname(path), file), 'rb') as member:
++      yield member.read()
++
++
++def symbols(data):
++  """(kind, name, flags, type) of each symbol an object defines or names."""
++  file = Reader(data, 8)
++  types, functions, imported = [], [], []
++  while file.at < len(data):
++    section = file.byte()
++    size = file.number()
++    end = file.at + size
++    if section == 1:
++      for _ in range(file.number()):
++        if file.byte() != 0x60:
++          sys.exit('a type that is not a function')
++        types.append(tuple([VALUES[file.byte()] for _ in range(file.number())]
++                           for _ in range(2)))
++    elif section == 2:
++      for _ in range(file.number()):
++        file.text()
++        name, kind = file.text(), file.byte()
++        if kind == 0:
++          functions.append(file.number())
++          imported.append(name)
++        elif kind == 1:
++          file.byte(), file.limits()
++        elif kind == 2:
++          file.limits()
++        elif kind == 3:
++          file.byte(), file.byte()
++        else:
++          file.byte(), file.number()
++    elif section == 3:
++      functions += [file.number() for _ in range(file.number())]
++    elif section == 0 and file.text() == 'linking':
++      file.number()
++      while file.at < end:
++        kind = file.byte()
++        size = file.number()
++        after = file.at + size
++        if kind == 8:
++          for _ in range(file.number()):
++            what, flags = file.byte(), file.number()
++            if what == DATA:
++              name = file.text()
++              if not flags & UNDEFINED:
++                file.number(), file.number(), file.number()
++              yield what, name, flags, None
++            elif what == 3:
++              file.number()
++            else:
++              index = file.number()
++              name = ''
++              if not flags & UNDEFINED or flags & 0x40:
++                name = file.text()
++              elif what == FUNCTION:
++                name = imported[index]
++              if what == FUNCTION:
++                yield what, name, flags, types[functions[index]]
++        file.at = after
++    file.at = end
++
++
++# What the C library exports along with some of its functions, for the host to
++# know that a program has them. shmat, shm_open and sem_open: every load and
++# store of the program may then mean memory that it shares with others. alarm,
++# setitimer and timer_create: every loop looks for a signal. Node has neither,
++# and would be slower for everybody: an add-on that asks for one of these does
++# not find it.
++MARKS = ('__orivon_shared', '__orivon_timers')
++INNER = re.compile('_ZN?K?2v8(?=8internal|4base)|_ZNK?(?=6cppgc8internal)')
++
++
++def words(path):
++  with open(path, encoding='latin1') as file:
++    return set(re.findall(r'\w+', file.read()))
++
++
++def all_words(folder):
++  found = set()
++  for inner, _, files in os.walk(folder):
++    for file in files:
++      found |= words(os.path.join(inner, file))
++  return found
++
++
++def libc(compiler):
++  """The folder of the C library's headers, and its archive."""
++  with tempfile.TemporaryDirectory() as folder:
++    source = os.path.join(folder, 'a.c')
++    with open(source, 'w', encoding='ascii') as file:
++      file.write('#include <stdlib.h>\n')
++    subprocess.run([*compiler.split(), '-c', source, '-o', source + '.o',
++                    '-MD', '-MF', source + '.d'], check=True)
++    with open(source + '.d', encoding='utf8') as file:
++      rule = file.read()
++  headers = re.search(r'(\S+)/stdlib\.h', rule).group(1)
++  return headers, os.path.join(os.path.dirname(headers), 'lib', 'wasm32-wasi',
++                               'libc.a')
++
++
++def without(objects, marks):
++  """The objects that do not use one of `marks`, nor any that does."""
++  uses, defines = {}, {}
++  for index, data in enumerate(objects):
++    uses[index] = set()
++    for _, name, flags, _ in symbols(data):
++      if flags & UNDEFINED:
++        uses[index].add(name)
++      elif not flags & LOCAL:
++        defines.setdefault(name, index)
++  left_out, queue = set(), list(marks)
++  while queue:
++    index = defines.get(queue.pop())
++    if index is None or index in left_out:
++      continue
++    left_out.add(index)
++    own = {name for name, at in defines.items() if at == index}
++    for other, names in uses.items():
++      if other not in left_out and names & own:
++        queue += [name for name, at in defines.items() if at == other][:1]
++  return [data for index, data in enumerate(objects) if index not in left_out]
++
++
++def last_name(name, at):
++  """The innermost name of a mangled one: of a::b::c<int>::d(e) it is d."""
++  last = ''
++  while True:
++    size = re.compile(r'\d+').match(name, at)
++    if size is None:
++      # A constructor or destructor has the name of its class.
++      return last
++    at = size.end() + int(size.group())
++    last = name[size.end():at]
++
++
++def main():
++  parser = argparse.ArgumentParser()
++  parser.add_argument('-o', required=True)
++  parser.add_argument('--names', help='also writes the names, one a line: what '
++                      'an add-on is checked against as it is built')
++  parser.add_argument('--headers', help='the include folder of V8')
++  parser.add_argument('--public-libc', dest='compiler')
++  parser.add_argument('--held', nargs=2, action='append', default=[],
++                      metavar=('NAMES', 'ARCHIVE'))
++  parser.add_argument('files', nargs='+')
++  options = parser.parse_args()
++  public = all_words(options.headers) if options.headers else set()
++  found, held = {FUNCTION: {}, DATA: {}}, set()
++  for path in options.files:
++    for data in members(path):
++      for kind, name, flags, type in symbols(data):
++        if kind not in found or flags & (LOCAL | HIDDEN | UNDEFINED | TLS):
++          continue
++        # A library that uses an inline function has its own.
++        if flags & WEAK and name.startswith('_Z'):
++          continue
++        inner = INNER.match(name)
++        if inner and not last_name(name, inner.end()) in public:
++          continue
++        found[kind].setdefault(name, type)
++  if options.compiler:
++    headers, archive = libc(options.compiler)
++    wanted = all_words(headers)
++    objects = list(members(archive))
++    for data in without(objects, MARKS):
++      for kind, name, flags, type in symbols(data):
++        if kind in found and not flags & (LOCAL | UNDEFINED | TLS):
++          # The headers make the names that begin with __orivon_ of others,
++          # and the compiler asks for those of setjmp. Those with __wasi_ are
++          # the host's, which a library asks itself.
++          if name.startswith(('__orivon_', '__wasm_setjmp', '__wasm_longjmp')
++                             ) or (name in wanted and
++                                   not name.startswith('__wasi_')):
++            found[kind].setdefault(name, type)
++  for names, path in options.held:
++    wanted = set().union(*map(words, names.split(',')))
++    for data in members(path):
++      for kind, name, flags, type in symbols(data):
++        if kind != FUNCTION or flags & (LOCAL | UNDEFINED):
++          continue
++        if name in wanted and name not in found[kind]:
++          found[kind][name] = type
++          held.add(name)
++  out = ['# Made by tools/orivon/symbols.py.\n']
++  names = {}
++  for kind in (FUNCTION, DATA):
++    for name in sorted(found[kind], key=lambda name: name.encode()):
++      names[name] = len(names)
++      if kind == FUNCTION:
++        takes, gives = found[kind][name]
++        out.append(f'\t.functype {name} ({", ".join(takes)}) -> '
++                   f'({", ".join(gives)})\n')
++  out += [f'\t.weak {name}\n' for name in sorted(held)]
++  out.append('\t.section .rodata.__orivon_symbols_names,"S",@\n')
++  for name, index in names.items():
++    out.append(f'.Lname{index}:\n\t.asciz "{name}"\n')
++    out.append(f'\t.size .Lname{index}, {len(name) + 1}\n')
++  out.append('\t.section .data.__orivon_symbols,"",@\n\t.p2align 2\n'
++             '\t.globl __orivon_symbols\n\t.type __orivon_symbols,@object\n'
++             '__orivon_symbols:\n'
++             f'\t.int32 {len(found[FUNCTION])}\n\t.int32 {len(found[DATA])}\n')
++  for name, index in names.items():
++    out.append(f'\t.int32 .Lname{index}\n\t.int32 {name}\n')
++  out.append(f'\t.size __orivon_symbols, {8 + 8 * len(names)}\n')
++  with open(options.o, 'w', encoding='ascii') as file:
++    file.write(''.join(out))
++  if options.names:
++    with open(options.names, 'w', encoding='ascii') as file:
++      file.write('\n'.join(sorted(names)) + '\n')
++  print(f'{len(found[FUNCTION])} functions, {len(held)} of them where the '
++        f'program has them, {len(found[DATA])} data')
++
++
++if __name__ == '__main__':
++  main()

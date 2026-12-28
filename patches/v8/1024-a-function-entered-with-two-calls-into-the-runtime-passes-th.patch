@@ -1,0 +1,24 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index f70a1a71..bcc6641e 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -1310,6 +1310,9 @@ void Builtins::Generate_InterpreterEntryTrampoline(
+   CallRuntime(masm, Runtime::kBytecodeBudgetInterrupt_Ignition, 1);
+   __ LoadWord(kInterpreterBytecodeArrayRegister, kFramePointerRegister,
+               InterpreterFrameConstants::kBytecodeArrayFromFp);
++  // A collection may have moved the context, and no call gives registers back.
++  __ LoadWord(kContextRegister, kFramePointerRegister,
++              StandardFrameConstants::kContextOffset);
+   __ End();
+ 
+   LoadIsolateField(masm, w5, IsolateFieldId::kJsLimit);
+@@ -1637,6 +1640,9 @@ void GenerateOnStackReplacement(MacroAssembler* masm) {
+   CallRuntime(masm, Runtime::kCompileOptimizedOSR, 0);
+   __ PopWord(expected_param_count);
+   __ LeaveFrame(StackFrame::INTERNAL);
++  // It may have moved in a collection, and the call below takes it too.
++  __ LoadWord(kContextRegister, kFramePointerRegister,
++              StandardFrameConstants::kContextOffset);
+   __ End();
+ 
+   TestCondition(masm, maybe_target_code, WasmByte::kI32Eq, 0);

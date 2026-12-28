@@ -1,0 +1,244 @@
+diff --git a/src/node_options.cc b/src/node_options.cc
+index f2f63ff..f35f0cc 100644
+--- a/src/node_options.cc
++++ b/src/node_options.cc
+@@ -174,7 +174,7 @@ void PerProcessOptions::CheckOptions(std::vector<std::string>* errors,
+   if (!build_sea.empty()) {
+ #if defined(DISABLE_SINGLE_EXECUTABLE_APPLICATION)
+     errors->push_back("Single executable application is disabled.\n");
+-#elif !defined(HAVE_LIEF)
++#elif !defined(HAVE_LIEF) && !defined(__wasm__)
+     errors->push_back(
+         "Node.js must be built with LIEF to build support --build-sea.\n");
+ #endif  // !defined(HAVE_LIEF)
+diff --git a/src/node_sea_bin.cc b/src/node_sea_bin.cc
+index e11d365..790ff30 100644
+--- a/src/node_sea_bin.cc
++++ b/src/node_sea_bin.cc
+@@ -39,14 +39,109 @@
+ #include "postject-api.h"
+ #undef POSTJECT_SENTINEL_FUSE
+ 
++#ifdef __wasm__
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#endif
++
+ namespace node {
+ namespace sea {
+ 
++#ifdef __wasm__
++namespace {
++
++// A WebAssembly program holds the blob in a custom section of that name, the
++// last one of the file. An engine does not load custom sections into memory, so
++// the program reads its own file.
++constexpr std::string_view kWasmSectionName = "NODE_SEA_BLOB";
++constexpr size_t kWasmHeaderSize = 8;
++constexpr uint8_t kWasmMagic[] = {0, 'a', 's', 'm', 1, 0, 0, 0};
++
++// Finds the custom section `name`. `read(at, to, size)` copies bytes of the
++// file and returns how many there were. Returns false when there is none.
++template <typename Read>
++bool FindWasmSection(const Read& read,
++                     size_t file_size,
++                     std::string_view name,
++                     size_t* start,
++                     size_t* size) {
++  uint8_t head[64];
++  size_t at = kWasmHeaderSize;
++  while (at < file_size) {
++    const size_t have = read(at, head, sizeof(head));
++    size_t used = 1;
++    auto leb = [&](uint32_t* value) {
++      *value = 0;
++      for (int shift = 0; shift < 35 && used < have; shift += 7) {
++        const uint8_t byte = head[used++];
++        *value |= static_cast<uint32_t>(byte & 0x7f) << shift;
++        if ((byte & 0x80) == 0) return true;
++      }
++      return false;
++    };
++    uint32_t length, name_length;
++    if (!leb(&length)) return false;
++    const size_t body = at + used;
++    if (length > file_size - body) return false;
++    if (head[0] == 0 && leb(&name_length) && name_length == name.size() &&
++        used + name_length <= have &&
++        std::string_view(reinterpret_cast<char*>(head) + used, name_length) ==
++            name) {
++      *start = at + used + name_length;
++      *size = body + length - *start;
++      return true;
++    }
++    at = body + length;
++  }
++  return false;
++}
++
++std::string_view ReadWasmSectionOfThisProgram(std::string_view name) {
++  const int fd = open("/proc/self/exe", O_RDONLY | O_CLOEXEC);
++  if (fd < 0) return {};
++  auto read = [&](size_t at, void* to, size_t size) {
++    size_t done = 0;
++    while (done < size) {
++      const ssize_t n = pread(
++          fd, static_cast<char*>(to) + done, size - done, at + done);
++      if (n < 0 && errno == EINTR) continue;
++      if (n <= 0) break;
++      done += n;
++    }
++    return done;
++  };
++  struct stat st;
++  size_t start, size;
++  char* blob = nullptr;
++  if (fstat(fd, &st) == 0 &&
++      FindWasmSection(
++          read, static_cast<size_t>(st.st_size), name, &start, &size)) {
++    // Never freed: what is made from the blob points into it.
++    blob = Malloc<char>(size);
++    if (read(start, blob, size) != size) {
++      free(blob);
++      blob = nullptr;
++    }
++  }
++  close(fd);
++  return blob == nullptr ? std::string_view() : std::string_view(blob, size);
++}
++
++}  // anonymous namespace
++#endif  // __wasm__
++
+ // TODO(joyeecheung): use LIEF to locate it directly.
+ std::string_view FindSingleExecutableBlob() {
+ #if !defined(DISABLE_SINGLE_EXECUTABLE_APPLICATION)
+   CHECK(IsSingleExecutable());
+   static const std::string_view result = []() -> std::string_view {
++#ifdef __wasm__
++    std::string_view blob = ReadWasmSectionOfThisProgram(kWasmSectionName);
++    // The fuse says that there is one.
++    CHECK_NOT_NULL(blob.data());
++    return blob;
++#else
+     size_t size;
+ #ifdef __APPLE__
+     postject_options options;
+@@ -59,6 +154,7 @@ std::string_view FindSingleExecutableBlob() {
+         postject_find_resource("NODE_SEA_BLOB", &size, nullptr));
+ #endif
+     return {blob, size};
++#endif  // __wasm__
+   }();
+   per_process::Debug(DebugCategory::SEA,
+                      "Found SEA blob %p, size=%zu\n",
+@@ -74,9 +170,9 @@ bool IsSingleExecutable() {
+   return postject_has_resource();
+ }
+ 
+-#ifdef HAVE_LIEF
++#if defined(HAVE_LIEF) || defined(__wasm__)
+ static constexpr const char* kSEAResourceName = "NODE_SEA_BLOB";
+-static constexpr const char* kELFSectionName = ".note.node.sea";
++[[maybe_unused]] static constexpr const char* kELFSectionName = ".note.node.sea";
+ static constexpr const char* kMachoSegmentName = "NODE_SEA";
+ 
+ enum class InjectResult { kAlreadyExists, kError, kSuccess, kUnknownFormat };
+@@ -93,6 +189,50 @@ static void DebugLog(const char* format, Args&&... args) {
+   per_process::Debug(DebugCategory::SEA, format, std::forward<Args>(args)...);
+ }
+ 
++#ifdef __wasm__
++bool IsWasm(const std::vector<uint8_t>& exe) {
++  return exe.size() >= sizeof(kWasmMagic) &&
++         std::equal(std::begin(kWasmMagic), std::end(kWasmMagic), exe.begin());
++}
++
++InjectOutput InjectIntoWasm(const std::vector<uint8_t>& executable,
++                            const std::string& section_name,
++                            const std::vector<uint8_t>& data) {
++  size_t start, size;
++  auto read = [&](size_t at, void* to, size_t count) {
++    count = std::min(count, executable.size() - at);
++    memcpy(to, executable.data() + at, count);
++    return count;
++  };
++  if (FindWasmSection(read, executable.size(), section_name, &start, &size)) {
++    return {InjectResult::kAlreadyExists,
++            {},
++            SPrintF("Section %s already exists in the WebAssembly executable",
++                    section_name)};
++  }
++  std::vector<uint8_t> out;
++  out.reserve(executable.size() + data.size() + section_name.size() + 16);
++  out = executable;
++  auto leb = [](std::vector<uint8_t>* to, size_t value) {
++    do {
++      const uint8_t byte = value & 0x7f;
++      value >>= 7;
++      to->push_back(value == 0 ? byte : byte | 0x80);
++    } while (value != 0);
++  };
++  std::vector<uint8_t> name;
++  leb(&name, section_name.size());
++  name.insert(name.end(), section_name.begin(), section_name.end());
++  out.push_back(0);
++  leb(&out, name.size() + data.size());
++  out.insert(out.end(), name.begin(), name.end());
++  out.insert(out.end(), data.begin(), data.end());
++  DebugLog("Added custom section %s, size=%zu\n", section_name, data.size());
++  return {InjectResult::kSuccess, std::move(out), ""};
++}
++#endif  // __wasm__
++
++#ifdef HAVE_LIEF
+ InjectOutput InjectIntoELF(const std::vector<uint8_t>& executable,
+                            const std::string& note_name,
+                            const std::vector<uint8_t>& data) {
+@@ -321,6 +461,8 @@ InjectOutput InjectIntoPE(const std::vector<uint8_t>& executable,
+   return InjectOutput{InjectResult::kSuccess, builder.get_build(), ""};
+ }
+ 
++#endif  // HAVE_LIEF
++
+ void MarkSentinel(InjectOutput* output, const std::string& sentinel_fuse) {
+   if (output == nullptr || output->result != InjectResult::kSuccess) return;
+   std::string_view fuse(sentinel_fuse);
+@@ -384,6 +526,10 @@ InjectOutput InjectResource(const std::vector<uint8_t>& exe,
+                             const std::string& resource_name,
+                             const std::vector<uint8_t>& res,
+                             const std::string& macho_segment_name) {
++#ifdef __wasm__
++  if (IsWasm(exe)) return InjectIntoWasm(exe, resource_name, res);
++#endif
++#ifdef HAVE_LIEF
+   if (LIEF::ELF::is_elf(exe)) {
+     return InjectIntoELF(exe, resource_name, res);
+   } else if (LIEF::MachO::is_macho(exe)) {
+@@ -400,10 +546,16 @@ InjectOutput InjectResource(const std::vector<uint8_t>& exe,
+                    [](unsigned char c) { return std::toupper(c); });
+     return InjectIntoPE(exe, upper_name, res);
+   }
++#endif  // HAVE_LIEF
+ 
+   return {InjectResult::kUnknownFormat,
+           {},
++#ifdef __wasm__
++          "Executable must be a supported format: ELF, PE, or Mach-O, "
++          "or a WebAssembly program"};
++#else
+           "Executable must be a supported format: ELF, PE, or Mach-O"};
++#endif
+ }
+ 
+ ExitCode BuildSingleExecutable(const std::string& sea_config_path,
+@@ -507,7 +659,7 @@ ExitCode BuildSingleExecutable(const std::string& sea_config_path,
+       " single executable applications.\n");
+   return ExitCode::kGenericUserError;
+ }
+-#endif  // HAVE_LIEF
++#endif  // defined(HAVE_LIEF) || defined(__wasm__)
+ 
+ }  // namespace sea
+ }  // namespace node

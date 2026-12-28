@@ -1,0 +1,84 @@
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index a25fac52..900d026b 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -434,6 +434,7 @@ inline void EmitTypeSection(std::vector<uint8_t>* bytes) {
+ }  // namespace v8
+ 
+ extern "C" uint32_t v8_wasm_get_host_stack_used();
++extern "C" void v8_wasm_set_host_stack_used(uint32_t used);
+ 
+ #endif
+ 
+diff --git a/deps/v8/src/codegen/wasm/host-stack-wasm.S b/deps/v8/src/codegen/wasm/host-stack-wasm.S
+index 36d3c11e..84c7560a 100644
+--- a/deps/v8/src/codegen/wasm/host-stack-wasm.S
++++ b/deps/v8/src/codegen/wasm/host-stack-wasm.S
+@@ -5,6 +5,7 @@
+ .globl v8_wasm_host_stack_used
+ .globl v8_wasm_resume_segment
+ .globl v8_wasm_get_host_stack_used
++.globl v8_wasm_set_host_stack_used
+ 
+ .section .globals,"",@
+ 
+@@ -21,6 +22,12 @@ v8_wasm_get_host_stack_used:
+   global.get v8_wasm_host_stack_used
+   end_function
+ 
++v8_wasm_set_host_stack_used:
++  .functype v8_wasm_set_host_stack_used (i32) -> ()
++  local.get 0
++  global.set v8_wasm_host_stack_used
++  end_function
++
+ # Where the start function of a generated module finds the numbers of its
+ # functions (code-host-wasm.h).
+ .globl v8_wasm_install_list
+diff --git a/deps/v8/src/execution/stack-guard.cc b/deps/v8/src/execution/stack-guard.cc
+index da3ec960..42518948 100644
+--- a/deps/v8/src/execution/stack-guard.cc
++++ b/deps/v8/src/execution/stack-guard.cc
+@@ -248,6 +248,13 @@ size_t StackGuard::HostStackSizeForCpp(size_t size) {
+       size, wasm_builtin_abi::kHostStackLimit / kHostStackPerMemory);
+ }
+ 
++extern "C" void v8_wasm_limit_host_stack(size_t bytes) {
++  const uint32_t limit = wasm_builtin_abi::kHostStackLimit;
++  if (bytes < limit) {
++    v8_wasm_set_host_stack_used(limit - static_cast<uint32_t>(bytes));
++  }
++}
++
+ uintptr_t StackGuard::HostStackLimitForCpp() const {
+   const uint32_t used = v8_wasm_get_host_stack_used();
+   const uint32_t left = used < wasm_builtin_abi::kHostStackLimit
+diff --git a/src/node_worker.cc b/src/node_worker.cc
+index a2c59486..68d932f0 100644
+--- a/src/node_worker.cc
++++ b/src/node_worker.cc
+@@ -52,6 +52,11 @@ using v8::String;
+ using v8::TryCatch;
+ using v8::Value;
+ 
++#ifdef __orivon__
++// V8's stack-guard.cc: how much of the engine's stack this thread may take.
++extern "C" void v8_wasm_limit_host_stack(size_t bytes);
++#endif
++
+ namespace node {
+ namespace worker {
+ 
+@@ -799,6 +804,12 @@ void Worker::StartThread(const FunctionCallbackInfo<Value>& args) {
+     // Leave a few kilobytes just to make sure we're within limits and have
+     // some space to do work in C++ land.
+     w->stack_base_ = stack_top - (w->stack_size_ - kStackBufferSize);
++#ifdef __orivon__
++    // Calls take the engine's stack too, which is the same for every thread
++    // and ends first: a Worker that asks for less gets less of it. Half as
++    // much again as it asked for, so that one with 0.3 MB still starts.
++    v8_wasm_limit_host_stack((w->stack_size_ - kStackBufferSize) / 2 * 3);
++#endif
+ 
+     w->Run();
+ 

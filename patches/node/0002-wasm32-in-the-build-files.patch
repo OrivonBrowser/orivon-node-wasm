@@ -1,0 +1,154 @@
+--- a/configure.py
++++ b/configure.py
+@@ -47,7 +47,8 @@
+ valid_os = ('win', 'mac', 'solaris', 'freebsd', 'openbsd', 'linux',
+             'android', 'aix', 'cloudabi', 'os400', 'ios', 'openharmony')
+ valid_arch = ('arm', 'arm64', 'ia32', 'mips', 'mipsel', 'mips64el',
+-              'ppc64', 'x64', 'x86', 'x86_64', 's390x', 'riscv64', 'loong64')
++              'ppc64', 'x64', 'x86', 'x86_64', 's390x', 'riscv64', 'loong64',
++              'wasm32')
+ valid_arm_float_abi = ('soft', 'softfp', 'hard')
+ valid_arm_fpu = ('vfp', 'vfpv3', 'vfpv3-d16', 'neon')
+ valid_mips_arch = ('loongson', 'r1', 'r2', 'r6', 'rx')
+@@ -55,7 +56,7 @@
+ valid_mips_float_abi = ('soft', 'hard')
+ valid_intl_modes = ('none', 'small-icu', 'full-icu', 'system-icu')
+ icu_versions = json.loads((tools_path / 'icu' / 'icu_versions.json').read_text(encoding='utf-8'))
+-maglev_enabled_architectures = ('x64', 'arm', 'arm64', 'ppc64', 's390x', 'riscv64')
++maglev_enabled_architectures = ('x64', 'arm', 'arm64', 'ppc64', 's390x', 'riscv64', 'wasm32')
+ 
+ # builtins may be removed later if they have been disabled by options
+ shareable_builtins = {'undici/undici': 'deps/undici/undici.js',
+@@ -1815,6 +1816,7 @@
+     '__s390x__'   : 's390x',
+     '__riscv'     : 'riscv',
+     '__loongarch64': 'loong64',
++    '__wasm32__'  : 'wasm32',
+   }
+ 
+   rtn = 'ia32' # default
+@@ -1958,6 +1960,11 @@
+     target_arch = 'x64'
+   o['variables']['host_arch'] = host_arch
+   o['variables']['target_arch'] = target_arch
++  if target_arch == 'wasm32':
++    # V8 names the target without the size of its pointers.
++    o['variables']['v8_target_arch'] = 'wasm'
++    o['variables']['v8_current_cpu'] = 'wasm'
++    o['variables']['v8_embedded_extension'] = 'o'
+   o['variables']['node_byteorder'] = sys.byteorder
+ 
+   # On Windows, cargo may default to the GNU target (e.g. x86_64-pc-windows-gnu)
+--- a/tools/v8_gypfiles/features.gypi
++++ b/tools/v8_gypfiles/features.gypi
+@@ -287,6 +287,12 @@
+     # Sets -DV8_ENABLE_SPARKPLUG.
+     'v8_enable_sparkplug%': 1,
+ 
++    # The interpreter of WebAssembly, which the wasm target falls back on without its compilers.
++    'v8_enable_drumbrake%': 0,
++
++    # What mksnapshot writes the builtins as: assembly, or an object file (wasm).
++    'v8_embedded_extension%': 'S',
++
+     # Whether custom embedder snapshots may extend (= allocate new objects in)
+     # ReadOnlySpace.
+     'v8_enable_extensible_ro_snapshot%': 1,
+--- a/tools/v8_gypfiles/toolchain.gypi
++++ b/tools/v8_gypfiles/toolchain.gypi
+@@ -288,6 +288,11 @@
+           'V8_TARGET_ARCH_LOONG64',
+         ],
+       }],
++      ['v8_target_arch=="wasm"', {
++        'defines': [
++          'V8_TARGET_ARCH_WASM',
++        ],
++      }],
+       ['v8_target_arch=="s390x"', {
+         'defines': [
+           'V8_TARGET_ARCH_S390',
+--- a/tools/v8_gypfiles/v8.gyp
++++ b/tools/v8_gypfiles/v8.gyp
+@@ -359,6 +359,18 @@
+             '<(V8_ROOT)/src/builtins/loong64/builtins-loong64.cc',
+           ],
+         }],
++        ['v8_target_arch=="wasm"', {
++          'sources': [
++            '<(V8_ROOT)/src/builtins/wasm/builtins-wasm.cc',
++          ],
++          'conditions': [
++            ['v8_enable_drumbrake==1', {
++              'sources': [
++                '<(V8_ROOT)/src/wasm/interpreter/wasm/interpreter-builtins-wasm.cc',
++              ],
++            }],
++          ],
++        }],
+         ['v8_target_arch=="mips64" or v8_target_arch=="mips64el"', {
+           'sources': [
+             '<(V8_ROOT)/src/builtins/mips64/builtins-mips64.cc',
+@@ -417,7 +429,7 @@
+               '--target_arch=<(v8_target_arch)',
+               '--startup_src', '<(INTERMEDIATE_DIR)/snapshot.cc',
+               '--embedded_variant', 'Default',
+-              '--embedded_src', '<(INTERMEDIATE_DIR)/embedded.S',
++              '--embedded_src', '<(INTERMEDIATE_DIR)/embedded.<(v8_embedded_extension)',
+             ],
+           },
+           'inputs': [
+@@ -425,7 +437,7 @@
+           ],
+           'outputs': [
+             '<(INTERMEDIATE_DIR)/snapshot.cc',
+-            '<(INTERMEDIATE_DIR)/embedded.S',
++            '<(INTERMEDIATE_DIR)/embedded.<(v8_embedded_extension)',
+           ],
+           'process_outputs_as_sources': 1,
+           'conditions': [
+@@ -942,6 +954,11 @@
+               '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "v8_compiler_sources =.*?v8_current_cpu == \\"loong64\\".*?v8_compiler_sources \\+= ")',
+             ],
+           }],
++          ['v8_target_arch=="wasm"', {
++            'sources': [
++              '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "v8_compiler_sources =.*?v8_current_cpu == \\"wasm\\".*?v8_compiler_sources \\+= ")',
++            ],
++          }],
+           ['v8_enable_webassembly==1', {
+             'sources': [
+               '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "v8_compiler_sources =.*?v8_enable_webassembly.*?v8_compiler_sources \\+= ")',
+@@ -1202,6 +1219,11 @@
+                 '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "\\"v8_base_without_compiler.*?v8_enable_maglev.*?v8_current_cpu == \\"riscv64\\".*?sources \\+= ")',
+               ],
+             }],
++            ['v8_target_arch=="wasm"', {
++              'sources': [
++                '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "\\"v8_base_without_compiler.*?v8_enable_maglev.*?v8_current_cpu == \\"wasm\\".*?sources \\+= ")',
++              ],
++            }],
+           ],
+         }],
+         ['v8_enable_webassembly==1', {
+@@ -1300,6 +1322,11 @@
+             '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "\\"v8_base_without_compiler.*?v8_enable_wasm_gdb_remote_debugging.*?v8_current_cpu == \\"s390x\\".*?sources \\+= ")',
+           ],
+         }],
++        ['v8_target_arch=="wasm"', {
++          'sources': [
++            '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "\\"v8_base_without_compiler.*?v8_enable_wasm_gdb_remote_debugging.*?v8_current_cpu == \\"wasm\\".*?sources \\+= ")',
++          ],
++        }],
+         ['v8_target_arch=="riscv64"', {
+           'sources': [
+             '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "\\"v8_base_without_compiler.*?v8_enable_wasm_gdb_remote_debugging.*?v8_current_cpu == \\"riscv64\\".*?sources \\+= ")',
+@@ -1895,6 +1922,8 @@
+         # "build/win:default_exe_manifest",
+       ],
+       'sources': [
++        '<(V8_ROOT)/src/snapshot/embedded/platform-embedded-file-writer-wasm.cc',
++        '<(V8_ROOT)/src/snapshot/embedded/platform-embedded-file-writer-wasm.h',
+         '<!@pymod_do_main(GN-scraper "<(V8_ROOT)/BUILD.gn"  "\\"mksnapshot.*?sources = ")',
+       ],
+       'configurations': {

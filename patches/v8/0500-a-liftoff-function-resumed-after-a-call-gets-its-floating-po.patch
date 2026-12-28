@@ -1,0 +1,19 @@
+diff --git a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+index 06939ab..2f6776b 100644
+--- a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
++++ b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+@@ -768,6 +768,14 @@ int LiftoffAssembler::PrepareStackFrame() {
+                   FrameDescription::simd128_registers_offset() +
+                       code * kSimd128Size);
+     }
++    Else();
++    // The function goes on after a call whose frame the deoptimizer ran: the
++    // general return registers come as parameters, the floating point ones
++    // only through the globals that carry them out of a call.
++    GlobalGet(wasm_builtin_abi::kFPReturn0GlobalIndex);
++    PopResultToDoubleRegister(kFpReturnRegisters[0]);
++    GlobalGet(wasm_builtin_abi::kFPReturn1GlobalIndex);
++    PopResultToDoubleRegister(kFpReturnRegisters[1]);
+     End();
+   }
+   End();

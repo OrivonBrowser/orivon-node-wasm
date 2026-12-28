@@ -1,0 +1,45 @@
+diff --git a/src/ffi/jit_memory.cc b/src/ffi/jit_memory.cc
+index e6dea459..d273b899 100644
+--- a/src/ffi/jit_memory.cc
++++ b/src/ffi/jit_memory.cc
+@@ -22,6 +22,13 @@ namespace node::ffi {
+ 
+ namespace {
+ 
++#if defined(__wasm__)
++// WebAssembly runs no instructions out of its memory: every call goes through
++// libffi.
++bool SelfTest() {
++  return false;
++}
++#else
+ bool SelfTest() {
+ #if defined(__aarch64__) || defined(_M_ARM64)
+   // AArch64 BR LR: 0xD65F03C0
+@@ -124,6 +131,7 @@ bool SelfTest() {
+   return ok;
+ #endif
+ }
++#endif  // defined(__wasm__)
+ 
+ }  // namespace
+ 
+diff --git a/src/inspector_agent.cc b/src/inspector_agent.cc
+index 33721278..95165ca7 100644
+--- a/src/inspector_agent.cc
++++ b/src/inspector_agent.cc
+@@ -119,6 +119,14 @@ static void* SigUsr1Posting(void*) {
+ 
+ inline void* StartIoThreadMain(void* unused) {
+   uv_thread_setname("SignalInspector");
++#if defined(__orivon__)
++  // The host does not end the program by a signal's default action as long as
++  // some thread blocks that signal. This thread may run any handler of Node.js:
++  // they are written for whatever thread they interrupt.
++  sigset_t none;
++  sigemptyset(&none);
++  CHECK_EQ(0, pthread_sigmask(SIG_SETMASK, &none, nullptr));
++#endif
+   for (;;) {
+     uv_sem_wait(&start_io_thread_semaphore);
+     RequestIoThreadStartOnAgents();

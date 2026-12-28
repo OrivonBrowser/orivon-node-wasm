@@ -1,0 +1,1 @@
+{ "name": "names-check", "version": "1.0.0", "bin": { "names-check": "check.cjs" } }

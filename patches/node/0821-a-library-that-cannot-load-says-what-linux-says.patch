@@ -1,0 +1,200 @@
+diff --git a/deps/sqlite/dlfcn_wasm32.c b/deps/sqlite/dlfcn_wasm32.c
+index 5b0d8e4..19fe40c 100644
+--- a/deps/sqlite/dlfcn_wasm32.c
++++ b/deps/sqlite/dlfcn_wasm32.c
+@@ -1,34 +1,4 @@
+-/* The program is linked statically and its C library has no dynamic loading:
+- * these fail the way Linux fails on a library it cannot open, so that SQLite's
+- * extensions, libuv's uv_dlopen and native addons answer with an error. */
+-#include <dlfcn.h>
+-#include <stddef.h>
+-
+-static _Thread_local int failed;
+-
+-void *dlopen(const char *file, int mode) {
+-  (void)file;
+-  (void)mode;
+-  failed = 1;
+-  return NULL;
+-}
+-
+-void *dlsym(void *restrict handle, const char *restrict name) {
+-  (void)handle;
+-  (void)name;
+-  failed = 1;
+-  return NULL;
+-}
+-
+-int dlclose(void *handle) {
+-  (void)handle;
+-  failed = 1;
+-  return -1;
+-}
+-
+-char *dlerror(void) {
+-  static char message[] = "dynamic loading is not supported in a statically linked program";
+-  if (!failed) return NULL;
+-  failed = 0;
+-  return message;
+-}
++/* The C library of this system has no dlopen. libuv has one that says why each
++ * library cannot be loaded; this is the same one, for a program that links
++ * SQLite without libuv. */
++#include "../uv/src/unix/dl-static.h"
+diff --git a/deps/uv/src/unix/dl-static.h b/deps/uv/src/unix/dl-static.h
+new file mode 100644
+index 0000000..cbf01b9
+--- /dev/null
++++ b/deps/uv/src/unix/dl-static.h
+@@ -0,0 +1,103 @@
++/* dlopen and its kind for a program without shared libraries. Every library fails
++ * with the words Linux has for that file: a package that carries an add-on for
++ * several systems reads them to choose another, and a person learns which file.
++ * The program has the first copy of these that is linked: they are weak, and
++ * the same wherever this file is included. */
++#include <dlfcn.h>
++#include <elf.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <stdio.h>
++#include <string.h>
++#include <unistd.h>
++
++#define DL_STATIC __attribute__((weak, visibility("default")))
++
++DL_STATIC _Thread_local char uv__dl_message[1024];
++DL_STATIC _Thread_local int uv__dl_failed;
++
++
++DL_STATIC void* dlopen(const char* filename, int flags) {
++  const char* why;
++  unsigned char head[sizeof(Elf32_Ehdr)];
++  ssize_t size;
++  int saved;
++  int fd;
++
++  saved = errno;
++  uv__dl_failed = 1;
++  if (filename == NULL) {
++    strcpy(uv__dl_message, "Dynamic loading not supported");
++    return NULL;
++  }
++
++  /* A name without a slash is looked for among the system's libraries, and
++   * there are none. */
++  errno = ENOENT;
++  fd = -1;
++  if (strchr(filename, '/') != NULL)
++    fd = open(filename, O_RDONLY | O_CLOEXEC);
++  if (fd < 0) {
++    snprintf(uv__dl_message,
++             sizeof(uv__dl_message),
++             "%s: cannot open shared object file: %s",
++             filename,
++             strerror(errno));
++    errno = saved;
++    return NULL;
++  }
++
++  do
++    size = read(fd, head, sizeof(head));
++  while (size < 0 && errno == EINTR);
++  if (size < 0) {
++    snprintf(uv__dl_message,
++             sizeof(uv__dl_message),
++             "%s: cannot read file data: %s",
++             filename,
++             strerror(errno));
++    close(fd);
++    errno = saved;
++    return NULL;
++  }
++  close(fd);
++  errno = saved;
++
++  if ((size_t) size < sizeof(head))
++    why = "file too short";
++  else if (memcmp(head, "\0asm", 4) == 0)
++    why = "Dynamic loading not supported";
++  else if (memcmp(head, ELFMAG, SELFMAG) != 0)
++    why = "invalid ELF header";
++  else if (head[EI_CLASS] == ELFCLASS64)
++    why = "wrong ELF class: ELFCLASS64";
++  else
++    why = "cannot open shared object file: No such file or directory";
++  snprintf(uv__dl_message, sizeof(uv__dl_message), "%s: %s", filename, why);
++  return NULL;
++}
++
++
++DL_STATIC void* dlsym(void* restrict handle, const char* restrict name) {
++  uv__dl_failed = 1;
++  snprintf(uv__dl_message,
++           sizeof(uv__dl_message),
++           "undefined symbol: %s",
++           name);
++  return NULL;
++}
++
++
++DL_STATIC int dlclose(void* handle) {
++  uv__dl_failed = 1;
++  strcpy(uv__dl_message, "Invalid library handle");
++  return -1;
++}
++
++
++DL_STATIC char* dlerror(void) {
++  if (!uv__dl_failed)
++    return NULL;
++  uv__dl_failed = 0;
++  return uv__dl_message;
++}
+diff --git a/deps/uv/src/unix/dl.c b/deps/uv/src/unix/dl.c
+index 712b04d..e17ec9b 100644
+--- a/deps/uv/src/unix/dl.c
++++ b/deps/uv/src/unix/dl.c
+@@ -32,41 +32,9 @@ static int uv__dlerror(uv_lib_t* lib);
+ #if defined(__orivon__)
+ /* The C library of a program that throws C++ exceptions has no shared
+  * libraries, and not these functions either. Here they are for the whole
+- * program (OpenSSL and SQLite call them too), with the answer musl gives in a
+- * program that is linked statically. Weak: a library that has them wins.
++ * program: OpenSSL and SQLite call them too.
+  */
+-static _Thread_local const char* uv__dl_message;
+-
+-
+-__attribute__((weak, visibility("default")))
+-void* dlopen(const char* filename, int flags) {
+-  uv__dl_message = "Dynamic loading not supported";
+-  return NULL;
+-}
+-
+-
+-__attribute__((weak, visibility("default")))
+-void* dlsym(void* restrict handle, const char* restrict name) {
+-  uv__dl_message = "Symbol not found: there are no shared libraries";
+-  return NULL;
+-}
+-
+-
+-__attribute__((weak, visibility("default")))
+-int dlclose(void* handle) {
+-  uv__dl_message = "Invalid library handle";
+-  return -1;
+-}
+-
+-
+-__attribute__((weak, visibility("default")))
+-char* dlerror(void) {
+-  const char* message;
+-
+-  message = uv__dl_message;
+-  uv__dl_message = NULL;
+-  return (char*) message;
+-}
++#include "dl-static.h"
+ 
+ 
+ __attribute__((weak, visibility("default")))

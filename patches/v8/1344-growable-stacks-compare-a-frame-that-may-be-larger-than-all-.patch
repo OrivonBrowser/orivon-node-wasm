@@ -1,0 +1,16 @@
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index 3e8a1a76..73994a05 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -8469,7 +8469,11 @@ bool StackLimitCheck::WasmGrowableStackHasOverflowed(uintptr_t gap) const {
+ #endif
+   DCHECK(active_stack->Contains(sp));
+   uintptr_t limit = reinterpret_cast<uintptr_t>(active_stack->jslimit());
++#if V8_TARGET_ARCH_WASM
++  return IsPastLimit(sp, gap, limit);
++#else
+   return sp - gap < limit;
++#endif
+ }
+ #endif
+ 

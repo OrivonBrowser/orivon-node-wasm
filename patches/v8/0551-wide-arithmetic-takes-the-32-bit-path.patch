@@ -1,0 +1,14 @@
+diff --git a/deps/v8/src/wasm/turboshaft-graph-interface.cc b/deps/v8/src/wasm/turboshaft-graph-interface.cc
+index ced03f8..f3029b5 100644
+--- a/deps/v8/src/wasm/turboshaft-graph-interface.cc
++++ b/deps/v8/src/wasm/turboshaft-graph-interface.cc
+@@ -239,8 +239,7 @@ class TurboshaftGraphBuildingInterface
+   using Control = wasm::Control;
+ 
+   static constexpr bool kTurboshaftNeedsStackSlotForWideArithmetic =
+-#if V8_TARGET_ARCH_IA32 || V8_TARGET_ARCH_ARM || V8_TARGET_ARCH_PPC64 || \
+-    V8_TARGET_ARCH_S390X
++#if V8_TARGET_ARCH_32_BIT || V8_TARGET_ARCH_PPC64 || V8_TARGET_ARCH_S390X
+       true;
+ #else
+       false;

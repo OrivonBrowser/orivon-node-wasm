@@ -1,0 +1,85 @@
+diff --git a/deps/uv/test/no-fork.h b/deps/uv/test/no-fork.h
+new file mode 100644
+index 0000000..f2876d3
+--- /dev/null
++++ b/deps/uv/test/no-fork.h
+@@ -0,0 +1,16 @@
++/* Copyright 2026 the orivon-node-wasm authors. MIT licence. */
++
++/* Included before each of libuv's tests on Orivon (uv_tests.gyp): a program of the build that node is has no fork(). The
++ * tests that call it say so and fail; process_start() in runner-unix.c starts each test with vfork(). */
++#ifndef UV_TEST_NO_FORK_H_
++#define UV_TEST_NO_FORK_H_
++
++#include <errno.h>
++#include <sys/types.h>
++
++static inline pid_t fork(void) {
++  errno = ENOSYS;
++  return -1;
++}
++
++#endif
+diff --git a/deps/uv/test/runner-unix.c b/deps/uv/test/runner-unix.c
+index 3d14cb6..cbf3d8e 100644
+--- a/deps/uv/test/runner-unix.c
++++ b/deps/uv/test/runner-unix.c
+@@ -137,6 +137,8 @@ int process_start(char* name, char* part, process_info_t* p, int is_helper) {
+ 
+ #if defined(__APPLE__) && (TARGET_OS_TV || TARGET_OS_WATCH)
+   pid = -1;
++#elif defined(__orivon__)
++  pid = vfork();
+ #else
+   pid = fork();
+ #endif
+diff --git a/deps/uv/uv_tests.gyp b/deps/uv/uv_tests.gyp
+new file mode 100644
+index 0000000..8e817cc
+--- /dev/null
++++ b/deps/uv/uv_tests.gyp
+@@ -0,0 +1,32 @@
++# Copyright 2026 the orivon-node-wasm authors. MIT licence.
++
++# libuv's own tests as one program; CMakeLists.txt has them, uv.gyp does not.
++# configure --enable-v8-tests.
++{
++  'targets': [
++    {
++      'target_name': 'uv_run_tests_a',
++      'type': 'executable',
++      'dependencies': [ 'uv.gyp:libuv' ],
++      'include_dirs': [ 'src' ],
++      'defines': [ '_GNU_SOURCE', '_FILE_OFFSET_BITS=64' ],
++      'cflags!': [ '-fvisibility=hidden' ],
++      'cflags': [ '-Wno-unused-parameter' ],
++      'libraries': [ '-ldl', '-lutil' ],
++      'conditions': [
++        ['target_arch=="wasm32"', {
++          'include_dirs': [ 'test' ],
++          'cflags': [ '-include', 'no-fork.h' ],
++        }],
++      ],
++      'sources': [
++        'test/blackhole-server.c',
++        'test/echo-server.c',
++        'test/run-tests.c',
++        'test/runner.c',
++        'test/runner-unix.c',
++        '<!@(python3 -c "import os; print(\' \'.join(\'test/\' + f for f in sorted(os.listdir(\'test\')) if f.startswith(\'test-\') and f.endswith(\'.c\')))")',
++      ],
++    },
++  ],
++}
+diff --git a/node.gyp b/node.gyp
+index 5df4a30..26b2786 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -1874,6 +1874,7 @@
+           'type': 'none',
+           'dependencies': [
+             'tools/v8_gypfiles/v8_tests.gyp:v8_cctest',
++            'deps/uv/uv_tests.gyp:uv_run_tests_a',
+             'tools/v8_gypfiles/v8_tests.gyp:v8_unittests',
+             'tools/v8_gypfiles/v8_tests.gyp:inspector-test',
+           ],

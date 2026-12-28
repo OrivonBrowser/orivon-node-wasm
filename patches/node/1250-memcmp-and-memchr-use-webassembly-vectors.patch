@@ -1,0 +1,117 @@
+diff --git a/node.gyp b/node.gyp
+index 08984183..9aaba1dd 100644
+--- a/node.gyp
++++ b/node.gyp
+@@ -127,6 +127,7 @@
+       'src/node_binding.cc',
+       'src/node_blob.cc',
+       'src/node_buffer.cc',
++      'src/node_memory_wasm.cc',
+       'src/node_builtins.cc',
+       'src/node_config.cc',
+       'src/node_config_file.cc',
+diff --git a/src/node_memory_wasm.cc b/src/node_memory_wasm.cc
+new file mode 100644
+index 00000000..830c2e83
+--- /dev/null
++++ b/src/node_memory_wasm.cc
+@@ -0,0 +1,99 @@
++// memcmp, bcmp and memchr with WebAssembly's vectors. The C library compares a
++// byte at a time and searches a word of 32 bits at a time; every library in
++// this program calls them. A definition here is found before the one in the C
++// library's archive.
++
++#if defined(__orivon__) && defined(__wasm_simd128__)
++
++#include <stddef.h>
++#include <stdint.h>
++#include <wasm_simd128.h>
++
++// Without no_builtin the compiler would make a call of memcmp out of a loop
++// that compares, here too.
++#define NODE_MEMORY_FUNCTION                                                  \
++  extern "C" __attribute__((no_builtin, used, visibility("default")))
++
++namespace {
++
++inline int FirstDifference(const uint8_t* a, const uint8_t* b, v128_t equal) {
++  const int at = __builtin_ctz(~wasm_i8x16_bitmask(equal));
++  return a[at] - b[at];
++}
++
++}  // namespace
++
++NODE_MEMORY_FUNCTION int memcmp(const void* left, const void* right, size_t n) {
++  const uint8_t* a = static_cast<const uint8_t*>(left);
++  const uint8_t* b = static_cast<const uint8_t*>(right);
++  if (n < 16) {
++    for (; n != 0; --n, ++a, ++b) {
++      if (*a != *b) return *a - *b;
++    }
++    return 0;
++  }
++  while (n >= 64) {
++    const v128_t x0 = wasm_v128_xor(wasm_v128_load(a), wasm_v128_load(b));
++    const v128_t x1 =
++        wasm_v128_xor(wasm_v128_load(a + 16), wasm_v128_load(b + 16));
++    const v128_t x2 =
++        wasm_v128_xor(wasm_v128_load(a + 32), wasm_v128_load(b + 32));
++    const v128_t x3 =
++        wasm_v128_xor(wasm_v128_load(a + 48), wasm_v128_load(b + 48));
++    if (wasm_v128_any_true(
++            wasm_v128_or(wasm_v128_or(x0, x1), wasm_v128_or(x2, x3)))) {
++      break;  // It is in one of the next four.
++    }
++    a += 64;
++    b += 64;
++    n -= 64;
++  }
++  while (n >= 16) {
++    const v128_t equal = wasm_i8x16_eq(wasm_v128_load(a), wasm_v128_load(b));
++    if (!wasm_i8x16_all_true(equal)) return FirstDifference(a, b, equal);
++    a += 16;
++    b += 16;
++    n -= 16;
++  }
++  if (n != 0) {
++    // The last 16, of which those before were equal.
++    a -= 16 - n;
++    b -= 16 - n;
++    const v128_t equal = wasm_i8x16_eq(wasm_v128_load(a), wasm_v128_load(b));
++    if (!wasm_i8x16_all_true(equal)) return FirstDifference(a, b, equal);
++  }
++  return 0;
++}
++
++NODE_MEMORY_FUNCTION int bcmp(const void* left, const void* right, size_t n) {
++  return memcmp(left, right, n);
++}
++
++NODE_MEMORY_FUNCTION void* memchr(const void* memory, int value, size_t n) {
++  const uint8_t* at = static_cast<const uint8_t*>(memory);
++  const uint8_t byte = static_cast<uint8_t>(value);
++  // The program may say more bytes than there are if the one it looks for is
++  // among them (C17, 7.24.5.1), so nothing is read beyond the 16 aligned bytes
++  // that the first one lies in.
++  const v128_t wanted = wasm_u8x16_splat(byte);
++  while (n != 0 && (reinterpret_cast<uintptr_t>(at) & 15) != 0) {
++    if (*at == byte) return const_cast<uint8_t*>(at);
++    ++at;
++    --n;
++  }
++  while (n >= 16) {
++    const v128_t equal = wasm_i8x16_eq(wasm_v128_load(at), wanted);
++    if (wasm_v128_any_true(equal)) {
++      return const_cast<uint8_t*>(at) +
++             __builtin_ctz(wasm_i8x16_bitmask(equal));
++    }
++    at += 16;
++    n -= 16;
++  }
++  for (; n != 0; --n, ++at) {
++    if (*at == byte) return const_cast<uint8_t*>(at);
++  }
++  return nullptr;
++}
++
++#endif  // __orivon__ && __wasm_simd128__
