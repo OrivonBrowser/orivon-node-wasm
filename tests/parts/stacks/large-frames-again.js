@@ -1,7 +1,7 @@
 // Limit: 120
 // Tiers: liftoff,wasmturbo,wasmtier,direct,nodirect,nodirectturbo,default
 // A function with a large frame that calls itself to the end of the stack, warm and cold: a RangeError that is caught, never the end of the program. The engine's frame holds what V8's frame, the locals and
-// the operands do not show: addresses of slots and values made twice (1550, 1551).
+// the operands do not show: addresses of slots and values made twice (1550, 1551, 1840).
 const u = (n) => { const r = []; do { r.push(n & 127 | (n > 127 ? 128 : 0)); n >>>= 7; } while (n); return r; };
 const s = (n) => { const r = []; n = BigInt(n); for (;;) { const b = Number(n & 127n); n >>= 7n; if (n === 0n && !(b & 64) || n === -1n && b & 64) return r.push(b), r; r.push(b | 128); } };
 const f64 = (x) => [0x44, ...new Uint8Array(new Float64Array([x]).buffer)], get = (i) => [0x20, ...u(i)], set = (i) => [0x21, ...u(i)], i32 = (n) => [0x41, ...s(n)], splat = [0xfd, 0x11];
@@ -20,6 +20,10 @@ const shapes = {
     for (let i = 0; i < n; i++) push(c, [...at(i), ...get(0), 0x36, 2, 0]); push(c, REC); for (let i = 0; i < n; i++) push(c, [...at(i), 0x28, 2, 0, 0x6a]); return { locals: [[1, 0x7f]], c }; },
   // Read before the call, twice, with nothing written between.
   loads(t, n) { const at = (i) => [...get(0), ...i32(255), 0x71, 0x28, 2, ...u(64 + i * 4)]; return { c: [...sum('i32', n, at), ...sum('i32', n, (i) => at(n - 1 - i)), 0x6a, ...REC, 0x6a] }; },
+  // Places of one address, each written before the call and read after it: an ARM processor needs the sum of address and offset for each, and V8 13.6 keeps those (1840).
+  places(t, n) { const at = (i) => u(1024 + i * 16), by = { i32: [(i) => [...get(0), 0x36, 2, ...at(i)], (i) => [0x28, 2, ...at(i)]], i64: [(i) => [...get(0), 0xac, 0xfe, 0x1f, 3, ...at(i), 0x1a], (i) => [0xfe, 0x11, 3, ...at(i), 0xa7]],
+    s128: [(i) => [...get(0), ...splat, 0xfd, 0x0b, 4, ...at(i)], (i) => [0xfd, 0, 4, ...at(i), 0xfd, 0x1b, 0]] }[t], c = [...get(0), ...i32(7), 0x71, ...i32(4), 0x74, ...set(1)];
+    for (let i = 0; i < n; i++) push(c, [...get(1), ...by[0](i)]); push(c, REC); for (let i = 0; i < n; i++) push(c, [...get(1), ...by[1](i), 0x6a]); return { locals: [[1, 0x7f]], c }; },
   calls(t, n) { const c = [...sum(t, n), ...REC, 0x6a]; for (let k = 0; k < 4; k++) push(c, [...get(0), 0x10, 1, 0x6a, ...sum(t, n, (i) => T[t][1]((i * (2 * k + 3)) % n)), 0x6a]); return { c }; },
   operands(t, n) { const c = []; for (let i = 0; i < n; i++) push(c, T[t][1](i)); push(c, REC); push(c, set(1)); for (let i = 1; i < n; i++) push(c, T[t][2]); push(c, [...T[t][3], ...get(1), 0x6a]); return { locals: [[1, 0x7f]], c }; },
   parameters(t, n) { const c = [...get(0), 0x04, 0x7f, ...get(0), ...i32(1), 0x6b]; for (let i = 0; i < n; i++) push(c, T[t][1](i)); push(c, [0x10, 0, 0x05, ...i32(0), 0x0b, ...sum(t, n, (i) => get(i + 1)), 0x6a]); return { more: Array(n).fill(T[t][0]), c }; },
@@ -36,9 +40,9 @@ function make(shape, t, n) {
     ...sec(10, vec([body(locals, c), body([], leaf), body([], get(0)), body([], g)]))]))).exports.f;
 }
 function all(names, sizes) {
-  for (const shape of names) for (const t of shape === 'memory' || shape === 'loads' || shape === 'blocks' ? ['i32'] : ['i32', 'i64', 'f64', 's128']) for (const n of sizes) {
+  for (const shape of names) for (const t of shape === 'places' ? ['i32', 'i64', 's128'] : shape === 'memory' || shape === 'loads' || shape === 'blocks' ? ['i32'] : ['i32', 'i64', 'f64', 's128']) for (const n of sizes) {
     const f = make(shape, t, n), said = new Set(), end = () => { try { f(1 << 28); return 'returned'; } catch (e) { return e.name; } };
     said.add(end()); for (let i = 0; i < 3000 / Math.sqrt(n) | 0; i++) f(8); // The tiers above, V8's and the engine's.
     for (let i = 0; i < 12; i++) said.add(end()); print(shape, t, n, [...said].join()); }
 }
-all(['again', 'memory', 'loads', 'calls'], [4, 28, 100, 400, 1000]);
+all(['again', 'memory', 'loads', 'places', 'calls'], [4, 28, 100, 400, 1000]);

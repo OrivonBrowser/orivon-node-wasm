@@ -4,11 +4,12 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { delimiter, dirname, isAbsolute, join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { hidden } from './hide.js'
+import { kitOn } from './kit.js'
 
 const LIBRARIES = ['c++', 'c++abi', 'unwind', 'clang_rt.builtins-wasm32']
 /** Goes up when `libraries` makes something else of them. */
@@ -41,9 +42,7 @@ function fail (made) {
 
 /** What the kit on PATH says of itself, where it is. */
 function kitVersion () {
-  const bin = (env.PATH ?? '').split(delimiter).find((folder) => existsSync(join(folder, 'orivon-cc')))
-  if (bin === undefined) fail({ error: { code: 'ENOENT' } })
-  try { return readFileSync(join(dirname(realpathSync(join(bin, 'orivon-cc'))), '../VERSION'), 'utf8') } catch { return '' }
+  return kitOn(env.PATH) ?? fail({ error: { code: 'ENOENT' } })
 }
 
 /** Where the libraries are kept. What lies there is linked into every add-on, so a folder that somebody else can write to is refused. */

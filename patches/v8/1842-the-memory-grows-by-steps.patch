@@ -1,0 +1,146 @@
+diff --git a/deps/v8/src/base/platform/memory-grow-wasm.h b/deps/v8/src/base/platform/memory-grow-wasm.h
+new file mode 100644
+index 0000000..45e9ecd
+--- /dev/null
++++ b/deps/v8/src/base/platform/memory-grow-wasm.h
+@@ -0,0 +1,125 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef V8_BASE_PLATFORM_MEMORY_GROW_WASM_H_
++#define V8_BASE_PLATFORM_MEMORY_GROW_WASM_H_
++
++#include <algorithm>
++#include <atomic>
++#include <cstddef>
++#include <cstdint>
++
++#include "src/base/macros.h"
++
++// What `memory.size` and `memory.grow` are in the program that ships: it is made
++// of the linked one (scripts/ship.mjs), where each of the two instructions
++// outside of this file becomes a call of these. All is inlined into the two: no other function may
++// hold the instructions.
++//
++// On Windows and macOS the engine sets the access of the whole memory anew each
++// time it grows: 512 MB in steps of 64 KB, which is what malloc asks for, take
++// 19 seconds, in steps of 16 MB 0.2. So more is taken at a time than was asked
++// for, and the next ones get the rest. The program sees a memory that ends where
++// what was handed out ends.
++namespace v8::base::wasm_memory {
++
++constexpr size_t kAllPages = 65536;
++constexpr uint32_t kLeastStep = 16;   // 1 MB.
++constexpr uint32_t kMostStep = 512;   // 32 MB.
++constexpr uint32_t kShareOfAll = 8;
++
++// Pages that were taken and not handed out yet, from `next` to `end`. Both are 0
++// before the first growth. `next` never goes back: who asks relies on that what
++// it gets lies above what it has.
++struct Rest {
++  uint32_t next;
++  uint32_t end;
++};
++inline constinit std::atomic<Rest> rest{Rest{0, 0}};
++static_assert(std::atomic<Rest>::is_always_lock_free);
++// 1 while a thread grows the memory. The host may do so at any time as well.
++inline constinit int32_t growing = 0;
++
++V8_INLINE uint32_t Size() {
++  const Rest now = rest.load();
++  const uint32_t all = static_cast<uint32_t>(__builtin_wasm_memory_size(0));
++  return now.end == all ? now.next : all;
++}
++
++V8_INLINE void Lock() {
++  int32_t free = 0;
++  while (!__atomic_compare_exchange_n(&growing, &free, 1, false,
++                                      __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
++    free = 0;
++    __builtin_wasm_memory_atomic_wait32(&growing, 1, 1000 * 1000);
++  }
++}
++
++V8_INLINE void Unlock() {
++  __atomic_store_n(&growing, 0, __ATOMIC_SEQ_CST);
++  __builtin_wasm_memory_atomic_notify(&growing, 1);
++}
++
++V8_INLINE bool Take(size_t pages, size_t* start) {
++  Rest now = rest.load();
++  while (pages <= now.end - now.next) {
++    const Rest then{now.next + static_cast<uint32_t>(pages), now.end};
++    if (rest.compare_exchange_weak(now, then)) {
++      *start = now.next;
++      return true;
++    }
++  }
++  return false;
++}
++
++V8_INLINE size_t Grow(size_t pages) {
++  constexpr size_t kRefused = ~size_t{0};
++  if (pages == 0) return Size();
++  size_t start;
++  if (Take(pages, &start)) return start;
++  if (pages > kAllPages) return kRefused;
++  Lock();
++  while (!Take(pages, &start)) {
++    // Others take from the rest meanwhile, and nobody adds to it.
++    const Rest now = rest.load();
++    const uint32_t all = static_cast<uint32_t>(__builtin_wasm_memory_size(0));
++    const bool goes_on = now.end == all;
++    const size_t lacks = goes_on ? pages - (now.end - now.next) : pages;
++    size_t more = std::max<size_t>(
++        lacks, std::clamp(all / kShareOfAll, kLeastStep, kMostStep));
++    size_t was = __builtin_wasm_memory_grow(0, more);
++    if (was == kRefused && more > lacks) {
++      was = __builtin_wasm_memory_grow(0, more = lacks);
++    }
++    if (was == kRefused) {
++      start = kRefused;
++      break;
++    }
++    const uint32_t end = static_cast<uint32_t>(was + more);
++    Rest old = rest.load();
++    // Where the host has grown the memory in between, what was left is given up:
++    // what comes next has to lie above it.
++    while (!rest.compare_exchange_weak(
++        old, was == old.end ? Rest{old.next, end}
++                            : Rest{static_cast<uint32_t>(was), end})) {
++    }
++  }
++  Unlock();
++  return start;
++}
++
++}  // namespace v8::base::wasm_memory
++
++extern "C" {
++__attribute__((export_name("__orivon_memory_size"))) size_t
++__orivon_memory_size() {
++  return v8::base::wasm_memory::Size();
++}
++__attribute__((export_name("__orivon_memory_grow"))) size_t
++__orivon_memory_grow(size_t pages) {
++  return v8::base::wasm_memory::Grow(pages);
++}
++}
++
++#endif  // V8_BASE_PLATFORM_MEMORY_GROW_WASM_H_
+diff --git a/deps/v8/src/base/platform/platform-posix.cc b/deps/v8/src/base/platform/platform-posix.cc
+index a3d8a8d..adaeebc 100644
+--- a/deps/v8/src/base/platform/platform-posix.cc
++++ b/deps/v8/src/base/platform/platform-posix.cc
+@@ -48,6 +48,10 @@
+ #include "src/base/platform/time.h"
+ #include "src/base/utils/random-number-generator.h"
+ 
++#if V8_HOST_ARCH_WASM
++#include "src/base/platform/memory-grow-wasm.h"
++#endif
++
+ #ifdef V8_FAST_TLS_SUPPORTED
+ #include <atomic>
+ #endif

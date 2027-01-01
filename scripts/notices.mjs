@@ -297,14 +297,15 @@ export function renderSource ({ programSha256, repository, commit, deps, kit, li
     `   ${kit.source}/archive/${kit.sourceCommit}.tar.gz`,
     `   on wasix-libc ${kit.wasixLibc}: https://github.com/wasix-org/wasix-libc/archive/${kit.wasixLibcCommit}.tar.gz`,
     `4. The Rust standard library of the kit's WASIX Rust compiler, rustc ${list.rust.std.rustc}:`,
-    '   https://github.com/wasix-org/rust',
+    `   ${list.rust.std.source.repo}/archive/${list.rust.std.source.commit}.tar.gz (tag ${list.rust.std.source.tag})`,
     "5. The crates compiled to WebAssembly inside Node's amaro (the rest of amaro is in 2):",
     ...Object.values(list.amaro).map((one) => `   ${one.source}`),
     "6. The host's code that rewrites a finished program before it is shipped, of orivon-shim, src/shim/wasix/kernel/programs/prepare.ts",
     '   and what it imports:',
     `   ${hostVersion === undefined ? deps.sources.host.url : deps.sources.host.url.replace(/[0-9][^/]*(?=[.]tgz$)/, hostVersion)}`,
     '',
-    'Build it with scripts/sources.sh, scripts/configure.sh and scripts/build.sh node; the README of 1 says more.',
+    'Build it with scripts/sources.sh, scripts/configure.sh, scripts/build.sh node, and scripts/ship.mjs, which makes node.wasm of what was linked;',
+    'the README of 1 says more.',
     ''
   ].join('\n')
 }

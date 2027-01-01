@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { mended, optionsFor } from '../addons/known.js'
@@ -19,11 +19,12 @@ import { amount, declares, ended, saysNoRoom, saysRefused } from '../runtime/wor
 import { pagesOf, withLessMemory } from '../lib/memory.js'
 import { collect, commandShim, runsHere } from '../lib/files.js'
 import { firstPieces } from '../lib/icu.js'
-import { ignorer } from '../lib/ignore.js'
+import { ignorer, literally } from '../lib/ignore.js'
 import { askedBy, capabilities, needs, scan, servesBy } from '../lib/network.js'
 import { packFiles, parts, sha256 } from '../lib/pack.js'
 import { findProgram, MOST_ASSET_BYTES, PAPERS, PROGRAM_ENV } from '../lib/program.js'
-import { commandLine, findStart, linesOf, NPM, portsOf } from '../lib/start.js'
+import { slim } from '../lib/slim.js'
+import { commandLine, findStart, linesOf, NPM, portsOf, unshipped } from '../lib/start.js'
 import { withLocks } from '../lib/lock.js'
 import { buildFor, withWasm } from '../lib/wasm.js'
 import { install, RECORD } from '../runtime/install.js'
@@ -92,6 +93,54 @@ describe('the start', () => {
     assert.equal(findStart(dir, { orivon: { start: 'gone.js' } }).findings[0].level, 'problem')
     assert.equal(findStart(folder({}), {}).findings[0].level, 'problem')
   })
+  it('of a folder is the `main` of its package.json, before index.js', () => {
+    const start = (files, packageJson) => findStart(folder({ 'package.json': packageJson, ...files }), packageJson)
+    const scripts = { start: 'node .' }
+    for (const line of ['node .', 'node ./', 'node --no-warnings .']) assert.equal(start({ 'server.js': '', 'index.js': '' }, { main: 'server.js', scripts: { start: line } }).args.at(-1), '/orivon/app/server.js')
+    assert.equal(start({ 'src/index.js': '' }, { main: './src', scripts }).script, 'src/index.js')
+    assert.equal(start({ 'src/index.js': '', 'index.js': '' }, { main: 'src/index', scripts }).script, 'src/index.js')
+    assert.equal(start({ 'index.js': '' }, { scripts }).script, 'index.js')
+    assert.equal(start({ 'index.js': '' }, { main: 'gone.js', scripts }).script, 'index.js', 'Node goes on to index.js')
+    assert.equal(start({ 'index.js': '' }, { main: '../other.js', scripts }).script, 'index.js')
+    assert.equal(start({ 'app/package.json': { main: 'run.js' }, 'app/run.js': '', 'app/index.js': '' }, { scripts: { start: 'node app' } }).script, 'app/run.js')
+    assert.equal(start({ 'app.js': '' }, { main: 'app.js', orivon: { start: 'node .' } }).script, 'app.js')
+  })
+  it('says to build a project first whose start is what its build writes', () => {
+    const what = (files, packageJson) => findStart(folder({ ...files, 'package.json': packageJson }), packageJson).findings[0].what
+    const start = 'node dist/index.js'
+    assert.match(what({}, { scripts: { start, build: 'tsc' } }), /dist\/index\.js, which is no file of the project: run the project's build first \(`npm run build`\)$/)
+    assert.match(what({}, { scripts: { start, 'build:server': 'tsc' } }), /\(`npm run build:server`\)$/)
+    assert.match(what({}, { scripts: { start } }), /: run the project's build first$/)
+    assert.match(what({}, { main: './dist/main.js', scripts: { start: 'node .', build: 'tsc' } }), /names dist\/main\.js, .*build first \(`npm run build`\)$/)
+    assert.match(what({}, { main: 'dist/main.js', scripts: { build: 'tsc' } }), /"main" names dist\/main\.js, .*build first \(`npm run build`\)$/)
+    assert.match(what({ 'src/a.js': '' }, { scripts: { start: 'node src/b.js', build: 'tsc' } }), /no file of the project$/, 'a name that is misspelt is none')
+    assert.match(what({}, { scripts: { start: 'node b.js', build: 'tsc' } }), /no file of the project$/)
+  })
+  it('names what it reads and does not ship, and the way out for .env', () => {
+    const said = (start, files = {}) => {
+      const packageJson = { scripts: { start } }
+      const at = folder({ 'server.js': '', '.env': 'A=1', ...files })
+      const found = findStart(at, packageJson)
+      const { files: shipped } = collect(at, packageJson)
+      return unshipped(at, found, linesOf(found, packageJson), new Set(shipped.map(({ path }) => path)))
+    }
+    for (const start of ['node --env-file=.env server.js', 'node --env-file .env server', 'dotenv -e .env -- node server.js', 'echo && node --env-file="./.env" server.js']) {
+      const [one, ...more] = said(start)
+      assert.deepEqual([one?.level, more.length], ['warning', 0], start)
+      assert.match(one.what, /names \.env, which does not ship.*`orivon\.start`.*option `env`/)
+    }
+    assert.deepEqual(said('node server.js'), [])
+    assert.deepEqual(said('node server.js .', { 'orivon.ignore': 'data.json', 'data.json': '' }), [])
+    assert.equal(said('node server.js data.json', { 'orivon.ignore': 'data.json', 'data.json': '' })[0].level, 'warning')
+    assert.deepEqual(said('node server.js', { 'orivon.ignore': 'server.js' }).map((one) => one.level), ['problem'])
+  })
+  it('of a package of the workspace is a file that ships, under the folder it is', () => {
+    const packageJson = { scripts: { start: 'node node_modules/own/run.js' } }
+    const at = folder({ 'packages/own/package.json': { name: 'own' }, 'packages/own/run.js': '', 'node_modules/x/package.json': { name: 'x' } })
+    symlinkSync('../packages/own', join(at, 'node_modules/own'))
+    const found = findStart(at, packageJson)
+    assert.deepEqual(unshipped(at, found, linesOf(found, packageJson), new Set(collect(at, packageJson).files.map(({ path }) => path))), [])
+  })
   it('reads the ports of the lines it runs, through the scripts they name', () => {
     const ports = (packageJson) => portsOf(linesOf(findStart(dir, packageJson), packageJson))
     assert.deepEqual(ports({ scripts: { start: 'npm run build && npm run serve', build: 'vite build', serve: 'vite preview --port 8000' } }), [8000])
@@ -111,6 +160,19 @@ it('orivon.ignore reads as .npmignore does', () => {
   assert.ok(ignored('build', true))
   assert.ok(!ignored('src/build', true))
   assert.ok(ignored('a/b/c/z', false))
+})
+
+it('orivon.ignore reads `[...]` and a `\\` as .npmignore does', () => {
+  // What minimatch 10, which reads .npmignore for npm, answers.
+  const cases = [
+    ['*.[jt]s', { 'a.js': true, 'x/a.ts': true, 'a.cs': false }], ['secret[0-9].txt', { 'secret1.txt': true, 'x/secret9.txt': true, 'secret.txt': false, 'secretx.txt': false }],
+    ['[!a]b', { xb: true, ab: false, 'x/b': false }], ['[^a-c]b', { xb: true, bb: false }], ['a[]]b', { 'a]b': true, ab: false }], ['a[a-]b', { 'a-b': true, aab: true, abb: false }],
+    ['key[[:digit:][:upper:]]', { key1: true, keyA: true, keya: false }], ['[Ss]ecrets/', { 'Secrets/': true, 'x/secrets/': true, secrets: false }], ['keys/[ab]*', { 'keys/alice': true, 'keys/carol': false, 'x/keys/alice': false }],
+    ['a[b', { 'a[b': true, ab: false }], ['a[z-a]b', { azb: false, 'a-b': false }], ['a[b/c]d', { 'a[b/c]d': true, abd: false }],
+    ['pages/\\[id\\].js', { 'pages/[id].js': true, 'pages/i.js': false }], ['a\\*', { 'a*': true, ab: false }], ['\\#notes', { '#notes': true }]
+  ]
+  for (const [pattern, names] of cases) for (const [name, wanted] of Object.entries(names)) assert.equal(Boolean(ignorer([pattern])(name.replace(/\/$/, ''), name.endsWith('/'))), wanted, `${pattern} of ${name}`)
+  for (const name of ['app/[id]/[...rest].js', 'a*b?', 'c\\d']) assert.ok(ignorer([literally(name)])(name, false), name)
 })
 
 it('the files: .env left out and named, a command link made a file, add-ons named and their WASI build taken', () => {
@@ -177,6 +239,78 @@ it('what is left out does not ship under the name of a link, and a private key o
   assert.deepEqual(named(/leads to/), ['config.txt', 'history', 'notes.txt', 'public'])
   assert.deepEqual(named(/private key or a password/), ['.npmrc', 'certs/server.key', 'keys/id_ed25519', 'open.txt', 'store.p12'])
   assert.deepEqual(named(/if it is a secret/), ['certs/server.pem', 'certs/shipped.key', 'prod.env', 'sub/.npmrc'])
+})
+
+it('a private key stays out whatever the name of its file, and so does what is there for secrets alone', () => {
+  const body = 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj\n'
+  const pem = (kind = '', end = '') => `-----BEGIN ${kind}PRIVATE KEY${end}-----\n${body}${body}-----END ${kind}PRIVATE KEY${end}-----\n`
+  const account = { type: 'service_account', project_id: 'x', private_key_id: 'abc', private_key: pem() }
+  const held = {
+    'serviceAccountKey.json': account, 'serviceAccount.json': account, 'x-firebase-adminsdk-y.json': JSON.stringify(account, null, 2), 'AuthKey_X.p8': pem(), 'private_key.txt': pem('RSA '), 'certs/jwt_private': pem('EC '), 'gpg.asc': pem('PGP ', ' BLOCK').replace('-----\n', '-----\nVersion: 1\n\n'),
+    'deploy': pem('OPENSSH '), 'old.txt': pem('ENCRYPTED '), 'legacy.cfg': pem('RSA ').replace('-----\n', '-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00\n\n'), 'crlf.txt': pem().replaceAll('\n', '\r\n'), 'putty': 'PuTTY-User-Key-File-3: ssh-ed25519\n', 'config.yml': `jwt:\n  key: |\n    ${pem().replaceAll('\n', '\n    ')}`,
+    'src/key.js': `export default ${JSON.stringify(pem())}`, 'src/lines.ts': `const key = \`${pem()}\``, 'other.json': { private_key: '4c0883a69102937d6231471b5dbb6204fe512961' }, 'app/[id].txt': pem()
+  }
+  const folders = { '.aws/credentials': '[default]', '.dev.vars': 'A=1', '.dev.vars.production': 'A=1', 'sub/.ssh/config': 'x', '.gnupg/x': 'x', '.docker/config.json': '{}', '.kube/config': 'x' }
+  const ships = {
+    // They speak of keys and hold none.
+    'jwt.js': "pem.replace('-----BEGIN PRIVATE KEY-----', '').replace('-----END PRIVATE KEY-----', '')", 'make.mjs': "const pem = '-----BEGIN PRIVATE KEY-----\\n' + base64(der).match(/.{1,64}/g).join('\\n')", 'guide.md': 'It starts with\n-----BEGIN PRIVATE KEY-----\nand ends.\n',
+    'locales/en.json': { private_key: 'Private key', hint: 'Paste what begins with -----BEGIN PRIVATE KEY-----' }, 'locales/de.json': { private_key: 'Schluessel' }, 'public.pem': '-----BEGIN PUBLIC KEY-----\n', 'cert.txt': '-----BEGIN CERTIFICATE-----\n', 'signature.asc': '-----BEGIN PGP SIGNATURE-----\n', '.docker/Dockerfile': 'FROM x',
+    'node_modules/dep/package.json': { name: 'dep' }, 'node_modules/dep/test/serviceAccount.json': account, 'node_modules/dep/test/key': pem(), 'node_modules/dep/.aws/credentials': '[default]'
+  }
+  const dir = folder({ ...held, ...folders, ...ships })
+  writeFileSync(join(dir, 'utf16.txt'), Buffer.from(`\ufeff${pem()}`, 'utf16le'))
+  const { files, findings } = collect(dir, { dependencies: { dep: '*' } })
+  assert.deepEqual(files.map((file) => file.path).sort(), Object.keys(ships).sort())
+  assert.deepEqual(findings.filter((one) => /private key or a password/.test(one.what)).map((one) => one.file).sort(), [...Object.keys(held), 'utf16.txt'].sort())
+  assert.deepEqual(findings.filter((one) => /holds keys or passwords.*\.env` in orivon\.json: every visitor can read/.test(one.what)).map((one) => one.file).sort(), ['.aws', '.dev.vars', '.dev.vars.production', '.docker/config.json', '.gnupg', '.kube', 'sub/.ssh'])
+  // The way out that it names is one.
+  const ways = findings.flatMap(({ what }) => /orivon\.ignore: (!.*)$/.exec(what)?.[1] ?? [])
+  writeFileSync(join(dir, 'orivon.ignore'), ways.join('\n'))
+  const again = collect(dir, { dependencies: { dep: '*' } }).files.map((file) => file.path)
+  assert.deepEqual(Object.keys(held).filter((path) => !again.includes(path)), [])
+})
+
+it('a link does not ship what is kept for secrets under another name', () => {
+  const dir = folder({ '.aws/credentials': '[default]', 'a.js': '' })
+  symlinkSync('.aws', join(dir, 'aws')); symlinkSync('.aws/credentials', join(dir, 'credentials'))
+  assert.deepEqual(collect(dir, {}).files.map((file) => file.path), ['a.js'])
+})
+
+it('what is said of .env names the way out', () => {
+  const [one] = collect(folder({ '.env': 'A=1' }), {}).findings
+  assert.match(one.what, /plugins\["orivon-node-wasm"\]\.env` in orivon\.json: every visitor can read those values too/)
+})
+
+it('a project that is too large ships without documents and declarations, but with every licence and the library of TypeScript', () => {
+  const size = 1000
+  const file = (path) => ({ path, bytes: Buffer.alloc(size) })
+  const kept = ['LICENSE.md', 'license.md', 'LICENCE.markdown', 'LICENSE-MIT.md', 'MIT-LICENSE.md', 'NOTICE.md', 'THIRD-PARTY-NOTICES.md', 'ThirdPartyNotices.md', 'COPYING.md', 'COPYRIGHT.md', 'licenses/zlib.md', 'license.h', 'index.js'].map((name) => `node_modules/a/${name}`)
+  const library = ['node_modules/typescript/lib/lib.es2022.d.ts', 'node_modules/typescript/lib/lib.d.ts', 'node_modules/b/node_modules/typescript/lib/lib.dom.d.ts', 'node_modules/typescript/lib/typescript.d.ts', 'node_modules/typescript/package.json']
+  const gone = ['README.md', 'CHANGELOG.md', 'index.d.ts', 'index.js.map', 'a.c'].map((name) => `node_modules/a/${name}`)
+  const { files, findings } = slim([...kept, ...library, ...gone, 'README.md'].map(file), 0)
+  assert.deepEqual(files.map(({ path }) => path), [...kept, ...library, 'README.md'])
+  assert.ok(findings.some((one) => one.level === 'warning' && /type declarations, which a start that compiles TypeScript reads/.test(one.what)))
+  assert.ok(!slim([...kept, ...gone].map(file), 0).findings.some((one) => /compiles TypeScript/.test(one.what)))
+})
+
+describe('the package on npm', () => {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  it('names its repository as npm compares it with the one that publishes', () => {
+    assert.deepEqual(packageJson.repository, { type: 'git', url: 'git+https://github.com/OrivonBrowser/orivon-node-wasm.git' })
+    assert.match(packageJson.homepage, /^https:\/\/github\.com\/OrivonBrowser\/orivon-node-wasm/)
+    assert.equal(packageJson.bugs.url, 'https://github.com/OrivonBrowser/orivon-node-wasm/issues')
+    assert.equal(packageJson.engines.node, '>=22.18')
+  })
+  it('becomes `latest` by a release alone, not by a pre-release', { skip: process.platform === 'win32' && 'the workflow runs on Linux' }, () => {
+    const workflow = readFileSync(new URL('../../.github/workflows/release.yml', import.meta.url), 'utf8')
+    const step = workflow.slice(workflow.indexOf('- name: Publish with provenance'))
+    const script = step.slice(step.indexOf('run: |\n') + 7)
+    const bin = folder({ npm: '#!/bin/sh\n[ "$1" = view ] && exit 1\necho "$@"\n' })
+    chmodSync(join(bin, 'npm'), 0o755)
+    const tag = (version, prerelease) => / --tag (\S+)/.exec(spawnSync('bash', ['-e', '-c', script], { env: { PATH: `${bin}:${process.env.PATH}`, name: 'x', version, prerelease }, encoding: 'utf8' }).stdout)?.[1]
+    assert.match(step, /prerelease: \$\{\{ github\.event\.release\.prerelease \}\}/)
+    assert.deepEqual([tag('1.0.0', 'false'), tag('1.0.0', 'true'), tag('1.0.0-rc.1', 'false'), tag('1.0.0-rc.1', 'true')], ['latest', 'next', 'next', 'next'])
+  })
 })
 
 it('a package cannot have the build fetch, read or remove what it names by a path', () => {
@@ -610,6 +744,24 @@ describe('native packages compiled for the site', () => {
     assert.equal(rebuild(dir, ['a'], { ...options, from }), 0)
     assert.deepEqual(lines.slice(1), [`a: node_modules has version 1.0.0 and ${from} has 1.1.0: its JavaScript may ask for what is not there`, 'a@1.0.0: src/build/Release/x-linux-wasm32.node (1 KiB)'])
     assert.equal(existsSync(join(from, 'src/build')), false)
+  })
+
+  it('says where the kit on PATH is none of those this Node.js takes add-ons of, and builds all the same', () => {
+    const dir = folder({
+      ...headers, 'gyp.js': "const fs = require('fs'); fs.mkdirSync('build/Release', { recursive: true }); fs.writeFileSync('build/Release/x.node', Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]))",
+      'node_modules/a/package.json': { name: 'a', version: '1.0.0' }, 'node_modules/a/binding.gyp': '{}',
+      'new/bin/orivon-cc': '', 'new/VERSION': 'orivon-wasix 0.5.0\nplatform linux-x64\n', 'sdk/bin/orivon-cc': '', 'sdk/VERSION': 'orivon-wasix 0.4.3\nplatform linux-x64\n', 'own/bin/orivon-cc': '', 'own/VERSION': 'orivon-wasix 0.1.1\n', 'mute/bin/orivon-cc': ''
+    })
+    const said = (...kits) => {
+      const lines = []
+      assert.equal(rebuild(dir, ['a'], { env: { PATH: [...kits.map((kit) => join(dir, kit, 'bin')), process.env.PATH].join(delimiter), HOME: join(dir, 'home') }, program: join(dir, 'program'), gyp: join(dir, 'gyp.js'), say: (line) => lines.push(line) }), 0)
+      return lines
+    }
+    const made = 'a@1.0.0: build/Release/x.node (1 KiB)'
+    const [warned, ...rest] = said('new')
+    assert.match(warned, /^warning: the orivon-wasix kit on PATH is 0\.5\.0, and this Node\.js takes add-ons of 0\.1\.1 and 0\.4\.3:/)
+    assert.deepEqual(rest, [made])
+    for (const kits of [['own'], ['sdk'], ['own', 'new'], ['mute']]) assert.deepEqual(said(...kits), [made])
   })
 
   it('gives a script node-gyp with the processor and the headers, whatever it asks for besides', () => {

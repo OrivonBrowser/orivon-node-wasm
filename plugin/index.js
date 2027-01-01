@@ -14,7 +14,7 @@ import { packFiles, parts, sha256 } from './lib/pack.js'
 import { BUILD_PACKAGES, LISTS, manifestOf } from './lib/packages.js'
 import { findProgram, MOST_ASSET_BYTES } from './lib/program.js'
 import { MOST_SITE_BYTES, slim } from './lib/slim.js'
-import { findStart, linesOf, portsOf } from './lib/start.js'
+import { findStart, linesOf, portsOf, unshipped } from './lib/start.js'
 import { withWasm } from './lib/wasm.js'
 
 const runtime = (name) => fileURLToPath(new URL(`./runtime/${name}`, import.meta.url))
@@ -43,7 +43,8 @@ export function buildSite ({ dir, env, options, start, wanted, address, scratch 
   const collected = collect(dir, packageJson)
   const wasm = withWasm(dir, collected, { scratch, env })
   const help = compat(collected.packages, linesOf(start, packageJson), program.version)
-  const findings = [...found.findings, ...collected.findings, ...wasm.findings, ...help.findings]
+  const shipping = new Set([...collected.files, ...wasm.files].map(({ path }) => path))
+  const findings = [...found.findings, ...collected.findings, ...wasm.findings, ...help.findings, ...unshipped(dir, start, linesOf(start, packageJson), shipping)]
   if (findings.some((one) => one.level === 'problem')) return { findings }
 
   const files = {}

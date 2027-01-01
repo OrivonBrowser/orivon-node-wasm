@@ -75,7 +75,7 @@ for (const part of fs.readdirSync(path.join(tests, 'parts')).sort()) {
 const todo = runs.filter((r) => r.name.includes(o.only) && (r.node || o.programs));
 const one = (run) => new Promise((done) => {
   const args = ['--experimental-wasm-exnref', '--wasm-lazy-validation', '--max-old-space-size=4096', '--no-wasm-code-gc', path.join(o.host, 'scripts/wasix-run.mjs'),
-    '--dir', stage, '--cwd', run.cwd ?? '/', ...(run.node
+    '--dir', stage, '--cwd', run.cwd ?? '/', '--env', 'TZ=UTC', ...(run.node
       ? ['--path', '/usr/bin/node', '--argv0', '/usr/bin/node', '--env', 'HOME=/tmp', '--env', 'PATH=/usr/bin', path.join(stage, 'usr/bin/node')]
       : ['--unmarked', '--env', 'NODE_ICU_DATA=/p/icudt.dat', ...(run.engineStack ? ['--engine-stack', run.engineStack] : []), path.join(stage, 'p/d8')]), ...run.args, ...(run.after ?? [])];
   const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -85,6 +85,17 @@ const one = (run) => new Promise((done) => {
   const timer = setTimeout(() => { late = true; child.kill('SIGKILL'); }, run.limit * 3000);
   child.on('close', (code, signal) => { clearTimeout(timer); done({ code: late ? 'late' : code ?? signal, out: out.replace(/\r\n/g, '\n'), err }); });
 });
+
+// Where two texts differ first: the line, the character, and both from a little before it.
+const differs = (got, expected) => {
+  const a = got.split('\n'), b = expected.split('\n'), i = b.findIndex((l, k) => l !== a[k]);
+  if (i < 0) return '';
+  const x = a[i], y = b[i];
+  if (x === undefined) return `; line ${i + 1} is missing, native ${JSON.stringify(y.slice(0, 160))}`;
+  let at = 0; while (at < y.length && x[at] === y[at]) at++;
+  const part = (l) => JSON.stringify(l.slice(Math.max(0, at - 20), at + 100));
+  return `; line ${i + 1} (${JSON.stringify(y.slice(0, 20))}), character ${at + 1}: ${part(x)}, native ${part(y)}`;
+};
 
 // A row as each run ends, so that a job that is stopped by its time has said what it did.
 if (o.results) fs.writeFileSync(o.results, `# ${os.platform()} ${os.arch()}, ${todo.length} runs\n`);
@@ -98,8 +109,7 @@ await Promise.all(Array.from({ length: Number(o.jobs) }, async () => {
     const right = (r.code === 0 || run.node) && (expected === undefined || got.trimEnd() === expected.trimEnd());
     if (!right) {
       wrong++;
-      const a = got.split('\n'), b = (expected ?? got).split('\n'), i = b.findIndex((l, k) => l !== a[k]);
-      console.log(`WRONG ${run.name}: ends with ${r.code}${i < 0 ? '' : `; line ${i + 1} is ${JSON.stringify((a[i] ?? '').slice(0, 160))}, native ${JSON.stringify(b[i].slice(0, 160))}`}; ${r.err.trim().slice(0, 300)}`);
+      console.log(`WRONG ${run.name}: ends with ${r.code}${differs(got, expected ?? got)}; ${r.err.trim().slice(0, 300)}`);
     } else if (run.name.startsWith('arm/')) console.log(`ok ${run.name}: ${got.trim().split('\n').slice(-3).join(' | ').slice(0, 200)}`);
     if (o.results) fs.appendFileSync(o.results, `${run.name}\t${right ? 'ok' : `wrong ${r.code}`}\t${Date.now() - from}\n`);
   }

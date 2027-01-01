@@ -1,4 +1,4 @@
-// The files of the project the site ships: the folder as it is, node_modules included. Left out: .git, .env*, what
+// The files of the project the site ships: the folder as it is, node_modules included. Left out: .git, .env* and the other files that are kept for secrets (secrets.js), what
 // orivon.ignore names, the build's own folders and packages, and native add-ons but those compiled for this Node.js (addons/). Links are copied as what they point to,
 // where that ships itself. A private key or a password ships only where `!name` in orivon.ignore says so.
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
@@ -6,27 +6,12 @@ import { join, posix, relative, sep } from 'node:path'
 import { BUILT, builtAddons, isWasm } from '../addons/rebuild.js'
 import { commandOf, forWindows } from './bin.js'
 import { hint, warning } from './findings.js'
-import { ignorer } from './ignore.js'
+import { ignorer, literally } from './ignore.js'
 import { laidFlat } from './linked.js'
 import { BUILD_PACKAGES, buildOnly, manifestOf } from './packages.js'
+import { BY_OPTION, holdsSecret, keptForSecrets, MAY_HOLD } from './secrets.js'
 
-/** Files that by their name may hold a secret: they ship, and are named. */
-const SECRET = /(?:^|\/)(?:id_rsa|id_ed25519|id_ecdsa|id_dsa|\.npmrc|\.yarnrc\.yml|\.pypirc|\.htpasswd|(?:service-account|credentials)[^/]*\.json|[^/]*\.(?:env|pem|key|p12|pfx|jks|keystore))$/i
-/** Files that are one whatever is in them. */
-const SECRET_WHOLE = /(?:^|\/)(?:\.netrc|_netrc|\.git-credentials|[^/]+\.(?:p12|pfx|jks|keystore))$/i
-const PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/
-const PASSWORD = /^\s*(?:[^\s#;=]*:)?(?:_auth|_authToken|_password)\s*=\s*[^\s$]|^\s*npmAuth(?:Token|Ident)\s*:\s*["']?[^\s"'$]/m
-/** Longer files are none of these. */
-const MOST_SECRET = 1 << 18
 const HISTORY = new Set(['.git', '.hg', '.svn', '.jj'])
-
-/** Whether nobody but the developer is to read the file: a private key, or a password of npm's or yarn's. */
-function holdsSecret (path, absolute, size) {
-  if (SECRET_WHOLE.test(path)) return true
-  if (!SECRET.test(path) || size > MOST_SECRET) return false
-  const text = readFileSync(absolute, 'latin1')
-  return PRIVATE_KEY.test(text) || (/rc(?:\.yml)?$/.test(path) && PASSWORD.test(text))
-}
 
 /**
  * `.bin/x` of a linked command as a file that runs what the link led to, since a link cannot be shipped. A script of Node's is
@@ -90,7 +75,7 @@ export function collect (dir, packageJson) {
   const shipsItself = (path, folder) => path === '' || path.split('/').every((name, at, names) => {
     const each = names.slice(0, at + 1).join('/')
     const isFolder = folder || at < names.length - 1
-    return !HISTORY.has(name) && !name.startsWith('.env') && each !== '.orivon' && !skip.has(each) && !ignored(each, isFolder)
+    return !HISTORY.has(name) && !name.startsWith('.env') && !(keptForSecrets(each) && !each.includes('node_modules/')) && each !== '.orivon' && !skip.has(each) && !ignored(each, isFolder)
   })
 
   /** A package of the project's own workspace: a link to a folder that ships, which the program would otherwise meet twice, and which finds what lies beside it only at its own place. */
@@ -113,10 +98,14 @@ export function collect (dir, packageJson) {
       }
       if (HISTORY.has(entry.name) || (from === '' && entry.name === '.orivon') || path === BUILT || skip.has(path)) continue
       if (entry.name.startsWith('.env')) {
-        findings.push(warning(path, 'left out of the site: a .env file holds secrets and every visitor could read it'))
+        findings.push(warning(path, `left out of the site: a .env file holds secrets and every visitor could read it. ${BY_OPTION}`))
         continue
       }
       if (ignored(path, folder) || (folder && from === '' && isBuiltSite(absolute))) continue
+      if (keptForSecrets(path) && !path.includes('node_modules/')) {
+        findings.push(warning(path, `left out of the site: such a ${folder ? 'folder' : 'file'} holds keys or passwords and every visitor could read it. ${BY_OPTION}`))
+        continue
+      }
       if (folder && isPackageFolder(path)) {
         const manifest = manifestOf(absolute)
         // What npm would not install on such a computer is not taken there: machine code of another.
@@ -147,13 +136,13 @@ export function collect (dir, packageJson) {
       } else if (stat.isFile()) {
         if (path.endsWith('.node') && !isWasm(absolute)) addons.push(path)
         else {
-          // The key of a package's own tests is no secret, and everybody has it.
+          // The key of a package's own tests is no secret: everybody has it from npm, and the package may read it.
           const others = place.includes('node_modules/')
           if (!others && ignored(path, false) !== false && [path, place].some((name) => holdsSecret(name, absolute, stat.size))) {
-            findings.push(warning(path, `left out of the site: it holds a private key or a password, and every visitor could read it. A program that needs it there says so in orivon.ignore: !${path}`))
+            findings.push(warning(path, `left out of the site: it holds a private key or a password, and every visitor could read it. A program that needs it there says so in orivon.ignore: !${literally(path)}`))
             continue
           }
-          if (!others && SECRET.test(path)) findings.push(warning(path, 'ships with the site, where every visitor can read it: name it in orivon.ignore if it is a secret'))
+          if (!others && MAY_HOLD.test(path)) findings.push(warning(path, 'ships with the site, where every visitor can read it: name it in orivon.ignore if it is a secret'))
           // An execute bit alone: the other bits are this computer's umask, a Windows disk has none, and each mode that is not a file's usual one costs the first visit more calls.
           files.push({ path, absolute, ...((stat.mode & 0o111) !== 0 ? { mode: 0o755 } : {}) })
         }

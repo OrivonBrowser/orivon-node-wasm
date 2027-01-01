@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Ship a Node.js project as an Orivon site: the orivon-sdk plugin that packs it and starts Node.js in the page",
   "license": "MIT AND AGPL-3.0-or-later",
+  "homepage": "https://github.com/OrivonBrowser/orivon-node-wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OrivonBrowser/orivon-node-wasm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OrivonBrowser/orivon-node-wasm/issues"
+  },
   "type": "module",
   "orivon": {
     "plugin": "./index.js",
@@ -26,6 +34,9 @@
     "README.md",
     "LICENSE.md"
   ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "peerDependencies": {
     "orivon-sdk": ">=0.11.0"
   },

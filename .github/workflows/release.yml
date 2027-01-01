@@ -79,16 +79,19 @@ jobs:
           name: tarball
           path: tarball
 
-      # A prerelease version (1.2.0-rc.1) goes to the `next` dist-tag, so a plain install of the package never gets it.
+      # A prerelease version (1.2.0-rc.1), and any version whose GitHub release is marked as a pre-release, goes to the `next` dist-tag, so a plain install of the package never gets it.
       - name: Publish with provenance
         env:
           name: ${{ needs.tag.outputs.name }}
           version: ${{ needs.tag.outputs.version }}
+          prerelease: ${{ github.event.release.prerelease }}
         run: |
-          case "$version" in
-            *-*) dist_tag=next ;;
-            *) dist_tag=latest ;;
+          case "$prerelease $version" in
+            "false "*-*) dist_tag=next ;;
+            "false "*) dist_tag=latest ;;
+            *) dist_tag=next ;;
           esac
-          # npm trusts a repository only for a package that exists, so the first version of one is sent by hand, from the tarball of its trial run.
+          # npm trusts a repository only for a package that exists: the name is on npm, with this repository and this file as its trusted publisher, before the first
+          # release. A version sent by hand, from the tarball of its trial run, has no provenance, and this job leaves it as it is.
           if npm view "$name@$version" version > /dev/null 2>&1; then echo "npm has $name $version already"; exit 0; fi
           npm publish "./tarball/$name-$version.tgz" --provenance --access public --tag "$dist_tag"

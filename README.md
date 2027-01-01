@@ -10,7 +10,7 @@ npm install orivon-node-wasm orivon-sdk
 npx orivon-sdk build                 # dist-orivon/ is the site
 ```
 
-- **Node.js 27** (V8 15.6), not a rewrite of its API: `http`, `net`, `fs`, `child_process`, `worker_threads`, `vm`, `node:sqlite`, npm and npx are Node's own code.
+- **Node.js 27** (V8 15.6), not a rewrite of its API. It is an alpha, 27.0.0-alpha.0.5.0, and calls itself v27.0.0. These are Node's own code: `http`, `net`, `fs`, `child_process`, `worker_threads`, `vm`, `node:sqlite`, npm and npx.
 - **V8 with all its compilers**: Sparkplug, Maglev, TurboFan, Liftoff and the regular expression compiler write WebAssembly modules, which the browser's engine compiles.
 - **WebAssembly inside it**, with promise integration, and **native add-ons** compiled from their source for this system.
 
@@ -60,7 +60,7 @@ Whole suites, on a build of this source before its last repairs, which concern c
 | V8's `unittests`, 6,454 tests | All but 34 |
 | V8's `debugger`, `webkit`, `intl` | All |
 | V8's `message` (373) | All but 4 ([`tests/limits.tsv`](tests/limits.tsv)) |
-| V8's `inspector` (462), libuv's tests (507) | All but 2; all but 16 ([`tests/libuv/differences.tsv`](tests/libuv/differences.tsv)) |
+| V8's `inspector` (462), libuv's tests (507) | All but 2; all but 16, of the 18 that [`tests/libuv/differences.tsv`](tests/libuv/differences.tsv) names |
 
 Of Node's 35, 25 cannot pass in a tab: [`tests/limits.tsv`](tests/limits.tsv) names each with its reason, such as a `Buffer` over 2 GB or the registers of another processor. The other ten fail for reasons that are known ([docs/limits.md](docs/limits.md)), three of them for time alone.
 Of `mjsunit`'s 24, 14 want more memory than 32 bits address, 8 ask for something of another processor, and 2 map one memory at two addresses.
@@ -79,7 +79,7 @@ Seconds until the first right answer, from the address typed into Orivon's bar, 
 | Vite 8 with React, its page drawn | 11.9 | 9.6 | 0.9 |
 | `next build --webpack`, to its end | 70.0 | 44.5 | 7 to 10 |
 
-**It is slow to start and it is large.** A later visit to a server takes 2 to 23 s where Node takes 0.2 to 2.6, and a tab holds 0.5 to 3 GB. A visitor downloads about 39 MB before the project's own files, 19.6 of them Node.js.
+**It is slow to start and it is large.** Of the 16 projects measured, most of them in the table, and `next build` aside, a first visit takes 3 to 39 s and a later one 2 to 23 s where Node takes 0.2 to 5.8 s, and a tab holds 0.5 to 3 GB. A visitor downloads about 40 MB before the project's own files, 19.8 of them Node.js.
 
 | Once it runs | Here | Node 24 |
 |---|---|---|

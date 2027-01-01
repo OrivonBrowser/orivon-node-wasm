@@ -1,0 +1,109 @@
+diff --git a/deps/uv/src/unix/dl-cxx-once.h b/deps/uv/src/unix/dl-cxx-once.h
+new file mode 100644
+index 0000000..32b4c91
+--- /dev/null
++++ b/deps/uv/src/unix/dl-cxx-once.h
+@@ -0,0 +1,91 @@
++/* What C++'s library of orivon-wasix 0.4 asks of the C library for a static
++ * object of a function and for std::call_once. This program is made with 0.1,
++ * whose C library lacks the two, and an add-on finds them here
++ * (tools/orivon/symbols.py). They are those of that kit, initialisers.c of
++ * orivon-bare-wasm's libc (MIT, copyright 2026 Davide Martinico), on what 0.1
++ * has.
++ *
++ * The word is 0 before, `value` after, whose lowest bit is set, and in between
++ * UV__ONCE_STARTED, UV__ONCE_WAITED where others wait, and above them the number
++ * of forks this memory has come through. A child of fork has the forking thread
++ * alone, so an initialiser that another thread was in when the memory was copied
++ * is run again there: nobody would ever end it. */
++#include <limits.h>
++#include <linux/futex.h>
++#include <pthread.h>
++#include <stddef.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++
++#define UV__ONCE_STARTED 0x100
++#define UV__ONCE_WAITED 0x200
++#define UV__ONCE_SHIFT 10
++#define UV__ONCE_EXPORT __attribute__((visibility("default")))
++
++static unsigned uv__once_forks;
++#define UV__ONCE_FORKS (uv__once_forks << UV__ONCE_SHIFT)
++
++/* The words whose initialisers this thread is in, the innermost last; and, in a
++ * forked child, those the thread that forked was in, which go on there. One
++ * nested deeper than the list is long counts as going on, whoever ran it. */
++enum { UV__ONCE_DEEP = 32 };
++static __thread volatile int* uv__once_mine[UV__ONCE_DEEP];
++static __thread int uv__once_inside;
++static volatile int* uv__once_kept[UV__ONCE_DEEP];
++static int uv__once_kept_count;
++
++static void uv__once_forked(void) {
++  uv__once_forks++;
++  uv__once_kept_count = uv__once_inside;
++  for (int i = 0; i < UV__ONCE_DEEP; i++)
++    uv__once_kept[i] = i < uv__once_inside ? uv__once_mine[i] : NULL;
++}
++
++__attribute__((constructor)) static void uv__once_watch_forks(void) {
++  pthread_atfork(NULL, NULL, uv__once_forked);
++}
++
++static int uv__once_goes_on(volatile int* word) {
++  if (uv__once_kept_count > UV__ONCE_DEEP)
++    return 1;
++  for (int i = 0; i < uv__once_kept_count; i++)
++    if (uv__once_kept[i] == word)
++      return 1;
++  return 0;
++}
++
++/* Whether the caller is to run it, and then to call the next function. */
++UV__ONCE_EXPORT int __orivon_initialiser_starts(volatile int* word) {
++  for (;;) {
++    const int ours = (int) (UV__ONCE_FORKS | UV__ONCE_STARTED);
++    const int found = __sync_val_compare_and_swap(word, 0, ours);
++    if (found == 0)
++      break;
++    if (found & 1)
++      return 0;
++    /* Started before the fork, by a thread that is not here. */
++    if (((unsigned) found ^ UV__ONCE_FORKS) >> UV__ONCE_SHIFT &&
++        !uv__once_goes_on(word)) {
++      if (__sync_bool_compare_and_swap(word, found, ours))
++        break;
++      continue;
++    }
++    if (!(found & UV__ONCE_WAITED) &&
++        !__sync_bool_compare_and_swap(word, found, found | UV__ONCE_WAITED))
++      continue;
++    syscall(SYS_futex, word, FUTEX_WAIT_PRIVATE, found | UV__ONCE_WAITED, NULL);
++  }
++  if (uv__once_inside < UV__ONCE_DEEP)
++    uv__once_mine[uv__once_inside] = word;
++  uv__once_inside++;
++  return 1;
++}
++
++/* `value`: done, or 0 where it failed and the next caller runs it. */
++UV__ONCE_EXPORT void __orivon_initialiser_ends(volatile int* word, int value) {
++  const unsigned was =
++      (unsigned) __atomic_exchange_n(word, value, __ATOMIC_SEQ_CST);
++  uv__once_inside--;
++  if (was & UV__ONCE_WAITED)
++    syscall(SYS_futex, word, FUTEX_WAKE_PRIVATE, INT_MAX);
++}
+diff --git a/deps/uv/src/unix/dl.c b/deps/uv/src/unix/dl.c
+index a14a14b..86c0240 100644
+--- a/deps/uv/src/unix/dl.c
++++ b/deps/uv/src/unix/dl.c
+@@ -37,6 +37,7 @@ static int uv__dlerror(uv_lib_t* lib);
+  * for the whole program: OpenSSL and SQLite call them too.
+  */
+ #include "dl-static.h"
++#include "dl-cxx-once.h"
+ 
+ 
+ /* Where the thread that calls this comes back to once the child of its next

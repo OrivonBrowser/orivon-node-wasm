@@ -10,7 +10,7 @@ import { findings } from '../scripts/check-pack.mjs'
 const wasm = '\0asm program'
 const LONG = 'return builtins_wasm_generated_code_table_of_the_current_isolate(index);'
 const base = {
-  'package.json': JSON.stringify({ license: 'MIT AND AGPL-3.0-or-later' }),
+  'package.json': JSON.stringify({ license: 'MIT AND AGPL-3.0-or-later', repository: { type: 'git', url: 'git+https://github.com/OrivonBrowser/orivon-node-wasm.git' } }),
   'LICENSE.md': 'MIT, and program/ under the GNU Affero General Public License',
   'index.js': '// ours',
   'program/node.wasm': wasm,
@@ -39,6 +39,7 @@ test('each fault is found', () => {
   one((f) => { f['runtime/a.js'] = '// GNU Affero General Public License' }, /speaks as one under the AGPL/)
   one((f) => { f['runtime/a.wasm'] = 'x' }, /outside program/)
   one((f) => { f['package.json'] = JSON.stringify({ license: 'MIT' }) }, /license is "MIT"/)
+  one((f) => { f['package.json'] = f['package.json'].replace('OrivonBrowser', 'orivonbrowser') }, /repository is ".*orivonbrowser/)
   one((f) => { delete f['LICENSE.md'] }, /LICENSE\.md: not packed/)
   one((f) => { delete f['program/SOURCE.txt'] }, /SOURCE\.txt: not packed/)
   one((f) => { f['program/SOURCE.txt'] = 'other' }, /another node\.wasm/)

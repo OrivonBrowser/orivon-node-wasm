@@ -6,6 +6,8 @@ const nested = [[]]; for (let i = 1; i < 3000; i++) nested.push([nested[i - 1]])
 const proxies = [{ x: 1 }]; for (let i = 1; i < 3000; i++) proxies.push(new Proxy(proxies[i - 1], {}));
 const deepest = works => { let low = 0, high = 2999; while (low < high) { const mid = (low + high + 1) >> 1; let ok; try { works(mid); ok = true; } catch (e) { if (!(e instanceof RangeError)) throw e; ok = false; } if (ok) low = mid; else high = mid - 1; } return low; };
 const probe = () => { const l = Error.stackTraceLimit; Error.stackTraceLimit = 0; const r = [deepest(n => nested[n].flat(Infinity)), deepest(n => proxies[n].x), deepest(n => String(nested[n]))]; Error.stackTraceLimit = l; return r; };
+// From the first array with a constructor of its own on, `flat` asks each array for one and takes more of the stack: one of the kinds below makes such an array, so there is one before the first measure.
+{ const a = [1]; a.constructor = { get [Symbol.species]() { return Array; } }; a.slice(); }
 for (let i = 0; i < 3; i++) probe();
 const first = probe();
 const kinds = {

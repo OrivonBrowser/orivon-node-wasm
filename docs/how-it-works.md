@@ -36,7 +36,7 @@ A function resumed after a call gets its floating point results from globals (`0
 ### Stack depth
 
 WebAssembly's own stack overflow cannot be caught, and it ends the thread. So V8 counts it: every made frame and every builtin adds a charge to a global and takes it away as it returns, and the usual `RangeError` is thrown at the limit
-(`builtin-abi-wasm.h`: 944 KB, of which 128 KB are kept back). The charges are fitted to what the engine was measured to take (`0550`). The engine also keeps each value that a function computes twice, over calls: the slots of a frame share the sums that make their addresses (`1550`), and what is kept of other values is counted (`1551`). C++ that recurses over the program's input (the parser, `JSON`, regular expressions) has a limit that follows the
+(`builtin-abi-wasm.h`: 944 KB, of which 128 KB are kept back). The charges are fitted to what the engine was measured to take (`0550`). The engine also keeps each value that a function computes twice, over calls: the slots of a frame share the sums that make their addresses (`1550`), and what is kept of other values is counted (`1551`), the sums for an address that only ARM processors need among them (`1840`): code does not know which processor it runs on, so the charge is what the larger frame takes. C++ that recurses over the program's input (the parser, `JSON`, regular expressions) has a limit that follows the
 same count (`0502`). A call of JavaScript that finds 384 KB in use goes on, on another stack of the engine, and its result or exception comes back (`0940`); where the C++ recursion goes round (parser, visitors of the tree, `JSON`, regular expressions, the serializer) it asks for a fresh stack too
 (`deps/v8/src/codegen/wasm/fresh-stack-wasm.h`, `0941`).
 
@@ -61,7 +61,7 @@ whole size of the 4 GB, so there is room for about 14,500 calls waiting at once.
 ## Memory the engine holds
 
 The code of made functions lies outside V8's heap, in the engine. V8 is told what that takes, so that a program that makes code and drops it is collected in time (`1041`). A WebAssembly memory that nobody shares takes only what it has and is
-made larger by a copy, since everything reserved comes out of the 4 GB (`1003`). Threads with nothing to do for 10 seconds end, and V8's threads have 2 MB of stack (`1042`).
+made larger by a copy, since everything reserved comes out of the 4 GB (`1003`). Threads with nothing to do for 10 seconds end, and V8's threads have 2 MB of stack (`1042`). The memory itself grows an eighth at a time, from 1 MB to 32 MB (`1842`): an engine on Windows or macOS takes time by the size of the whole memory for each `memory.grow`.
 
 ## Native add-ons
 

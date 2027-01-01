@@ -113,7 +113,7 @@ Against Node 24 on the same Linux machine, with little else running. The visits,
 
 | What | Here | Linux |
 |---|---|---|
-| A visit of a real project, from the address to its first answer | 4 to 39 s the first time, 2 to 23 s later | 0.2 to 5.8 s |
+| A visit of a real project, from the address to its first answer | 3 to 39 s the first time, 2 to 23 s later | 0.2 to 5.8 s |
 | A start of `node` in a page that is open: the first; the next | 0.8 s; 0.2 s | about 40 ms |
 | A `node` that a program starts; a `Worker` | 83 ms; 35 ms | about 40 ms; 26 ms |
 | HTTP, one program as client and server | About 600 requests a second | 7,500 to 9,400 |
@@ -126,7 +126,7 @@ Against Node 24 on the same Linux machine, with little else running. The visits,
 | One small file of the project written, in a tab | About 3 ms | 0.01 ms |
 | `--jitless`, which is what a host without `code_keep` gives | 10 to 70 times slower in loops | |
 
-Tools of everyday work take 4 to 15 times as long as on Linux: Vite and the TypeScript compiler about 5 times, mostly their own JavaScript; Jest, Next.js and Prisma more, since they load thousands of files and start processes, and each file call and each start costs what the table says.
+Tools of everyday work take 5 to 20 times as long as on Linux: `next build --webpack` 5 times and `vite build` of a small project 20 times (the table), the TypeScript compiler 7 times on 500 files. What loads thousands of files or starts processes, such as Jest and Prisma, pays for each file call and each start what the table says.
 
 A write is through after some milliseconds, and `fs.watch` tells of it then. So a wait that each change starts anew (a debounce) must be shorter than the time between two writes by more than that: a file written ten times a second restarts `node --watch`, which waits 200 ms, once it is left alone, as on Linux.
 

@@ -1,0 +1,137 @@
+diff --git a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+index ccf3fc0..8f25a1e 100644
+--- a/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
++++ b/deps/v8/src/codegen/wasm/builtin-abi-wasm.h
+@@ -129,16 +129,18 @@ inline constexpr uint32_t kHostEntrySize = 2048;
+ // a JSON.stringify called here must not be out of stack because of the place
+ // alone.
+ inline constexpr uint32_t kHostStackSwitchLimit = 384 * 1024;
+-// What a frame of the engine takes: fitted to Chromium's Liftoff and TurboFan
+-// frames of 1,497 functions of generated code, whose larger one stays below the
+-// charge by 43 bytes or more. Most operands are in registers, not in the frame.
++// What a frame of the engine takes: fitted to the frames of V8's Liftoff and
++// TurboFan on x64 and on arm64, the larger of the four, since code does not know
++// what it runs on. Liftoff keeps an i32 in 4 bytes on x64 and in 8 on arm64, whose
++// frames are also rounded up to 16 bytes. Most operands are in registers, not in
++// the frame.
+ inline constexpr uint32_t kHostParameterSlotSize = 9;
+-inline constexpr uint32_t kHostI32LocalSlotSize = 6;
++inline constexpr uint32_t kHostI32LocalSlotSize = 9;
+ inline constexpr uint32_t kHostLocalSlotSize = 9;
+ inline constexpr uint32_t kHostSimd128LocalSlotSize = 18;
+ inline constexpr uint32_t kHostOperandSlotSize = 4;
+ inline constexpr uint32_t kHostSimd128OperandSlotSize = 8;
+-inline constexpr uint32_t kHostFrameFixedSize = 80;
++inline constexpr uint32_t kHostFrameFixedSize = 128;
+ // The engine's optimizing compiler spills values that are no local here, the
+ // more the longer the function is: one byte is charged for this many of code.
+ inline constexpr uint32_t kHostCodeSizePerFrameByte = 48;
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.cc b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+index fbcc8db..65d65d5 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.cc
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+@@ -1494,6 +1494,11 @@ class SharedValues {
+     if (constant) return Push(value | kConstant);
+     value = (value & ~kConstant) | 1;
+     Push(value);
++    Keep(value, size);
++  }
++
++  // Of a value that is computed here.
++  void Keep(uint64_t value, uint32_t size) {
+     if (count_ * 2 >= table_.size()) Grow();
+     Entry& entry = Find(value);
+     if (entry.value == 0) {
+@@ -1601,15 +1606,19 @@ class SharedValues {
+         if (index < 8) return Compute(0xfc00 | index, 1, kSlot);
+         break;
+       }
++      case wasm::kAtomicPrefix:
++        if (VisitAtomic()) return;
++        break;
+       default:
+         if (opcode >= wasm::kExprI32LoadMem &&
+             opcode <= wasm::kExprI64LoadMem32U) {
+-          return Load(length, kSlot);
++          return Load(length, kSlot, at);
+         }
+         if (opcode >= wasm::kExprI32StoreMem &&
+             opcode <= wasm::kExprI64StoreMem32) {
+           ++writes_;
+-          return Drop(2);
++          Pop();
++          return AddressOfAccess(Pop(), at);
+         }
+         if (opcode >= wasm::kExprI32Eqz &&
+             opcode <= wasm::kExprI64SExtendI32) {
+@@ -1636,10 +1645,43 @@ class SharedValues {
+ 
+   // The engine reads an address once until something is written, whatever that
+   // is and wherever.
+-  void Load(uint32_t length, uint32_t size) {
++  void Load(uint32_t length, uint32_t size, const uint8_t* immediate) {
++    AddressOfAccess(stack_.empty() ? Fresh() : stack_.back(), immediate);
+     Compute(Bytes(pc_, pc_ + length) + writes_, 1, size, false);
+   }
+ 
++  // A processor whose loads and stores take a register or a number beside the
++  // base, not both (ARM, RISC-V), needs the sum of `index` and the offset.
++  // V8 13.6 (Node.js 24) computes one for each offset of an index and keeps it
++  // for as long as it is wanted again; 15.2 (Electron 44) keeps one for each
++  // index. It is charged everywhere: code does not know what it runs on.
++  // `immediate` is the alignment, the memory and the offset.
++  void AddressOfAccess(uint64_t index, const uint8_t* immediate) {
++    if ((index & kConstant) != 0) return;
++    const uint32_t alignment = ReadU32V(&immediate);
++    if ((alignment & 0x40) != 0) ReadU32V(&immediate);
++    const uint32_t offset = ReadU32V(&immediate);
++    if (offset == 0) return;
++    Keep((Mix(Mix(0x99, index), offset) & ~kConstant) | 1, kSlot);
++  }
++
++  // False for what is none of memory.
++  bool VisitAtomic() {
++    const uint8_t* at = pc_ + 1;
++    const uint32_t index = ReadU32V(&at);
++    const auto opcode = static_cast<WasmOpcode>(
++        (wasm::kAtomicPrefix << (index > 0xff ? 12 : 8)) | index);
++    if (opcode == wasm::kExprAtomicFence || index > 0x4e) return false;
++    const wasm::FunctionSig* sig =
++        wasm::WasmOpcodes::SignatureForAtomicOp(opcode, false);
++    if (sig == nullptr || sig->parameter_count() == 0) return false;
++    Drop(static_cast<int>(sig->parameter_count()) - 1);
++    AddressOfAccess(Pop(), at);
++    ++writes_;
++    if (sig->return_count() != 0) PushFresh();
++    return true;
++  }
++
+   void VisitSimd(uint32_t length) {
+     const uint8_t* at = pc_ + 1;
+     const uint32_t index = ReadU32V(&at);
+@@ -1660,12 +1702,13 @@ class SharedValues {
+       case wasm::kExprS128Load64Splat:
+       case wasm::kExprS128Load32Zero:
+       case wasm::kExprS128Load64Zero:
+-        return Load(length, kSimd128Slot);
++        return Load(length, kSimd128Slot, at);
+       case wasm::kExprS128Load8Lane:
+       case wasm::kExprS128Load16Lane:
+       case wasm::kExprS128Load32Lane:
+       case wasm::kExprS128Load64Lane:
+-        Drop(2);
++        Pop();
++        AddressOfAccess(Pop(), at);
+         return PushFresh();
+       case wasm::kExprS128StoreMem:
+       case wasm::kExprS128Store8Lane:
+@@ -1673,7 +1716,8 @@ class SharedValues {
+       case wasm::kExprS128Store32Lane:
+       case wasm::kExprS128Store64Lane:
+         ++writes_;
+-        return Drop(2);
++        Pop();
++        return AddressOfAccess(Pop(), at);
+       default:
+         break;
+     }

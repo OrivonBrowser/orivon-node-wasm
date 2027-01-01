@@ -6,6 +6,7 @@ import { basename, delimiter, dirname, join, sep } from 'node:path'
 import { manifestOf } from '../lib/packages.js'
 import { buildForBare, isForBare } from './bare.js'
 import { Reader } from './hide.js'
+import { otherKit } from './kit.js'
 import { mended, optionsFor, variablesFor } from './known.js'
 import { buildRust } from './rust/cargo.js'
 import { toolsFor } from './tools.js'
@@ -220,6 +221,8 @@ export function rebuild (dir, wanted, { env = process.env, program, gyp, verbose
   }
   const names = new Set(readFileSync(join(program, 'symbols.txt'), 'utf8').split('\n'))
   const built = builtAddons(dir)
+  const kit = folders.length === 0 ? undefined : otherKit(env.PATH)
+  if (kit !== undefined) say(kit)
   for (const folder of folders) {
     const { name, version } = manifestOf(join(dir, folder))
     const checkout = rust ?? from

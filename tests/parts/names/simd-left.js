@@ -35,10 +35,17 @@ const mem = new DataView(x.m.buffer), bytes = new Uint8Array(x.m.buffer);
 const words = [0n, 1n, -1n, 2n, 63n, 64n, 0x80n, 0x7fn, 0x8000n, 0x80000000n, 0x7fffffffffffffffn, -0x8000000000000000n, 0x0123456789abcdefn, -0x0123456789abcdfn, 0x8000000080000000n, 0x7f807f807f807f80n,
   0x3ff8000000000000n, -0x4008000000000000n /* a double below -2 */, 0x7ff0000000000000n, 0x7ff8000000000001n, -0x8000000000000000n, 0x43e0000000000000n, 0x7fc000007f800000n, 0x3fc00000bfc00000n, 0x80000000ffc00001n, 0x4004000000000000n];
 const hex = (at, n) => { let s = ''; for (let i = 0; i < n; i++) s += bytes[at + i].toString(16).padStart(2, '0'); return s; };
+// Where arithmetic gives a NaN, WebAssembly leaves its bits open: an x64 processor sets the sign of one it makes and takes the first of two, an ARM one makes it without and
+// takes a signalling one before a quiet one. Any NaN that these give is printed as one.
+const makesNaN = { un227: 4, un239: 8 };
+for (let op = 0xe4; op <= 0xe9; op++) makesNaN[`bin${op}`] = 4;
+for (let op = 0xf0; op <= 0xf5; op++) makesNaN[`bin${op}`] = 8;
+const oneNaN = (name) => { const size = makesNaN[name]; if (!size) return;
+  for (let at = 32; at < 48; at += size) if (size === 4 && Number.isNaN(mem.getFloat32(at, true))) mem.setUint32(at, 0x7fc00000, true); else if (size === 8 && Number.isNaN(mem.getFloat64(at, true))) mem.setBigUint64(at, 0x7ff8000000000000n, true); };
 for (const [name] of fns) { let out = '', h = 0;
   for (let i = 0; i < words.length; i++) {
     mem.setBigInt64(0, words[i], true); mem.setBigInt64(8, words[(i + 7) % words.length], true); mem.setBigInt64(16, words[(i * 3 + 1) % words.length], true); mem.setBigInt64(24, words[(i + 11) % words.length], true);
     mem.setBigInt64(32, 0n, true); mem.setBigInt64(40, 0n, true); let r;
-    try { x[name](i % 16, i * 5); r = hex(32, 16); } catch (e) { r = e.constructor.name; }
+    try { x[name](i % 16, i * 5); oneNaN(name); r = hex(32, 16); } catch (e) { r = e.constructor.name; }
     out += (i ? ' ' : '') + r; }
   print(name, out); }

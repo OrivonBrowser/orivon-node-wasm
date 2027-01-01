@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const REPO = fileURLToPath(new URL('..', import.meta.url))
+const REPOSITORY = 'git+https://github.com/OrivonBrowser/orivon-node-wasm.git'
 const PAPERS = ['THIRD-PARTY-NOTICES', 'SOURCE.txt', 'COPYING.AGPL-3.0']
 /** /home/runner is the builder of the compiler's Rust libraries, the same for everybody. */
 const PRIVATE = [/\/home\/(?!runner\/)[A-Za-z0-9_.-]+\//, /\/Users\/[A-Za-z0-9_.-]+\//, /[A-Za-z]:\\Users\\/, /\/tmp\/claude/]
@@ -49,7 +50,9 @@ export function findings (folder, files, ported) {
       if (address !== null) out.push(`${file}: names the address ${address[0]}`)
     }
   }
-  const licence = JSON.parse(read('package.json')).license
+  const { license: licence, repository } = JSON.parse(read('package.json'))
+  // npm holds it to the repository that the release's signature names, letter for letter.
+  if (repository?.url !== REPOSITORY) out.push(`package.json: repository is "${repository?.url}", and npm refuses a signed release of any but ${REPOSITORY}`)
   if (!files.includes('LICENSE.md')) out.push('LICENSE.md: not packed, so nothing says which file is under what')
   if (licence !== 'MIT AND AGPL-3.0-or-later') out.push(`package.json: license is "${licence}" for a package that brings a program under the AGPL-3.0-or-later beside its MIT files`)
   if (program) {
