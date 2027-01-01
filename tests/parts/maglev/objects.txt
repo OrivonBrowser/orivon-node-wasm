@@ -1,0 +1,188 @@
+load smi: 300933403 of 182
+load smi2: 2679783222 of 182
+load int: 893175340 of 182
+load double: 1505095087 of 182
+load minus: 3104315514 of 182
+load nan: 3425236699 of 182
+load string: 2179260934 of 182
+load object: 852131989 of 182
+load other: 223744624 of 182
+load array: 2326648936 of 182
+load undef: 4286600160 of 182
+load nul: 1507516988 of 182
+load fn: 3002846072 of 182
+load big: 2131962296 of 182
+store smi: 43687313 of 182
+store smi2: 1584537437 of 182
+store int: 2151227592 of 182
+store double: 1156255569 of 182
+store minus: 1670452188 of 182
+store nan: 327757778 of 182
+store string: 3408599991 of 182
+store object: 3457194365 of 182
+store other: 456492332 of 182
+store array: 2648786746 of 182
+store undef: 146910481 of 182
+store nul: 2350630269 of 182
+store fn: 31856808 of 182
+store big: 803864262 of 182
+make smi: 852827827 of 182
+make smi2: 483100912 of 182
+make int: 87305923 of 182
+make double: 1890820494 of 182
+make minus: 262864925 of 182
+make nan: 139273106 of 182
+make string: 3930551354 of 182
+make object: 124058167 of 182
+make other: 2280884924 of 182
+make array: 386511062 of 182
+make undef: 120824964 of 182
+make nul: 3267476811 of 182
+make fn: 594067389 of 182
+make big: 1768150830 of 182
+add smi: 3161782135 of 182
+add smi2: 2240710708 of 182
+add int: 1164045818 of 182
+add double: 2884899139 of 182
+add minus: 413779157 of 182
+add nan: 1179355216 of 182
+add string: 4009309898 of 182
+add object: 3010963551 of 182
+add other: 1372215939 of 182
+add array: 502622074 of 182
+add undef: 3214222892 of 182
+add nul: 1936308833 of 182
+add fn: 3234611658 of 182
+add big: 262472123 of 182
+inc smi: 2509436216 of 182
+inc smi2: 3910627445 of 182
+inc int: 222893622 of 182
+inc double: 881997724 of 182
+inc minus: 248334048 of 182
+inc nan: 3326365980 of 182
+inc string: 2329404278 of 182
+inc object: 614719934 of 182
+inc other: 109484697 of 182
+inc array: 3476964453 of 182
+inc undef: 892229022 of 182
+inc nul: 1158267255 of 182
+inc fn: 306929750 of 182
+inc big: 2806256086 of 182
+cls smi: 2242248437 of 182
+cls smi2: 635911022 of 182
+cls int: 3326036032 of 182
+cls double: 347167348 of 182
+cls minus: 3263153217 of 182
+cls nan: 3781712893 of 182
+cls string: 2422616152 of 182
+cls object: 3790989618 of 182
+cls other: 2305614827 of 182
+cls array: 2159284298 of 182
+cls undef: 2110386073 of 182
+cls nul: 1773105902 of 182
+cls fn: 2741359567 of 182
+cls big: 1346429398 of 182
+lit smi: 2110281360 of 182
+lit smi2: 1294249888 of 182
+lit int: 3376665750 of 182
+lit double: 1562192688 of 182
+lit minus: 399843818 of 182
+lit nan: 4292345869 of 182
+lit string: 4264117 of 182
+lit object: 1078755414 of 182
+lit other: 2793718567 of 182
+lit array: 1743203244 of 182
+lit undef: 2646877062 of 182
+lit nul: 1500271189 of 182
+lit fn: 2044938785 of 182
+lit big: 3121374188 of 182
+deep smi: 2468090196 of 182
+deep smi2: 251088445 of 182
+deep int: 3402063977 of 182
+deep double: 1513358432 of 182
+deep minus: 461342796 of 182
+deep nan: 2867888675 of 182
+deep string: 2045647142 of 182
+deep object: 3389670269 of 182
+deep other: 4065947728 of 182
+deep array: 464236842 of 182
+deep undef: 4174586904 of 182
+deep nul: 193730024 of 182
+deep fn: 1294689658 of 182
+deep big: 614977786 of 182
+alive smi: 3322780974 of 182
+alive smi2: 2082269934 of 182
+alive int: 2102642047 of 182
+alive double: 2254095695 of 182
+alive minus: 256015930 of 182
+alive nan: 1467989675 of 182
+alive string: 2412031964 of 182
+alive object: 2525424274 of 182
+alive other: 390802465 of 182
+alive array: 2756049769 of 182
+alive undef: 3211161170 of 182
+alive nul: 2254828298 of 182
+alive fn: 3443536883 of 182
+alive big: 2744211163 of 182
+push 40 []: 1300044872 of 15
+push 2000 []: 3512589744 of 15
+set 40 []: 1300044872 of 15
+set 2000 []: 3512589744 of 15
+end 40 []: 1300044872 of 15
+end 2000 []: 3512589744 of 15
+push 40 [1]: 1322258351 of 15
+push 2000 [1]: 2699282382 of 15
+set 40 [1]: 1300044872 of 15
+set 2000 [1]: 3512589744 of 15
+end 40 [1]: 1322258351 of 15
+end 2000 [1]: 2699282382 of 15
+push 40 [1.5]: 1981717626 of 15
+push 2000 [1.5]: 342292441 of 15
+set 40 [1.5]: 1300044872 of 15
+set 2000 [1.5]: 3512589744 of 15
+end 40 [1.5]: 1981717626 of 15
+end 2000 [1.5]: 342292441 of 15
+push 40 ["x"]: 4259970110 of 15
+push 2000 ["x"]: 1751646877 of 15
+set 40 ["x"]: 1300044872 of 15
+set 2000 ["x"]: 3512589744 of 15
+end 40 ["x"]: 4259970110 of 15
+end 2000 ["x"]: 1751646877 of 15
+push 40 [,1]: 532112629 of 15
+push 2000 [,1]: 2379978232 of 15
+set 40 [,1]: 1300044872 of 15
+set 2000 [,1]: 3512589744 of 15
+end 40 [,1]: 532112629 of 15
+end 2000 [,1]: 2379978232 of 15
+push 40 new Array(4): 1592797109 of 15
+push 2000 new Array(4): 3233343412 of 15
+set 40 new Array(4): 2255692628 of 15
+set 2000 new Array(4): 211336868 of 15
+end 40 new Array(4): 1592797109 of 15
+end 2000 new Array(4): 3233343412 of 15
+push 40 new Array(2000): 2539075451 of 15
+push 2000 new Array(2000): 3354892551 of 15
+set 40 new Array(2000): 2870994614 of 15
+set 2000 new Array(2000): 376845851 of 15
+end 40 new Array(2000): 2539075451 of 15
+end 2000 new Array(2000): 3354892551 of 15
+object 5 undefined: 3216002676 of 15
+object 30 undefined: 4293669630 of 15
+object 200 undefined: 254242869 of 15
+object 1500 undefined: 1987357026 of 15
+properties 1: [{a:1,p0:1},2]|[{p0:1},1]|[{a:2.5,p0:2.5},2]|[{p0:2.5},1]|[{a:-0,p0:0},2]|[{p0:0},1]|[{a:1073741824,p0:1073741824},2]|[{p0:1073741824},1]|[{a:"s",p0:"s0"},2]|[{p0:"s0"},1]|[{a:undefined,p0:NaN},2]|[{p0:NaN},1]
+properties 3: 2803944952 of 12
+properties 4: 2391778448 of 12
+properties 5: 2925121204 of 12
+properties 9: 1907866328 of 12
+properties 20: 1898687482 of 12
+properties 40: 2533224998 of 12
+new Array(m): 3963908253 of 32
+Array(m): 3963908253 of 32
+new Array(m,1): 981062767 of 32
+Array.of(m): 2481226087 of 32
+[...new Array(m&15)]: 549156581 of 32
+new Array(m).fill(0.5): 1119470570 of 32
+new Array(m).fill(m): 2956794556 of 32
+shared elements: 2576702097 of 8
+kinds: 1728405209 of 90

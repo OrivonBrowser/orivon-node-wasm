@@ -1,0 +1,108 @@
+plain 3 pause 0 4 4 0 | 9  4
+plain 3 deopt 0 6 4 0 |  0
+plain 3 gc 0 7 4 0 |  0
+plain 3 trace 0 8 4 0 |  0
+plain 3 throws 0 !E:RangeError:deep 4 0 |  0
+plain 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+plain 1400 pause 0 1401 1401 0 | 1406  4
+plain 1400 deopt 0 1403 1401 0 |  0
+plain 1400 gc 0 1404 1401 0 |  0
+plain 1400 trace 0 1405 1401 0 |  0
+plain 1400 throws 0 !E:RangeError:deep 1401 0 |  0
+plain 1400 deoptthrow 0 !E:RangeError:deep 1401 0 |  0
+plain 2800 pause 0 2801 2801 0 | 2806  4
+plain 2800 deopt 0 2803 2801 0 |  0
+plain 2800 gc 0 2804 2801 0 |  0
+plain 2800 trace 0 2805 2801 0 |  0
+plain 2800 throws 0 !E:RangeError:deep 2801 0 |  0
+plain 2800 deoptthrow 0 !E:RangeError:deep 2801 0 |  0
+args 3 pause 0 5 4 0 | 9  4
+args 3 deopt 0 7 4 0 |  0
+args 3 gc 0 8 4 0 |  0
+args 3 trace 0 9 4 0 |  0
+args 3 throws 0 !E:RangeError:deep 4 0 |  0
+args 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+args 950 pause 0 1899 951 0 | 956  4
+args 950 deopt 0 1901 951 0 |  0
+args 950 gc 0 1902 951 0 |  0
+args 950 trace 0 1903 951 0 |  0
+args 950 throws 0 !E:RangeError:deep 951 0 |  0
+args 950 deoptthrow 0 !E:RangeError:deep 951 0 |  0
+args 1900 pause 0 3799 1901 0 | 1906  4
+args 1900 deopt 0 3801 1901 0 |  0
+args 1900 gc 0 3802 1901 0 |  0
+args 1900 trace 0 3803 1901 0 |  0
+args 1900 throws 0 !E:RangeError:deep 1901 0 |  0
+args 1900 deoptthrow 0 !E:RangeError:deep 1901 0 |  0
+tries 3 pause 0 4 4 4 | 9  2
+tries 3 deopt 0 6 4 4 |  0
+tries 3 gc 0 7 4 4 |  0
+tries 3 trace 0 8 4 4 |  0
+tries 3 throws 0 !E:RangeError:deep 4 4 | 5  1
+tries 3 deoptthrow 0 !E:RangeError:deep 4 4 |  0
+tries 1250 pause 0 1251 1251 1251 | 1256  2
+tries 1250 deopt 0 1253 1251 1251 |  0
+tries 1250 gc 0 1254 1251 1251 |  0
+tries 1250 trace 0 1255 1251 1251 |  0
+tries 1250 throws 0 !E:RangeError:deep 1251 1251 | 5  1
+tries 1250 deoptthrow 0 !E:RangeError:deep 1251 1251 |  0
+tries 2500 pause 0 2501 2501 2501 | 2506  2
+tries 2500 deopt 0 2503 2501 2501 |  0
+tries 2500 gc 0 2504 2501 2501 |  0
+tries 2500 trace 0 2505 2501 2501 |  0
+tries 2500 throws 0 !E:RangeError:deep 2501 2501 | 5  1
+tries 2500 deoptthrow 0 !E:RangeError:deep 2501 2501 |  0
+neww 3 pause 0 4 4 0 | 9  4
+neww 3 deopt 0 6 4 0 |  0
+neww 3 gc 0 7 4 0 |  0
+neww 3 trace 0 8 4 0 |  0
+neww 3 throws 0 !E:RangeError:deep 4 0 |  0
+neww 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+neww 550 pause 0 551 551 0 | 556  4
+neww 550 deopt 0 553 551 0 |  0
+neww 550 gc 0 554 551 0 |  0
+neww 550 trace 0 555 551 0 |  0
+neww 550 throws 0 !E:RangeError:deep 551 0 |  0
+neww 550 deoptthrow 0 !E:RangeError:deep 551 0 |  0
+neww 1100 pause 0 1101 1101 0 | 1106  4
+neww 1100 deopt 0 1103 1101 0 |  0
+neww 1100 gc 0 1104 1101 0 |  0
+neww 1100 trace 0 1105 1101 0 |  0
+neww 1100 throws 0 !E:RangeError:deep 1101 0 |  0
+neww 1100 deoptthrow 0 !E:RangeError:deep 1101 0 |  0
+cb 3 pause 0 4 4 0 | 12  4
+cb 3 deopt 0 6 4 0 |  0
+cb 3 gc 0 7 4 0 |  0
+cb 3 trace 0 8 4 0 |  0
+cb 3 throws 0 !E:RangeError:deep 4 0 |  0
+cb 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+cb 450 pause 0 451 451 0 | 906  4
+cb 450 deopt 0 453 451 0 |  0
+cb 450 gc 0 454 451 0 |  0
+cb 450 trace 0 455 451 0 |  0
+cb 450 throws 0 !E:RangeError:deep 451 0 |  0
+cb 450 deoptthrow 0 !E:RangeError:deep 451 0 |  0
+cb 900 pause 0 901 901 0 | 1806  4
+cb 900 deopt 0 903 901 0 |  0
+cb 900 gc 0 904 901 0 |  0
+cb 900 trace 0 905 901 0 |  0
+cb 900 throws 0 !E:RangeError:deep 901 0 |  0
+cb 900 deoptthrow 0 !E:RangeError:deep 901 0 |  0
+gen 3 pause 0 4 4 0 | 12  2
+gen 3 deopt 0 6 4 0 |  0
+gen 3 gc 0 7 4 0 |  0
+gen 3 trace 0 8 4 0 |  0
+gen 3 throws 0 !E:RangeError:deep 4 0 |  0
+gen 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+gen 250 pause 0 251 251 0 | 506  2
+gen 250 deopt 0 253 251 0 |  0
+gen 250 gc 0 254 251 0 |  0
+gen 250 trace 0 255 251 0 |  0
+gen 250 throws 0 !E:RangeError:deep 251 0 |  0
+gen 250 deoptthrow 0 !E:RangeError:deep 251 0 |  0
+gen 500 pause 0 501 501 0 | 1006  2
+gen 500 deopt 0 503 501 0 |  0
+gen 500 gc 0 504 501 0 |  0
+gen 500 trace 0 505 501 0 |  0
+gen 500 throws 0 !E:RangeError:deep 501 0 |  0
+gen 500 deoptthrow 0 !E:RangeError:deep 501 0 |  0

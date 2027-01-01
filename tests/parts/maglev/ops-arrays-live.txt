@@ -1,0 +1,32 @@
+I[a] smi: 3383071588 of 55
+D[a] smi: 3701346107 of 55
+H[a] smi: 3852416356 of 55
+HD[a] smi: 2820951959 of 55
+O[a] smi: 3813720529 of 55
+U8[a] smi: 265753445 of 55
+I32[a] smi: 2344453755 of 55
+U32[a] smi: 3916075818 of 55
+F32[a] smi: 1200161117 of 55
+F64[a] smi: 915067946 of 55
+"hello\u{1f600}"[a] smi: 1434103538 of 55
+(()=>{const t=[1,2,3];t[a]=a;return t})() smi: 2557228366 of 55
+(()=>{const t=[1.5,2,3];t[a]=a;return t})() smi: 3828273664 of 55
+(()=>{const t=[1,2,3];t[1]=a;return t})() smi: 3325733489 of 55
+(()=>{const t=[1.5,2,3];t[1]=a;return t})() smi: 3115557176 of 55
+(()=>{const t=[1.5,,3];t[1]=a;return t})() smi: 3115557176 of 55
+(()=>{C8[1]=a;return C8[1]})() smi: 1217821977 of 55
+(()=>{U8[1]=a;return U8[1]})() smi: 1466201689 of 55
+(()=>{U32[1]=a;return U32[1]})() smi: 2907740318 of 55
+(()=>{F32[1]=a;return F32[1]})() smi: 4284548046 of 55
+(()=>{F64[1]=a;return F64[1]})() smi: 4283714474 of 55
+(()=>{const t=[1,2];t.push(a);return t})() smi: 2303111070 of 55
+(()=>{const t=[1.5];t.push(a);return t})() smi: 1630997151 of 55
+(()=>{DV.setInt16(1,a);return DV.getInt16(1)+","+DV.getUint16(1,true)})() smi: 265063336 of 55
+(()=>{DV.setFloat64(1,a);return DV.getFloat64(1)+","+DV.getInt32(3,true)})() smi: 2345211070 of 55
+(()=>{DV.setUint32(1,a,true);return DV.getUint32(1,true)+","+DV.getFloat32(1)})() smi: 2986885094 of 55
+DV.getInt8(a) smi: 3817929934 of 55
+DV.getUint32(a) smi: 613809088 of 55
+DV.getFloat64(a,true) smi: 1062537105 of 55
+new Array(a&7).length smi: 1965753513 of 55
+[1,2,3].includes(a) smi: 2390916376 of 55
+[1,2,3].at(a) smi: 3211961129 of 55

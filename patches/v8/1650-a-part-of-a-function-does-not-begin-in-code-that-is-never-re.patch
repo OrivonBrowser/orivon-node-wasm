@@ -1,0 +1,14 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index c52ea74..3a711d0 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -1787,7 +1787,8 @@ bool BodyWriter::Write() {
+     position_ = static_cast<uint32_t>(pc - start_);
+     has_vectors_ |= WasmOpcodes::ExtractPrefix(opcode) == kSimdPrefix;
+     site_.reset();
+-    if (values_.empty() && f_->may_be_large) {
++    // Code that is never reached may take operands that nothing left.
++    if (values_.empty() && reachable_ && f_->may_be_large) {
+       f_->cut_points.push_back(static_cast<uint32_t>(out_.size()));
+     }
+     switch (opcode) {

@@ -1,0 +1,59 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index a91b4e3..9bfc078 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -3900,7 +3900,7 @@ uint32_t ModuleMaker::IndirectHelper(const FunctionSig* sig,
+   const uint32_t index = count, stack = count + 1, instance = count + 2;
+   Locals locals(&f, count + 3);
+   const uint32_t table = locals.Add(kI32Code), found = locals.Add(kI32Code),
+-                 entry = locals.Add(kI32Code);
++                 entry = locals.Add(kI32Code), id = locals.Add(kI32Code);
+   Bytes& out = f.body;
+   const auto trap_if = [&](BuiltinImport trap) {
+     out.If();
+@@ -3950,29 +3950,37 @@ uint32_t ModuleMaker::IndirectHelper(const FunctionSig* sig,
+   out.Load(CodePointerTable());
+   out.Set(entry);
+   // A direct function of this very instance is called as the engine calls: this
+-  // thread has all of the module, since it runs this. What the tables of a
+-  // module name was made while the program runs, so there is a header to read.
++  // thread has all of the module, since it runs this.
+   out.Get(table);
+   out.Load(kEntry + WasmDispatchTable::kImplicitArgBias);
+   out.Get(instance);
+   out.Byte(kExprI32Eq);
+   out.If();
++  // What lies there is a slot of the module's jump table (NativeModule::
++  // PatchJumpTablesLocked), which has the number of the code and nothing else. A
++  // number that is no direct function's has nothing in the table of those.
+   out.Get(entry);
+-  out.Load(abi::kCodeBodySizeOffset);
+-  out.I32(0);
+-  out.Byte(kExprI32LtS);
++  static_assert(abi::kCodeIdOffset == 0);
++  out.Load(abi::kCodeIdOffset);
++  out.Tee(id);
++  out.Byte(kNumericPrefix), out.Byte(0x10), out.U32(kDirectTable);
++  out.Byte(kExprI32LtU);
++  out.If();
++  out.Get(id);
++  out.Byte(kExprTableGet), out.U32(kDirectTable);
++  out.Byte(kExprRefIsNull);
++  out.Byte(kExprI32Eqz);
+   out.If();
+   for (uint32_t i = 0; i < count; ++i) out.Get(i);
+   out.Get(stack);
+   out.Get(instance);
+-  out.Get(entry);
+-  static_assert(abi::kCodeIdOffset == 0);
+-  out.Load(abi::kCodeIdOffset);
++  out.Get(id);
+   out.Byte(kExprReturnCallIndirect);
+   out.U32(DirectType(sig));
+   out.U32(kDirectTable);
+   out.End();
+   out.End();
++  out.End();
+   for (uint32_t i = 0; i < count; ++i) out.Get(i);
+   out.Get(stack);
+   out.Get(table);

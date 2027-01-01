@@ -1,0 +1,25 @@
+diff --git a/deps/v8/src/wasm/stacks.cc b/deps/v8/src/wasm/stacks.cc
+index 7a5425a..73bf7dd 100644
+--- a/deps/v8/src/wasm/stacks.cc
++++ b/deps/v8/src/wasm/stacks.cc
+@@ -409,9 +409,18 @@ bool StackMemory::IsValidContinuation(Tagged<WasmContinuationObject> cont) {
+ }
+ 
+ std::unique_ptr<StackMemory> StackPool::GetOrAllocate() {
++#if V8_TARGET_ARCH_WASM
++  // Each stack of the engine that ends takes a little of its thread's own stack
++  // and a mapping of the process with it, which a browser does not give back:
++  // after some 31,000 the program ends. So what 5,000 calls that waited at once
++  // had is kept for the next as many. It goes when memory is short.
++  constexpr size_t kOfCapacity = 2 * MB;
++#else
++  constexpr size_t kOfCapacity = MB;
++#endif
+   while (v8_flags.wasm_stack_pool_capacity_mb >= 0 &&
+-         size_ >
+-             static_cast<size_t>(v8_flags.wasm_stack_pool_capacity_mb) * MB) {
++         size_ > static_cast<size_t>(v8_flags.wasm_stack_pool_capacity_mb) *
++                     kOfCapacity) {
+     size_ -= freelist_.back()->allocated_size();
+     freelist_.pop_back();
+   }

@@ -1,0 +1,19 @@
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index 16633b4..63aaaf9 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -403,8 +403,12 @@ struct FreshStack {
+   // where its caller has them.
+   alignas(16) uint8_t memory[16 * KB];
+ };
+-// A few are kept: a recursion that comes and goes would make them each time.
+-constexpr size_t kFreshStacksKept = 8;
++// They are kept: a recursion that comes and goes would make them each time, and
++// Chromium 152 loses 32 bytes of the thread's own stack for each one that ends,
++// until the event loop has its turn: after some 31,000 the program stops. A
++// recursion to the end of a stack of 1 MB takes some 30, of 4 MB, which a Worker
++// of Node.js has, some 100.
++constexpr size_t kFreshStacksKept = 128;
+ thread_local FreshStack* running_fresh_stack = nullptr;
+ #if __clang__
+ #pragma clang diagnostic push

@@ -1,0 +1,6 @@
+tick
+promise
+immediate
+timeout
+exit 0
+status 0

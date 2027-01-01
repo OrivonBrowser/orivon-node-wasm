@@ -1,0 +1,583 @@
+m0 function f(i) { const a = A.F64[i]; return Math.abs(a); } => 101:b07a189f
+m1 function f(i) { const a = A.F64[i]; return Math.fround(Math.abs(a)); } => 101:3be8f905
+m2 function f(i) { const a = A.F64[i]; return (Math.abs(a)) | 0; } => 101:8cd1d53b
+m3 function f(i) { const a = A.F64[i]; return (Math.abs(a)) >>> 0; } => 101:dd7688d4
+m4 function f(i) { const a = A.F64[i]; return (Math.abs(a)) < 1 ? 7 : a; } => 101:d0836ccb
+m5 function f(i) { const a = A.F64[i]; return [Math.abs(a), a * 2]; } => 101:1fa9d5a0
+m6 function f(i) { const a = A.F64[i]; return 1 / (Math.abs(a)); } => 101:58452639
+m7 function f(i) { const a = A.F32[i]; return (Math.abs(a)) | 0; } => 84:51446f5a
+m8 function f(i) { const a = A.F32[i]; return [Math.abs(a), a * 2]; } => 84:701d31b7
+m9 function f(i) { const a = A.I32[i]; return (Math.abs(a)) | 0; } => 84:545e8b66
+m10 function f(i) { const a = A.I32[i]; return (Math.abs(a)) >>> 0; } => 84:6cb1cd7c
+m11 function f(i) { const a = A.I32[i]; return (Math.abs(a)) < 1 ? 7 : a; } => 84:da5b707a
+m12 function f(i) { const a = A.U32[i]; return (Math.abs(a)) < 1 ? 7 : a; } => 84:682099fe
+m13 function f(i) { const a = A.U32[i]; return [Math.abs(a), a * 2]; } => 84:695308bf
+m14 function f(i) { const a = A.F64[i]; return Math.acos(a); } => 101:5fb6705a
+m15 function f(i) { const a = A.F64[i]; return Math.fround(Math.acos(a)); } => 101:dbf36ea7
+m16 function f(i) { const a = A.F64[i]; return (Math.acos(a)) | 0; } => 101:55369f31
+m17 function f(i) { const a = A.F64[i]; return (Math.acos(a)) >>> 0; } => 101:55369f31
+m18 function f(i) { const a = A.F64[i]; return (Math.acos(a)) < 1 ? 7 : a; } => 101:13623400
+m19 function f(i) { const a = A.F64[i]; return [Math.acos(a), a * 2]; } => 101:1cf17625
+m20 function f(i) { const a = A.F64[i]; return 1 / (Math.acos(a)); } => 101:f979f8f7
+m21 function f(i) { const a = A.F32[i]; return Math.acos(a); } => 84:c597d5f2
+m22 function f(i) { const a = A.F32[i]; return [Math.acos(a), a * 2]; } => 84:b48b9c42
+m23 function f(i) { const a = A.F32[i]; return 1 / (Math.acos(a)); } => 84:756fb06a
+m24 function f(i) { const a = A.I32[i]; return Math.fround(Math.acos(a)); } => 84:87a94dd5
+m25 function f(i) { const a = A.I32[i]; return (Math.acos(a)) >>> 0; } => 84:e63f41b6
+m26 function f(i) { const a = A.U32[i]; return (Math.acos(a)) >>> 0; } => 84:21fbbb45
+m27 function f(i) { const a = A.U32[i]; return (Math.acos(a)) < 1 ? 7 : a; } => 84:ed1b9f1e
+m28 function f(i) { const a = A.U32[i]; return 1 / (Math.acos(a)); } => 84:81119643
+m29 function f(i) { const a = A.F64[i]; return Math.acosh(a); } => 101:60b9413
+m30 function f(i) { const a = A.F64[i]; return Math.fround(Math.acosh(a)); } => 101:6048e7fd
+m31 function f(i) { const a = A.F64[i]; return (Math.acosh(a)) | 0; } => 101:b156ac97
+m32 function f(i) { const a = A.F64[i]; return (Math.acosh(a)) >>> 0; } => 101:b156ac97
+m33 function f(i) { const a = A.F64[i]; return (Math.acosh(a)) < 1 ? 7 : a; } => 101:ed60c2d5
+m34 function f(i) { const a = A.F64[i]; return [Math.acosh(a), a * 2]; } => 101:f167d628
+m35 function f(i) { const a = A.F64[i]; return 1 / (Math.acosh(a)); } => 101:24b34185
+m36 function f(i) { const a = A.F32[i]; return Math.acosh(a); } => 84:9822136f
+m37 function f(i) { const a = A.F32[i]; return (Math.acosh(a)) | 0; } => 84:afe9d42e
+m38 function f(i) { const a = A.F32[i]; return (Math.acosh(a)) >>> 0; } => 84:afe9d42e
+m39 function f(i) { const a = A.I32[i]; return (Math.acosh(a)) < 1 ? 7 : a; } => 84:e05f3654
+m40 function f(i) { const a = A.U32[i]; return Math.acosh(a); } => 84:37f10b64
+m41 function f(i) { const a = A.U32[i]; return Math.fround(Math.acosh(a)); } => 84:e411b2b
+m42 function f(i) { const a = A.U32[i]; return (Math.acosh(a)) < 1 ? 7 : a; } => 84:ed1b9f1e
+m43 function f(i) { const a = A.F64[i]; return Math.asin(a); } => 101:a04210ef
+m44 function f(i) { const a = A.F64[i]; return Math.fround(Math.asin(a)); } => 101:4e7517d4
+m45 function f(i) { const a = A.F64[i]; return (Math.asin(a)) | 0; } => 101:654e1d03
+m46 function f(i) { const a = A.F64[i]; return (Math.asin(a)) >>> 0; } => 101:ae77d9
+m47 function f(i) { const a = A.F64[i]; return (Math.asin(a)) < 1 ? 7 : a; } => 101:80d645d9
+m48 function f(i) { const a = A.F64[i]; return [Math.asin(a), a * 2]; } => 101:9e84836a
+m49 function f(i) { const a = A.F64[i]; return 1 / (Math.asin(a)); } => 101:34245c4c
+m50 function f(i) { const a = A.F32[i]; return Math.fround(Math.asin(a)); } => 84:7962609d
+m51 function f(i) { const a = A.F32[i]; return (Math.asin(a)) < 1 ? 7 : a; } => 84:65bf48b9
+m52 function f(i) { const a = A.F32[i]; return [Math.asin(a), a * 2]; } => 84:cd428345
+m53 function f(i) { const a = A.I32[i]; return (Math.asin(a)) | 0; } => 84:b28983ab
+m54 function f(i) { const a = A.I32[i]; return (Math.asin(a)) >>> 0; } => 84:41096010
+m55 function f(i) { const a = A.I32[i]; return [Math.asin(a), a * 2]; } => 84:779087b9
+m56 function f(i) { const a = A.I32[i]; return 1 / (Math.asin(a)); } => 84:e8470632
+m57 function f(i) { const a = A.U32[i]; return (Math.asin(a)) | 0; } => 84:89b1025
+m58 function f(i) { const a = A.U32[i]; return (Math.asin(a)) >>> 0; } => 84:89b1025
+m59 function f(i) { const a = A.U32[i]; return [Math.asin(a), a * 2]; } => 84:f3c5678a
+m60 function f(i) { const a = A.U32[i]; return 1 / (Math.asin(a)); } => 84:138457cd
+m61 function f(i) { const a = A.F64[i]; return Math.asinh(a); } => 101:d639b9fa
+m62 function f(i) { const a = A.F64[i]; return Math.fround(Math.asinh(a)); } => 101:b45d7e21
+m63 function f(i) { const a = A.F64[i]; return (Math.asinh(a)) | 0; } => 101:f12479e8
+m64 function f(i) { const a = A.F64[i]; return (Math.asinh(a)) >>> 0; } => 101:c7392579
+m65 function f(i) { const a = A.F64[i]; return (Math.asinh(a)) < 1 ? 7 : a; } => 101:2a42c395
+m66 function f(i) { const a = A.F64[i]; return [Math.asinh(a), a * 2]; } => 101:1d990b3d
+m67 function f(i) { const a = A.F64[i]; return 1 / (Math.asinh(a)); } => 101:662372b4
+m68 function f(i) { const a = A.F32[i]; return [Math.asinh(a), a * 2]; } => 84:447771d0
+m69 function f(i) { const a = A.I32[i]; return Math.fround(Math.asinh(a)); } => 84:5fe87f92
+m70 function f(i) { const a = A.I32[i]; return (Math.asinh(a)) | 0; } => 84:9bb03a0d
+m71 function f(i) { const a = A.I32[i]; return 1 / (Math.asinh(a)); } => 84:e0cb39cf
+m72 function f(i) { const a = A.U32[i]; return Math.asinh(a); } => 84:bf981c3c
+m73 function f(i) { const a = A.F64[i]; return Math.atan(a); } => 101:d3cd5e96
+m74 function f(i) { const a = A.F64[i]; return Math.fround(Math.atan(a)); } => 101:e9b63b62
+m75 function f(i) { const a = A.F64[i]; return (Math.atan(a)) | 0; } => 101:bf0e8d2c
+m76 function f(i) { const a = A.F64[i]; return (Math.atan(a)) >>> 0; } => 101:c666c862
+m77 function f(i) { const a = A.F64[i]; return (Math.atan(a)) < 1 ? 7 : a; } => 101:42d12cde
+m78 function f(i) { const a = A.F64[i]; return [Math.atan(a), a * 2]; } => 101:1ee3a48d
+m79 function f(i) { const a = A.F64[i]; return 1 / (Math.atan(a)); } => 101:4060f7cd
+m80 function f(i) { const a = A.F32[i]; return Math.fround(Math.atan(a)); } => 84:4feeda8a
+m81 function f(i) { const a = A.F32[i]; return (Math.atan(a)) < 1 ? 7 : a; } => 84:614bb903
+m82 function f(i) { const a = A.F32[i]; return 1 / (Math.atan(a)); } => 84:52b9f379
+m83 function f(i) { const a = A.I32[i]; return Math.atan(a); } => 84:bbe83ef4
+m84 function f(i) { const a = A.I32[i]; return Math.fround(Math.atan(a)); } => 84:5b9c40cf
+m85 function f(i) { const a = A.U32[i]; return (Math.atan(a)) | 0; } => 84:28d081bd
+m86 function f(i) { const a = A.F64[i]; return Math.atanh(a); } => 101:71c636b0
+m87 function f(i) { const a = A.F64[i]; return Math.fround(Math.atanh(a)); } => 101:3d2794e8
+m88 function f(i) { const a = A.F64[i]; return (Math.atanh(a)) | 0; } => 101:6f32e503
+m89 function f(i) { const a = A.F64[i]; return (Math.atanh(a)) >>> 0; } => 101:3cf58ef9
+m90 function f(i) { const a = A.F64[i]; return (Math.atanh(a)) < 1 ? 7 : a; } => 101:835b6212
+m91 function f(i) { const a = A.F64[i]; return [Math.atanh(a), a * 2]; } => 101:c407e6a3
+m92 function f(i) { const a = A.F64[i]; return 1 / (Math.atanh(a)); } => 101:65726832
+m93 function f(i) { const a = A.F32[i]; return (Math.atanh(a)) >>> 0; } => 84:6ee25825
+m94 function f(i) { const a = A.F32[i]; return (Math.atanh(a)) < 1 ? 7 : a; } => 84:65bf48b9
+m95 function f(i) { const a = A.I32[i]; return Math.atanh(a); } => 84:3b3aa529
+m96 function f(i) { const a = A.I32[i]; return (Math.atanh(a)) < 1 ? 7 : a; } => 84:8d484339
+m97 function f(i) { const a = A.I32[i]; return [Math.atanh(a), a * 2]; } => 84:40bccc74
+m98 function f(i) { const a = A.I32[i]; return 1 / (Math.atanh(a)); } => 84:2a2cd52d
+m99 function f(i) { const a = A.U32[i]; return Math.fround(Math.atanh(a)); } => 84:29d9a3b
+m100 function f(i) { const a = A.U32[i]; return (Math.atanh(a)) | 0; } => 84:6ee25825
+m101 function f(i) { const a = A.F64[i]; return Math.cbrt(a); } => 101:fd379350
+m102 function f(i) { const a = A.F64[i]; return Math.fround(Math.cbrt(a)); } => 101:b1b27c0e
+m103 function f(i) { const a = A.F64[i]; return (Math.cbrt(a)) | 0; } => 101:ed5b2453
+m104 function f(i) { const a = A.F64[i]; return (Math.cbrt(a)) >>> 0; } => 101:79b3e53e
+m105 function f(i) { const a = A.F64[i]; return (Math.cbrt(a)) < 1 ? 7 : a; } => 101:afaa8bce
+m106 function f(i) { const a = A.F64[i]; return [Math.cbrt(a), a * 2]; } => 101:45a0e92f
+m107 function f(i) { const a = A.F64[i]; return 1 / (Math.cbrt(a)); } => 101:e387d021
+m108 function f(i) { const a = A.F32[i]; return Math.cbrt(a); } => 84:8abde73d
+m109 function f(i) { const a = A.F32[i]; return Math.fround(Math.cbrt(a)); } => 84:bcd95185
+m110 function f(i) { const a = A.F32[i]; return (Math.cbrt(a)) < 1 ? 7 : a; } => 84:9357fb2e
+m111 function f(i) { const a = A.I32[i]; return (Math.cbrt(a)) | 0; } => 84:8f01c9b4
+m112 function f(i) { const a = A.I32[i]; return (Math.cbrt(a)) < 1 ? 7 : a; } => 84:46574cae
+m113 function f(i) { const a = A.I32[i]; return [Math.cbrt(a), a * 2]; } => 84:79874b77
+m114 function f(i) { const a = A.U32[i]; return Math.fround(Math.cbrt(a)); } => 84:21ec7f65
+m115 function f(i) { const a = A.U32[i]; return (Math.cbrt(a)) < 1 ? 7 : a; } => 84:682099fe
+m116 function f(i) { const a = A.F64[i]; return Math.ceil(a); } => 101:bf7b341
+m117 function f(i) { const a = A.F64[i]; return Math.fround(Math.ceil(a)); } => 101:68f5c15b
+m118 function f(i) { const a = A.F64[i]; return (Math.ceil(a)) | 0; } => 101:3936026b
+m119 function f(i) { const a = A.F64[i]; return (Math.ceil(a)) >>> 0; } => 101:cf06a107
+m120 function f(i) { const a = A.F64[i]; return (Math.ceil(a)) < 1 ? 7 : a; } => 101:cd469b06
+m121 function f(i) { const a = A.F64[i]; return [Math.ceil(a), a * 2]; } => 101:978646ac
+m122 function f(i) { const a = A.F64[i]; return 1 / (Math.ceil(a)); } => 101:e15e8c4a
+m123 function f(i) { const a = A.F32[i]; return Math.fround(Math.ceil(a)); } => 84:f7a0dad6
+m124 function f(i) { const a = A.F32[i]; return (Math.ceil(a)) >>> 0; } => 84:43797dc0
+m125 function f(i) { const a = A.I32[i]; return (Math.ceil(a)) < 1 ? 7 : a; } => 84:46574cae
+m126 function f(i) { const a = A.I32[i]; return 1 / (Math.ceil(a)); } => 84:46ad2476
+m127 function f(i) { const a = A.U32[i]; return Math.ceil(a); } => 84:c7277a72
+m128 function f(i) { const a = A.U32[i]; return 1 / (Math.ceil(a)); } => 84:6f8e1016
+m129 function f(i) { const a = A.F64[i]; return Math.clz32(a); } => 101:d78e0056
+m130 function f(i) { const a = A.F64[i]; return Math.fround(Math.clz32(a)); } => 101:d78e0056
+m131 function f(i) { const a = A.F64[i]; return (Math.clz32(a)) | 0; } => 101:d78e0056
+m132 function f(i) { const a = A.F64[i]; return (Math.clz32(a)) >>> 0; } => 101:d78e0056
+m133 function f(i) { const a = A.F64[i]; return (Math.clz32(a)) < 1 ? 7 : a; } => 101:e9973830
+m134 function f(i) { const a = A.F64[i]; return [Math.clz32(a), a * 2]; } => 101:c9ee3d03
+m135 function f(i) { const a = A.F64[i]; return 1 / (Math.clz32(a)); } => 101:7cf5c642
+m136 function f(i) { const a = A.F32[i]; return (Math.clz32(a)) >>> 0; } => 84:c67c6c03
+m137 function f(i) { const a = A.F32[i]; return 1 / (Math.clz32(a)); } => 84:f4e7ffa0
+m138 function f(i) { const a = A.I32[i]; return (Math.clz32(a)) < 1 ? 7 : a; } => 84:dea01c74
+m139 function f(i) { const a = A.U32[i]; return Math.clz32(a); } => 84:fa17642f
+m140 function f(i) { const a = A.U32[i]; return Math.fround(Math.clz32(a)); } => 84:fa17642f
+m141 function f(i) { const a = A.U32[i]; return (Math.clz32(a)) | 0; } => 84:fa17642f
+m142 function f(i) { const a = A.U32[i]; return (Math.clz32(a)) >>> 0; } => 84:fa17642f
+m143 function f(i) { const a = A.U32[i]; return [Math.clz32(a), a * 2]; } => 84:9bed75ca
+m144 function f(i) { const a = A.F64[i]; return Math.cos(a); } => 101:431f254d
+m145 function f(i) { const a = A.F64[i]; return Math.fround(Math.cos(a)); } => 101:7ae2889c
+m146 function f(i) { const a = A.F64[i]; return (Math.cos(a)) | 0; } => 101:5abfb215
+m147 function f(i) { const a = A.F64[i]; return (Math.cos(a)) >>> 0; } => 101:6fafb4f2
+m148 function f(i) { const a = A.F64[i]; return (Math.cos(a)) < 1 ? 7 : a; } => 101:8cc40213
+m149 function f(i) { const a = A.F64[i]; return [Math.cos(a), a * 2]; } => 101:a61aa990
+m150 function f(i) { const a = A.F64[i]; return 1 / (Math.cos(a)); } => 101:e1b10a81
+m151 function f(i) { const a = A.F32[i]; return Math.cos(a); } => 84:cf6d93aa
+m152 function f(i) { const a = A.F32[i]; return Math.fround(Math.cos(a)); } => 84:a0e0fe03
+m153 function f(i) { const a = A.F32[i]; return (Math.cos(a)) < 1 ? 7 : a; } => 84:e8d363fb
+m154 function f(i) { const a = A.F32[i]; return [Math.cos(a), a * 2]; } => 84:d57c3900
+m155 function f(i) { const a = A.I32[i]; return Math.cos(a); } => 84:98d34c3b
+m156 function f(i) { const a = A.I32[i]; return (Math.cos(a)) | 0; } => 84:21fbbb45
+m157 function f(i) { const a = A.I32[i]; return (Math.cos(a)) >>> 0; } => 84:21fbbb45
+m158 function f(i) { const a = A.U32[i]; return Math.fround(Math.cos(a)); } => 84:201706ca
+m159 function f(i) { const a = A.U32[i]; return (Math.cos(a)) < 1 ? 7 : a; } => 84:2014abbd
+m160 function f(i) { const a = A.U32[i]; return [Math.cos(a), a * 2]; } => 84:288a56f3
+m161 function f(i) { const a = A.U32[i]; return 1 / (Math.cos(a)); } => 84:472fe13b
+m162 function f(i) { const a = A.F64[i]; return Math.cosh(a); } => 101:a6d431db
+m163 function f(i) { const a = A.F64[i]; return Math.fround(Math.cosh(a)); } => 101:a09656dd
+m164 function f(i) { const a = A.F64[i]; return (Math.cosh(a)) | 0; } => 101:cde4073
+m165 function f(i) { const a = A.F64[i]; return (Math.cosh(a)) >>> 0; } => 101:842ca51f
+m166 function f(i) { const a = A.F64[i]; return (Math.cosh(a)) < 1 ? 7 : a; } => 101:abca7954
+m167 function f(i) { const a = A.F64[i]; return [Math.cosh(a), a * 2]; } => 101:7c96d8e2
+m168 function f(i) { const a = A.F64[i]; return 1 / (Math.cosh(a)); } => 101:96634fbc
+m169 function f(i) { const a = A.F32[i]; return Math.cosh(a); } => 84:e6bde3d8
+m170 function f(i) { const a = A.F32[i]; return Math.fround(Math.cosh(a)); } => 84:637f2653
+m171 function f(i) { const a = A.F32[i]; return (Math.cosh(a)) >>> 0; } => 84:c932fa93
+m172 function f(i) { const a = A.F32[i]; return 1 / (Math.cosh(a)); } => 84:9022459a
+m173 function f(i) { const a = A.I32[i]; return Math.fround(Math.cosh(a)); } => 84:3a851f12
+m174 function f(i) { const a = A.I32[i]; return (Math.cosh(a)) >>> 0; } => 84:23741924
+m175 function f(i) { const a = A.I32[i]; return (Math.cosh(a)) < 1 ? 7 : a; } => 84:2ccf1c78
+m176 function f(i) { const a = A.U32[i]; return Math.cosh(a); } => 84:3e223634
+m177 function f(i) { const a = A.U32[i]; return Math.fround(Math.cosh(a)); } => 84:1451a10f
+m178 function f(i) { const a = A.F64[i]; return Math.exp(a); } => 101:b311bf3b
+m179 function f(i) { const a = A.F64[i]; return Math.fround(Math.exp(a)); } => 101:47b8eefd
+m180 function f(i) { const a = A.F64[i]; return (Math.exp(a)) | 0; } => 101:76b1e531
+m181 function f(i) { const a = A.F64[i]; return (Math.exp(a)) >>> 0; } => 101:f895d5f2
+m182 function f(i) { const a = A.F64[i]; return (Math.exp(a)) < 1 ? 7 : a; } => 101:84cd551b
+m183 function f(i) { const a = A.F64[i]; return [Math.exp(a), a * 2]; } => 101:f7c84ba0
+m184 function f(i) { const a = A.F64[i]; return 1 / (Math.exp(a)); } => 101:91295d29
+m185 function f(i) { const a = A.F32[i]; return Math.exp(a); } => 84:a8c833d0
+m186 function f(i) { const a = A.F32[i]; return (Math.exp(a)) < 1 ? 7 : a; } => 84:a3b85e5f
+m187 function f(i) { const a = A.F32[i]; return [Math.exp(a), a * 2]; } => 84:f3252aa2
+m188 function f(i) { const a = A.I32[i]; return (Math.exp(a)) < 1 ? 7 : a; } => 84:dea01c74
+m189 function f(i) { const a = A.I32[i]; return [Math.exp(a), a * 2]; } => 84:22a5561a
+m190 function f(i) { const a = A.U32[i]; return Math.exp(a); } => 84:3aa8e2a9
+m191 function f(i) { const a = A.U32[i]; return (Math.exp(a)) | 0; } => 84:ee5a47bd
+m192 function f(i) { const a = A.U32[i]; return [Math.exp(a), a * 2]; } => 84:9a750ef8
+m193 function f(i) { const a = A.F64[i]; return Math.expm1(a); } => 101:288844e9
+m194 function f(i) { const a = A.F64[i]; return Math.fround(Math.expm1(a)); } => 101:586c1cfd
+m195 function f(i) { const a = A.F64[i]; return (Math.expm1(a)) | 0; } => 101:ec0b567
+m196 function f(i) { const a = A.F64[i]; return (Math.expm1(a)) >>> 0; } => 101:6117326b
+m197 function f(i) { const a = A.F64[i]; return (Math.expm1(a)) < 1 ? 7 : a; } => 101:54a9e937
+m198 function f(i) { const a = A.F64[i]; return [Math.expm1(a), a * 2]; } => 101:bf5980c4
+m199 function f(i) { const a = A.F64[i]; return 1 / (Math.expm1(a)); } => 101:5befc201
+m200 function f(i) { const a = A.F32[i]; return (Math.expm1(a)) | 0; } => 84:a4158d29
+m201 function f(i) { const a = A.F32[i]; return (Math.expm1(a)) < 1 ? 7 : a; } => 84:9357fb2e
+m202 function f(i) { const a = A.F32[i]; return 1 / (Math.expm1(a)); } => 84:2e73277b
+m203 function f(i) { const a = A.I32[i]; return Math.expm1(a); } => 84:c90a0468
+m204 function f(i) { const a = A.I32[i]; return [Math.expm1(a), a * 2]; } => 84:cffcdad3
+m205 function f(i) { const a = A.I32[i]; return 1 / (Math.expm1(a)); } => 84:4c550814
+m206 function f(i) { const a = A.U32[i]; return Math.expm1(a); } => 84:2e965416
+m207 function f(i) { const a = A.U32[i]; return (Math.expm1(a)) | 0; } => 84:fea9c559
+m208 function f(i) { const a = A.U32[i]; return (Math.expm1(a)) >>> 0; } => 84:43da3820
+m209 function f(i) { const a = A.F64[i]; return Math.floor(a); } => 101:90036e23
+m210 function f(i) { const a = A.F64[i]; return Math.fround(Math.floor(a)); } => 101:9a283c2b
+m211 function f(i) { const a = A.F64[i]; return (Math.floor(a)) | 0; } => 101:fc292016
+m212 function f(i) { const a = A.F64[i]; return (Math.floor(a)) >>> 0; } => 101:d0dbda3f
+m213 function f(i) { const a = A.F64[i]; return (Math.floor(a)) < 1 ? 7 : a; } => 101:d3bff9f1
+m214 function f(i) { const a = A.F64[i]; return [Math.floor(a), a * 2]; } => 101:19f3edfa
+m215 function f(i) { const a = A.F64[i]; return 1 / (Math.floor(a)); } => 101:8fb65fad
+m216 function f(i) { const a = A.F32[i]; return (Math.floor(a)) >>> 0; } => 84:9d3a19e6
+m217 function f(i) { const a = A.F32[i]; return 1 / (Math.floor(a)); } => 84:4f3e5fd1
+m218 function f(i) { const a = A.U32[i]; return Math.floor(a); } => 84:c7277a72
+m219 function f(i) { const a = A.F64[i]; return Math.fround(a); } => 101:a44a37c
+m220 function f(i) { const a = A.F64[i]; return Math.fround(Math.fround(a)); } => 101:a44a37c
+m221 function f(i) { const a = A.F64[i]; return (Math.fround(a)) | 0; } => 101:6a4c40fd
+m222 function f(i) { const a = A.F64[i]; return (Math.fround(a)) >>> 0; } => 101:72e4f00d
+m223 function f(i) { const a = A.F64[i]; return (Math.fround(a)) < 1 ? 7 : a; } => 101:afaa8bce
+m224 function f(i) { const a = A.F64[i]; return [Math.fround(a), a * 2]; } => 101:4f8a862b
+m225 function f(i) { const a = A.F64[i]; return 1 / (Math.fround(a)); } => 101:298d37a3
+m226 function f(i) { const a = A.F32[i]; return (Math.fround(a)) < 1 ? 7 : a; } => 84:9357fb2e
+m227 function f(i) { const a = A.F32[i]; return [Math.fround(a), a * 2]; } => 84:b3bc344d
+m228 function f(i) { const a = A.I32[i]; return Math.fround(a); } => 84:5f3125a0
+m229 function f(i) { const a = A.I32[i]; return (Math.fround(a)) < 1 ? 7 : a; } => 84:46574cae
+m230 function f(i) { const a = A.U32[i]; return Math.fround(Math.fround(a)); } => 84:ba8004db
+m231 function f(i) { const a = A.U32[i]; return (Math.fround(a)) >>> 0; } => 84:af6d3cab
+m232 function f(i) { const a = A.F64[i]; return Math.f16round(a); } => 101:7a4fafc9
+m233 function f(i) { const a = A.F64[i]; return Math.fround(Math.f16round(a)); } => 101:7a4fafc9
+m234 function f(i) { const a = A.F64[i]; return (Math.f16round(a)) | 0; } => 101:1ade327f
+m235 function f(i) { const a = A.F64[i]; return (Math.f16round(a)) >>> 0; } => 101:302758af
+m236 function f(i) { const a = A.F64[i]; return (Math.f16round(a)) < 1 ? 7 : a; } => 101:afaa8bce
+m237 function f(i) { const a = A.F64[i]; return [Math.f16round(a), a * 2]; } => 101:801a1964
+m238 function f(i) { const a = A.F64[i]; return 1 / (Math.f16round(a)); } => 101:3fcf9c9a
+m239 function f(i) { const a = A.I32[i]; return Math.f16round(a); } => 84:717bb95
+m240 function f(i) { const a = A.I32[i]; return (Math.f16round(a)) < 1 ? 7 : a; } => 84:46574cae
+m241 function f(i) { const a = A.U32[i]; return Math.f16round(a); } => 84:f27268c6
+m242 function f(i) { const a = A.U32[i]; return [Math.f16round(a), a * 2]; } => 84:e60d609d
+m243 function f(i) { const a = A.F64[i]; return Math.log(a); } => 101:a846b449
+m244 function f(i) { const a = A.F64[i]; return Math.fround(Math.log(a)); } => 101:b074ed40
+m245 function f(i) { const a = A.F64[i]; return (Math.log(a)) | 0; } => 101:e3137cb1
+m246 function f(i) { const a = A.F64[i]; return (Math.log(a)) >>> 0; } => 101:1246ab97
+m247 function f(i) { const a = A.F64[i]; return (Math.log(a)) < 1 ? 7 : a; } => 101:a90cf52a
+m248 function f(i) { const a = A.F64[i]; return [Math.log(a), a * 2]; } => 101:5c878de
+m249 function f(i) { const a = A.F64[i]; return 1 / (Math.log(a)); } => 101:4a671a09
+m250 function f(i) { const a = A.I32[i]; return (Math.log(a)) < 1 ? 7 : a; } => 84:84b6c09e
+m251 function f(i) { const a = A.I32[i]; return [Math.log(a), a * 2]; } => 84:fd574ebc
+m252 function f(i) { const a = A.I32[i]; return 1 / (Math.log(a)); } => 84:d25bf9cd
+m253 function f(i) { const a = A.U32[i]; return Math.fround(Math.log(a)); } => 84:e988b084
+m254 function f(i) { const a = A.U32[i]; return [Math.log(a), a * 2]; } => 84:50c301d9
+m255 function f(i) { const a = A.F64[i]; return Math.log1p(a); } => 101:6144be22
+m256 function f(i) { const a = A.F64[i]; return Math.fround(Math.log1p(a)); } => 101:6db962ed
+m257 function f(i) { const a = A.F64[i]; return (Math.log1p(a)) | 0; } => 101:5e9a3e60
+m258 function f(i) { const a = A.F64[i]; return (Math.log1p(a)) >>> 0; } => 101:e6786215
+m259 function f(i) { const a = A.F64[i]; return (Math.log1p(a)) < 1 ? 7 : a; } => 101:e3b3817d
+m260 function f(i) { const a = A.F64[i]; return [Math.log1p(a), a * 2]; } => 101:34b583a7
+m261 function f(i) { const a = A.F64[i]; return 1 / (Math.log1p(a)); } => 101:3ba05b96
+m262 function f(i) { const a = A.F32[i]; return (Math.log1p(a)) | 0; } => 84:9abcdc16
+m263 function f(i) { const a = A.F32[i]; return 1 / (Math.log1p(a)); } => 84:90ba69a4
+m264 function f(i) { const a = A.I32[i]; return Math.log1p(a); } => 84:9b396969
+m265 function f(i) { const a = A.I32[i]; return 1 / (Math.log1p(a)); } => 84:8d993e97
+m266 function f(i) { const a = A.U32[i]; return (Math.log1p(a)) | 0; } => 84:a8121c96
+m267 function f(i) { const a = A.U32[i]; return [Math.log1p(a), a * 2]; } => 84:f7c0dea
+m268 function f(i) { const a = A.F64[i]; return Math.log10(a); } => 101:6a57007d
+m269 function f(i) { const a = A.F64[i]; return Math.fround(Math.log10(a)); } => 101:8e2a1827
+m270 function f(i) { const a = A.F64[i]; return (Math.log10(a)) | 0; } => 101:8f084578
+m271 function f(i) { const a = A.F64[i]; return (Math.log10(a)) >>> 0; } => 101:a18cec96
+m272 function f(i) { const a = A.F64[i]; return (Math.log10(a)) < 1 ? 7 : a; } => 101:309f5163
+m273 function f(i) { const a = A.F64[i]; return [Math.log10(a), a * 2]; } => 101:2d964c90
+m274 function f(i) { const a = A.F64[i]; return 1 / (Math.log10(a)); } => 101:a2c2ab74
+m275 function f(i) { const a = A.I32[i]; return Math.log10(a); } => 84:42feaba2
+m276 function f(i) { const a = A.I32[i]; return (Math.log10(a)) < 1 ? 7 : a; } => 84:673062b2
+m277 function f(i) { const a = A.I32[i]; return [Math.log10(a), a * 2]; } => 84:f6917bdf
+m278 function f(i) { const a = A.I32[i]; return 1 / (Math.log10(a)); } => 84:ed6bfb5e
+m279 function f(i) { const a = A.U32[i]; return [Math.log10(a), a * 2]; } => 84:597c8d5f
+m280 function f(i) { const a = A.F64[i]; return Math.log2(a); } => 101:89b14351
+m281 function f(i) { const a = A.F64[i]; return Math.fround(Math.log2(a)); } => 101:6020acfb
+m282 function f(i) { const a = A.F64[i]; return (Math.log2(a)) | 0; } => 101:925a6c35
+m283 function f(i) { const a = A.F64[i]; return (Math.log2(a)) >>> 0; } => 101:cea3412a
+m284 function f(i) { const a = A.F64[i]; return (Math.log2(a)) < 1 ? 7 : a; } => 101:a1f734af
+m285 function f(i) { const a = A.F64[i]; return [Math.log2(a), a * 2]; } => 101:3a5600ac
+m286 function f(i) { const a = A.F64[i]; return 1 / (Math.log2(a)); } => 101:684bf01f
+m287 function f(i) { const a = A.F32[i]; return (Math.log2(a)) >>> 0; } => 84:b4ec6100
+m288 function f(i) { const a = A.F32[i]; return (Math.log2(a)) < 1 ? 7 : a; } => 84:c9a04a21
+m289 function f(i) { const a = A.I32[i]; return Math.log2(a); } => 84:76e2887
+m290 function f(i) { const a = A.I32[i]; return Math.fround(Math.log2(a)); } => 84:1acc37b8
+m291 function f(i) { const a = A.I32[i]; return [Math.log2(a), a * 2]; } => 84:e11bf058
+m292 function f(i) { const a = A.U32[i]; return Math.log2(a); } => 84:b2881f61
+m293 function f(i) { const a = A.U32[i]; return (Math.log2(a)) >>> 0; } => 84:45cc1b88
+m294 function f(i) { const a = A.F64[i]; return Math.round(a); } => 101:61f3402a
+m295 function f(i) { const a = A.F64[i]; return Math.fround(Math.round(a)); } => 101:bfc48d37
+m296 function f(i) { const a = A.F64[i]; return (Math.round(a)) | 0; } => 101:c1011f12
+m297 function f(i) { const a = A.F64[i]; return (Math.round(a)) >>> 0; } => 101:e290d2e2
+m298 function f(i) { const a = A.F64[i]; return (Math.round(a)) < 1 ? 7 : a; } => 101:99f9ebf7
+m299 function f(i) { const a = A.F64[i]; return [Math.round(a), a * 2]; } => 101:e0ecde8b
+m300 function f(i) { const a = A.F64[i]; return 1 / (Math.round(a)); } => 101:d15969d1
+m301 function f(i) { const a = A.F32[i]; return Math.fround(Math.round(a)); } => 84:caa2ebf3
+m302 function f(i) { const a = A.F32[i]; return (Math.round(a)) | 0; } => 84:6cb58103
+m303 function f(i) { const a = A.F32[i]; return [Math.round(a), a * 2]; } => 84:8918abfb
+m304 function f(i) { const a = A.I32[i]; return (Math.round(a)) | 0; } => 84:2ccf1c78
+m305 function f(i) { const a = A.I32[i]; return (Math.round(a)) >>> 0; } => 84:c7277a72
+m306 function f(i) { const a = A.I32[i]; return [Math.round(a), a * 2]; } => 84:64289b2d
+m307 function f(i) { const a = A.F64[i]; return Math.sign(a); } => 101:795131d1
+m308 function f(i) { const a = A.F64[i]; return Math.fround(Math.sign(a)); } => 101:795131d1
+m309 function f(i) { const a = A.F64[i]; return (Math.sign(a)) | 0; } => 101:cce4284d
+m310 function f(i) { const a = A.F64[i]; return (Math.sign(a)) >>> 0; } => 101:138880f1
+m311 function f(i) { const a = A.F64[i]; return (Math.sign(a)) < 1 ? 7 : a; } => 101:cd469b06
+m312 function f(i) { const a = A.F64[i]; return [Math.sign(a), a * 2]; } => 101:5a3bdaea
+m313 function f(i) { const a = A.F64[i]; return 1 / (Math.sign(a)); } => 101:fc6325e3
+m314 function f(i) { const a = A.I32[i]; return Math.sign(a); } => 84:6e92e0dd
+m315 function f(i) { const a = A.I32[i]; return (Math.sign(a)) >>> 0; } => 84:ae47c2ff
+m316 function f(i) { const a = A.I32[i]; return (Math.sign(a)) < 1 ? 7 : a; } => 84:46574cae
+m317 function f(i) { const a = A.I32[i]; return [Math.sign(a), a * 2]; } => 84:f1a65960
+m318 function f(i) { const a = A.I32[i]; return 1 / (Math.sign(a)); } => 84:a3ce72e5
+m319 function f(i) { const a = A.U32[i]; return Math.sign(a); } => 84:a931dbfd
+m320 function f(i) { const a = A.U32[i]; return (Math.sign(a)) >>> 0; } => 84:a931dbfd
+m321 function f(i) { const a = A.F64[i]; return Math.sin(a); } => 101:43cbd302
+m322 function f(i) { const a = A.F64[i]; return Math.fround(Math.sin(a)); } => 101:8435fefe
+m323 function f(i) { const a = A.F64[i]; return (Math.sin(a)) | 0; } => 101:b6058c1e
+m324 function f(i) { const a = A.F64[i]; return (Math.sin(a)) >>> 0; } => 101:b6058c1e
+m325 function f(i) { const a = A.F64[i]; return (Math.sin(a)) < 1 ? 7 : a; } => 101:3a9235b3
+m326 function f(i) { const a = A.F64[i]; return [Math.sin(a), a * 2]; } => 101:c9edb63b
+m327 function f(i) { const a = A.F64[i]; return 1 / (Math.sin(a)); } => 101:a42478bf
+m328 function f(i) { const a = A.F32[i]; return Math.fround(Math.sin(a)); } => 84:4fd97391
+m329 function f(i) { const a = A.I32[i]; return Math.fround(Math.sin(a)); } => 84:cce6bc5b
+m330 function f(i) { const a = A.I32[i]; return (Math.sin(a)) | 0; } => 84:6ee25825
+m331 function f(i) { const a = A.I32[i]; return (Math.sin(a)) < 1 ? 7 : a; } => 84:8da5477d
+m332 function f(i) { const a = A.I32[i]; return [Math.sin(a), a * 2]; } => 84:d5d3be8d
+m333 function f(i) { const a = A.I32[i]; return 1 / (Math.sin(a)); } => 84:17e16f0d
+m334 function f(i) { const a = A.U32[i]; return (Math.sin(a)) >>> 0; } => 84:6ee25825
+m335 function f(i) { const a = A.U32[i]; return (Math.sin(a)) < 1 ? 7 : a; } => 84:8da5477d
+m336 function f(i) { const a = A.U32[i]; return [Math.sin(a), a * 2]; } => 84:dd498b85
+m337 function f(i) { const a = A.F64[i]; return Math.sinh(a); } => 101:de8a3f2f
+m338 function f(i) { const a = A.F64[i]; return Math.fround(Math.sinh(a)); } => 101:d3846789
+m339 function f(i) { const a = A.F64[i]; return (Math.sinh(a)) | 0; } => 101:9cc8c677
+m340 function f(i) { const a = A.F64[i]; return (Math.sinh(a)) >>> 0; } => 101:7fbdf9a5
+m341 function f(i) { const a = A.F64[i]; return (Math.sinh(a)) < 1 ? 7 : a; } => 101:afaa8bce
+m342 function f(i) { const a = A.F64[i]; return [Math.sinh(a), a * 2]; } => 101:ca65476e
+m343 function f(i) { const a = A.F64[i]; return 1 / (Math.sinh(a)); } => 101:c9ae0388
+m344 function f(i) { const a = A.F32[i]; return Math.fround(Math.sinh(a)); } => 84:508f9727
+m345 function f(i) { const a = A.F32[i]; return 1 / (Math.sinh(a)); } => 84:1d141acc
+m346 function f(i) { const a = A.I32[i]; return (Math.sinh(a)) < 1 ? 7 : a; } => 84:46574cae
+m347 function f(i) { const a = A.I32[i]; return 1 / (Math.sinh(a)); } => 84:c638a8e7
+m348 function f(i) { const a = A.U32[i]; return 1 / (Math.sinh(a)); } => 84:47521b61
+m349 function f(i) { const a = A.F64[i]; return Math.sqrt(a); } => 101:bf5a0e54
+m350 function f(i) { const a = A.F64[i]; return Math.fround(Math.sqrt(a)); } => 101:d87712e2
+m351 function f(i) { const a = A.F64[i]; return (Math.sqrt(a)) | 0; } => 101:6563eed4
+m352 function f(i) { const a = A.F64[i]; return (Math.sqrt(a)) >>> 0; } => 101:7eb3864f
+m353 function f(i) { const a = A.F64[i]; return (Math.sqrt(a)) < 1 ? 7 : a; } => 101:6951c47c
+m354 function f(i) { const a = A.F64[i]; return [Math.sqrt(a), a * 2]; } => 101:e99c25b
+m355 function f(i) { const a = A.F64[i]; return 1 / (Math.sqrt(a)); } => 101:330ecef3
+m356 function f(i) { const a = A.F32[i]; return (Math.sqrt(a)) | 0; } => 84:6927c6ff
+m357 function f(i) { const a = A.F32[i]; return [Math.sqrt(a), a * 2]; } => 84:815484a4
+m358 function f(i) { const a = A.I32[i]; return (Math.sqrt(a)) | 0; } => 84:9b580533
+m359 function f(i) { const a = A.I32[i]; return (Math.sqrt(a)) >>> 0; } => 84:9b580533
+m360 function f(i) { const a = A.I32[i]; return [Math.sqrt(a), a * 2]; } => 84:12c17e16
+m361 function f(i) { const a = A.I32[i]; return 1 / (Math.sqrt(a)); } => 84:50e756ae
+m362 function f(i) { const a = A.U32[i]; return Math.fround(Math.sqrt(a)); } => 84:90e1fc1e
+m363 function f(i) { const a = A.U32[i]; return (Math.sqrt(a)) >>> 0; } => 84:1629087e
+m364 function f(i) { const a = A.U32[i]; return 1 / (Math.sqrt(a)); } => 84:eaf474d2
+m365 function f(i) { const a = A.F64[i]; return Math.tan(a); } => 101:9fea8b73
+m366 function f(i) { const a = A.F64[i]; return Math.fround(Math.tan(a)); } => 101:fc366d63
+m367 function f(i) { const a = A.F64[i]; return (Math.tan(a)) | 0; } => 101:69f17c9c
+m368 function f(i) { const a = A.F64[i]; return (Math.tan(a)) >>> 0; } => 101:caa41468
+m369 function f(i) { const a = A.F64[i]; return (Math.tan(a)) < 1 ? 7 : a; } => 101:822c867
+m370 function f(i) { const a = A.F64[i]; return [Math.tan(a), a * 2]; } => 101:8b6495b6
+m371 function f(i) { const a = A.F64[i]; return 1 / (Math.tan(a)); } => 101:3d0be64b
+m372 function f(i) { const a = A.F32[i]; return Math.tan(a); } => 84:387af1bf
+m373 function f(i) { const a = A.F32[i]; return (Math.tan(a)) < 1 ? 7 : a; } => 84:54d75afc
+m374 function f(i) { const a = A.I32[i]; return Math.tan(a); } => 84:ba441846
+m375 function f(i) { const a = A.I32[i]; return (Math.tan(a)) < 1 ? 7 : a; } => 84:a457856e
+m376 function f(i) { const a = A.U32[i]; return (Math.tan(a)) < 1 ? 7 : a; } => 84:f2cbec1
+m377 function f(i) { const a = A.F64[i]; return Math.tanh(a); } => 101:9cc91e83
+m378 function f(i) { const a = A.F64[i]; return Math.fround(Math.tanh(a)); } => 101:6fe2c8c1
+m379 function f(i) { const a = A.F64[i]; return (Math.tanh(a)) | 0; } => 101:b66684e2
+m380 function f(i) { const a = A.F64[i]; return (Math.tanh(a)) >>> 0; } => 101:39d38d03
+m381 function f(i) { const a = A.F64[i]; return (Math.tanh(a)) < 1 ? 7 : a; } => 101:500d99e2
+m382 function f(i) { const a = A.F64[i]; return [Math.tanh(a), a * 2]; } => 101:1bccaa5c
+m383 function f(i) { const a = A.F64[i]; return 1 / (Math.tanh(a)); } => 101:3ae91fc7
+m384 function f(i) { const a = A.F32[i]; return (Math.tanh(a)) < 1 ? 7 : a; } => 84:d0d14e46
+m385 function f(i) { const a = A.F32[i]; return [Math.tanh(a), a * 2]; } => 84:a1bd6087
+m386 function f(i) { const a = A.I32[i]; return Math.tanh(a); } => 84:a5b7554f
+m387 function f(i) { const a = A.I32[i]; return 1 / (Math.tanh(a)); } => 84:bb77d72e
+m388 function f(i) { const a = A.U32[i]; return Math.tanh(a); } => 84:c8921944
+m389 function f(i) { const a = A.U32[i]; return Math.fround(Math.tanh(a)); } => 84:bb50bd24
+m390 function f(i) { const a = A.U32[i]; return (Math.tanh(a)) | 0; } => 84:ea72ea95
+m391 function f(i) { const a = A.U32[i]; return (Math.tanh(a)) < 1 ? 7 : a; } => 84:12171924
+m392 function f(i) { const a = A.F64[i]; return Math.trunc(a); } => 101:81d42a6c
+m393 function f(i) { const a = A.F64[i]; return Math.fround(Math.trunc(a)); } => 101:69119406
+m394 function f(i) { const a = A.F64[i]; return (Math.trunc(a)) | 0; } => 101:78cf1269
+m395 function f(i) { const a = A.F64[i]; return (Math.trunc(a)) >>> 0; } => 101:4e75bffa
+m396 function f(i) { const a = A.F64[i]; return (Math.trunc(a)) < 1 ? 7 : a; } => 101:d3bff9f1
+m397 function f(i) { const a = A.F64[i]; return [Math.trunc(a), a * 2]; } => 101:f9a6ade9
+m398 function f(i) { const a = A.F64[i]; return 1 / (Math.trunc(a)); } => 101:4e7f1c42
+m399 function f(i) { const a = A.F32[i]; return Math.trunc(a); } => 84:62a459ed
+m400 function f(i) { const a = A.F32[i]; return (Math.trunc(a)) | 0; } => 84:8f76032b
+m401 function f(i) { const a = A.I32[i]; return (Math.trunc(a)) | 0; } => 84:2ccf1c78
+m402 function f(i) { const a = A.I32[i]; return (Math.trunc(a)) >>> 0; } => 84:c7277a72
+m403 function f(i) { const a = A.U32[i]; return (Math.trunc(a)) >>> 0; } => 84:c7277a72
+m404 function f(i) { const a = A.U32[i]; return (Math.trunc(a)) < 1 ? 7 : a; } => 84:682099fe
+m405 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return (Math.atan2(a, b)) < 1 ? 7 : a; } => 909:f285425d
+m406 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return (Math.atan2(a, b)) < 1 ? 7 : a; } => 909:f54d8429
+m407 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return 1 / (Math.atan2(a, b)); } => 909:14eff3ed
+m408 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return (Math.atan2(a, b)) < 1 ? 7 : a; } => 909:10a8142e
+m409 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return 1 / (Math.atan2(a, b)); } => 909:4a970364
+m410 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.atan2(a, b)) >>> 0; } => 909:a59573ed
+m411 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return Math.atan2(a, b); } => 756:5b63ca40
+m412 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return Math.fround(Math.atan2(a, b)); } => 756:e8698af7
+m413 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return (Math.atan2(a, b)) >>> 0; } => 756:ffe368d7
+m414 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return (Math.atan2(a, b)) | 0; } => 756:3ccf91c1
+m415 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return (Math.atan2(a, b)) < 1 ? 7 : a; } => 756:75bfea99
+m416 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return 1 / (Math.atan2(a, b)); } => 756:c5d85a56
+m417 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return Math.atan2(a, b); } => 756:766ebf61
+m418 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return 1 / (Math.atan2(a, b)); } => 756:aad26de0
+m419 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return Math.atan2(a, b); } => 756:959d5bc1
+m420 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return 1 / (Math.atan2(a, b)); } => 756:db4a02ca
+m421 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return [Math.atan2(a, b), a * 2]; } => 756:3acf96c3
+m422 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return (Math.atan2(a, b)) | 0; } => 756:b3fd8789
+m423 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return [Math.atan2(a, b), a * 2]; } => 756:16257f2d
+m424 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return Math.fround(Math.atan2(a, b)); } => 756:77a505d0
+m425 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return (Math.imul(a, b)) | 0; } => 909:58504ee8
+m426 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return Math.fround(Math.imul(a, b)); } => 909:647ccd91
+m427 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return (Math.imul(a, b)) | 0; } => 909:480706a1
+m428 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return (Math.imul(a, b)) >>> 0; } => 909:3a284b4d
+m429 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return 1 / (Math.imul(a, b)); } => 909:761df6ba
+m430 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return Math.imul(a, b); } => 909:bcd4a6ff
+m431 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return (Math.imul(a, b)) | 0; } => 909:bcd4a6ff
+m432 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.imul(a, b)) | 0; } => 909:bcd4a6ff
+m433 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return 1 / (Math.imul(a, b)); } => 909:f1e179d
+m434 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return Math.imul(a, b); } => 756:468c18c
+m435 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return (Math.imul(a, b)) < 1 ? 7 : a; } => 756:2cb2160b
+m436 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return (Math.imul(a, b)) >>> 0; } => 756:4d51f338
+m437 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return Math.imul(a, b); } => 756:1055ba8d
+m438 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return Math.fround(Math.imul(a, b)); } => 756:28a85297
+m439 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return 1 / (Math.imul(a, b)); } => 756:57bf4bfe
+m440 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return (Math.imul(a, b)) >>> 0; } => 756:f7b2bece
+m441 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return [Math.imul(a, b), a * 2]; } => 756:f918afec
+m442 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return 1 / (Math.imul(a, b)); } => 756:2541a3a7
+m443 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return Math.fround(Math.max(a, b)); } => 909:92b7995c
+m444 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return 1 / (Math.max(a, b)); } => 909:a8c18220
+m445 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return (Math.max(a, b)) | 0; } => 909:76f2ee53
+m446 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return [Math.max(a, b), a * 2]; } => 909:b6750b2e
+m447 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return Math.max(a, b); } => 909:a06f1989
+m448 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return Math.fround(Math.max(a, b)); } => 909:9be40a23
+m449 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.max(a, b)) | 0; } => 909:42b6fe22
+m450 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.max(a, b)) < 1 ? 7 : a; } => 909:9bfeffc3
+m451 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return 1 / (Math.max(a, b)); } => 756:cb157933
+m452 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return (Math.max(a, b)) | 0; } => 756:2ff7939c
+m453 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return [Math.max(a, b), a * 2]; } => 756:ca6ec80d
+m454 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return 1 / (Math.max(a, b)); } => 756:1badbb6f
+m455 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return 1 / (Math.max(a, b)); } => 756:29997ba6
+m456 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return 1 / (Math.max(a, b)); } => 756:33f099c7
+m457 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return Math.fround(Math.max(a, b)); } => 756:5045bc85
+m458 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return (Math.max(a, b)) >>> 0; } => 756:54cf43b1
+m459 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return (Math.max(a, b)) >>> 0; } => 756:55654878
+m460 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return [Math.max(a, b), a * 2]; } => 756:71cbb35
+m461 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return (Math.max(a, b)) | 0; } => 756:7b547fd9
+m462 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return (Math.max(a, b)) | 0; } => 756:b30de9b6
+m463 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return (Math.max(a, b)) < 1 ? 7 : a; } => 756:a374ba94
+m464 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return (Math.max(a, b)) | 0; } => 756:ff753c95
+m465 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return [Math.max(a, b), a * 2]; } => 756:5f6fad80
+m466 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return 1 / (Math.max(a, b)); } => 756:50898cfd
+m467 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return [Math.min(a, b), a * 2]; } => 756:f3acac5d
+m468 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return (Math.min(a, b)) | 0; } => 756:d4d1c5b6
+m469 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return Math.min(a, b); } => 756:dba71ace
+m470 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return (Math.min(a, b)) >>> 0; } => 756:9af75023
+m471 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return [Math.min(a, b), a * 2]; } => 756:4241ba97
+m472 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return 1 / (Math.min(a, b)); } => 756:d6a9df34
+m473 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return Math.min(a, b); } => 756:f9812d4b
+m474 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return Math.fround(Math.min(a, b)); } => 756:c4b54df1
+m475 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return (Math.min(a, b)) | 0; } => 756:cb093864
+m476 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return (Math.min(a, b)) >>> 0; } => 756:2df02330
+m477 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return (Math.min(a, b)) < 1 ? 7 : a; } => 756:d0d7a02e
+m478 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return Math.fround(Math.min(a, b)); } => 756:be8e69c5
+m479 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return 1 / (Math.min(a, b)); } => 756:ee6497c8
+m480 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return (Math.min(a, b)) | 0; } => 756:5b6b3705
+m481 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return 1 / (Math.min(a, b)); } => 756:da774027
+m482 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return (Math.min(a, b)) < 1 ? 7 : a; } => 756:75c88f6
+m483 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return 1 / (Math.min(a, b)); } => 756:72174051
+m484 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return (Math.pow(a, b)) | 0; } => 909:60f1e845
+m485 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return (Math.pow(a, b)) | 0; } => 909:437ad3a9
+m486 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return [Math.pow(a, b), a * 2]; } => 909:5dc14fb1
+m487 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return Math.pow(a, b); } => 909:9719b912
+m488 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.pow(a, b)) | 0; } => 909:81d3f546
+m489 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.pow(a, b)) < 1 ? 7 : a; } => 909:32612526
+m490 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return [Math.pow(a, b), a * 2]; } => 909:9654d4fb
+m491 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return Math.pow(a, b); } => 756:de5aaab5
+m492 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return Math.fround(Math.pow(a, b)); } => 756:78031443
+m493 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return (Math.pow(a, b)) < 1 ? 7 : a; } => 756:2fdeccf8
+m494 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return 1 / (Math.pow(a, b)); } => 756:c8c80755
+m495 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return Math.fround(Math.pow(a, b)); } => 756:74dd892
+m496 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return (Math.pow(a, b)) | 0; } => 756:a10e3eeb
+m497 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return [Math.pow(a, b), a * 2]; } => 756:1a317951
+m498 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return (Math.pow(a, b)) < 1 ? 7 : a; } => 756:e56fe74f
+m499 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return 1 / (Math.pow(a, b)); } => 756:146b3241
+m500 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return Math.pow(a, b); } => 756:e9dd2c82
+m501 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return [Math.pow(a, b), a * 2]; } => 756:5c69607d
+m502 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return Math.fround(Math.pow(a, b)); } => 756:ae9ae5ba
+m503 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return (Math.pow(a, b)) | 0; } => 756:3603659
+m504 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return (Math.pow(a, b)) | 0; } => 756:3603659
+m505 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return (Math.pow(a, b)) < 1 ? 7 : a; } => 756:6fe5d1a0
+m506 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return Math.fround(Math.hypot(a, b)); } => 909:ef4c9d64
+m507 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return Math.hypot(a, b); } => 909:7c0aa65c
+m508 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return Math.fround(Math.hypot(a, b)); } => 909:a90272e0
+m509 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.hypot(a, b)) < 1 ? 7 : a; } => 909:4e4f0569
+m510 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return (Math.hypot(a, b)) >>> 0; } => 756:66636357
+m511 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return [Math.hypot(a, b), a * 2]; } => 756:c24feaef
+m512 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return 1 / (Math.hypot(a, b)); } => 756:a050314e
+m513 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return (Math.hypot(a, b)) >>> 0; } => 756:24afacef
+m514 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return Math.hypot(a, b); } => 756:d548be2b
+m515 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return (Math.hypot(a, b)) | 0; } => 756:11841276
+m516 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return (Math.hypot(a, b)) >>> 0; } => 756:d1138765
+m517 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return (Math.hypot(a, b)) < 1 ? 7 : a; } => 756:918c66a8
+m518 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return 1 / (Math.hypot(a, b)); } => 756:c8300d6a
+m519 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return Math.hypot(a, b); } => 756:565f34ee
+m520 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return (Math.hypot(a, b)) < 1 ? 7 : a; } => 756:d2b344dc
+m521 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return 1 / (Math.hypot(a, b)); } => 756:894e3efc
+m522 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return Math.hypot(a, b); } => 756:58b97691
+m523 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return (Math.hypot(a, b)) | 0; } => 756:60a2ea29
+m524 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return (Math.hypot(a, b)) | 0; } => 756:9c231bd3
+m525 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return (Math.hypot(a, b)) >>> 0; } => 756:faa4ffb5
+m526 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return (Math.hypot(a, b)) < 1 ? 7 : a; } => 756:8c48f696
+m527 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return [Math.hypot(a, b), a * 2]; } => 756:66c2a91f
+m528 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return Math.fround(Math.hypot(a, b)); } => 756:a8641fdd
+m529 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return [Math.hypot(a, b), a * 2]; } => 756:fc909bcd
+m530 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return Math.hypot(a, b); } => 756:6d62c6dd
+m531 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return (Math.hypot(a, b)) >>> 0; } => 756:52087e36
+m532 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return (Math.hypot(a, b)) < 1 ? 7 : a; } => 756:5718bdb8
+m533 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return ((a ** b)) | 0; } => 909:60f1e845
+m534 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return ((a ** b)) >>> 0; } => 756:c7300c4e
+m535 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return ((a ** b)) < 1 ? 7 : a; } => 756:90d180ba
+m536 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return Math.fround((a ** b)); } => 756:7a3c4366
+m537 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return ((a ** b)) >>> 0; } => 756:6d8dec65
+m538 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return ((a ** b)) < 1 ? 7 : a; } => 756:d3085571
+m539 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return Math.fround((a ** b)); } => 756:744faae9
+m540 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return [(a ** b), a * 2]; } => 756:1ae2c095
+m541 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return Math.fround((a ** b)); } => 756:d9d60100
+m542 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return Math.fround((a ** b)); } => 756:3046002d
+m543 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return Math.fround((a % b)); } => 909:e016865c
+m544 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return ((a % b)) >>> 0; } => 909:ced5a1a7
+m545 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return ((a % b)) | 0; } => 909:3f76eb17
+m546 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return 1 / ((a % b)); } => 909:5d5041e9
+m547 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (a % b); } => 909:5b16b753
+m548 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return ((a % b)) | 0; } => 909:49473018
+m549 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return ((a % b)) >>> 0; } => 909:75c812c1
+m550 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return Math.fround((a % b)); } => 756:33b76923
+m551 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return [(a % b), a * 2]; } => 756:26ba6cc5
+m552 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return Math.fround((a % b)); } => 756:1c7d670
+m553 function f(i, j) { const a = A.F32[i], b = A.U32[j]; return ((a % b)) < 1 ? 7 : a; } => 756:dbb1c975
+m554 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return 1 / ((a % b)); } => 756:de126aea
+m555 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return Math.fround((a % b)); } => 756:fe770e7
+m556 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return ((a % b)) < 1 ? 7 : a; } => 756:b219484f
+m557 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return ((a % b)) < 1 ? 7 : a; } => 756:8a5ceb77
+m558 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return Math.fround((a % b)); } => 756:bd42d3c4
+m559 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return 1 / ((a % b)); } => 756:face9123
+m560 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return ((a % b)) | 0; } => 756:9ea86377
+m561 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return ((a % b)) < 1 ? 7 : a; } => 756:ba270a3f
+m562 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return Math.fround((a % b)); } => 756:b4c1b912
+m563 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return [(a % b), a * 2]; } => 756:49eb3410
+m564 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return Math.fround((a / b)); } => 909:622fe23e
+m565 function f(i, j) { const a = A.F64[i], b = A.F32[j]; return ((a / b)) >>> 0; } => 909:f3bd22ef
+m566 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return ((a / b)) < 1 ? 7 : a; } => 909:b462ff99
+m567 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return [(a / b), a * 2]; } => 909:f153a63c
+m568 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return 1 / ((a / b)); } => 909:8603c0d2
+m569 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return ((a / b)) | 0; } => 756:33e6e163
+m570 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return ((a / b)) >>> 0; } => 756:906be5d7
+m571 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return Math.fround((a / b)); } => 756:f8099d62
+m572 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return ((a / b)) >>> 0; } => 756:2c96d8f6
+m573 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return 1 / ((a / b)); } => 756:3c4ff336
+m574 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return ((a / b)) < 1 ? 7 : a; } => 756:38938468
+m575 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return 1 / ((a / b)); } => 756:55a37799
+m576 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return ((a / b)) | 0; } => 756:d3f18b5f
+m577 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return ((a / b)) >>> 0; } => 756:baaf0163
+m578 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return ((a / b)) | 0; } => 756:cefff5e2
+m579 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return 1 / ((a / b)); } => 756:952b524d
+m580 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return ((a / b)) | 0; } => 756:1961183b
+m581 function f(i, j) { const a = A.U32[i], b = A.I32[j]; return ((a / b)) | 0; } => 756:a25399ec
+m582 function f(i, j) { const a = A.U32[i], b = A.U32[j]; return (a / b); } => 756:ad0912e7

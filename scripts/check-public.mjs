@@ -23,6 +23,8 @@ const ALLOWED = [
   [/^plugin\/test\/programs\/list\.mjs$/, /@/, 'accounts that the programs under test are given'],
   [/^(tests\/(engine\.sh|run\.py|tab-engine\/)|scripts\/check-pack\.mjs)/, /^\/home\/(nwtest|runner)$/, 'the user the tests run as; the builder of the compiler\'s Rust libraries'],
   [/^tests\/libs\/keys\.h$/, /PRIVATE KEY/, 'throwaway keys, used by these programs alone'],
+  [/^tests\/tools\/\w+\.txt$/, /\.js$/, 'a function and its file, as the debugger\'s test prints a stack: map@s.js'],
+  [/^tests\/parts\/names\/maglev-left\.txt$/, /^\d\.\d\.\d\.\d$/, 'numbers in the name of a node of Maglev'],
   [/^scripts\/check-public\.mjs$/, /./, 'the patterns themselves'],
   [/^(deps\.json|packaging\/licences\.json|patches\/v8\/OPERATIONS\.md)$/, /^\d+\.\d+\.\d+\.\d+$/, 'versions of V8'],
   [/^patches\/node\/1250-/, /^7\.24\.5\.1$/, 'a section of the C standard']

@@ -5,11 +5,18 @@ A plugin of [`orivon-sdk`](https://www.npmjs.com/package/orivon-sdk) that makes 
 ```bash
 npm create fastify@latest my-app     # or any project you have
 cd my-app && npm install
-npm install <the repository>/plugin   # from a checkout: there is no package on npm yet
+npm install orivon-node-wasm orivon-sdk
 npx orivon-sdk build                 # dist-orivon/ is the site
+npx orivon-sdk preview               # serves it on this computer: open the address in Orivon
 ```
 
-The package is not on npm yet, and it needs the orivon-shim after 0.12.1: the [README of the repository](../README.md) says what works today.
+To start from nothing, `npx orivon-sdk init my-app --template node` writes a small server with its page.
+
+| It needs | Version |
+|---|---|
+| `orivon-sdk` | 0.11.0 or later. One whose `orivon-shim` is older than 0.16.3 is refused by the build, which says so |
+| [Orivon](https://github.com/OrivonBrowser/orivon-mvp/releases), for whoever opens the site | 0.2.2 or later |
+| Node.js on your computer | 22.18 or later |
 
 Nothing in the project is changed and nothing is written for it. In the visitor's tab it runs on Node.js itself, compiled to WebAssembly with V8 inside, with real sockets and files under the permissions the visitor grants. The page says
 in one line what happens while the program starts, and shows the program's own page over the whole tab once one of its ports is listened on. The button "Console" shows what the program prints and takes a line for its input. Files are kept between visits. One tab runs the program, and another starts it when the first closes.
@@ -46,7 +53,7 @@ The project's own files are put into the site's storage at the first visit, wher
 What happens to a package with C, C++ or Rust in it:
 
 1. One that publishes a WebAssembly build is given that (the table above). Any other ships once you compile it for this Node.js, on your computer, with the
-   [orivon-wasix kit](https://github.com/OrivonBrowser/orivon-shim) on `PATH`, Python and `make`: `npx orivon-node-wasm rebuild`, every package that brings its source, or the ones you name.
+   orivon-wasix kit 0.1.1 on `PATH` ([Linux](https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-linux-x64.tar.xz) on x64, [Mac with Apple's processor](https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-darwin-arm64.tar.xz), [Mac with Intel's](https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-darwin-x64.tar.xz)), Python and `make`: `npx orivon-node-wasm rebuild`, every package that brings its source, or the ones you name.
 2. The package is built by its own install script and its own build files, which are told that the system is Linux and the processor `wasm32`. What would fetch machine code (`prebuild-install`) finds none, and what looks for one finds what was built.
 3. `node_modules` stays as it was, for the Node.js of your computer. What is made lies in `node_modules/.orivon-addons`, and the next build of the site ships it in the place where the package looks.
 4. Node-API, V8, libuv, OpenSSL, zlib and the C library are the program's, as on Linux; C++'s library is each add-on's own.

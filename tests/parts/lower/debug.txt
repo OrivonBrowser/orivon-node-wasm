@@ -1,0 +1,162 @@
+calls into 0 161 1968070820 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls into 1 161 1968070820 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls into 2 161 1968070820 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls over 0 6 -129536794 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:23:542 attempt:33:36
+calls over 1 6 -129536794 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:23:542 attempt:33:36
+calls over 2 6 -129536794 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:23:542 attempt:33:36
+calls mix 0 16 -1897053445 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls mix 1 6 -129536794 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:23:542 attempt:33:36
+calls mix 2 108 -1438307798 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls look 0 161 38418601 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true a:3:29 ReferenceError: .new.target is not defined a:3:84 ReferenceError: .new.target is not defined
+calls look 1 161 38418601 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true a:3:29 ReferenceError: .new.target is not defined a:3:84 ReferenceError: .new.target is not defined
+calls look 2 161 38418601 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true a:3:29 ReferenceError: .new.target is not defined a:3:84 ReferenceError: .new.target is not defined
+calls restart 0 161 549042413 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:2:8 -:6:10 a:3:29 a:3:84
+calls restart 1 161 2050149508 [[undefined,2,0,0,'object'],[1,2,0,2,'object'],[1,2,2,4,'object'],[1,2,0,2,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | false -:2:8 -:6:10 a:3:29 a:3:84
+calls restart 2 161 152202257 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,2,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | false -:2:8 -:6:10 a:3:29 a:3:84
+calls restart2 0 162 -1086924470 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 3restarted
+calls restart2 1 161 -1562030764 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls restart2 2 161 579438961 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true -:6:16 a:3:29 a:3:84 -:6:22
+calls breaks 0 29 126021281 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true a:3:29 at3:29 a:3:29 at5:73
+calls breaks 1 8 -1097107956 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true B:4:42 at5:37 C:5:37 at5:37
+calls breaks 2 1 471007917 [[undefined,2,0,0,'object'],[1,2,0,1,'object'],[1,2,2,4,'object'],[1,2,0,1,'object'],[1,2,0,2,'object'],[6,2,0,1,'object'],[2,3,0,2,'object'],[1],Object{v:[9,1,2],t:'C'},Object{v:[7,1,2],t:'N'},4,[1,1,2],[8,2,0,1,'object']] | true 
+calls change 0 67 -1025194229 3 | false - - a:3:29 -
+calls change 1 161 -418732101 unshown:TypeError:Refleeleceleeelleeeect.getPrototypeOf called on non-object | false - - a:3:29 -
+calls change 2 161 1456909968 unshown:TypeError:Rllleeecleleectecleect.getPrototypeOf called on non-object | false - - a:3:29 -
+calls retval 0 70 1599257949 RV | false rv -:6:16 a:3:29 a:3:84
+calls retval 1 161 -777903658 !E:TypeError:Derived constructors may only return object or undefined | false -:6:16 a:3:29 a:3:84 -:6:22
+calls retval 2 51 1152906452 !ABundefined | false rv -:6:16 a:3:29 a:3:84
+gens into 0 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens into 1 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens into 2 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens over 0 15 -879361051 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:5:11 -:5:26 -:5:41 -:5:11
+gens over 1 15 -879361051 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:5:11 -:5:26 -:5:41 -:5:11
+gens over 2 15 -879361051 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:5:11 -:5:26 -:5:41 -:5:11
+gens mix 0 9 1102364832 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:5:11 -:5:26 -:5:41 g:3:40
+gens mix 1 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens mix 2 9 1102364832 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:5:11 -:5:26 -:5:41 g:3:40
+gens look 0 15 -424113388 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:4:20 ReferenceError: Cannot access 'l' from debugger g:3:25 ReferenceError: .new.target is not defined
+gens look 1 15 -424113388 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:4:20 ReferenceError: Cannot access 'l' from debugger g:3:25 ReferenceError: .new.target is not defined
+gens look 2 15 -424113388 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:4:20 ReferenceError: Cannot access 'l' from debugger g:3:25 ReferenceError: .new.target is not defined
+gens restart 0 65 113514065 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:2:8 -:4:10 -:4:20 g:3:25
+gens restart 1 60 1564938267 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:2:8 -:4:10 -:4:20 g:3:25
+gens restart 2 18 1062174181 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:2:8 -:4:10 -:4:20 g:3:25
+gens restart2 0 15 1010310692 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 3Restarting frame failed
+gens restart2 1 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens restart2 2 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens breaks 0 14 338814619 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:4:33 at4:10 g:3:25 at5:41
+gens breaks 1 4 -1986127615 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true -:5:16 at6:20 -:6:20 at6:9
+gens breaks 2 1 471007917 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true 
+gens change 0 16 1196195131 !4 | false - - -:4:20 set
+gens change 1 16 64493862 !3 | false - - -:4:20 set
+gens change 2 15 82500814 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true - - -:4:20 -
+gens retval 0 15 1950065216 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:'RV',done:true},7,NaN,2,NaN,'f'] | false g:3:40 g:3:71 g:3:102 g:3:115
+gens retval 1 15 -686261466 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:3,done:true},7,NaN,2,NaN,'f'] | true g:3:40 g:3:71 g:3:102 g:3:115
+gens retval 2 15 1950065216 [{value:1,done:false},{value:6,done:false},{value:'cT',done:false},{value:'f',done:false},{value:'RV',done:true},7,NaN,2,NaN,'f'] | false g:3:40 g:3:71 g:3:102 g:3:115
+handlers into 0 161 1169458927 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 t:3:158
+handlers into 1 161 1169458927 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 t:3:158
+handlers into 2 161 1169458927 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 t:3:158
+handlers over 0 39 1688997756 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:5:25 -:5:50 -:5:55 -:5:67
+handlers over 1 39 1688997756 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:5:25 -:5:50 -:5:55 -:5:67
+handlers over 2 39 1688997756 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:5:25 -:5:50 -:5:55 -:5:67
+handlers mix 0 161 -1256122736 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:5:25 -:5:50 -:5:55 -:5:67
+handlers mix 1 25 -1895575559 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 t:3:158
+handlers mix 2 86 1427834072 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:5:25 -:5:50 -:5:55 -:5:67
+handlers look 0 161 -876971302 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:4:10 ReferenceError: Cannot access 'l' from debugger t:3:25 ReferenceError: .new.target is not defined
+handlers look 1 161 -876971302 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:4:10 ReferenceError: Cannot access 'l' from debugger t:3:25 ReferenceError: .new.target is not defined
+handlers look 2 161 -876971302 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:4:10 ReferenceError: Cannot access 'l' from debugger t:3:25 ReferenceError: .new.target is not defined
+handlers restart 0 161 -499561995 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:2:8 -:3:10 -:4:10 t:3:25
+handlers restart 1 161 -1669947734 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:2:8 -:3:10 -:4:10 t:3:25
+handlers restart 2 161 -211149723 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:2:8 -:3:10 -:4:10 t:3:25
+handlers restart2 0 161 601905027 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 3restarted
+handlers restart2 1 161 1168481688 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 t:3:158
+handlers restart2 2 161 1768039059 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true t:3:38 t:3:95 t:3:123 t:3:158
+handlers breaks 0 23 1459034231 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:4:32 at4:10 t:3:25 at5:50
+handlers breaks 1 4 800929493 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true -:4:44 at5:20 -:5:20 at5:20
+handlers breaks 2 1 471007917 [[0,'0'],[0,'0'],[0,'0'],[4,'TypeError: Cannot read properties of null (reading 'x')'],0,0,0] | true 
+handlers change 0 60 -853934766 3 | false - - -:4:10 -
+handlers change 1 51 1158476427 3 | false - - -:4:10 -
+handlers change 2 161 -929401889 unshown:TypeError:ectelelleleeleecleceect.getPrototypeOf called on non-object | false - - -:4:10 -
+handlers retval 0 55 1593251890 RV | false t:3:38 t:3:95 t:3:123 t:3:158
+handlers retval 1 161 1027827576 unshown:TypeError:Method Map.prototype.forEach called on incompatible receiver [object Array] | false t:3:38 t:3:95 t:3:123 t:3:158
+handlers retval 2 55 563958792 RV | false t:3:38 t:3:95 t:3:123 t:3:158
+callbacks into 0 161 619264612 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks into 1 161 619264612 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks into 2 161 619264612 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks over 0 15 -808553900 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:5:16 -:5:11 -:5:34 -:5:11
+callbacks over 1 15 -808553900 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:5:16 -:5:11 -:5:34 -:5:11
+callbacks over 2 15 -808553900 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:5:16 -:5:11 -:5:34 -:5:11
+callbacks mix 0 161 -1627898243 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks mix 1 58 437781285 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:5:16 -:5:11 -:5:34 -:5:11
+callbacks mix 2 40 71074570 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks look 0 161 -1839920843 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 ReferenceError: .new.target is not defined -:3:41 ReferenceError: .new.target is not defined
+callbacks look 1 161 -1839920843 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 ReferenceError: .new.target is not defined -:3:41 ReferenceError: .new.target is not defined
+callbacks look 2 161 -1839920843 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 ReferenceError: .new.target is not defined -:3:41 ReferenceError: .new.target is not defined
+callbacks restart 0 161 -263069661 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:2:8 -:3:10 -:3:38 -:3:41
+callbacks restart 1 162 -1775585087 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:2:8 -:3:10 -:3:38 -:3:41
+callbacks restart 2 161 1957381368 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:2:8 -:3:10 -:3:38 -:3:41
+callbacks restart2 0 161 -1576865610 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 3restarted
+callbacks restart2 1 161 -1364358137 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks restart2 2 161 1205396731 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true -:3:38 -:3:41 -:3:38 -:3:41
+callbacks breaks 0 3 -979164771 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true get:4:38 at4:10 -:3:21 -:4:10
+callbacks breaks 1 4 2122474865 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true get:4:55 at5:16 -:5:16 at5:16
+callbacks breaks 2 1 471007917 [[1,2,3],[2,4],'0b2',[5,2],[0,1],6,'s',3,'q',true,4,'a','b',{b:{c:2}}] | true 
+callbacks change 0 71 1918440872 3 | false - - -:3:38 -
+callbacks change 1 71 -12999939 4 | false - - -:3:38 -
+callbacks change 2 161 -130026141 unshown:TypeError:llleeecleleectecleect.getPrototypeOf called on non-object | false - - -:3:38 -
+callbacks retval 0 79 -1466299012 RV | false rv -:3:38 -:3:41 -:3:51
+callbacks retval 1 81 -1212483682 RV | false -:3:38 -:3:41 -:3:38 -:3:41
+callbacks retval 2 79 1997155908 'RV' | false rv -:3:38 -:3:41 -:3:51
+hot into 0 161 82822633 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot into 1 161 82822633 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot into 2 161 82822633 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot over 0 161 -1553025745 95 | true -:3:73 -:3:84 -:3:80 -:3:73
+hot over 1 161 -1553025745 95 | true -:3:73 -:3:84 -:3:80 -:3:73
+hot over 2 161 -1553025745 95 | true -:3:73 -:3:84 -:3:80 -:3:73
+hot mix 0 161 -1271140916 95 | true -:3:73 -:3:84 -:3:80 -:3:73
+hot mix 1 23 1325705880 95 | true -:3:73 -:3:84 -:3:80 -:3:73
+hot mix 2 50 389373222 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot look 0 161 -476600575 95 | true -:3:21 ReferenceError: .new.target is not defined -:3:68 ReferenceError: .new.target is not defined
+hot look 1 161 -476600575 95 | true -:3:21 ReferenceError: .new.target is not defined -:3:68 ReferenceError: .new.target is not defined
+hot look 2 161 -476600575 95 | true -:3:21 ReferenceError: .new.target is not defined -:3:68 ReferenceError: .new.target is not defined
+hot restart 0 161 -852393232 95 | true -:2:8 -:3:8 -:3:21 -:3:68
+hot restart 1 162 1224988199 95 | true -:2:8 -:3:8 -:3:21 -:3:68
+hot restart 2 161 564859166 95 | true -:2:8 -:3:8 -:3:21 -:3:68
+hot restart2 0 162 1399087175 95 | true -:3:73 -:3:84 f:3:30 3restarted
+hot restart2 1 161 1994547825 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot restart2 2 161 1638762364 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot breaks 0 2 1562895111 95 | true -:3:21
+hot breaks 1 1 -1631844191 95 | true 
+hot breaks 2 1 471007917 95 | true 
+hot change 0 161 -1085629199 113 | false - - -:3:21 -
+hot change 1 161 2110650470 118 | false - - -:3:21 -
+hot change 2 161 788626908 113 | false - - -:3:21 -
+hot retval 0 161 1940910309 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot retval 1 161 416537853 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+hot retval 2 161 -196900271 95 | true -:3:73 -:3:84 f:3:30 f:3:42
+switchs into 0 161 721296469 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs into 1 161 721296469 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs into 2 161 721296469 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs over 0 34 -1549208360 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs over 1 34 -1549208360 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs over 2 34 -1549208360 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs mix 0 36 -1287561057 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs mix 1 58 -1599106006 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs mix 2 40 -716892829 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs look 0 161 -497348479 [['z','o','o','d'],'q11444',4] | true -:3:30 ReferenceError: .new.target is not defined -:3:25 ReferenceError: .new.target is not defined
+switchs look 1 161 -497348479 [['z','o','o','d'],'q11444',4] | true -:3:30 ReferenceError: .new.target is not defined -:3:25 ReferenceError: .new.target is not defined
+switchs look 2 161 -497348479 [['z','o','o','d'],'q11444',4] | true -:3:30 ReferenceError: .new.target is not defined -:3:25 ReferenceError: .new.target is not defined
+switchs restart 0 161 -1930639206 [['z','o','o','d'],'q11444',4] | true -:2:8 -:3:10 -:3:30 -:3:25
+switchs restart 1 162 -1094020821 [['z','o','o','d'],'q11444',4] | true -:2:8 -:3:10 -:3:30 -:3:25
+switchs restart 2 161 -2107547285 [['z','o','o','d'],'q11444',4] | true -:2:8 -:3:10 -:3:30 -:3:25
+switchs restart2 0 162 1398097697 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs restart2 1 161 1763551757 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs restart2 2 161 597576185 [['z','o','o','d'],'q11444',4] | true -:3:48 -:3:71 -:3:92 -:3:103
+switchs breaks 0 2 -1089550137 [['z','o','o','d'],'q11444',4] | true -:3:30
+switchs breaks 1 1 -1631844191 [['z','o','o','d'],'q11444',4] | true 
+switchs breaks 2 1 471007917 [['z','o','o','d'],'q11444',4] | true 
+switchs change 0 44 -964305090 4 | false - - -:3:30 -
+switchs change 1 42 1163649061 4 | false - - -:3:30 -
+switchs change 2 48 1491262517 4 | false - - -:3:30 -
+switchs retval 0 55 -1450875966 RV | false -:3:48 -:3:71 -:3:92 -:3:103
+switchs retval 1 55 808483450 RV | false -:3:48 -:3:71 -:3:92 -:3:103
+switchs retval 2 58 638995700 RV | false -:3:48 -:3:71 -:3:92 -:3:103

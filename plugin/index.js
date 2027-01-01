@@ -6,6 +6,7 @@ import { constants, gzipSync } from 'node:zlib'
 import { compat } from './lib/compat.js'
 import { collect } from './lib/files.js'
 import { hint, problem } from './lib/findings.js'
+import { hostFindings } from './lib/host.js'
 import { firstPieces } from './lib/icu.js'
 import { withLocks } from './lib/lock.js'
 import { askedBy, capabilities, needs, scan, servesBy } from './lib/network.js'
@@ -151,7 +152,7 @@ export default {
   setup (app) {
     const { dir, env, options, limits } = app
     const start = findStart(dir, manifestOf(dir), options.start)
-    const findings = [...start.findings]
+    const findings = [...start.findings, ...hostFindings(dir)]
     const imports = { 'orivon-node': runtime('page.js') }
     if (start.args === undefined) return { imports, findings }
     const wanted = needs(options, scan(app.sources()), portsOf([...linesOf(start, manifestOf(dir)), `PORT=${start.env.PORT ?? ''}`]), servesBy(manifestOf(dir)))

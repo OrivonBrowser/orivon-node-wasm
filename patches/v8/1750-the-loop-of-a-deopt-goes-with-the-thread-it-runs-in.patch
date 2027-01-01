@@ -1,0 +1,59 @@
+diff --git a/deps/v8/src/execution/v8threads.cc b/deps/v8/src/execution/v8threads.cc
+index bee14b7..08116b1 100644
+--- a/deps/v8/src/execution/v8threads.cc
++++ b/deps/v8/src/execution/v8threads.cc
+@@ -84,7 +84,25 @@ Unlocker::~Unlocker() {
+ 
+ namespace internal {
+ 
++namespace {
++#if V8_TARGET_ARCH_WASM
++// Which loop of a DeoptimizationEntry builtin is the innermost one goes with the
++// stack it lies on, and each thread has its own.
++constexpr int kDeoptLoopArchiveSize =
++    Isolate::kDeoptLoopFieldCount * kSystemPointerSize;
++
++void* DeoptLoopOf(Isolate* isolate) {
++  return reinterpret_cast<void*>(isolate->deopt_loop_address());
++}
++#else
++constexpr int kDeoptLoopArchiveSize = 0;
++#endif
++}  // namespace
++
+ void ThreadManager::InitThread(const ExecutionAccess& lock) {
++#if V8_TARGET_ARCH_WASM
++  memset(DeoptLoopOf(isolate_), 0, kDeoptLoopArchiveSize);
++#endif
+   isolate_->InitializeThreadLocal();
+   isolate_->stack_guard()->InitThread(lock);
+   isolate_->debug()->InitThread(lock);
+@@ -139,6 +157,9 @@ bool ThreadManager::RestoreThread() {
+   from = isolate_->debug()->RestoreDebug(from);
+   from = isolate_->regexp_stack()->RestoreStack(from);
+   from = isolate_->bootstrapper()->RestoreState(from);
++#if V8_TARGET_ARCH_WASM
++  memcpy(DeoptLoopOf(isolate_), from, kDeoptLoopArchiveSize);
++#endif
+   per_thread->set_thread_state(nullptr);
+   state->set_id(ThreadId::Invalid());
+   state->Unlink();
+@@ -163,7 +184,7 @@ static int ArchiveSpacePerThread() {
+          StackGuard::ArchiveSpacePerThread() +
+          regexp::Stack::ArchiveSpacePerThread() +
+          Bootstrapper::ArchiveSpacePerThread() +
+-         Relocatable::ArchiveSpacePerThread();
++         Relocatable::ArchiveSpacePerThread() + kDeoptLoopArchiveSize;
+ }
+ 
+ ThreadState::ThreadState(ThreadManager* thread_manager)
+@@ -273,6 +294,9 @@ void ThreadManager::EagerlyArchiveThread() {
+   to = isolate_->debug()->ArchiveDebug(to);
+   to = isolate_->regexp_stack()->ArchiveStack(to);
+   to = isolate_->bootstrapper()->ArchiveState(to);
++#if V8_TARGET_ARCH_WASM
++  memcpy(to, DeoptLoopOf(isolate_), kDeoptLoopArchiveSize);
++#endif
+   lazily_archived_thread_ = ThreadId::Invalid();
+   lazily_archived_thread_state_ = nullptr;
+ }

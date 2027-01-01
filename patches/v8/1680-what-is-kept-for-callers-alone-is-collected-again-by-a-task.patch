@@ -1,0 +1,353 @@
+diff --git a/deps/v8/src/heap/cppgc-internal/marker.cc b/deps/v8/src/heap/cppgc-internal/marker.cc
+index c8d3362..8b86a53 100644
+--- a/deps/v8/src/heap/cppgc-internal/marker.cc
++++ b/deps/v8/src/heap/cppgc-internal/marker.cc
+@@ -71,13 +71,23 @@ class AllObjectsMarker final : private HeapVisitor<AllObjectsMarker> {
+     Traverse(heap);
+   }
+ 
++  size_t bytes_of_unmarked() const { return bytes_of_unmarked_; }
++
+  private:
+   bool VisitHeapObjectHeader(HeapObjectHeader& header) {
+-    if (!header.IsFree()) visitor_.TraceConservativelyIfNeeded(header);
++    if (header.IsFree()) return true;
++    if (!header.IsMarked()) {
++      bytes_of_unmarked_ +=
++          header.IsLargeObject()
++              ? LargePage::From(BasePage::FromPayload(&header))->PayloadSize()
++              : header.AllocatedSize();
++    }
++    visitor_.TraceConservativelyIfNeeded(header);
+     return true;
+   }
+ 
+   ConservativeTracingVisitor& visitor_;
++  size_t bytes_of_unmarked_ = 0;
+ };
+ #endif  // V8_HOST_ARCH_WASM
+ 
+@@ -531,7 +541,9 @@ void MarkerBase::VisitLocalRoots(StackState stack_state) {
+       heap().stack()->IteratePointersUntilMarker(&stack_visitor());
+     });
+ #if V8_HOST_ARCH_WASM
+-    AllObjectsMarker(heap().raw_heap(), conservative_visitor());
++    if (!marks_all_objects_later_) {
++      AllObjectsMarker(heap().raw_heap(), conservative_visitor());
++    }
+ #endif
+   }
+ 
+@@ -545,6 +557,18 @@ void MarkerBase::VisitLocalRoots(StackState stack_state) {
+ #endif  // defined(CPPGC_YOUNG_GENERATION)
+ }
+ 
++#if V8_HOST_ARCH_WASM
++size_t MarkerBase::MarkAllObjects() {
++  DCHECK(marks_all_objects_later_);
++  DCHECK_EQ(MarkingConfig::MarkingType::kAtomic, config_.marking_type);
++  const size_t bytes =
++      AllObjectsMarker(heap().raw_heap(), conservative_visitor())
++          .bytes_of_unmarked();
++  HandleNotFullyConstructedObjects();
++  return bytes;
++}
++#endif  // V8_HOST_ARCH_WASM
++
+ void MarkerBase::VisitCrossThreadRoots() {
+   StatsCollector::DisabledScope inner_stats_scope(
+       heap().stats_collector(),
+diff --git a/deps/v8/src/heap/cppgc-internal/marker.h b/deps/v8/src/heap/cppgc-internal/marker.h
+index ad96e22..68f66af 100644
+--- a/deps/v8/src/heap/cppgc-internal/marker.h
++++ b/deps/v8/src/heap/cppgc-internal/marker.h
+@@ -80,6 +80,16 @@ class V8_EXPORT_PRIVATE MarkerBase {
+   // - marks local roots
+   void EnterAtomicPause(StackState);
+ 
++#if V8_HOST_ARCH_WASM
++  // Whoever says so before `EnterAtomicPause()` calls `MarkAllObjects()` once
++  // everything that is known to be reachable is marked.
++  void SetMarksAllObjectsLater() { marks_all_objects_later_ = true; }
++
++  // Marks every object, for callers on the stack whose locals cannot be looked
++  // at. Returns the bytes of those that nothing else had marked.
++  size_t MarkAllObjects();
++#endif  // V8_HOST_ARCH_WASM
++
+   // Enters the process-global pause. The phase marks cross-thread roots and
+   // acquires a lock that prevents any cross-thread references from being
+   // created.
+@@ -204,6 +214,9 @@ class V8_EXPORT_PRIVATE MarkerBase {
+   MutatorMarkingState mutator_marking_state_;
+   size_t last_bytes_marked_ = 0;
+   bool is_marking_{false};
++#if V8_HOST_ARCH_WASM
++  bool marks_all_objects_later_{false};
++#endif  // V8_HOST_ARCH_WASM
+   bool main_marking_disabled_for_testing_{false};
+   bool visited_cross_thread_persistents_in_atomic_pause_{false};
+   bool processed_cross_thread_weakness_{false};
+diff --git a/deps/v8/src/heap/cppgc-js/cpp-heap.cc b/deps/v8/src/heap/cppgc-js/cpp-heap.cc
+index c23ec77..55f6aae 100644
+--- a/deps/v8/src/heap/cppgc-js/cpp-heap.cc
++++ b/deps/v8/src/heap/cppgc-js/cpp-heap.cc
+@@ -927,6 +927,22 @@ void CppHeap::EnterProcessGlobalAtomicPause() {
+   marker_->To<UnifiedHeapMarker>().EnterProcessGlobalAtomicPause();
+ }
+ 
++#if V8_HOST_ARCH_WASM
++void CppHeap::EnterFinalPauseMarkingAllLater(
++    cppgc::EmbedderStackState stack_state) {
++  if (TracingInitialized()) {
++    marker_->To<UnifiedHeapMarker>().SetMarksAllObjectsLater();
++  }
++  EnterFinalPause(stack_state);
++}
++
++size_t CppHeap::MarkAllObjects() {
++  if (!TracingInitialized()) return 0;
++  DCHECK(in_atomic_pause_);
++  return marker_->To<UnifiedHeapMarker>().MarkAllObjects();
++}
++#endif  // V8_HOST_ARCH_WASM
++
+ void CppHeap::EnterFinalPause(cppgc::EmbedderStackState stack_state) {
+   CHECK(!IsGCForbidden());
+   // Enter atomic pause even if tracing is not initialized. This is needed to
+diff --git a/deps/v8/src/heap/cppgc-js/cpp-heap.h b/deps/v8/src/heap/cppgc-js/cpp-heap.h
+index 106894d..9ed966a 100644
+--- a/deps/v8/src/heap/cppgc-js/cpp-heap.h
++++ b/deps/v8/src/heap/cppgc-js/cpp-heap.h
+@@ -146,6 +146,12 @@ class V8_EXPORT_PRIVATE CppHeap final
+   void FinishMarkingAndProcessWeakness();
+   void CompactAndSweep();
+   void EnterFinalPause(cppgc::EmbedderStackState stack_state);
++#if V8_HOST_ARCH_WASM
++  // The final pause of a collection that calls `MarkAllObjects()` itself, where
++  // it has callers on the stack: see `MarkerBase::MarkAllObjects()`.
++  void EnterFinalPauseMarkingAllLater(cppgc::EmbedderStackState stack_state);
++  size_t MarkAllObjects();
++#endif  // V8_HOST_ARCH_WASM
+   void EnterProcessGlobalAtomicPause();
+   bool FinishConcurrentMarkingIfNeeded();
+ 
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index ae68945..831c42b 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -1432,6 +1432,60 @@ void InvokeExternalCallbacks(Isolate* isolate, Callback callback) {
+   callback();
+ }
+ 
++#if V8_HOST_ARCH_WASM
++// A collection that begins with callers on the stack keeps all that the C++
++// heap holds, since their locals cannot be looked at: contexts and scripts of an
++// embedder, and what hangs on them. A busy program reaches its limits while it
++// allocates, so all its collections may be of that kind however often its event
++// loop turns. Where one kept much for its callers alone, one without callers is
++// asked for from a task.
++class CollectWithoutCallersTask final : public CancelableTask {
++ public:
++  explicit CollectWithoutCallersTask(Heap* heap)
++      : CancelableTask(heap->isolate()), heap_(heap) {}
++  ~CollectWithoutCallersTask() final { is_posted = false; }
++
++  static void PostIfWorthIt(Heap* heap, size_t kept, bool is_asked_for) {
++    // What it frees pays for it: a quarter of what was marked, or of the room
++    // that is left. A program that calls `gc()` wants what nobody holds gone,
++    // however little; what the program itself always has there is less than this.
++    constexpr size_t kWorthCollecting = size_t{8} * MB;
++    constexpr size_t kWorthAsking = size_t{1} * KB;
++    const size_t all = heap->OldGenerationConsumedBytes();
++    const size_t limit = heap->MaxOldGenerationSize();
++    const size_t room = limit > all ? limit - all : 0;
++    const bool is_worth_it =
++        kept >= kWorthCollecting && kept >= std::min(all, room) / 4;
++    if (v8_flags.trace_gc_verbose) {
++      PrintIsolate(heap->isolate(), "Kept for callers alone: %zu KB of %zu KB\n",
++                   kept / KB, all / KB);
++    }
++    if (is_posted || !(is_worth_it || (is_asked_for && kept >= kWorthAsking))) {
++      return;
++    }
++    const std::shared_ptr<v8::TaskRunner> runner =
++        heap->GetForegroundTaskRunner(TaskPriority::kUserVisible);
++    if (!runner->NonNestableTasksEnabled()) return;
++    is_posted = true;
++    runner->PostNonNestableTask(
++        std::make_unique<CollectWithoutCallersTask>(heap));
++  }
++
++ private:
++  void RunInternal() final {
++    EmbedderStackStateScope stack_scope(
++        heap_, EmbedderStackStateOrigin::kImplicitThroughTask,
++        StackState::kNoHeapPointers);
++    heap_->CollectAllGarbage(GCFlag::kNoFlags, GarbageCollectionReason::kTask);
++  }
++
++  // A thread has one isolate at a time here.
++  static thread_local bool is_posted;
++  Heap* const heap_;
++};
++thread_local bool CollectWithoutCallersTask::is_posted = false;
++#endif  // V8_HOST_ARCH_WASM
++
+ }  // anonymous namespace
+ 
+ void Heap::CollectGarbage(
+@@ -1662,6 +1716,11 @@ void Heap::CollectGarbage(
+           tracer()->AverageMarkCompactMutatorUtilization());
+     }
+     current_gc_flags_ = GCFlag::kNoFlags;
++#if V8_HOST_ARCH_WASM
++    CollectWithoutCallersTask::PostIfWorthIt(
++        this, mark_compact_collector()->bytes_kept_for_callers(),
++        (gc_callback_flags & kGCCallbackFlagForced) != 0);
++#endif
+   }
+ }
+ 
+diff --git a/deps/v8/src/heap/mark-compact.cc b/deps/v8/src/heap/mark-compact.cc
+index 13d18a5..b1a57ed 100644
+--- a/deps/v8/src/heap/mark-compact.cc
++++ b/deps/v8/src/heap/mark-compact.cc
+@@ -2552,6 +2552,43 @@ void MarkCompactCollector::RetainMaps() {
+   }
+ }
+ 
++// Once more, after what was reached grew. Where the linear algorithm was at work
++// before, the ephemerons that wait for their key are in {key_to_values_}, which
++// the fixpoint iteration does not look at.
++void MarkCompactCollector::MarkTransitiveClosureFurther() {
++  if (!is_closure_linear_) {
++    MarkTransitiveClosure();
++    return;
++  }
++  ReachTransitiveClosureWithEmbedder<
++      MarkingWorklistProcessingMode::kProcessRememberedEphemerons>();
++  CHECK(local_weak_objects()->next_ephemerons_local.IsLocalAndGlobalEmpty());
++  local_weak_objects()->ephemeron_hash_tables_local.Publish();
++}
++
++void MarkCompactCollector::MarkTransitiveClosure() {
++  is_closure_linear_ = !MarkTransitiveClosureFixpoint();
++  if (is_closure_linear_) MarkTransitiveClosureLinear();
++}
++
++#if V8_HOST_ARCH_WASM
++// Last, so that it is known what is kept for the callers alone.
++size_t MarkCompactCollector::MarkForCallers() {
++  const auto marked_bytes = [this]() {
++    size_t bytes = 0;
++    OldGenerationMemoryChunkIterator pages(heap_);
++    while (MutablePage* page = pages.next()) bytes += page->live_bytes();
++    return bytes;
++  };
++  const size_t before = marked_bytes();
++  const size_t of_the_cpp_heap =
++      CppHeap::From(heap_->cpp_heap())->MarkAllObjects();
++  if (of_the_cpp_heap == 0) return 0;
++  MarkTransitiveClosureFurther();
++  return of_the_cpp_heap + marked_bytes() - before;
++}
++#endif  // V8_HOST_ARCH_WASM
++
+ void MarkCompactCollector::MarkLiveObjects() {
+   TRACE_GC_ARG1(heap_->tracer(), GCTracer::Scope::MC_MARK,
+                 "UseBackgroundThreads", UseBackgroundThreadsInCycle());
+@@ -2578,8 +2615,13 @@ void MarkCompactCollector::MarkLiveObjects() {
+   state_ = MARK_LIVE_OBJECTS;
+ #endif
+ 
++#if V8_HOST_ARCH_WASM
++  CppHeap::From(heap_->cpp_heap_)
++      ->EnterFinalPauseMarkingAllLater(heap_->embedder_stack_state_);
++#else
+   CppHeap::From(heap_->cpp_heap_)
+       ->EnterFinalPause(heap_->embedder_stack_state_);
++#endif
+ 
+   RootMarkingVisitor root_visitor(this);
+ 
+@@ -2624,19 +2666,29 @@ void MarkCompactCollector::MarkLiveObjects() {
+     // Lock the process-global mutex here and mark cross-thread roots again.
+     // This is done as late as possible to keep locking durations short.
+     CppHeap::From(heap_->cpp_heap())->EnterProcessGlobalAtomicPause();
+-    if (!MarkTransitiveClosureFixpoint()) {
+-      MarkTransitiveClosureLinear();
+-    }
++    MarkTransitiveClosure();
+ #if V8_ENABLE_WEBASSEMBLY && V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
+-    while (heap_->isolate()->MarkReachedContinuations(
+-        &root_visitor, [this](Tagged<HeapObject> object) {
+-          return MarkingHelper::IsMarkedOrAlwaysLive(heap_, marking_state_,
+-                                                     object);
+-        })) {
+-      if (!MarkTransitiveClosureFixpoint()) {
+-        MarkTransitiveClosureLinear();
++    const auto mark_from_reached_continuations = [this, &root_visitor]() {
++      while (heap_->isolate()->MarkReachedContinuations(
++          &root_visitor, [this](Tagged<HeapObject> object) {
++            return MarkingHelper::IsMarkedOrAlwaysLive(heap_, marking_state_,
++                                                       object);
++          })) {
++        MarkTransitiveClosureFurther();
+       }
++    };
++    mark_from_reached_continuations();
++#endif
++#if V8_HOST_ARCH_WASM
++    bytes_kept_for_callers_ = 0;
++    if (heap_->IsGCWithStack()) {
++      bytes_kept_for_callers_ = MarkForCallers();
++#if V8_ENABLE_WEBASSEMBLY && V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
++      mark_from_reached_continuations();
++#endif
+     }
++#endif  // V8_HOST_ARCH_WASM
++#if V8_ENABLE_WEBASSEMBLY && V8_TARGET_ARCH_WASM && !defined(V8_JITLESS)
+     heap_->isolate()->FreeUnreachedContinuations();
+ #endif
+     CHECK(local_marking_worklists_->IsEmpty());
+diff --git a/deps/v8/src/heap/mark-compact.h b/deps/v8/src/heap/mark-compact.h
+index 8b1de53..9f69f97 100644
+--- a/deps/v8/src/heap/mark-compact.h
++++ b/deps/v8/src/heap/mark-compact.h
+@@ -165,6 +165,12 @@ class MarkCompactCollector final {
+ 
+   unsigned epoch() const { return epoch_; }
+ 
++#if V8_HOST_ARCH_WASM
++  // What the last collection kept for its callers on the stack alone: it hangs
++  // on objects of the C++ heap that nothing else was seen to hold.
++  size_t bytes_kept_for_callers() const { return bytes_kept_for_callers_; }
++#endif  // V8_HOST_ARCH_WASM
++
+   base::EnumSet<CodeFlushMode> code_flush_mode() const {
+     return code_flush_mode_;
+   }
+@@ -262,6 +268,8 @@ class MarkCompactCollector final {
+   // key_to_values_ map for ephemeron pairs and uses it when draining the cppgc
+   // and V8 marking worklists. This phase doesn't support parallel marking.
+   void MarkTransitiveClosureLinear();
++  void MarkTransitiveClosure();
++  void MarkTransitiveClosureFurther();
+ 
+   // Drains marking worklists for both V8 and the embedder in a loop until the
+   // transitive closure is reached. Is used by both the fixpoint and linear-time
+@@ -441,6 +449,13 @@ class MarkCompactCollector final {
+   //   two bits are used, so it is okay if this counter overflows and wraps
+   //   around.
+   unsigned epoch_ = 0;
++  bool is_closure_linear_ = false;
++
++#if V8_HOST_ARCH_WASM
++  size_t MarkForCallers();
++
++  size_t bytes_kept_for_callers_ = 0;
++#endif  // V8_HOST_ARCH_WASM
+ 
+   // Bytecode flushing is disabled when the code coverage mode is changed. Since
+   // that can happen while a GC is happening and we need the

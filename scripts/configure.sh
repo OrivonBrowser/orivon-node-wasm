@@ -7,14 +7,11 @@ configured=no; [ "${1:-}" = --if-needed ] && { shift; [ ! -f $SRC/out/Release/bu
 [ $configured = yes ] && [ -x $NW_ROOT/run-tool ] && exit 0
 cat > $NW_ROOT/run-tool.$$ <<R
 #!/bin/bash
-host="\${NW_HOST:-$NW_ROOT/host}/scripts/wasix-run.mjs" program=\$1 at=(--unmarked --dir /) here=\$PWD; shift
-# orivon-shim up to 0.12.1 looks at every file of the disk it is given before a program starts: there the disk is the tree of sources alone.
-if ! grep -q -- --unmarked "\$host"; then at=(--dir "$SRC") here=\${PWD#"$SRC"}; set -- "\${@/#"$SRC"/}"; fi
 # ICU's data is a file the programs read, which the build leaves where the tools run.
-icu=(); [ ! -f "\$PWD/icudt.dat" ] || icu=(--env "NODE_ICU_DATA=\$here/icudt.dat")
+icu=(); [ ! -f "\$PWD/icudt.dat" ] || icu=(--env "NODE_ICU_DATA=\$PWD/icudt.dat")
 # A build that counts (NW_COUNT=1): mksnapshot writes there what it emitted.
 [ -z "\${NW_COUNT_DIR:-}" ] || icu+=(--env "NW_COUNT_DIR=\$NW_COUNT_DIR")
-exec $NW_ROOT/bin/node24 --experimental-wasm-exnref --max-old-space-size=4096 "\$host" "\${at[@]}" --cwd "\${here:-/}" \${icu[@]+"\${icu[@]}"} "\$program" "\$@"
+exec $NW_ROOT/bin/node24 --experimental-wasm-exnref --max-old-space-size=4096 "\${NW_HOST:-$NW_ROOT/host}/scripts/wasix-run.mjs" --unmarked --dir / --cwd "\$PWD" \${icu[@]+"\${icu[@]}"} "\$@"
 R
 chmod +x $NW_ROOT/run-tool.$$; mv $NW_ROOT/run-tool.$$ $NW_ROOT/run-tool
 [ $configured = no ] || exit 0

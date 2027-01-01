@@ -1,0 +1,13 @@
+new B(i).x: 4254932988 of 92
+b-d: 849030930 of 92
+b>>>1: 503207698 of 92
+Math.max(...it): 3117296328 of 92
+(obj.g=d): 1475224378 of 92
+obj.n*obj.n: 35069442 of 92
+String(obj.s): 2576270460 of 92
+Math.imul(obj.v,3): 1534517608 of 92
+"abckd".indexOf(obj.s): 2771271196 of 92
+smis.findIndex((x)=>hit(x)===3): 2883232708 of 92
+new Map([[1,2]]).forEach((v)=>hit(v)): 2233426384 of 92
+[hit(1),hit(2.5),d,hit(3)].join(): 1253091278 of 92
+null?.f(hit(1)): 2675521338 of 92

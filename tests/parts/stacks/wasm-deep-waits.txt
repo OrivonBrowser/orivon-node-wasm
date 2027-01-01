@@ -1,0 +1,13 @@
+waiting 1 3000 1 20985 20985 undefined
+waiting 12 2500 12 -288674552 15988 -9
+waiting 30 1500 30 -2011147933 7794 -9
+dropped 198
+after them 17193
+ends of the stack 8
+continuations 28 984020724
+continuations 28 984020724
+continuations 28 984020724
+thrown across 40
+overflowed 80
+through JavaScript 3009 7 3008 14
+after them 1,700,1400,2100,16783526

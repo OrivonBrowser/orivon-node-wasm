@@ -1,0 +1,15 @@
+// Flags: --allow-natives-syntax --turboshaft-assert-types
+// Tiers: turbofan turbolev default
+// BigInt() of optimized code, and integers of 64 bits there: V8 checks each word against the type it gave it (--turboshaft-assert-types).
+const say = (v) => typeof v === 'bigint' ? v + 'n' : String(v), M = 2n ** 63n;
+const nums = [0, -0, 1, -1, 2 ** 31, -(2 ** 31), 2 ** 32, 2 ** 32 - 1, 2 ** 53 - 1, 2 ** 53, -(2 ** 53), 2 ** 63, -(2 ** 63), 2 ** 64, 2 ** 100, 1.5, NaN, Infinity, 5e-324], others = [true, false, '12', '0x1f', ' -7 ', '', 'x', '1.5', null, undefined, [], [3], {}, Symbol.iterator, { valueOf() { return 9; } }, { toString() { throw new RangeError('own'); } }, 5n, -(2n ** 70n)];
+const bigs = [0n, 1n, -1n, 7n, -7n, 2n ** 31n, -(2n ** 31n), 2n ** 32n - 1n, 2n ** 32n, -(2n ** 32n), 2n ** 53n, M - 1n, M, -M, -M + 1n, 2n * M - 1n, 2n * M, -2n * M, 0x0123456789abcdefn, 0x8000000080000000n];
+const once = (f, ...a) => { try { return say(f(...a)); } catch (e) { return `${e.name} ${e.message}`; } };
+const ask = (name, f, warm, sets) => { const cold = sets.map((a) => once(f, ...a)); for (let round = 0; round < 3; round++) { %PrepareFunctionForOptimization(f); for (const w of warm) once(f, ...w); if (round === 2) %OptimizeMaglevOnNextCall(f); else %OptimizeFunctionOnNextCall(f); once(f, ...warm[0]); sets.forEach((a, i) => { const r = once(f, ...a); if (r !== cold[i]) print(name, round, i, r, 'not', cold[i]); }); } print(name, cold.join(' ')); };
+const one = nums.concat(others).map((x) => [x]), pairs = bigs.flatMap((x) => bigs.map((y) => [x, y]));
+ask('BigInt', (x) => BigInt(x), [[1], [2]], one); ask('BigInt of a float', (x) => BigInt(x), [[1e20], [2.5]], one); ask('BigInt used', (x) => BigInt.asIntN(64, BigInt(x)) + 1n, [[1], [2]], one); ask('BigInt unsigned', (x) => BigInt.asUintN(64, BigInt(x) * 3n), [[1], [2]], one); ask('BigInt compared', (x) => BigInt(x) > 5n, [[1], [2]], one); ask('BigInt of a sum', (x, y) => BigInt(x + y), [[1, 2], [2, 3]], nums.map((x, i) => [x, nums[nums.length - 1 - i]]));
+ask('BigInt without', () => BigInt(), [[]], [[]]); ask('BigInt twice', (x) => BigInt(BigInt(x)), [[1], [2]], one);
+const ops = ['+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>', '<', '<=', '==', '>'];
+for (const op of ops) for (const [n, x, y] of [['int', 'BigInt.asIntN(64, a)', 'BigInt.asIntN(64, b)'], ['uint', 'BigInt.asUintN(64, a)', 'BigInt.asUintN(64, b)'], ['mixed', 'BigInt.asUintN(63, a)', 'BigInt.asIntN(64, b)'], ['const', 'BigInt.asIntN(64, a)', '3n'], ['plain', 'a', 'b']]) { const y1 = op === '<<' || op === '>>' ? `BigInt.asUintN(7, ${y})` : y;
+  if (/<|=|>$/.test(op) && op !== '<<' && op !== '>>') { ask(`${n} ${op}`, new Function('a', 'b', `return ${x} ${op} ${y1};`), [[1n, 2n], [3n, 4n]], pairs.filter((_, i) => i % 7 === 0)); continue; }
+  for (const w of ['asIntN(64', 'asUintN(64', 'asIntN(8', 'asUintN(33']) ask(`${n} ${op} ${w}`, new Function('a', 'b', `return BigInt.${w}, ${x} ${op} ${y1});`), [[1n, 2n], [3n, 4n]], pairs.filter((_, i) => i % 7 === 0)); }

@@ -1,0 +1,684 @@
+resolve val 1 f:1
+new val 1 f:1
+await val undefined a:1 fin:0
+return val 1 f:1
+finally val 1 f:1
+finally2 val undefined 
+catch val 1 f:1
+sub val 1 f:1
+try val 1 f:1
+all val [1,5,1] f:[1,5,1]
+allsub val [1] f:[1]
+allSettled val [{status:'fulfilled',value:1},{status:'fulfilled',value:5},{status:'fulfilled',value:1}] f:[{status:'fulfilled',value:1},{status:'fulfilled',value:5},{status:'fulfilled',value:1}]
+allSettledsub val [{status:'fulfilled',value:1}] f:[{status:'fulfilled',value:1}]
+any val 1 f:1
+anysub val 1 f:1
+race val 1 f:1
+racesub val 1 f:1
+for await val undefined x:1 x:1 x:2
+gen val undefined next:{value:1,done:false} got:1 next:{value:1,done:false} gf:0 next:{value:1,done:true} next:{value:undefined,done:true}
+genret val undefined ret:{value:2,done:false} n:{value:1,done:true} n:{value:undefined,done:true}
+genthrow val undefined q:{value:1,done:false} q!1 q:{value:undefined,done:true} q:{value:1,done:true}
+fromAsync val [1,1] f:[1,1]
+import val undefined r!'Error'
+resolve prom 2 f:2
+new prom 2 f:2
+await prom undefined a:2 fin:0
+return prom 2 f:2
+finally prom 1 f:1
+finally2 prom 2 fi:undefined f:2
+catch prom 2 f:2
+sub prom 2 f:2
+try prom 2 f:2
+all prom [2,5,2] f:[2,5,2]
+allsub prom [2] f:[2]
+allSettled prom [{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}]
+allSettledsub prom [{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2}]
+any prom 2 f:2
+anysub prom 2 f:2
+race prom 2 f:2
+racesub prom 2 f:2
+for await prom undefined x:1 x:2 x:2
+gen prom undefined next:{value:2,done:false} got:Promise{} next:{value:2,done:false} gf:0 next:{value:2,done:true} next:{value:undefined,done:true}
+genret prom undefined ret:{value:2,done:false} n:{value:2,done:true} n:{value:undefined,done:true}
+genthrow prom undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:2,done:true}
+fromAsync prom [2,2] f:[2,2]
+import prom undefined r!'Error'
+resolve rej undefined r!E:RangeError:r
+new rej undefined r!E:RangeError:r
+await rej undefined a!E:RangeError:r fin:0
+return rej undefined r!E:RangeError:r
+finally rej undefined r!E:RangeError:r
+finally2 rej undefined fi:undefined r!E:RangeError:r
+catch rej undefined r!E:RangeError:r
+sub rej undefined r!E:RangeError:r
+try rej undefined r!E:RangeError:r
+all rej undefined r!E:RangeError:r
+allsub rej undefined r!E:RangeError:r
+allSettled rej [{status:'rejected',reason:E:RangeError:r},{status:'fulfilled',value:5},{status:'rejected',reason:E:RangeError:r}] f:[{status:'rejected',reason:E:RangeError:r},{status:'fulfilled',value:5},{status:'rejected',reason:E:RangeError:r}]
+allSettledsub rej [{status:'rejected',reason:E:RangeError:r}] f:[{status:'rejected',reason:E:RangeError:r}]
+any rej 5 f:5
+anysub rej undefined r!E:AggregateError:All promises were rejected[E:RangeError:r]
+race rej undefined r!E:RangeError:r
+racesub rej undefined r!E:RangeError:r
+for await rej undefined x:1 x!E:RangeError:r
+gen rej undefined g!E:RangeError:r next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret rej undefined ret:{value:2,done:false} ret!E:RangeError:r
+genthrow rej undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q!E:RangeError:r
+fromAsync rej undefined r!E:RangeError:r
+import rej undefined r!'Error'
+resolve late 3 f:3
+new late 3 f:3
+await late undefined a:3 fin:0
+return late 3 f:3
+finally late 1 f:1
+finally2 late 3 fi:undefined f:3
+catch late 3 f:3
+sub late 3 f:3
+try late 3 f:3
+all late [3,5,3] f:[3,5,3]
+allsub late [3] f:[3]
+allSettled late [{status:'fulfilled',value:3},{status:'fulfilled',value:5},{status:'fulfilled',value:3}] f:[{status:'fulfilled',value:3},{status:'fulfilled',value:5},{status:'fulfilled',value:3}]
+allSettledsub late [{status:'fulfilled',value:3}] f:[{status:'fulfilled',value:3}]
+any late 5 f:5
+anysub late 3 f:3
+race late 5 f:5
+racesub late 3 f:3
+for await late undefined x:1 x:3 x:2
+gen late undefined next:{value:3,done:false} got:Promise{} next:{value:3,done:false} gf:0 next:{value:3,done:true} next:{value:undefined,done:true}
+genret late undefined ret:{value:2,done:false} n:{value:3,done:true} n:{value:undefined,done:true}
+genthrow late undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:3,done:true}
+fromAsync late [3,3] f:[3,3]
+import late undefined r!'Error'
+resolve then 4 then f:4
+new then 4 then f:4
+await then undefined then a:4 fin:0
+return then 4 then f:4
+finally then 1 then f:1
+finally2 then undefined 
+catch then 4 then f:4
+sub then 4 then f:4
+try then 4 then f:4
+all then [4,5,4] then then f:[4,5,4]
+allsub then [4] then f:[4]
+allSettled then [{status:'fulfilled',value:4},{status:'fulfilled',value:5},{status:'fulfilled',value:4}] then then f:[{status:'fulfilled',value:4},{status:'fulfilled',value:5},{status:'fulfilled',value:4}]
+allSettledsub then [{status:'fulfilled',value:4}] then f:[{status:'fulfilled',value:4}]
+any then 5 then then f:5
+anysub then 4 then f:4
+race then 5 then then f:5
+racesub then 4 then f:4
+for await then undefined x:1 then x:4 x:2
+gen then undefined then next:{value:4,done:false} got:{then:fn:then/2} then next:{value:4,done:false} then gf:0 next:{value:4,done:true} next:{value:undefined,done:true}
+genret then undefined then ret:{value:2,done:false} n:{value:4,done:true} n:{value:undefined,done:true}
+genthrow then undefined q:{value:1,done:false} then q!{then:fn:then/2} q:{value:undefined,done:true} q:{value:4,done:true}
+fromAsync then [4,4] then then then f:[4,4]
+import then undefined r!'Error'
+resolve thenbad undefined r!'tb'
+new thenbad undefined r!'tb'
+await thenbad undefined a!'tb' fin:0
+return thenbad undefined r!'tb'
+finally thenbad undefined r!'tb'
+finally2 thenbad undefined 
+catch thenbad undefined r!'tb'
+sub thenbad undefined r!'tb'
+try thenbad undefined r!'tb'
+all thenbad undefined r!'tb'
+allsub thenbad undefined r!'tb'
+allSettled thenbad [{status:'rejected',reason:'tb'},{status:'fulfilled',value:5},{status:'rejected',reason:'tb'}] f:[{status:'rejected',reason:'tb'},{status:'fulfilled',value:5},{status:'rejected',reason:'tb'}]
+allSettledsub thenbad [{status:'rejected',reason:'tb'}] f:[{status:'rejected',reason:'tb'}]
+any thenbad 5 f:5
+anysub thenbad undefined r!E:AggregateError:All promises were rejected['tb']
+race thenbad 5 f:5
+racesub thenbad undefined r!'tb'
+for await thenbad undefined x:1 x!'tb'
+gen thenbad undefined g!'tb' next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret thenbad undefined ret:{value:2,done:false} ret!'tb'
+genthrow thenbad undefined q:{value:1,done:false} q!{then:fn:then/2} q:{value:undefined,done:true} q!'tb'
+fromAsync thenbad undefined r!'tb'
+import thenbad undefined r!'Error'
+resolve thenthrow undefined r!'tt'
+new thenthrow undefined r!'tt'
+await thenthrow undefined a!'tt' fin:0
+return thenthrow undefined r!'tt'
+finally thenthrow undefined r!'tt'
+finally2 thenthrow undefined 
+catch thenthrow undefined r!'tt'
+sub thenthrow undefined r!'tt'
+try thenthrow undefined r!'tt'
+all thenthrow undefined r!'tt'
+allsub thenthrow undefined r!'tt'
+allSettled thenthrow [{status:'rejected',reason:'tt'},{status:'fulfilled',value:5},{status:'rejected',reason:'tt'}] f:[{status:'rejected',reason:'tt'},{status:'fulfilled',value:5},{status:'rejected',reason:'tt'}]
+allSettledsub thenthrow [{status:'rejected',reason:'tt'}] f:[{status:'rejected',reason:'tt'}]
+any thenthrow 5 f:5
+anysub thenthrow undefined r!E:AggregateError:All promises were rejected['tt']
+race thenthrow 5 f:5
+racesub thenthrow undefined r!'tt'
+for await thenthrow undefined x:1 x!'tt'
+gen thenthrow undefined g!'tt' next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret thenthrow undefined ret:{value:2,done:false} ret!'tt'
+genthrow thenthrow undefined q:{value:1,done:false} q!{then:fn:then/0} q:{value:undefined,done:true} q!'tt'
+fromAsync thenthrow undefined r!'tt'
+import thenthrow undefined r!'Error'
+resolve getthrow undefined r!'gt'
+new getthrow undefined r!'gt'
+await getthrow undefined a!'gt' fin:0
+return getthrow undefined r!'gt'
+finally getthrow undefined r!'gt'
+finally2 getthrow undefined 
+catch getthrow undefined r!'gt'
+sub getthrow undefined r!'gt'
+try getthrow undefined r!'gt'
+all getthrow undefined r!'gt'
+allsub getthrow undefined r!'gt'
+allSettled getthrow [{status:'rejected',reason:'gt'},{status:'fulfilled',value:5},{status:'rejected',reason:'gt'}] f:[{status:'rejected',reason:'gt'},{status:'fulfilled',value:5},{status:'rejected',reason:'gt'}]
+allSettledsub getthrow [{status:'rejected',reason:'gt'}] f:[{status:'rejected',reason:'gt'}]
+any getthrow 5 f:5
+anysub getthrow undefined r!E:AggregateError:All promises were rejected['gt']
+race getthrow undefined r!'gt'
+racesub getthrow undefined r!'gt'
+for await getthrow undefined x:1 x!'gt'
+gen getthrow undefined g!'gt' next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret getthrow undefined ret:{value:2,done:false} ret!'gt'
+genthrow getthrow undefined q:{value:1,done:false} q!{then!r:accessor} q:{value:undefined,done:true} q!'gt'
+fromAsync getthrow undefined r!'gt'
+import getthrow undefined r!'Error'
+resolve sub 8 f:8
+new sub 8 f:8
+await sub undefined a:8 fin:0
+return sub 8 f:8
+finally sub 1 f:1
+finally2 sub 8 fi:undefined f:8
+catch sub 8 f:8
+sub sub 8 f:8
+try sub 8 f:8
+all sub [8,5,8] f:[8,5,8]
+allsub sub [8] f:[8]
+allSettled sub [{status:'fulfilled',value:8},{status:'fulfilled',value:5},{status:'fulfilled',value:8}] f:[{status:'fulfilled',value:8},{status:'fulfilled',value:5},{status:'fulfilled',value:8}]
+allSettledsub sub [{status:'fulfilled',value:8}] f:[{status:'fulfilled',value:8}]
+any sub 5 f:5
+anysub sub 8 f:8
+race sub 5 f:5
+racesub sub 8 f:8
+for await sub undefined x:1 x:8 x:2
+gen sub undefined next:{value:8,done:false} got:Promise{} next:{value:8,done:false} gf:0 next:{value:8,done:true} next:{value:undefined,done:true}
+genret sub undefined ret:{value:2,done:false} n:{value:8,done:true} n:{value:undefined,done:true}
+genthrow sub undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:8,done:true}
+fromAsync sub [8,8] f:[8,8]
+import sub undefined r!'Error'
+resolve self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+new self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+await self undefined a!E:TypeError:Chaining cycle detected for promise #<Promise> fin:0
+return self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+finally self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+finally2 self undefined fi:undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+catch self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+sub self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+try self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+all self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+allsub self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+allSettled self [{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>},{status:'fulfilled',value:5},{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}] f:[{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>},{status:'fulfilled',value:5},{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}]
+allSettledsub self [{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}] f:[{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}]
+any self 5 f:5
+anysub self undefined r!E:AggregateError:All promises were rejected[E:TypeError:Chaining cycle detected for promise #<Promise>]
+race self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+racesub self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+for await self undefined x:1 x!E:TypeError:Chaining cycle detected for promise #<Promise>
+gen self undefined g!E:TypeError:Chaining cycle detected for promise #<Promise> next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret self undefined ret:{value:2,done:false} ret!E:TypeError:Chaining cycle detected for promise #<Promise>
+genthrow self undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q!E:TypeError:Chaining cycle detected for promise #<Promise>
+fromAsync self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+import self undefined r!'Error'
+resolve nested 2 f:2
+new nested 2 f:2
+await nested undefined a:2 fin:0
+return nested 2 f:2
+finally nested 1 f:1
+finally2 nested 2 fi:undefined f:2
+catch nested 2 f:2
+sub nested 2 f:2
+try nested 2 f:2
+all nested [2,5,2] f:[2,5,2]
+allsub nested [2] f:[2]
+allSettled nested [{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}]
+allSettledsub nested [{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2}]
+any nested 5 f:5
+anysub nested 2 f:2
+race nested 5 f:5
+racesub nested 2 f:2
+for await nested undefined x:1 x:2 x:2
+gen nested undefined next:{value:2,done:false} got:Promise{} next:{value:2,done:false} gf:0 next:{value:2,done:true} next:{value:undefined,done:true}
+genret nested undefined ret:{value:2,done:false} n:{value:2,done:true} n:{value:undefined,done:true}
+genthrow nested undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:2,done:true}
+fromAsync nested [2,2] f:[2,2]
+import nested undefined r!'Error'
+resolve own 9 own f:9
+new own 9 own f:9
+await own undefined a:9 fin:0
+return own 9 own f:9
+finally own 1 own f:1
+finally2 own 9 own fi:undefined f:9
+catch own 9 own f:9
+sub own 9 own f:9
+try own 9 own f:9
+all own [9,5,9] own own f:[9,5,9]
+allsub own [9] own f:[9]
+allSettled own [{status:'fulfilled',value:9},{status:'fulfilled',value:5},{status:'fulfilled',value:9}] own own f:[{status:'fulfilled',value:9},{status:'fulfilled',value:5},{status:'fulfilled',value:9}]
+allSettledsub own [{status:'fulfilled',value:9}] own f:[{status:'fulfilled',value:9}]
+any own 9 own own f:9
+anysub own 9 own f:9
+race own 9 own own f:9
+racesub own 9 own f:9
+for await own undefined x:1 x:9 x:2
+gen own undefined next:{value:9,done:false} got:Promise{then:fn:/2} next:{value:9,done:false} gf:0 next:{value:9,done:true} next:{value:undefined,done:true}
+genret own undefined ret:{value:2,done:false} n:{value:9,done:true} n:{value:undefined,done:true}
+genthrow own undefined q:{value:1,done:false} q!Promise{then:fn:/2} q:{value:undefined,done:true} q:{value:9,done:true}
+fromAsync own [9,9] f:[9,9]
+import own undefined r!'Error'
+resolve ctor 10 f:10
+new ctor 10 f:10
+await ctor undefined a:10 fin:0
+return ctor 10 f:10
+finally ctor 1 f:1
+finally2 ctor 10 fi:undefined f:10
+catch ctor 10 f:10
+sub ctor 10 f:10
+try ctor 10 f:10
+all ctor [10,5,10] f:[10,5,10]
+allsub ctor [10] f:[10]
+allSettled ctor [{status:'fulfilled',value:10},{status:'fulfilled',value:5},{status:'fulfilled',value:10}] f:[{status:'fulfilled',value:10},{status:'fulfilled',value:5},{status:'fulfilled',value:10}]
+allSettledsub ctor [{status:'fulfilled',value:10}] f:[{status:'fulfilled',value:10}]
+any ctor 5 f:5
+anysub ctor 10 f:10
+race ctor 5 f:5
+racesub ctor 10 f:10
+for await ctor undefined x:1 x:10 x:2
+gen ctor undefined next:{value:10,done:false} got:Promise{constructor:{@Symbol(Symbol.species):undefined}} next:{value:10,done:false} gf:0 next:{value:10,done:true} next:{value:undefined,done:true}
+genret ctor undefined ret:{value:2,done:false} n:{value:10,done:true} n:{value:undefined,done:true}
+genthrow ctor undefined q:{value:1,done:false} q!Promise{constructor:{@Symbol(Symbol.species):undefined}} q:{value:undefined,done:true} q:{value:10,done:true}
+fromAsync ctor [10,10] f:[10,10]
+import ctor undefined r!'Error'
+allundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettledundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+anyundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+raceundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allnull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettlednull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+anynull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+racenull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettled1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+any1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+race1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettled{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+any{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+race{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all'ab' ['a','b'] f:['a','b']
+allSettled'ab' [{status:'fulfilled',value:'a'},{status:'fulfilled',value:'b'}] f:[{status:'fulfilled',value:'a'},{status:'fulfilled',value:'b'}]
+any'ab' 'a' f:'a'
+race'ab' 'a' f:'a'
+all{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettled{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+any{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+race{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+allSettled{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+any{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+race{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+all{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+allSettled{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+any{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+race{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+empty undefined e!E:AggregateError:All promises were rejected[]
+withResolvers 1 w:1
+badresolve undefined b!E:TypeError:? is not a function
+resolver throws undefined ret b!'two'
+executor 1 n!E:TypeError:? is not a function n!E:TypeError:Promise constructor cannot be invoked without 'new' f:1
+many undefined m:[3000,2999,1500]
+capability 'Object{n:1}Object{n:2}Object{n:3}Object{n:4}Object{n:5}' cr[1,2] cr1 cr[{status:'fulfilled',value:3}] cj4 cr4
+order '!E:ReferenceError:queueMicrotask is not defined' 
+disposal '!E:SuppressedError:An error was suppressed during disposal' body sd ad
+asyncstack '!'q'' a5 1
+dispstack undefined true d6 d1 sup!['SuppressedError','e6','e7'] u!E:ReferenceError:Cannot call DisposableStack.prototype.use on an already-disposed DisposableStack
+resolve val 1 f:1
+new val 1 f:1
+await val undefined a:1 fin:0
+return val 1 f:1
+finally val 1 f:1
+finally2 val undefined 
+catch val 1 f:1
+sub val 1 f:1
+try val 1 f:1
+all val [1,5,1] f:[1,5,1]
+allsub val [1] f:[1]
+allSettled val [{status:'fulfilled',value:1},{status:'fulfilled',value:5},{status:'fulfilled',value:1}] f:[{status:'fulfilled',value:1},{status:'fulfilled',value:5},{status:'fulfilled',value:1}]
+allSettledsub val [{status:'fulfilled',value:1}] f:[{status:'fulfilled',value:1}]
+any val 1 f:1
+anysub val 1 f:1
+race val 1 f:1
+racesub val 1 f:1
+for await val undefined x:1 x:1 x:2
+gen val undefined next:{value:1,done:false} got:1 next:{value:1,done:false} gf:0 next:{value:1,done:true} next:{value:undefined,done:true}
+genret val undefined ret:{value:2,done:false} n:{value:1,done:true} n:{value:undefined,done:true}
+genthrow val undefined q:{value:1,done:false} q!1 q:{value:undefined,done:true} q:{value:1,done:true}
+fromAsync val [1,1] f:[1,1]
+import val undefined r!'Error'
+resolve prom 2 f:2
+new prom 2 f:2
+await prom undefined a:2 fin:0
+return prom 2 f:2
+finally prom 1 f:1
+finally2 prom 2 fi:undefined f:2
+catch prom 2 f:2
+sub prom 2 f:2
+try prom 2 f:2
+all prom [2,5,2] f:[2,5,2]
+allsub prom [2] f:[2]
+allSettled prom [{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}]
+allSettledsub prom [{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2}]
+any prom 2 f:2
+anysub prom 2 f:2
+race prom 2 f:2
+racesub prom 2 f:2
+for await prom undefined x:1 x:2 x:2
+gen prom undefined next:{value:2,done:false} got:Promise{} next:{value:2,done:false} gf:0 next:{value:2,done:true} next:{value:undefined,done:true}
+genret prom undefined ret:{value:2,done:false} n:{value:2,done:true} n:{value:undefined,done:true}
+genthrow prom undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:2,done:true}
+fromAsync prom [2,2] f:[2,2]
+import prom undefined r!'Error'
+resolve rej undefined r!E:RangeError:r
+new rej undefined r!E:RangeError:r
+await rej undefined a!E:RangeError:r fin:0
+return rej undefined r!E:RangeError:r
+finally rej undefined r!E:RangeError:r
+finally2 rej undefined fi:undefined r!E:RangeError:r
+catch rej undefined r!E:RangeError:r
+sub rej undefined r!E:RangeError:r
+try rej undefined r!E:RangeError:r
+all rej undefined r!E:RangeError:r
+allsub rej undefined r!E:RangeError:r
+allSettled rej [{status:'rejected',reason:E:RangeError:r},{status:'fulfilled',value:5},{status:'rejected',reason:E:RangeError:r}] f:[{status:'rejected',reason:E:RangeError:r},{status:'fulfilled',value:5},{status:'rejected',reason:E:RangeError:r}]
+allSettledsub rej [{status:'rejected',reason:E:RangeError:r}] f:[{status:'rejected',reason:E:RangeError:r}]
+any rej 5 f:5
+anysub rej undefined r!E:AggregateError:All promises were rejected[E:RangeError:r]
+race rej undefined r!E:RangeError:r
+racesub rej undefined r!E:RangeError:r
+for await rej undefined x:1 x!E:RangeError:r
+gen rej undefined g!E:RangeError:r next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret rej undefined ret:{value:2,done:false} ret!E:RangeError:r
+genthrow rej undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q!E:RangeError:r
+fromAsync rej undefined r!E:RangeError:r
+import rej undefined r!'Error'
+resolve late 3 f:3
+new late 3 f:3
+await late undefined a:3 fin:0
+return late 3 f:3
+finally late 1 f:1
+finally2 late 3 fi:undefined f:3
+catch late 3 f:3
+sub late 3 f:3
+try late 3 f:3
+all late [3,5,3] f:[3,5,3]
+allsub late [3] f:[3]
+allSettled late [{status:'fulfilled',value:3},{status:'fulfilled',value:5},{status:'fulfilled',value:3}] f:[{status:'fulfilled',value:3},{status:'fulfilled',value:5},{status:'fulfilled',value:3}]
+allSettledsub late [{status:'fulfilled',value:3}] f:[{status:'fulfilled',value:3}]
+any late 5 f:5
+anysub late 3 f:3
+race late 5 f:5
+racesub late 3 f:3
+for await late undefined x:1 x:3 x:2
+gen late undefined next:{value:3,done:false} got:Promise{} next:{value:3,done:false} gf:0 next:{value:3,done:true} next:{value:undefined,done:true}
+genret late undefined ret:{value:2,done:false} n:{value:3,done:true} n:{value:undefined,done:true}
+genthrow late undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:3,done:true}
+fromAsync late [3,3] f:[3,3]
+import late undefined r!'Error'
+resolve then 4 then f:4
+new then 4 then f:4
+await then undefined then a:4 fin:0
+return then 4 then f:4
+finally then 1 then f:1
+finally2 then undefined 
+catch then 4 then f:4
+sub then 4 then f:4
+try then 4 then f:4
+all then [4,5,4] then then f:[4,5,4]
+allsub then [4] then f:[4]
+allSettled then [{status:'fulfilled',value:4},{status:'fulfilled',value:5},{status:'fulfilled',value:4}] then then f:[{status:'fulfilled',value:4},{status:'fulfilled',value:5},{status:'fulfilled',value:4}]
+allSettledsub then [{status:'fulfilled',value:4}] then f:[{status:'fulfilled',value:4}]
+any then 5 then then f:5
+anysub then 4 then f:4
+race then 5 then then f:5
+racesub then 4 then f:4
+for await then undefined x:1 then x:4 x:2
+gen then undefined then next:{value:4,done:false} got:{then:fn:then/2} then next:{value:4,done:false} then gf:0 next:{value:4,done:true} next:{value:undefined,done:true}
+genret then undefined then ret:{value:2,done:false} n:{value:4,done:true} n:{value:undefined,done:true}
+genthrow then undefined q:{value:1,done:false} then q!{then:fn:then/2} q:{value:undefined,done:true} q:{value:4,done:true}
+fromAsync then [4,4] then then then f:[4,4]
+import then undefined r!'Error'
+resolve thenbad undefined r!'tb'
+new thenbad undefined r!'tb'
+await thenbad undefined a!'tb' fin:0
+return thenbad undefined r!'tb'
+finally thenbad undefined r!'tb'
+finally2 thenbad undefined 
+catch thenbad undefined r!'tb'
+sub thenbad undefined r!'tb'
+try thenbad undefined r!'tb'
+all thenbad undefined r!'tb'
+allsub thenbad undefined r!'tb'
+allSettled thenbad [{status:'rejected',reason:'tb'},{status:'fulfilled',value:5},{status:'rejected',reason:'tb'}] f:[{status:'rejected',reason:'tb'},{status:'fulfilled',value:5},{status:'rejected',reason:'tb'}]
+allSettledsub thenbad [{status:'rejected',reason:'tb'}] f:[{status:'rejected',reason:'tb'}]
+any thenbad 5 f:5
+anysub thenbad undefined r!E:AggregateError:All promises were rejected['tb']
+race thenbad 5 f:5
+racesub thenbad undefined r!'tb'
+for await thenbad undefined x:1 x!'tb'
+gen thenbad undefined g!'tb' next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret thenbad undefined ret:{value:2,done:false} ret!'tb'
+genthrow thenbad undefined q:{value:1,done:false} q!{then:fn:then/2} q:{value:undefined,done:true} q!'tb'
+fromAsync thenbad undefined r!'tb'
+import thenbad undefined r!'Error'
+resolve thenthrow undefined r!'tt'
+new thenthrow undefined r!'tt'
+await thenthrow undefined a!'tt' fin:0
+return thenthrow undefined r!'tt'
+finally thenthrow undefined r!'tt'
+finally2 thenthrow undefined 
+catch thenthrow undefined r!'tt'
+sub thenthrow undefined r!'tt'
+try thenthrow undefined r!'tt'
+all thenthrow undefined r!'tt'
+allsub thenthrow undefined r!'tt'
+allSettled thenthrow [{status:'rejected',reason:'tt'},{status:'fulfilled',value:5},{status:'rejected',reason:'tt'}] f:[{status:'rejected',reason:'tt'},{status:'fulfilled',value:5},{status:'rejected',reason:'tt'}]
+allSettledsub thenthrow [{status:'rejected',reason:'tt'}] f:[{status:'rejected',reason:'tt'}]
+any thenthrow 5 f:5
+anysub thenthrow undefined r!E:AggregateError:All promises were rejected['tt']
+race thenthrow 5 f:5
+racesub thenthrow undefined r!'tt'
+for await thenthrow undefined x:1 x!'tt'
+gen thenthrow undefined g!'tt' next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret thenthrow undefined ret:{value:2,done:false} ret!'tt'
+genthrow thenthrow undefined q:{value:1,done:false} q!{then:fn:then/0} q:{value:undefined,done:true} q!'tt'
+fromAsync thenthrow undefined r!'tt'
+import thenthrow undefined r!'Error'
+resolve getthrow undefined r!'gt'
+new getthrow undefined r!'gt'
+await getthrow undefined a!'gt' fin:0
+return getthrow undefined r!'gt'
+finally getthrow undefined r!'gt'
+finally2 getthrow undefined 
+catch getthrow undefined r!'gt'
+sub getthrow undefined r!'gt'
+try getthrow undefined r!'gt'
+all getthrow undefined r!'gt'
+allsub getthrow undefined r!'gt'
+allSettled getthrow [{status:'rejected',reason:'gt'},{status:'fulfilled',value:5},{status:'rejected',reason:'gt'}] f:[{status:'rejected',reason:'gt'},{status:'fulfilled',value:5},{status:'rejected',reason:'gt'}]
+allSettledsub getthrow [{status:'rejected',reason:'gt'}] f:[{status:'rejected',reason:'gt'}]
+any getthrow 5 f:5
+anysub getthrow undefined r!E:AggregateError:All promises were rejected['gt']
+race getthrow undefined r!'gt'
+racesub getthrow undefined r!'gt'
+for await getthrow undefined x:1 x!'gt'
+gen getthrow undefined g!'gt' next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret getthrow undefined ret:{value:2,done:false} ret!'gt'
+genthrow getthrow undefined q:{value:1,done:false} q!{then!r:accessor} q:{value:undefined,done:true} q!'gt'
+fromAsync getthrow undefined r!'gt'
+import getthrow undefined r!'Error'
+resolve sub 8 f:8
+new sub 8 f:8
+await sub undefined a:8 fin:0
+return sub 8 f:8
+finally sub 1 f:1
+finally2 sub 8 fi:undefined f:8
+catch sub 8 f:8
+sub sub 8 f:8
+try sub 8 f:8
+all sub [8,5,8] f:[8,5,8]
+allsub sub [8] f:[8]
+allSettled sub [{status:'fulfilled',value:8},{status:'fulfilled',value:5},{status:'fulfilled',value:8}] f:[{status:'fulfilled',value:8},{status:'fulfilled',value:5},{status:'fulfilled',value:8}]
+allSettledsub sub [{status:'fulfilled',value:8}] f:[{status:'fulfilled',value:8}]
+any sub 5 f:5
+anysub sub 8 f:8
+race sub 5 f:5
+racesub sub 8 f:8
+for await sub undefined x:1 x:8 x:2
+gen sub undefined next:{value:8,done:false} got:Promise{} next:{value:8,done:false} gf:0 next:{value:8,done:true} next:{value:undefined,done:true}
+genret sub undefined ret:{value:2,done:false} n:{value:8,done:true} n:{value:undefined,done:true}
+genthrow sub undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:8,done:true}
+fromAsync sub [8,8] f:[8,8]
+import sub undefined r!'Error'
+resolve self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+new self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+await self undefined a!E:TypeError:Chaining cycle detected for promise #<Promise> fin:0
+return self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+finally self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+finally2 self undefined fi:undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+catch self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+sub self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+try self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+all self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+allsub self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+allSettled self [{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>},{status:'fulfilled',value:5},{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}] f:[{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>},{status:'fulfilled',value:5},{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}]
+allSettledsub self [{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}] f:[{status:'rejected',reason:E:TypeError:Chaining cycle detected for promise #<Promise>}]
+any self 5 f:5
+anysub self undefined r!E:AggregateError:All promises were rejected[E:TypeError:Chaining cycle detected for promise #<Promise>]
+race self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+racesub self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+for await self undefined x:1 x!E:TypeError:Chaining cycle detected for promise #<Promise>
+gen self undefined g!E:TypeError:Chaining cycle detected for promise #<Promise> next:{value:'c',done:false} gf:0 next:{value:undefined,done:true} next:{value:undefined,done:true} next:{value:undefined,done:true}
+genret self undefined ret:{value:2,done:false} ret!E:TypeError:Chaining cycle detected for promise #<Promise>
+genthrow self undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q!E:TypeError:Chaining cycle detected for promise #<Promise>
+fromAsync self undefined r!E:TypeError:Chaining cycle detected for promise #<Promise>
+import self undefined r!'Error'
+resolve nested 2 f:2
+new nested 2 f:2
+await nested undefined a:2 fin:0
+return nested 2 f:2
+finally nested 1 f:1
+finally2 nested 2 fi:undefined f:2
+catch nested 2 f:2
+sub nested 2 f:2
+try nested 2 f:2
+all nested [2,5,2] f:[2,5,2]
+allsub nested [2] f:[2]
+allSettled nested [{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2},{status:'fulfilled',value:5},{status:'fulfilled',value:2}]
+allSettledsub nested [{status:'fulfilled',value:2}] f:[{status:'fulfilled',value:2}]
+any nested 5 f:5
+anysub nested 2 f:2
+race nested 5 f:5
+racesub nested 2 f:2
+for await nested undefined x:1 x:2 x:2
+gen nested undefined next:{value:2,done:false} got:Promise{} next:{value:2,done:false} gf:0 next:{value:2,done:true} next:{value:undefined,done:true}
+genret nested undefined ret:{value:2,done:false} n:{value:2,done:true} n:{value:undefined,done:true}
+genthrow nested undefined q:{value:1,done:false} q!Promise{} q:{value:undefined,done:true} q:{value:2,done:true}
+fromAsync nested [2,2] f:[2,2]
+import nested undefined r!'Error'
+resolve own 9 own f:9
+new own 9 own f:9
+await own undefined a:9 fin:0
+return own 9 own f:9
+finally own 1 own f:1
+finally2 own 9 own fi:undefined f:9
+catch own 9 own f:9
+sub own 9 own f:9
+try own 9 own f:9
+all own [9,5,9] own own f:[9,5,9]
+allsub own [9] own f:[9]
+allSettled own [{status:'fulfilled',value:9},{status:'fulfilled',value:5},{status:'fulfilled',value:9}] own own f:[{status:'fulfilled',value:9},{status:'fulfilled',value:5},{status:'fulfilled',value:9}]
+allSettledsub own [{status:'fulfilled',value:9}] own f:[{status:'fulfilled',value:9}]
+any own 9 own own f:9
+anysub own 9 own f:9
+race own 9 own own f:9
+racesub own 9 own f:9
+for await own undefined x:1 x:9 x:2
+gen own undefined next:{value:9,done:false} got:Promise{then:fn:/2} next:{value:9,done:false} gf:0 next:{value:9,done:true} next:{value:undefined,done:true}
+genret own undefined ret:{value:2,done:false} n:{value:9,done:true} n:{value:undefined,done:true}
+genthrow own undefined q:{value:1,done:false} q!Promise{then:fn:/2} q:{value:undefined,done:true} q:{value:9,done:true}
+fromAsync own [9,9] f:[9,9]
+import own undefined r!'Error'
+resolve ctor 10 f:10
+new ctor 10 f:10
+await ctor undefined a:10 fin:0
+return ctor 10 f:10
+finally ctor 1 f:1
+finally2 ctor 10 fi:undefined f:10
+catch ctor 10 f:10
+sub ctor 10 f:10
+try ctor 10 f:10
+all ctor [10,5,10] f:[10,5,10]
+allsub ctor [10] f:[10]
+allSettled ctor [{status:'fulfilled',value:10},{status:'fulfilled',value:5},{status:'fulfilled',value:10}] f:[{status:'fulfilled',value:10},{status:'fulfilled',value:5},{status:'fulfilled',value:10}]
+allSettledsub ctor [{status:'fulfilled',value:10}] f:[{status:'fulfilled',value:10}]
+any ctor 5 f:5
+anysub ctor 10 f:10
+race ctor 5 f:5
+racesub ctor 10 f:10
+for await ctor undefined x:1 x:10 x:2
+gen ctor undefined next:{value:10,done:false} got:Promise{constructor:{@Symbol(Symbol.species):undefined}} next:{value:10,done:false} gf:0 next:{value:10,done:true} next:{value:undefined,done:true}
+genret ctor undefined ret:{value:2,done:false} n:{value:10,done:true} n:{value:undefined,done:true}
+genthrow ctor undefined q:{value:1,done:false} q!Promise{constructor:{@Symbol(Symbol.species):undefined}} q:{value:undefined,done:true} q:{value:10,done:true}
+fromAsync ctor [10,10] f:[10,10]
+import ctor undefined r!'Error'
+allundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettledundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+anyundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+raceundefined undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allnull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettlednull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+anynull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+racenull undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettled1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+any1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+race1 undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettled{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+any{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+race{} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all'ab' ['a','b'] f:['a','b']
+allSettled'ab' [{status:'fulfilled',value:'a'},{status:'fulfilled',value:'b'}] f:[{status:'fulfilled',value:'a'},{status:'fulfilled',value:'b'}]
+any'ab' 'a' f:'a'
+race'ab' 'a' f:'a'
+all{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+allSettled{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+any{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+race{@Symbol(Symbol.iterator):1} undefined r!E:TypeError:? is not iterable (cannot read property Symbol(Symbol.iterator))
+all{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+allSettled{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+any{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+race{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'n'
+all{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+allSettled{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+any{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+race{@Symbol(Symbol.iterator):fn:[Symbol.iterator]/0} undefined r!'v'
+empty undefined e!E:AggregateError:All promises were rejected[]
+withResolvers 1 w:1
+badresolve undefined b!E:TypeError:? is not a function
+resolver throws undefined ret b!'two'
+executor 1 n!E:TypeError:? is not a function n!E:TypeError:Promise constructor cannot be invoked without 'new' f:1
+many undefined m:[3000,2999,1500]
+capability 'Object{n:1}Object{n:2}Object{n:3}Object{n:4}Object{n:5}' cr[1,2] cr1 cr[{status:'fulfilled',value:3}] cj4 cr4
+order '!E:ReferenceError:queueMicrotask is not defined' 
+disposal '!E:SuppressedError:An error was suppressed during disposal' body sd ad
+asyncstack '!'q'' a5 1
+dispstack undefined true d6 d1 sup!['SuppressedError','e6','e7'] u!E:ReferenceError:Cannot call DisposableStack.prototype.use on an already-disposed DisposableStack

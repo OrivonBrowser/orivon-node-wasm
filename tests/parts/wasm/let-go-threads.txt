@@ -1,0 +1,21 @@
+three 103,103,103
+ready
+woke 0
+grew 65536
+forever ready
+forever ready
+forever ready
+forever ready
+forever ready
+forever ready
+forever ready
+forever ready
+made
+made
+made
+made
+modules 50,51,52,53
+compiled true
+streams true 3,3,3,3,3,CompileError,CompileError,CompileError,CompileError,CompileError,Error,Error,Error,Error,Error
+instances true 300,301,302,303,304,305,306,307,308,309,310,311
+end

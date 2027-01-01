@@ -1,0 +1,143 @@
+# kind	name	tests	what is asked (each bytecode is one call of the macro assembler; --print-regexp-bytecode says which a file uses)
+bytecode	PushCurrentPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	PushBacktrack	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	WriteCurrentPositionToRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	ReadCurrentPositionFromRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	WriteStackPointerToRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	ReadStackPointerFromRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	SetRegister	bytecode-checks.js,backrefs.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	ClearRegisters	backrefs.js,classes.js,global.js	what the match, its place and groups are, held to native
+bytecode	AdvanceRegister	bytecode-checks.js,backrefs.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	PopCurrentPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	PushRegister	bytecode-checks.js,backrefs.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	PopRegister	bytecode-checks.js,backrefs.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	Fail	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	Succeed	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	AdvanceCurrentPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	GoTo	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	LoadCurrentCharacter	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckSpecialClassRanges	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckCharacter	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckNotCharacter	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckCharacterAfterAnd	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckNotCharacterAfterAnd	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckNotCharacterAfterMinusAnd	bytecode-checks.js	what the match, its place and groups are, held to native
+bytecode	CheckCharacterInRange	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckCharacterNotInRange	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckCharacterLT	bytecode-checks.js,bytecode-skips.js,classes.js	what the match, its place and groups are, held to native
+bytecode	CheckCharacterGT	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	IfRegisterLT	bytecode-checks.js,backrefs.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	IfRegisterGE	bytecode-checks.js,backrefs.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	IfRegisterEqPos	backrefs.js,limited.js,linear.js	what the match, its place and groups are, held to native
+bytecode	CheckAtStart	bytecode-skips.js,classes.js,global.js	what the match, its place and groups are, held to native
+bytecode	CheckNotAtStart	bytecode-skips.js,backrefs.js,classes.js	what the match, its place and groups are, held to native
+bytecode	CheckFixedLengthLoop	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	SetCurrentPositionFromEnd	backrefs.js,global.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	Backtrack	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	LoadCurrentCharacterUnchecked	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckBitInTable	bytecode-checks.js,bytecode-skips.js,classes.js	what the match, its place and groups are, held to native
+bytecode	Load2CurrentChars	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	Load2CurrentCharsUnchecked	bytecode-checks.js,bytecode-skips.js,classes.js	what the match, its place and groups are, held to native
+bytecode	Load4CurrentChars	bytecode-checks.js,bytecode-skips.js,classes.js	what the match, its place and groups are, held to native
+bytecode	Load4CurrentCharsUnchecked	bytecode-skips.js,large.js,scan-words.js	what the match, its place and groups are, held to native
+bytecode	Check4Chars	bytecode-checks.js,bytecode-skips.js,classes.js	what the match, its place and groups are, held to native
+bytecode	CheckNot4Chars	bytecode-skips.js,large.js,linear.js	what the match, its place and groups are, held to native
+bytecode	AndCheck4Chars	bytecode-checks.js,bytecode-skips.js,classes.js	what the match, its place and groups are, held to native
+bytecode	AndCheckNot4Chars	bytecode-skips.js,classes.js,interrupts.js	what the match, its place and groups are, held to native
+bytecode	AdvanceCpAndGoto	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckNotBackRef	backrefs.js,large.js,limited.js	what the match, its place and groups are, held to native
+bytecode	CheckNotBackRefNoCase	backrefs.js,loops.js,modifiers.js	what the match, its place and groups are, held to native
+bytecode	CheckNotBackRefNoCaseUnicode	backrefs.js,modifiers.js,recursion.js	what the match, its place and groups are, held to native
+bytecode	CheckNotBackRefBackward	backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckNotBackRefNoCaseBackward	backrefs.js	what the match, its place and groups are, held to native
+bytecode	CheckNotBackRefNoCaseUnicodeBackward	backrefs.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilBitInTable	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilCharAnd	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilChar	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilCharOrChar	bytecode-checks.js,bytecode-skips.js,backrefs.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilGtOrNotBitInTable	bytecode-skips.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilOneOfMasked	bytecode-skips.js,scan-words.js	what the match, its place and groups are, held to native
+bytecode	SkipUntilOneOfMasked3	bytecode-skips.js,scan-words.js	what the match, its place and groups are, held to native
+method	AdvanceCurrentPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode AdvanceCurrentPosition
+method	AdvanceRegister	bytecode-checks.js,backrefs.js,interrupts.js	as the bytecode AdvanceRegister
+method	Backtrack	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode Backtrack
+method	CheckCharacter	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckCharacter
+method	CheckCharacterGT	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckCharacterGT
+method	CheckCharacterLT	bytecode-checks.js,bytecode-skips.js,classes.js	as the bytecode CheckCharacterLT
+method	CheckAtStart	bytecode-skips.js,classes.js,global.js	as the bytecode CheckAtStart
+method	CheckNotAtStart	bytecode-skips.js,backrefs.js,classes.js	as the bytecode CheckNotAtStart
+method	CheckFixedLengthLoop	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckFixedLengthLoop
+method	CheckNotBackReference	backrefs.js,large.js,limited.js	as the bytecode CheckNotBackRef
+method	CheckNotBackReferenceIgnoreCase	backrefs.js,loops.js,modifiers.js	as the bytecode CheckNotBackRefNoCase
+method	CheckNotCharacter	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckNotCharacter
+method	CheckCharacterAfterAnd	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckCharacterAfterAnd
+method	CheckNotCharacterAfterAnd	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckNotCharacterAfterAnd
+method	CheckNotCharacterAfterMinusAnd	bytecode-checks.js	as the bytecode CheckNotCharacterAfterMinusAnd
+method	CheckCharacterInRange	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckCharacterInRange
+method	CheckCharacterNotInRange	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckCharacterNotInRange
+method	CheckBitInTable	bytecode-checks.js,bytecode-skips.js,classes.js	as the bytecode CheckBitInTable
+method	SkipUntilBitInTable	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode SkipUntilBitInTable
+method	SkipUntilChar	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode SkipUntilChar
+method	SkipUntilCharAnd	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode SkipUntilCharAnd
+method	SkipUntilCharOrChar	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode SkipUntilCharOrChar
+method	SkipUntilGtOrNotBitInTable	bytecode-skips.js	as the bytecode SkipUntilGtOrNotBitInTable
+method	SkipUntilOneOfMasked	bytecode-skips.js,scan-words.js	as the bytecode SkipUntilOneOfMasked
+method	SkipUntilOneOfMasked3	bytecode-skips.js,scan-words.js	as the bytecode SkipUntilOneOfMasked3
+method	CheckSpecialClassRanges	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckSpecialClassRanges
+method	Fail	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode Fail
+method	GoTo	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode GoTo
+method	IfRegisterGE	bytecode-checks.js,backrefs.js,interrupts.js	as the bytecode IfRegisterGE
+method	IfRegisterLT	bytecode-checks.js,backrefs.js,interrupts.js	as the bytecode IfRegisterLT
+method	IfRegisterEqPos	backrefs.js,limited.js,linear.js	as the bytecode IfRegisterEqPos
+method	PopCurrentPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode PopCurrentPosition
+method	PopRegister	bytecode-checks.js,backrefs.js,interrupts.js	as the bytecode PopRegister
+method	PushBacktrack	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode PushBacktrack
+method	PushCurrentPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode PushCurrentPosition
+method	PushRegister	bytecode-checks.js,backrefs.js,interrupts.js	as the bytecode PushRegister
+method	ReadCurrentPositionFromRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode ReadCurrentPositionFromRegister
+method	WriteStackPointerToRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode WriteStackPointerToRegister
+method	ReadStackPointerFromRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode ReadStackPointerFromRegister
+method	SetCurrentPositionFromEnd	backrefs.js,global.js,interrupts.js	as the bytecode SetCurrentPositionFromEnd
+method	SetRegister	bytecode-checks.js,backrefs.js,interrupts.js	as the bytecode SetRegister
+method	Succeed	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode Succeed
+method	WriteCurrentPositionToRegister	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode WriteCurrentPositionToRegister
+method	ClearRegisters	backrefs.js,classes.js,global.js	as the bytecode ClearRegisters
+method	CheckPosition	bytecode-checks.js,bytecode-skips.js,backrefs.js	as the bytecode CheckPosition
+method	SkipUntilBitInTableUseSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	EmitSkipUntilBitInTableCore	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	SkipUntilCharUseSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	SkipUntilCharSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	SkipUntilCharAndUseSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	SkipUntilCharAndSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	SkipUntilCharOrCharUseSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	SkipUntilCharOrCharSimd	bytecode-skips.js,scan-loop.js,scan-one.js	the vector loop of a skip: a match at every offset of 0 to 72 letters, both widths (vector code is used under regexpjit and regexpbig)
+method	CallIsCharacterInRangeArray	bytecode-checks.js,sets.js,classes.js	a class of 300 ranges; by the compiler, made code only (the interpreter has no such call)
+method	CheckCharacterInRangeArray	bytecode-checks.js,sets.js,classes.js	a class of 300 ranges; by the compiler, made code only (the interpreter has no such call)
+method	CheckCharacterNotInRangeArray	bytecode-checks.js,sets.js,classes.js	a class of 300 ranges; by the compiler, made code only (the interpreter has no such call)
+method	LoadCurrentCharacterUnchecked	every file	used by every made regexp
+method	LoadRegister	every file	used by every made regexp
+method	StoreRegister	every file	used by every made regexp
+method	register_location	every file	used by every made regexp
+method	BinopImm	every file	used by every made regexp
+method	PushCompare	every file	used by every made regexp
+method	Push	every file	used by every made regexp
+method	Pop	every file	used by every made regexp
+method	BranchOrBacktrack	every file	used by every made regexp
+method	Bind	every file	used by every made regexp
+method	Implementation	every file	used by every made regexp
+method	RegExpMacroAssemblerWasm	every file	used by every made regexp
+method	CheckStackLimit	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	AssertAboveStackLimitMinusSlack	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	EmitBacktrackLimitCheck	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	EmitBacktrackFastPath	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	LoadRegExpStackPointerFromMemory	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	StoreRegExpStackPointerToMemory	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	PushRegExpBasePointer	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	PopRegExpBasePointer	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	CallCheckStackGuardState	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	CheckStackGuardState	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	CallCFunctionFromIrregexpCode	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	PushOutsideInputCondition	stack.js,limited.js,interrupts.js,../../regexp-timeouts.cjs	the backtrack stack growing, the backtrack limit, an interrupt and a time limit in the middle of a match
+method	GetCode	large.js,limited.js	regexps of every size, cut in parts
+method	AbortedCodeGeneration	large.js,limited.js	regexps of every size, cut in parts

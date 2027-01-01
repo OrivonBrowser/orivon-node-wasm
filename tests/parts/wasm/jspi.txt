@@ -1,0 +1,120 @@
+0  -> f64 0: c529100a
+1 i32 ->  6: d378a781
+2 f32,f32 -> f64 17: b04a8ab6
+3 extern,f32,i64 -> f64,i64 2: 4a389181
+4 f32,f64,f32,f64 -> f64,f64,i32,i64,f64 4: 136d546a
+5 i64,i32,i64,i64,extern -> extern 18: 5128a257
+6 f64,f32,extern,i64,extern,i64 ->  0: 9d3b13a6
+7 i64,extern,f64,f64,extern,i32,f32 -> i32 5: 3ea79fec
+8 extern,i64,extern,f32,i64,f32,extern,f64 -> f32,i64 17: bfa4beff
+9 i32,i64,i32,f64,extern,i64,extern,f64,f64 -> f64,i64,f32,f32,i32 2: 9790f3c0
+10 f32,f64,i32,f64,i32,i64,i64,i64,i64,extern -> f32 3: 51249e48
+11 extern,i64,i64,i32,f64,i64,extern,extern,i32,f32,extern ->  19: 1f7f1d06
+12 i64,i64,f64,f64,extern,extern,i32,i32,f64,f64,f64,f64 -> i32 0: c7daf07c
+13  -> i64,f64 6: 161fd9d3
+14 i32 -> extern,f64,i64,f64,i32 17: 12f3b888
+15 i32,i64 -> f64 2: f930e186
+16 i32,extern,i64 ->  4: edb806d1
+17 extern,f64,i64,f64 -> i32 20: b691dd10
+18 i32,f32,f32,f64,i64 -> i32,f32 0: 2fde3aef
+19 f32,i64,extern,extern,extern,f32 -> i32,i32,extern,f64,i32 5: 7eccf48c
+20 extern,i64,f32,f64,f64,f32,f64 -> i64 19: eeebc830
+21 i32,f64,f32,i64,extern,extern,f64,f32 ->  2: d6ebd5ff
+22 f32,i64,f64,i64,f64,f64,i64,extern,i64 -> i32 3: d29320ee
+23 f32,i64,i64,extern,i64,extern,extern,extern,extern,f64 -> i32,extern 18: bc2ecaf3
+24 i64,i64,i32,i32,f32,f32,extern,f32,f32,f32,i64 -> f32,f64,i32,f32,i32 0: 9eef1014
+25 i64,f64,f32,i32,i32,i32,i32,f64,extern,extern,f64,f64 -> f32 4: a4173f20
+26  ->  16: 2b42b28e
+27 f64 -> i64 2: 29bce1d4
+28 f64,extern -> f32,i32 3: 8614e675
+29 f32,i64,i32 -> i64,i64,i32,f64,i64 20: 4d54073a
+30 i64,i64,extern,f32 -> extern 0: da1f1225
+31 extern,f32,extern,i64,extern ->  5: 48fa0a53
+32 i32,extern,f32,f64,i32,i64 -> i64 16: a1de89a0
+33 i64,f64,f32,f32,i64,f64,f64 -> i64,i64 2: 6b7cf511
+34 i64,extern,extern,f64,f64,extern,f32,f32 -> extern,extern,extern,f32,i64 2: 9734ac4a
+35 extern,i64,extern,i64,extern,extern,i32,f32,f32 -> i64 19: e32d81ac
+36 extern,i64,i32,i64,i64,f32,extern,i64,i32,i32 ->  0: ab42e2b7
+37 f32,i64,extern,f64,i32,i32,extern,f64,f64,f64,i64 -> extern 5: 7021a1bc
+38 f32,f64,i64,extern,f64,f32,f32,extern,f64,i64,f64,f32 -> i64,f64 18: cfbe5edf
+39  -> f64,extern,f64,extern,f64 2: 79d21512
+40 f32 -> i32 4: bb6f29fa
+41 extern,i64 ->  19: bba80790
+42 i32,extern,i32 -> extern 0: 0e5da51c
+43 extern,f32,extern,f64 -> i32,f64 5: 40d951c6
+44 extern,f32,i64,i64,i32 -> i32,i64,i32,i64,extern 16: 4b1e3a5a
+45 extern,extern,f64,f64,extern,i64 -> i32 2: 2a1c1336
+46 i32,f32,i32,f64,extern,extern,i32 ->  3: 3c323682
+47 i32,f64,f64,i32,f32,i64,extern,f32 -> i64 21: 06a6c052
+48 extern,f32,i64,i32,extern,f32,f64,i64,f32 -> f32,i32 0: c7112475
+49 i64,extern,extern,i64,i64,i32,i32,f32,f32,f64 -> extern,i64,extern,extern,f64 4: 7c43048e
+50 f32,i64,f64,f32,f64,f64,f64,extern,extern,i64,i32 -> f64 14: 8df5f50a
+51 f64,f64,i64,f32,f64,f64,i32,f32,i32,i32,i64,i64 ->  2: a511ba69
+52  -> i32 3: 198ab772
+53 extern -> extern,i64 20: 175ff70a
+54 f64,f32 -> f32,i64,i64,i64,f32 0: ceef7724
+55 i32,extern,i32 -> i32 6: 4c3871d6
+56 f32,i32,extern,f64 ->  18: 43fe3357
+57 f64,f32,i32,extern,f64 -> f64 2: bfdf0f8c
+58 extern,f32,i64,extern,extern,extern -> i32,i64 4: d534ec5f
+59 extern,i32,i64,i64,i64,extern,f32 -> i64,i64,f64,i64,extern 19: 991ac40c
+60 i32,extern,extern,i64,i64,i64,f32,f64 -> extern 0: 3ab7397f
+61 i32,i64,f64,f64,f64,i64,f32,f64,i32 ->  6: 7e2f623e
+62 i64,f32,i64,f32,extern,f64,extern,extern,i32,f32 -> extern 16: a1d73edd
+63 f64,extern,i32,i64,f64,extern,extern,f64,f64,f64,f32 -> f32,extern 2: 02175273
+64 i32,i64,f32,i64,extern,f64,i64,extern,extern,i32,i64,f32 -> extern,f32,i64,i32,f32 2: 70511faa
+65  -> f32 18: 5bf39da6
+66 i32 ->  0: db30fccb
+67 extern,f64 -> f32 6: fc9449d1
+68 extern,extern,f32 -> extern,i64 18: 685ff368
+69 f64,i64,extern,f64 -> extern,i64,i32,i32,i32 2: 67d4a35c
+70 f64,f32,f32,i32,f64 -> f64 3: c8447b06
+71 i64,i64,i64,extern,f64,i32 ->  16: 9d3cd31b
+72 f64,f32,f32,f64,i32,f32,f64 -> i32 0: 2df357bc
+73 extern,extern,i32,f64,f32,extern,f64,i32 -> f64,f32 5: 6004514c
+74 f32,i64,f64,f64,i32,f32,f32,extern,f32 -> i32,f64,extern,i32,f32 14: 5013cd5c
+75 extern,extern,i32,i64,i32,extern,f64,i64,f64,f64 -> i32 2: bd33142a
+76 f32,i64,i64,i64,i64,i32,i64,f32,i64,f64,extern ->  2: c91305a2
+77 i32,extern,f64,extern,f64,i32,f64,i64,i32,extern,f32,extern -> i64 17: e2582f6c
+78  -> f32,i64 0: 9d9cdcff
+79 extern -> i32,i64,i64,f64,i64 6: 32d0b246
+80 f64,f32 -> i32 13: 5a586852
+81 i64,i32,extern ->  2: 365f9acf
+82 i64,f32,extern,i32 -> extern 3: 0734fb67
+83 extern,i32,i64,f64,i64 -> f64,extern 16: cb202f41
+84 f64,i32,i32,i64,i32,extern -> i32,f32,f64,i32,i32 0: 59cb01ca
+85 extern,extern,f64,f32,f32,f64,f32 -> f64 4: c1eb0dfc
+86 i64,i64,i64,i64,i32,i64,f32,extern ->  15: 5a74bb1a
+87 i64,extern,i32,f64,i64,i32,i32,i32,f32 -> f32 2: 8f936760
+88 i64,f32,i64,i64,f64,i64,f64,i32,extern,i32 -> f32,f32 4: 4f7122b9
+89 f32,i64,f32,f64,f64,f64,f32,f64,extern,f32,f32 -> f32,f64,f32,extern,f32 18: 384620d8
+90 i32,i32,i32,i64,i32,extern,i64,f64,i64,f64,f64,i64 -> i64 0: d41758e8
+91  ->  6: 2b42b28e
+92 f64 -> i64 18: d70bffd2
+93 extern,extern -> f64,i32 2: 2a55b62e
+94 f64,f64,f64 -> i32,f64,i64,f32,i32 3: 8fe4bed6
+95 f32,i32,i32,i64 -> i64 17: 375b7c44
+96 f64,f32,i64,i32,f64 ->  0: b6d561b0
+97 i32,f64,f64,i32,f64,f64 -> extern 6: 47ca6ffd
+98 i64,i64,f32,extern,i64,f32,extern -> f32,extern 17: 92e5e5f9
+99 f64,i64,f32,i64,extern,i64,i32,f64 -> extern,i64,i64,i32,i32 2: 4d2486fc
+100 i64,i64,f64,f32,f32,f64,f64,f32,i32 -> i32 4: c20ca4be
+101 extern,i64,i64,f64,i64,f32,f32,f64,extern,f64 ->  16: 0f7ac79a
+102 i32,f64,f32,f64,f32,extern,f64,extern,f32,extern,i32 -> extern 0: 74df2bd5
+103 f64,f64,i32,i64,i64,f64,i32,extern,extern,i32,f32,extern -> i64,i64 6: d2d17fe1
+104  -> extern,f64,extern,i64,i32 15: 9b2eb2fc
+105 i64 -> i32 2: ae4a15b4
+106 i64,i64 ->  4: 37d91f61
+107 f32,f32,f64 -> i64 19: 04d68a7c
+108 extern,f32,f64,f32 -> extern,f32 0: 4d0f274e
+109 f64,i64,i64,i64,f64 -> extern,i64,f64,f32,extern 5: 452074c4
+110 f32,f64,i64,f32,i64,f32 -> f64 18: 1b3cf97e
+111 i64,f64,f64,f32,f32,i32,i64 ->  2: 35bb7ed5
+112 extern,f64,f32,f64,i32,extern,extern,f64 -> f32 4: f757732d
+113 i32,i32,i32,extern,f32,extern,extern,i32,extern -> f64,extern 19: 0b722367
+114 i64,f32,extern,i32,f32,f32,extern,f64,extern,extern -> extern,f64,i64,i64,f32 0: f137b982
+115 f64,extern,i64,extern,extern,extern,extern,extern,i32,f64,f64 -> f64 5: b91f0ede
+116 i64,i32,f32,f32,f64,i64,f32,i64,f64,i64,extern,i64 ->  13: e0c41e6f
+117  -> i32 2: 198ab772
+118 i64 -> f64,extern 4: a1190eb1
+119 f64,extern -> i64,f32,f64,f64,i32 17: bb071430

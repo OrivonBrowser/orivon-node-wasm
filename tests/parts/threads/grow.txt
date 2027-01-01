@@ -1,0 +1,18 @@
+i32 1 29900,29900,29900 RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds
+i32 4 7700,7700,7700 RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds
+i8 1 0,0,0 RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds
+i8 4 0,0,0 RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds,RuntimeError: memory access out of bounds
+i64 1 29946 RuntimeError: memory access out of bounds
+i64 4 7722 RuntimeError: memory access out of bounds
+f64 1 29946 RuntimeError: memory access out of bounds
+f64 4 7722 RuntimeError: memory access out of bounds
+store 1 299 RuntimeError: memory access out of bounds
+store 4 77 RuntimeError: memory access out of bounds
+s64 1 299 RuntimeError: memory access out of bounds
+s64 4 77 RuntimeError: memory access out of bounds
+offset 1 29969 RuntimeError: memory access out of bounds
+offset 4 7733 RuntimeError: memory access out of bounds
+v128 1 29969 RuntimeError: memory access out of bounds
+v128 4 7733 RuntimeError: memory access out of bounds
+vstore 1 299 RuntimeError: memory access out of bounds
+vstore 4 77 RuntimeError: memory access out of bounds

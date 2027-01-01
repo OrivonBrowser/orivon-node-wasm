@@ -1,0 +1,169 @@
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index 699ed9b..4079747 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -17,6 +17,7 @@
+ #include "src/builtins/builtins-inl.h"
+ #include "src/codegen/wasm/builtin-abi-wasm.h"
+ #include "src/codegen/wasm/fresh-stack-wasm.h"
++#include "src/codegen/wasm/idle-stacks-wasm.h"
+ #include "src/execution/isolate-inl.h"
+ #include "src/execution/simulator.h"
+ #include "src/objects/code-inl.h"
+@@ -44,6 +45,11 @@ ORIVON_IMPORT(context_own_stack)
+ void orivon_context_own_stack(uint64_t id, v8::internal::Address low,
+                               v8::internal::Address high);
+ 
++// Ends the stacks that were destroyed and are kept for the next ones, all but so
++// many, and gives their memory back. It may wait, as a switch of stacks does.
++ORIVON_IMPORT(context_rest)
++int orivon_context_rest(int keep);
++
+ // host-stack-wasm.S
+ void v8_wasm_set_install_list(const uint32_t* ids);
+ void v8_wasm_stack_main();
+@@ -82,6 +88,7 @@ using wasm_builtin_abi::kTypeCount;
+ constexpr int kCapabilities = 1000000;
+ constexpr int64_t kHasCodeKeep = 16;
+ constexpr int64_t kHasCodeInstall = 8;
++constexpr int64_t kHasContextRest = 256;
+ 
+ // The kinds of generated functions: a type, a function of that type that installs
+ // one, and two tables, an untyped one for the program and a typed one.
+@@ -417,6 +424,22 @@ constexpr size_t kFreshStacksKept = 128;
+ constexpr size_t kFreshStacksEnded = 1024;
+ thread_local size_t fresh_stacks_kept = kFreshStacksKept;
+ thread_local size_t fresh_stacks_ended = 0;
++// Those that no recursion reached between two collections of the whole heap go
++// (GiveBackIdleHostStacks), but for a few. Where they were wanted again, four
++// times as many collections have to pass before that happens once more, and a
++// thread gives back no more than so many in all: of the 31,000 above, the others
++// are for what ends otherwise.
++constexpr size_t kFreshStacksAtRest = 16;
++constexpr size_t kMostGivenBack = 12000;
++struct FreshStacksInUse {
++  // At once, since the last look.
++  size_t most = 0;
++  uint32_t quiet_collections = 0;
++  uint32_t wanted_collections = 1;
++  bool gave_back = false;
++  size_t given_back = 0;
++};
++thread_local FreshStacksInUse fresh_stacks_watch;
+ #if __clang__
+ #pragma clang diagnostic push
+ #pragma clang diagnostic ignored "-Wexit-time-destructors"
+@@ -554,6 +577,43 @@ uint64_t HostStack::FirstOf(uint64_t id) {
+   return id;
+ }
+ 
++void GiveBackIdleHostStacks() {
++  // A host that has no way to give them back would only make them anew.
++  static const bool can_give_back =
++      orivon_syscall(kCapabilities, 0, 0, 0, 0, 0, 0) & kHasContextRest;
++  if (!can_give_back) return;
++  FreshStacksInUse& watch = fresh_stacks_watch;
++  const size_t in_use = fresh_stacks_in_use.size();
++  const size_t most = std::max(watch.most, in_use);
++  watch.most = in_use;
++  const size_t kept = std::max(2 * most, kFreshStacksAtRest);
++  if (idle_fresh_stacks.size() + in_use <= kept) {
++    watch.quiet_collections = 0;
++    return;
++  }
++  if (++watch.quiet_collections < watch.wanted_collections) return;
++  watch.quiet_collections = 0;
++  // The last ones used stay.
++  const size_t count = idle_fresh_stacks.size() + in_use - kept;
++  if (watch.given_back + count > kMostGivenBack) return;
++  watch.given_back += count;
++  watch.gave_back = true;
++  if (V8_UNLIKELY(v8_flags.trace_wasm_stack_switching)) {
++    PrintF("[%zu idle stacks of the engine given back, %zu kept]\n", count,
++           kept);
++  }
++  for (size_t i = 0; i < count; ++i) {
++    HostStack::Destroy(idle_fresh_stacks[i]->id);
++    delete idle_fresh_stacks[i];
++  }
++  idle_fresh_stacks.erase(idle_fresh_stacks.begin(),
++                          idle_fresh_stacks.begin() + count);
++  idle_fresh_stacks.shrink_to_fit();
++  fresh_stacks_ended += count;
++  // Without this call the host keeps them for this thread's next stacks.
++  orivon_context_rest(static_cast<int>(kFreshStacksAtRest));
++}
++
+ // static
+ uint64_t HostStack::Current() { return current_host_stack; }
+ 
+@@ -571,6 +631,11 @@ const uint64_t* v8_wasm_enter_fresh_stack() {
+     idle_fresh_stacks.pop_back();
+   } else {
+     stack = new FreshStack();
++    if (fresh_stacks_watch.gave_back) {
++      fresh_stacks_watch.gave_back = false;
++      fresh_stacks_watch.wanted_collections =
++          std::min(4 * fresh_stacks_watch.wanted_collections, 1u << 20);
++    }
+     const Address low = reinterpret_cast<Address>(&stack->memory[0]);
+     if (wasix_context_create(&stack->id, v8_wasm_fresh_stack_main) != 0) {
+       delete stack;
+@@ -580,6 +645,8 @@ const uint64_t* v8_wasm_enter_fresh_stack() {
+   }
+   stack->caller = HostStack::Current();
+   fresh_stacks_in_use.emplace(stack->id, stack);
++  fresh_stacks_watch.most =
++      std::max(fresh_stacks_watch.most, fresh_stacks_in_use.size());
+   if (V8_UNLIKELY(fresh_stacks_ended >= kFreshStacksEnded)) {
+     fresh_stacks_kept =
+         std::max(fresh_stacks_kept, fresh_stacks_in_use.size());
+diff --git a/deps/v8/src/codegen/wasm/idle-stacks-wasm.h b/deps/v8/src/codegen/wasm/idle-stacks-wasm.h
+new file mode 100644
+index 0000000..ac23868
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/idle-stacks-wasm.h
+@@ -0,0 +1,19 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef V8_CODEGEN_WASM_IDLE_STACKS_WASM_H_
++#define V8_CODEGEN_WASM_IDLE_STACKS_WASM_H_
++
++namespace v8 {
++namespace internal {
++
++// Called after each collection of the whole heap: this thread gives back the
++// stacks of the engine that a recursion took which has ended since long
++// (Builtin::kContinueOnFreshHostStack).
++void GiveBackIdleHostStacks();
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_CODEGEN_WASM_IDLE_STACKS_WASM_H_
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index 22e0014..6ee1343 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -33,6 +33,9 @@
+ #include "src/builtins/accessors.h"
+ #include "src/codegen/assembler-inl.h"
+ #include "src/codegen/compilation-cache.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/idle-stacks-wasm.h"
++#endif
+ #include "src/common/assert-scope.h"
+ #include "src/common/globals.h"
+ #include "src/compiler-dispatcher/optimizing-compile-dispatcher.h"
+@@ -1655,6 +1658,9 @@ void Heap::CollectGarbage(
+           initial_max_old_generation_size_threshold_) {
+         limits()->MaybeResetMaximumSizes(physical_memory());
+       }
++#if V8_TARGET_ARCH_WASM
++      GiveBackIdleHostStacks();
++#endif
+     }
+ 
+     tracer()->StopAtomicPause();

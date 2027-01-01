@@ -5,8 +5,11 @@
 // collector of unused functions stops at, and work for the engine at the start of each thread) and what Binaryen finds to spare. The host's rewriting comes
 // last, so that no start does it. The names of the functions go to <out.wasm>.names, which `ship.mjs --names <out.wasm.names> < trace` puts into a stack trace.
 import { execFileSync } from 'node:child_process'
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const [CUSTOM, EXPORT] = [0, 7]
 const utf8 = new TextDecoder()
@@ -42,6 +45,19 @@ function fewerExports ({ body }) {
   }
   const made = Buffer.concat([number(kept.length), ...kept])
   return Buffer.concat([Buffer.from([EXPORT]), number(made.length), made])
+}
+
+/** `runnable` of the host in `folder`: a checkout of orivon-shim, or the package as npm installs it, which carries its sources and not scripts/wasix-runnable.mjs. */
+async function hostsRewriting (folder) {
+  const { default: esbuild } = await import(pathToFileURL(createRequire(join(folder, 'package.json')).resolve('esbuild')).href)
+  const made = mkdtempSync(join(tmpdir(), 'nw-runnable-'))
+  try {
+    const out = join(made, 'prepare.mjs')
+    await esbuild.build({ entryPoints: [join(folder, 'src/shim/wasix/kernel/programs/prepare.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
+    return (await import(pathToFileURL(out).href)).runnable
+  } finally {
+    rmSync(made, { recursive: true, force: true })
+  }
 }
 
 /** The names of the functions, by their numbers. */
@@ -91,7 +107,9 @@ if (names !== undefined) writeFileSync(`${to}.names`, names.rest)
 bytes = joined(bytes, all.filter(({ id, name }) => id !== CUSTOM || !['name', 'producers', 'target_features'].includes(name)).map((each) => each.all))
 said('optimized, its names beside it', bytes)
 writeFileSync(part, bytes)
-execFileSync(process.execPath, ['--max-old-space-size=6000', join(process.env.NW_HOST, 'scripts/wasix-runnable.mjs'), part], { stdio: ['ignore', 'ignore', 'inherit'] })
-said('rewritten for the host', readFileSync(part))
+const rewritten = await hostsRewriting(process.env.NW_HOST)
+bytes = rewritten(new Uint8Array(readFileSync(part)))
+writeFileSync(part, bytes)
+said('rewritten for the host', bytes)
 renameSync(part, to)
 rmSync(part, { force: true })

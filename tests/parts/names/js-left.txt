@@ -1,0 +1,176 @@
+RegExp lastMatch [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1]
+RegExp $& [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1] [bc,function,undefined,1]
+RegExp lastParen [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1]
+RegExp $+ [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1]
+RegExp leftContext [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1]
+RegExp $` [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1] [a,function,undefined,1]
+RegExp rightContext [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1]
+RegExp $' [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1] [d,function,undefined,1]
+RegExp $1 [b,function,undefined,1] [b,function,undefined,1] [b,function,undefined,1] [b,function,undefined,1] [b,function,undefined,1] [b,function,undefined,1]
+RegExp $2 [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1] [c,function,undefined,1]
+RegExp $3 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+RegExp $4 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+RegExp $5 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+RegExp $6 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+RegExp $7 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+RegExp $8 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+RegExp $9 [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1] [,function,undefined,1]
+undetectable [undefined,true,object,true] [undefined,true,object,true] [undefined,true,object,true]
+undetectable new TypeError TypeError TypeError TypeError TypeError TypeError
+undetectable Reflect TypeError TypeError TypeError
+callable TypeError TypeError TypeError TypeError TypeError TypeError
+callable new [function,1,c,function,1+2,c] [function,s,c,function,s+2,c] [function,1,c,function,1+2,c] [function,s,c,function,s+2,c] [function,1,c,function,1+2,c] [function,s,c,function,s+2,c]
+callable makes [true,true,false] [true,true,false] [true,true,false]
+callable throws RangeError RangeError RangeError RangeError RangeError RangeError
+array smi [1,false,false,true,false,1,7] [1,false,false,true,false,1,7] [1,false,false,true,false,1,7] [1,false,false,true,false,1,7] [1,false,false,true,false,1,7] [1,false,false,true,false,1,7] [0,false,false,true,false,7] [0,false,false,true,false,7] [0,false,false,true,false,7]
+array object [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [0,false,true,false,false,7] [0,false,true,false,false,7] [0,false,true,false,false,7]
+array double [1,true,false,false,false,1.5,7] [1,true,false,false,false,1.5,7] [1,true,false,false,false,1.5,7] [1,true,false,false,false,1.5,7] [1,true,false,false,false,1.5,7] [1,true,false,false,false,1.5,7] [0,true,false,false,false,7] [0,true,false,false,false,7] [0,true,false,false,false,7]
+array holeysmi [2,false,false,true,true,,1,7] [2,false,false,true,true,,1,7] [2,false,false,true,true,,1,7] [2,false,false,true,true,,1,7] [2,false,false,true,true,,1,7] [2,false,false,true,true,,1,7] [0,false,false,true,true,7] [0,false,false,true,true,7] [0,false,false,true,true,7]
+array holeydouble [2,true,false,false,true,,1.5,7] [2,true,false,false,true,,1.5,7] [2,true,false,false,true,,1.5,7] [2,true,false,false,true,,1.5,7] [2,true,false,false,true,,1.5,7] [2,true,false,false,true,,1.5,7] [0,true,false,false,true,7] [0,true,false,false,true,7] [0,true,false,false,true,7]
+array holey [2,false,true,false,true,,[object Object],7] [2,false,true,false,true,,[object Object],7] [2,false,true,false,true,,[object Object],7] [2,false,true,false,true,,[object Object],7] [2,false,true,false,true,,[object Object],7] [2,false,true,false,true,,[object Object],7] [0,false,true,false,true,7] [0,false,true,false,true,7] [0,false,true,false,true,7]
+array steps [6,true,false,false,true,1,,,,,1.5,7] [6,true,false,false,true,1,,,,,1.5,7] [6,true,false,false,true,1,,,,,1.5,7] [6,true,false,false,true,1,,,,,1.5,7] [6,true,false,false,true,1,,,,,1.5,7] [6,true,false,false,true,1,,,,,1.5,7] [0,true,false,false,true,7] [0,true,false,false,true,7] [0,true,false,false,true,7]
+array pushed [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [1,false,true,false,false,[object Object],7] [0,false,true,false,false,7] [0,false,true,false,false,7] [0,false,true,false,false,7]
+array late [5,true,false,false,true,1.5,,,,2.5,7] [5,true,false,false,true,1.5,,,,2.5,7] [5,true,false,false,true,1.5,,,,2.5,7] [5,true,false,false,true,1.5,,,,2.5,7] [5,true,false,false,true,1.5,,,,2.5,7] [5,true,false,false,true,1.5,,,,2.5,7] [0,true,false,false,true,7] [0,true,false,false,true,7] [0,true,false,false,true,7]
+eval drawn in 10 10 4 10 10 10 4 10 10 10 4 10
+eval drawn in typeof number1 number1 number1 number1 number1 number1 number1 number1 number1 number1 number1 number1
+eval drawn in nowhere undefined1 undefined1 undefined1 number1 undefined1 undefined1 undefined1 number1 undefined1 undefined1 undefined1 number1
+eval cell number number number
+eval cell 1.5 1.5 1.5
+string text
+object null
+eval cell string string string
+eval cell own own own
+string own
+string own
+eval cell number number number
+eval cell 1.5 1.5 1.5
+string text
+object null
+weak 147 26860
+every smi falsenumber,number,number,string truenumber,number,number,number truenumber,number truenumber,number,number,number truenumber,number,number
+every object falsestring,object,string,string truestring,object,string,number truestring,object truestring,object,string,string truestring,object,string
+every double falsenumber,number,number,string truenumber,number,number,number truenumber,number truenumber,number,number,number truenumber,number,number
+eval "" 0 number number number number number number
+eval "" 1 number number number number number number
+eval "" 2 number number number number number number
+eval "" 3 4 4 4 4 4 4
+eval "" 4 3 3 3 3 3 3
+eval "" 5 number number number number number number
+eval "" 6 string string string string string string
+eval "" 7 number number number number number number
+eval "" 8 7 7 7 7 7 7
+eval "" 9 undefined undefined undefined undefined undefined undefined
+eval "" 10 object object object object object object
+[string,number,number,text,3,number,string,number,7,undefined,object]
+eval "var q" 0 number number number number number number
+eval "var q" 1 number number number number number number
+eval "var q" 2 number number number number number number
+eval "var q" 3 4 4 4 4 4 4
+eval "var q" 4 3 3 3 3 3 3
+eval "var q" 5 number number number number number number
+eval "var q" 6 string string string string string string
+eval "var q" 7 number number number number number number
+eval "var q" 8 7 7 7 7 7 7
+eval "var q" 9 undefined undefined undefined undefined undefined undefined
+eval "var q" 10 object object object object object object
+[string,number,number,text,3,number,string,number,7,undefined,object]
+eval "var c = \"hidden\"" 0 number number number number number number
+eval "var c = \"hidden\"" 1 string string string string string string
+eval "var c = \"hidden\"" 2 number number number number number number
+eval "var c = \"hidden\"" 3 4 4 4 4 4 4
+eval "var c = \"hidden\"" 4 hidden hidden hidden hidden hidden hidden
+eval "var c = \"hidden\"" 5 number number number number number number
+eval "var c = \"hidden\"" 6 string string string string string string
+eval "var c = \"hidden\"" 7 number number number number number number
+eval "var c = \"hidden\"" 8 7 7 7 7 7 7
+eval "var c = \"hidden\"" 9 undefined undefined undefined undefined undefined undefined
+eval "var c = \"hidden\"" 10 object object object object object object
+[string,string,number,text,hidden,number,string,number,7,undefined,object]
+eval "var cell = {}" 0 object object object object object object
+eval "var cell = {}" 1 number number number number number number
+eval "var cell = {}" 2 number number number number number number
+eval "var cell = {}" 3 {} {} {} {} {} {}
+eval "var cell = {}" 4 3 3 3 3 3 3
+eval "var cell = {}" 5 number number number number number number
+eval "var cell = {}" 6 string string string string string string
+eval "var cell = {}" 7 number number number number number number
+eval "var cell = {}" 8 7 7 7 7 7 7
+eval "var cell = {}" 9 undefined undefined undefined undefined undefined undefined
+eval "var cell = {}" 10 object object object object object object
+[object,number,number,{},3,number,string,number,7,undefined,object]
+eval "var glob = \"mine\"" 0 number number number number number number
+eval "var glob = \"mine\"" 1 number number number number number number
+eval "var glob = \"mine\"" 2 number number number number number number
+eval "var glob = \"mine\"" 3 4 4 4 4 4 4
+eval "var glob = \"mine\"" 4 3 3 3 3 3 3
+eval "var glob = \"mine\"" 5 number number number number number number
+eval "var glob = \"mine\"" 6 string string string string string string
+eval "var glob = \"mine\"" 7 string string string string string string
+eval "var glob = \"mine\"" 8 mine mine mine mine mine mine
+eval "var glob = \"mine\"" 9 undefined undefined undefined undefined undefined undefined
+eval "var glob = \"mine\"" 10 object object object object object object
+[string,number,number,text,3,number,string,string,mine,undefined,object]
+eval "var v = undefined, w = null, none = 1" 0 number number number number number number
+eval "var v = undefined, w = null, none = 1" 1 number number number number number number
+eval "var v = undefined, w = null, none = 1" 2 number number number number number number
+eval "var v = undefined, w = null, none = 1" 3 4 4 4 4 4 4
+eval "var v = undefined, w = null, none = 1" 4 3 3 3 3 3 3
+eval "var v = undefined, w = null, none = 1" 5 undefined undefined undefined undefined undefined undefined
+eval "var v = undefined, w = null, none = 1" 6 object object object object object object
+eval "var v = undefined, w = null, none = 1" 7 number number number number number number
+eval "var v = undefined, w = null, none = 1" 8 7 7 7 7 7 7
+eval "var v = undefined, w = null, none = 1" 9 number number number number number number
+eval "var v = undefined, w = null, none = 1" 10 object object object object object object
+[string,number,number,text,3,undefined,object,number,7,number,object]
+proxy [1,y,undefined] [1,y,undefined] [1,undefined,undefined] [1,undefined,undefined] [1,y,undefined] [1,y,undefined] [1,undefined,undefined] [1,undefined,undefined] [1,y,undefined] [1,y,undefined] [1,undefined,undefined] [1,undefined,undefined]
+proxy only [1,z,undefined] [1,z,undefined] [1,z,undefined]
+proxy throws RangeError RangeError RangeError
+proxy frozen TypeError TypeError TypeError
+proxy frozen g 2 2 2
+proxy keyed 1 a undefined 3 1 a undefined 3 1 a undefined 3
+proxy revoked 1 1 1
+proxy revoked TypeError TypeError TypeError
+42 o
+await 3
+await 3
+await 3
+await constructor 6
+await constructor 6
+await constructor 6
+thrown 1
+thrown 1
+generator [{"value":0,"done":false},{"value":"w","done":false},{"value":"w1","done":false},{"value":1,"done":false},2,"r"]
+[{"value":9,"done":true},{"done":true}]
+t
+async return 0 0 number
+async return 0 1 object
+async return 0 2 thrown in then
+async return 0 3 thrown refused
+async return 0 0 number
+async return 0 1 object
+async return 0 2 thrown in then
+async return 0 3 thrown refused
+async return 1 0 number
+async return 1 1 object
+async return 1 2 thrown in then
+async return 1 3 thrown refused
+async return 1 0 number
+async return 1 1 object
+async return 1 2 thrown in then
+async return 1 3 thrown refused
+async return 2 0 number
+async return 2 1 object
+async return 2 2 thrown in then
+async return 2 3 thrown refused
+async return 2 0 number
+async return 2 1 object
+async return 2 2 thrown in then
+async return 2 3 thrown refused
+async return 3 0 thrown object
+async return 3 1 thrown object
+async return 3 2 thrown object
+async return 3 3 thrown object
+async return 3 0 thrown object
+async return 3 1 thrown object
+async return 3 2 thrown object
+async return 3 3 thrown object

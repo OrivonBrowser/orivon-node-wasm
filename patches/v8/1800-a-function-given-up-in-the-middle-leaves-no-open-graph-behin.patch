@@ -1,0 +1,27 @@
+diff --git a/deps/v8/src/maglev/maglev-graph-builder.cc b/deps/v8/src/maglev/maglev-graph-builder.cc
+index 5719237..0d2e3d3 100644
+--- a/deps/v8/src/maglev/maglev-graph-builder.cc
++++ b/deps/v8/src/maglev/maglev-graph-builder.cc
+@@ -7599,6 +7599,12 @@ ReduceResult MaglevGraphBuilder::BuildInlineFunction(
+ 
+   // Build the inlined function body.
+   BuildBody();
++#if V8_TARGET_ARCH_WASM
++  // It stopped in the middle; the caller gives up as well.
++  if (should_abort_compilation_ && !current_block()) {
++    return ReduceResult::DoneWithAbort();
++  }
++#endif
+ 
+   // All returns in the inlined body jump to a merge point one past the bytecode
+   // length (i.e. at offset bytecode.length()). If there isn't one already,
+@@ -16749,6 +16755,9 @@ void MaglevGraphBuilder::BuildBody() {
+     // the compiler before this one.
+     if (V8_UNLIKELY(zone()->allocation_size() > kMaxGraphBytes)) {
+       should_abort_compilation_ = true;
++      if (current_block()) {
++        reducer_.BuildAbort(AbortReason::kMaglevGraphBuildingFailed);
++      }
+       return;
+     }
+ #endif

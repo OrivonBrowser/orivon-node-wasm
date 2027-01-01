@@ -1,0 +1,1797 @@
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index e43310a..824a924 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -26,6 +26,7 @@
+ #if V8_ENABLE_WEBASSEMBLY
+ #include "src/wasm/wasm-limits.h"
+ #include "src/wasm/wasm-opcodes-inl.h"
++#include "src/zone/accounting-allocator.h"
+ #endif
+ 
+ namespace v8 {
+@@ -541,14 +542,13 @@ bool Assembler::IsTooLargeForEngine() const {
+   // types.
+   const std::vector<uint8_t> parameters(FunctionParameterCount(),
+                                         static_cast<uint8_t>(WasmValType::kI32));
+-  const std::vector<std::pair<uint32_t, uint8_t>> no_hints;
+   const bool fits = FitsEngineInParts(
+       {{buffer_start_ + wasm_builtin_abi::kCodeHeaderSize,
+         base::ReadUnalignedValue<uint32_t>(reinterpret_cast<Address>(
+             buffer_start_ + wasm_builtin_abi::kCodeBodySizeOffset))},
+        base::VectorOf(parameters),
+-       cut_points,
+-       no_hints,
++       base::VectorOf(cut_points),
++       {},
+        0,
+        v8_flags.wasm_code_max_whole_joins,
+        v8_flags.wasm_code_part_joins},
+@@ -608,8 +608,11 @@ void Assembler::PatchHostFrameCharges() {
+   shape.uses_simd128 = uses_simd128_;
+   uint32_t charge = HostFrameCharge(shape, FunctionParameterCount());
+   if (!options().generating_embedded_builtin) {
++    AccountingAllocator allocator;
++    Zone zone(&allocator, "shared values");
+     charge += BytesOfSharedValues(
+-        {shape.instructions, static_cast<size_t>(pc_ - shape.instructions)});
++        {shape.instructions, static_cast<size_t>(pc_ - shape.instructions)},
++        &zone);
+   }
+   if (options().generating_embedded_builtin) {
+     charge = BuiltinHostFrameCharge(charge);
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index 0fb5a9e..5cb14f2 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -542,9 +542,9 @@ void EmitLeanWrapperBody(std::vector<uint8_t>* out, uint32_t function,
+ DEFINE_LAZY_LEAKY_OBJECT_GETTER(StaticModuleFragments, GetStaticModuleFragments)
+ 
+ // In order, one for each place.
+-std::vector<std::pair<uint32_t, uint8_t>> BranchHintsOf(
++PoolVector<std::pair<uint32_t, uint8_t>> BranchHintsOf(
+     const CodeRecord& record) {
+-  std::vector<std::pair<uint32_t, uint8_t>> hints;
++  PoolVector<std::pair<uint32_t, uint8_t>> hints;
+   for (const WasmRelocation& relocation : record.relocations) {
+     if (relocation.kind == WasmRelocation::Kind::kBranchHintFalse ||
+         relocation.kind == WasmRelocation::Kind::kBranchHintTrue) {
+@@ -765,11 +765,12 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> installed,
+         cut_points.push_back(relocation.offset - kCodeHeaderSize);
+       }
+     }
+-    const std::vector<std::pair<uint32_t, uint8_t>> hints =
++    const PoolVector<std::pair<uint32_t, uint8_t>> hints =
+         BranchHintsOf(record);
+-    if (SplitForEngine({base::VectorOf(body), ParametersOf(record), cut_points,
+-                        hints, start_function + 1 + part_count,
+-                        max_whole_joins, v8_flags.wasm_code_part_joins},
++    if (SplitForEngine({base::VectorOf(body), ParametersOf(record),
++                        base::VectorOf(cut_points), base::VectorOf(hints),
++                        start_function + 1 + part_count, max_whole_joins,
++                        v8_flags.wasm_code_part_joins},
+                        &splits[index])) {
+       part_count += static_cast<uint32_t>(splits[index].parts.size()) - 1;
+       ++part_type_count;
+@@ -910,7 +911,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> installed,
+     uint32_t hinted_function_count = 0;
+     const auto emit_hints =
+         [&](uint32_t function,
+-            const std::vector<std::pair<uint32_t, uint8_t>>& hints) {
++            const PoolVector<std::pair<uint32_t, uint8_t>>& hints) {
+           if (hints.empty()) return;
+           ++hinted_function_count;
+           EmitU32V(&functions, function);
+@@ -949,7 +950,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> installed,
+     EmitU32V(&payload, function_count);
+     for (size_t index = 0; index < inputs.size(); ++index) {
+       if (!splits[index].parts.empty()) {
+-        const std::vector<uint8_t>& body = splits[index].parts[0].body;
++        const PoolVector<uint8_t>& body = splits[index].parts[0].body;
+         EmitU32V(&payload, static_cast<uint32_t>(body.size()));
+         payload.insert(payload.end(), body.begin(), body.end());
+         continue;
+@@ -973,7 +974,7 @@ BuiltModule BuildModuleForRecords(base::Vector<const ModuleInput> installed,
+     payload.insert(payload.end(), start_body.begin(), start_body.end());
+     for (const SplitFunction& split : splits) {
+       for (size_t part = 1; part < split.parts.size(); ++part) {
+-        const std::vector<uint8_t>& body = split.parts[part].body;
++        const PoolVector<uint8_t>& body = split.parts[part].body;
+         EmitU32V(&payload, static_cast<uint32_t>(body.size()));
+         payload.insert(payload.end(), body.begin(), body.end());
+       }
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.cc b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+index 9f71eb0..fbcc8db 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.cc
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+@@ -17,6 +17,7 @@
+ #include "src/wasm/wasm-constants.h"
+ #include "src/wasm/wasm-limits.h"
+ #include "src/wasm/wasm-opcodes.h"
++#include "src/zone/zone-containers.h"
+ 
+ namespace v8 {
+ namespace internal {
+@@ -70,10 +71,10 @@ struct TryCatch {
+   }
+ };
+ 
+-std::vector<TryCatch> ReadCatches(const uint8_t* pc) {
++PoolVector<TryCatch> ReadCatches(const uint8_t* pc) {
+   DCHECK_EQ(*pc, wasm::kExprTryTable);
+   pc += 2;
+-  std::vector<TryCatch> catches(ReadU32V(&pc));
++  PoolVector<TryCatch> catches(ReadU32V(&pc));
+   for (TryCatch& one : catches) {
+     one.kind = *pc++;
+     one.tag = one.has_tag() ? ReadU32V(&pc) : 0;
+@@ -109,7 +110,7 @@ class SplitterBase {
+ 
+   bool ReadInstructions() {
+     const uint8_t* const end = input_.body.end();
+-    std::vector<uint32_t> open;
++    PoolVector<uint32_t> open;
+     instructions_.clear();
+     if (input_.body.size() > input_.part_bytes) {
+       // Of so many instructions there is no room for two lists, which it takes
+@@ -164,13 +165,13 @@ class SplitterBase {
+ 
+   // What is open before instruction `index`, the outermost first, without the
+   // function itself.
+-  std::vector<uint32_t> OpenBefore(uint32_t index) const {
++  PoolVector<uint32_t> OpenBefore(uint32_t index) const {
+     const Instruction& instruction = instructions_[index];
+     uint32_t construct = instruction.construct;
+     if (IsBlockLike(code_[instruction.start])) {
+       construct = constructs_[construct].parent;
+     }
+-    std::vector<uint32_t> open;
++    PoolVector<uint32_t> open;
+     for (; construct != 0; construct = constructs_[construct].parent) {
+       open.push_back(construct);
+     }
+@@ -239,14 +240,14 @@ class SplitterBase {
+   const SplitInput& input_;
+   const uint8_t* const code_;
+   SplitFunction* const result_;
+-  std::vector<uint8_t> locals_;
++  PoolVector<uint8_t> locals_;
+   uint32_t first_instruction_ = 0;
+-  std::vector<Construct> constructs_;
+-  std::vector<Instruction> instructions_;
++  PoolVector<Construct> constructs_;
++  PoolVector<Instruction> instructions_;
+   // What is open around the instruction that is looked at.
+-  std::vector<uint32_t> around_;
++  PoolVector<uint32_t> around_;
+   // The body of the part being written.
+-  std::vector<uint8_t>* out_ = nullptr;
++  PoolVector<uint8_t>* out_ = nullptr;
+ };
+ 
+ class Splitter : public SplitterBase {
+@@ -283,7 +284,7 @@ class Splitter : public SplitterBase {
+   bool FindShell() {
+     is_shell_.assign(constructs_.size(), false);
+     if (input_.keeps_order) return true;
+-    std::vector<uint32_t> around;
++    PoolVector<uint32_t> around;
+     size_t size = 0;
+     uint32_t inner = 0;
+     for (uint32_t id = 1; id < constructs_.size(); ++id) {
+@@ -332,8 +333,8 @@ class Splitter : public SplitterBase {
+ 
+   // `cuts_` gets the first instruction of each part.
+   void ChooseCuts() {
+-    std::set<uint32_t> cuts;
+-    std::vector<bool> possible(instructions_.size());
++    std::set<uint32_t, std::less<uint32_t>, PoolAllocator<uint32_t>> cuts;
++    PoolVector<bool> possible(instructions_.size());
+     for (uint32_t offset : input_.cut_points) {
+       const uint32_t index = InstructionAt(offset);
+       if (index != kNone && index != 0) possible[index] = true;
+@@ -377,7 +378,7 @@ class Splitter : public SplitterBase {
+     }
+     // Only the beginning of a part can be reached from another, so a loop that
+     // is cut begins one. Where it cannot, it stays whole.
+-    std::vector<uint32_t> heads;
++    PoolVector<uint32_t> heads;
+     for (const Construct& construct : constructs_) {
+       if (construct.opcode != wasm::kExprLoop) continue;
+       const uint32_t head = InstructionAt(construct.start);
+@@ -413,7 +414,7 @@ class Splitter : public SplitterBase {
+   void EnterPart(uint32_t part) {
+     around_.assign(1, 0);
+     if (part == 0) return;
+-    const std::vector<uint32_t> open = OpenBefore(cuts_[part]);
++    const PoolVector<uint32_t> open = OpenBefore(cuts_[part]);
+     around_.insert(around_.end(), open.begin(), open.end());
+   }
+   uint32_t EndOfPart(uint32_t part) const {
+@@ -427,9 +428,9 @@ class Splitter : public SplitterBase {
+     targets_.resize(cuts_.size());
+     entries_.resize(cuts_.size());
+     entry_of_.assign(constructs_.size(), kNone);
+-    std::vector<uint32_t> last_part(constructs_.size(), kNone);
++    PoolVector<uint32_t> last_part(constructs_.size(), kNone);
+     for (uint32_t part = 0; part < cuts_.size(); ++part) {
+-      std::vector<uint32_t>& targets = targets_[part];
++      PoolVector<uint32_t>& targets = targets_[part];
+       const auto add = [&](uint32_t construct) {
+         if (last_part[construct] == part || is_shell_[construct]) return;
+         last_part[construct] = part;
+@@ -437,7 +438,7 @@ class Splitter : public SplitterBase {
+       };
+       EnterPart(part);
+       // What a part begins in the middle of catches there too.
+-      const std::vector<uint32_t> open = around_;
++      const PoolVector<uint32_t> open = around_;
+       around_.clear();
+       for (uint32_t construct : open) {
+         if (construct != 0 &&
+@@ -470,7 +471,7 @@ class Splitter : public SplitterBase {
+   // part. Each is open once at most.
+   enum class Role : uint8_t { kLabel, kAfterLoop, kStart, kPart };
+ 
+-  std::vector<uint32_t>& PositionsOf(Role role) {
++  PoolVector<uint32_t>& PositionsOf(Role role) {
+     return positions_[static_cast<size_t>(role)];
+   }
+   void Open(Role role, uint32_t id) {
+@@ -511,7 +512,7 @@ class Splitter : public SplitterBase {
+     const uint8_t* const pc = code_ + constructs_[construct].start;
+     Emit(wasm::kExprTryTable);
+     Emit(pc[1]);
+-    const std::vector<TryCatch> catches = ReadCatches(pc);
++    const PoolVector<TryCatch> catches = ReadCatches(pc);
+     EmitU32V(static_cast<uint32_t>(catches.size()));
+     for (const TryCatch& one : catches) {
+       Emit(one.kind);
+@@ -539,7 +540,7 @@ class Splitter : public SplitterBase {
+     }
+ 
+     // The parts this one goes on in.
+-    std::set<uint32_t> next;
++    std::set<uint32_t, std::less<uint32_t>, PoolAllocator<uint32_t>> next;
+     if (!is_last) next.insert(part + 1);
+     for (uint32_t construct : targets_[part]) {
+       if (construct == 0) continue;
+@@ -553,9 +554,9 @@ class Splitter : public SplitterBase {
+       Open(Role::kPart, to);
+     }
+ 
+-    const std::vector<uint32_t>& entries = entries_[part];
++    const PoolVector<uint32_t>& entries = entries_[part];
+     EnterPart(part);
+-    const std::vector<uint32_t> around = around_;
++    const PoolVector<uint32_t> around = around_;
+     around_.assign(1, 0);
+     for (uint32_t construct : around) {
+       if (construct == 0) continue;
+@@ -703,17 +704,17 @@ class Splitter : public SplitterBase {
+   }
+ 
+   // What stands around every part, the outermost first.
+-  std::vector<uint32_t> shell_;
+-  std::vector<bool> is_shell_;
+-  std::vector<uint32_t> cuts_;
+-  std::vector<std::vector<uint32_t>> targets_;
+-  std::vector<std::vector<uint32_t>> entries_;
++  PoolVector<uint32_t> shell_;
++  PoolVector<bool> is_shell_;
++  PoolVector<uint32_t> cuts_;
++  PoolVector<PoolVector<uint32_t>> targets_;
++  PoolVector<PoolVector<uint32_t>> entries_;
+   // The number of the entry behind the `end` of a construct, from 1 on.
+-  std::vector<uint32_t> entry_of_;
++  PoolVector<uint32_t> entry_of_;
+   // Of the part being written.
+-  std::vector<bool> is_target_;
+-  std::vector<std::pair<Role, uint32_t>> open_;
+-  std::array<std::vector<uint32_t>, 4> positions_;
++  PoolVector<bool> is_target_;
++  PoolVector<std::pair<Role, uint32_t>> open_;
++  std::array<PoolVector<uint32_t>, 4> positions_;
+ };
+ 
+ // Cuts a function that goes from place to place by number: a loop that holds a
+@@ -795,7 +796,7 @@ class DispatchSplitter : public SplitterBase {
+     if (OpcodeAt(head) != wasm::kExprLoop) return false;
+     const uint32_t loop = instructions_[head].construct;
+     if (!IsVoid(loop)) return false;
+-    std::vector<uint32_t> blocks;
++    PoolVector<uint32_t> blocks;
+     uint32_t index = head + 1;
+     for (; OpcodeAt(index) == wasm::kExprBlock; ++index) {
+       if (!IsVoid(instructions_[index].construct)) return false;
+@@ -893,7 +894,7 @@ class DispatchSplitter : public SplitterBase {
+   // Whether nothing goes into the middle of the segments but by number. Finds
+   // the transfers on the way.
+   bool CheckBranches() {
+-    std::vector<bool> is_shell(constructs_.size());
++    PoolVector<bool> is_shell(constructs_.size());
+     is_shell[0] = true;
+     for (uint32_t construct : shell_) is_shell[construct] = true;
+     EnterShell();
+@@ -970,14 +971,14 @@ class DispatchSplitter : public SplitterBase {
+   // few transfers as can be, those in loops counted by how deep the loop is.
+   void ChooseParts() {
+     const uint32_t count = static_cast<uint32_t>(segments_.size());
+-    std::vector<uint32_t> loop_ends(count);
++    PoolVector<uint32_t> loop_ends(count);
+     for (const Transfer& transfer : transfers_) {
+       if (transfer.to <= transfer.from) {
+         loop_ends[transfer.to] =
+             std::max(loop_ends[transfer.to], transfer.from + 1);
+       }
+     }
+-    std::vector<int32_t> depths(count + 1);
++    PoolVector<int32_t> depths(count + 1);
+     for (uint32_t head = 0; head < count; ++head) {
+       if (loop_ends[head] == 0) continue;
+       ++depths[head];
+@@ -986,7 +987,7 @@ class DispatchSplitter : public SplitterBase {
+     for (uint32_t i = 1; i < count; ++i) depths[i] += depths[i - 1];
+ 
+     // What it costs to cut before a segment.
+-    std::vector<double> costs(count + 1);
++    PoolVector<double> costs(count + 1);
+     for (const Transfer& transfer : transfers_) {
+       double cost = 1;
+       for (uint32_t i = std::min<uint32_t>(depths[transfer.from],
+@@ -1000,7 +1001,7 @@ class DispatchSplitter : public SplitterBase {
+     }
+     for (uint32_t i = 1; i <= count; ++i) costs[i] += costs[i - 1];
+ 
+-    std::vector<uint32_t> joins(count + 1);
++    PoolVector<uint32_t> joins(count + 1);
+     for (uint32_t i = 0; i < count; ++i) {
+       uint32_t own = 1;
+       for (uint32_t index = segments_[i].begin; index < segments_[i].end;
+@@ -1011,9 +1012,9 @@ class DispatchSplitter : public SplitterBase {
+     }
+ 
+     // The cheapest way to cut what is before each segment, from the ways before.
+-    std::vector<double> best(count + 1);
+-    std::vector<uint32_t> previous(count + 1);
+-    std::deque<uint32_t> candidates;
++    PoolVector<double> best(count + 1);
++    PoolVector<uint32_t> previous(count + 1);
++    std::deque<uint32_t, PoolAllocator<uint32_t>> candidates;
+     for (uint32_t end = 1; end <= count; ++end) {
+       while (!candidates.empty() &&
+              best[candidates.back()] >= best[end - 1]) {
+@@ -1036,12 +1037,12 @@ class DispatchSplitter : public SplitterBase {
+   }
+ 
+   // Marks the locals that the instructions may read before they write them.
+-  void MarkRead(uint32_t begin, uint32_t end, std::vector<bool>* is_read) {
++  void MarkRead(uint32_t begin, uint32_t end, PoolVector<bool>* is_read) {
+     // What was written on every way here. Leaving a construct takes back what
+     // was written in it.
+-    std::vector<bool> written(locals_.size());
+-    std::vector<uint32_t> order;
+-    std::vector<size_t> open;
++    PoolVector<bool> written(locals_.size());
++    PoolVector<uint32_t> order;
++    PoolVector<size_t> open;
+     const auto take_back = [&](size_t size) {
+       while (order.size() > size) {
+         written[order.back()] = false;
+@@ -1073,7 +1074,7 @@ class DispatchSplitter : public SplitterBase {
+ 
+   // A local that every segment writes before it reads it need not be passed on.
+   void ChoosePassedLocals() {
+-    std::vector<bool> is_read(locals_.size());
++    PoolVector<bool> is_read(locals_.size());
+     is_read[state_local_] = true;
+     for (const Segment& segment : segments_) {
+       MarkRead(segment.begin, segment.end, &is_read);
+@@ -1187,7 +1188,7 @@ class DispatchSplitter : public SplitterBase {
+       case wasm::kExprTryTable: {
+         Emit(opcode);
+         Emit(pc[1]);
+-        const std::vector<TryCatch> catches = ReadCatches(pc);
++        const PoolVector<TryCatch> catches = ReadCatches(pc);
+         EmitU32V(static_cast<uint32_t>(catches.size()));
+         for (const TryCatch& one : catches) {
+           Emit(one.kind);
+@@ -1279,7 +1280,7 @@ class DispatchSplitter : public SplitterBase {
+     first_segment_ = firsts_[part];
+     end_segment_ = is_last ? static_cast<uint32_t>(segments_.size())
+                            : firsts_[part + 1];
+-    std::vector<std::pair<uint32_t, uint8_t>> groups;
++    PoolVector<std::pair<uint32_t, uint8_t>> groups;
+     for (uint8_t type : own_locals_) {
+       if (groups.empty() || groups.back().second != type) {
+         groups.emplace_back(0, type);
+@@ -1319,7 +1320,7 @@ class DispatchSplitter : public SplitterBase {
+ 
+     around_.assign(1, 0);
+     uint32_t next = segments_[first_segment_].begin;
+-    const std::vector<uint32_t> open = OpenBefore(next);
++    const PoolVector<uint32_t> open = OpenBefore(next);
+     around_.insert(around_.end(), open.begin(), open.end());
+     for (uint32_t i = first_segment_; i < end_segment_; ++i) {
+       EmitEnd();
+@@ -1360,17 +1361,17 @@ class DispatchSplitter : public SplitterBase {
+   uint32_t end_ = 0;
+   uint32_t state_local_ = 0;
+   // What is open around it.
+-  std::vector<uint32_t> shell_;
+-  std::vector<bool> is_dispatch_loop_;
+-  std::vector<Segment> segments_;
+-  std::vector<Transfer> transfers_;
+-  std::vector<uint32_t> firsts_;
++  PoolVector<uint32_t> shell_;
++  PoolVector<bool> is_dispatch_loop_;
++  PoolVector<Segment> segments_;
++  PoolVector<Transfer> transfers_;
++  PoolVector<uint32_t> firsts_;
+   uint32_t router_ = kNone;
+   // The locals that parts pass on, the types of the others, and the index each
+   // local has in a part.
+-  std::vector<uint32_t> passed_;
+-  std::vector<uint8_t> own_locals_;
+-  std::vector<uint32_t> part_index_of_;
++  PoolVector<uint32_t> passed_;
++  PoolVector<uint8_t> own_locals_;
++  PoolVector<uint32_t> part_index_of_;
+   // Of the part being written.
+   SplitFunction::Part* current_ = nullptr;
+   bool is_entry_ = false;
+@@ -1380,7 +1381,7 @@ class DispatchSplitter : public SplitterBase {
+   uint32_t first_segment_ = 0;
+   uint32_t end_segment_ = 0;
+   // How many constructs were open when each was opened.
+-  std::vector<uint32_t> position_of_;
++  PoolVector<uint32_t> position_of_;
+ };
+ 
+ }  // namespace
+@@ -1399,11 +1400,15 @@ namespace {
+ // matter.
+ class SharedValues {
+  public:
+-  explicit SharedValues(base::Vector<const uint8_t> code)
++  SharedValues(base::Vector<const uint8_t> code, Zone* zone)
+       : pc_(code.begin()),
+         end_(code.end()),
++        zone_(zone),
++        stack_(zone),
++        locals_(zone),
+         table_(base::bits::RoundUpToPowerOfTwo64(
+-            std::max<size_t>(code.size() / 32, 32))) {}
++                   std::max<size_t>(code.size() / 32, 32)),
++               zone) {}
+ 
+   uint32_t Run() {
+     while (pc_ < end_) {
+@@ -1412,7 +1417,7 @@ class SharedValues {
+       pc_ += length;
+     }
+     // Of each value between its first and its last computation.
+-    std::vector<int32_t> changes(computations_ + 1);
++    ZoneVector<int32_t> changes(computations_ + 1, 0, zone_);
+     for (const Entry& entry : table_) {
+       if (entry.last == entry.first) continue;
+       changes[entry.first] += entry.size;
+@@ -1509,7 +1514,7 @@ class SharedValues {
+   }
+ 
+   void Grow() {
+-    std::vector<Entry> old(table_.size() * 4);
++    ZoneVector<Entry> old(table_.size() * 4, zone_);
+     old.swap(table_);
+     for (const Entry& entry : old) {
+       if (entry.value != 0) Find(entry.value) = entry;
+@@ -1687,10 +1692,11 @@ class SharedValues {
+ 
+   const uint8_t* pc_;
+   const uint8_t* const end_;
+-  std::vector<uint64_t> stack_;
+-  std::vector<uint64_t> locals_;
++  Zone* const zone_;
++  ZoneVector<uint64_t> stack_;
++  ZoneVector<uint64_t> locals_;
+   // Open addressing; its size is a power of two.
+-  std::vector<Entry> table_;
++  ZoneVector<Entry> table_;
+   size_t count_ = 0;
+   uint32_t computations_ = 0;
+   uint64_t fresh_ = 0;
+@@ -1700,8 +1706,8 @@ class SharedValues {
+ 
+ }  // namespace
+ 
+-uint32_t BytesOfSharedValues(base::Vector<const uint8_t> code) {
+-  return SharedValues(code).Run();
++uint32_t BytesOfSharedValues(base::Vector<const uint8_t> code, Zone* zone) {
++  return SharedValues(code, zone).Run();
+ }
+ 
+ uint32_t CountJoins(base::Vector<const uint8_t> body) {
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.h b/deps/v8/src/codegen/wasm/function-split-wasm.h
+index 086549d..4dcaa96 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.h
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.h
+@@ -11,7 +11,9 @@
+ #include <vector>
+ 
+ #include "src/base/vector.h"
++#include "src/codegen/wasm/share-pool-wasm.h"
+ #include "src/common/globals.h"
++#include "src/zone/zone.h"
+ 
+ namespace v8 {
+ namespace internal {
+@@ -25,14 +27,14 @@ namespace internal {
+ // tail position and pass on the locals.
+ struct SplitFunction {
+   struct Part {
+-    std::vector<uint8_t> body;
++    PoolVector<uint8_t> body;
+     // Offset in the body, and whether the branch there is likely.
+-    std::vector<std::pair<uint32_t, uint8_t>> hints;
++    PoolVector<std::pair<uint32_t, uint8_t>> hints;
+   };
+   // The first is the function itself, with its type; the others have
+   // `part_parameters` as parameters and the results of the function.
+-  std::vector<Part> parts;
+-  std::vector<uint8_t> part_parameters;
++  PoolVector<Part> parts;
++  PoolVector<uint8_t> part_parameters;
+ };
+ 
+ struct SplitInput {
+@@ -40,9 +42,9 @@ struct SplitInput {
+   base::Vector<const uint8_t> body;
+   base::Vector<const uint8_t> parameters;
+   // Offsets, in order, before instructions where no operand is on the stack.
+-  const std::vector<uint32_t>& cut_points;
++  base::Vector<const uint32_t> cut_points;
+   // In order.
+-  const std::vector<std::pair<uint32_t, uint8_t>>& hints;
++  base::Vector<const std::pair<uint32_t, uint8_t>> hints;
+   // The index of the second part in the module; the others follow it.
+   uint32_t first_part_index;
+   // With no more blocks, loops and conditions it stays whole.
+@@ -75,7 +77,7 @@ inline constexpr uint32_t kMaxPartCalls = 5000;
+ // that is computed twice from the same operands is computed once and kept, over
+ // calls too, and one that is loaded twice until the next store or call. The most
+ // bytes of such values at a time.
+-uint32_t BytesOfSharedValues(base::Vector<const uint8_t> code);
++uint32_t BytesOfSharedValues(base::Vector<const uint8_t> code, Zone* zone);
+ 
+ // The calls of a function body.
+ uint32_t CountCalls(base::Vector<const uint8_t> body);
+diff --git a/deps/v8/src/codegen/wasm/share-pool-wasm.h b/deps/v8/src/codegen/wasm/share-pool-wasm.h
+new file mode 100644
+index 0000000..4179708
+--- /dev/null
++++ b/deps/v8/src/codegen/wasm/share-pool-wasm.h
+@@ -0,0 +1,135 @@
++// Copyright 2026 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef V8_CODEGEN_WASM_SHARE_POOL_WASM_H_
++#define V8_CODEGEN_WASM_SHARE_POOL_WASM_H_
++
++#include <functional>
++#include <map>
++#include <utility>
++#include <vector>
++
++#include "src/base/bits.h"
++#include "src/base/platform/memory.h"
++#include "src/common/globals.h"
++#include "src/init/v8.h"
++
++namespace v8 {
++namespace internal {
++
++// malloc has one lock for all threads, and threads that write functions would
++// wait for one another most of the time. So what they write lies in blocks of
++// their own share's. A block is given back to the pool it is from by whoever has
++// it then, while no thread uses that pool.
++class SharePool {
++ public:
++  SharePool() = default;
++  SharePool(const SharePool&) = delete;
++  SharePool& operator=(const SharePool&) = delete;
++  ~SharePool() {
++    for (void* chunk : chunks_) base::Free(chunk);
++  }
++
++  // While it lives, this thread takes its blocks from `pool`.
++  class Scope {
++   public:
++    explicit Scope(SharePool* pool) : before_(current_) { current_ = pool; }
++    ~Scope() { current_ = before_; }
++
++   private:
++    SharePool* const before_;
++  };
++
++  static void* Allocate(size_t bytes) {
++    bytes += sizeof(Header);
++    SharePool* const pool = bytes <= kLargest ? current_ : nullptr;
++    Header* block;
++    uint32_t size_class = 0;
++    if (pool) {
++      size_class = ClassOf(bytes);
++      block = pool->Take(size_class);
++    } else {
++      block = static_cast<Header*>(base::Malloc(bytes));
++      if (!block) V8::FatalProcessOutOfMemory(nullptr, "direct code");
++    }
++    *block = {pool, size_class};
++    return block + 1;
++  }
++  static void Free(void* bytes) {
++    Header* const block = static_cast<Header*>(bytes) - 1;
++    SharePool* const pool = block->pool;
++    if (!pool) return base::Free(block);
++    void*& first = pool->free_[block->size_class];
++    *reinterpret_cast<void**>(block) = first;
++    first = block;
++  }
++
++ private:
++  struct alignas(8) Header {
++    SharePool* pool;
++    uint32_t size_class;
++  };
++  static constexpr size_t kLargest = 32 * KB, kChunk = 128 * KB;
++  // Four to a doubling, from 16 bytes on.
++  static constexpr int kSmallestLog2 = 4;
++  static constexpr uint32_t kClasses = 4 * (15 - kSmallestLog2) + 1;
++  static_assert(kLargest == size_t{1} << 15);
++
++  static uint32_t ClassOf(size_t bytes) {
++    if (bytes <= size_t{1} << kSmallestLog2) return 0;
++    const int log2 = 31 - base::bits::CountLeadingZeros32(
++                              static_cast<uint32_t>(bytes - 1));
++    return 4 * (log2 - kSmallestLog2) +
++           static_cast<uint32_t>((bytes - 1) >> (log2 - 2)) - 3;
++  }
++  static size_t SizeOf(uint32_t size_class) {
++    const uint32_t log2 = size_class / 4 + kSmallestLog2;
++    return size_t{4 + size_class % 4} << (log2 - 2);
++  }
++  Header* Take(uint32_t size_class) {
++    if (void* const block = free_[size_class]) {
++      free_[size_class] = *static_cast<void**>(block);
++      return static_cast<Header*>(block);
++    }
++    const size_t size = RoundUp<sizeof(Header)>(SizeOf(size_class));
++    if (static_cast<size_t>(end_ - next_) < size) {
++      next_ = static_cast<uint8_t*>(base::Malloc(kChunk));
++      if (!next_) V8::FatalProcessOutOfMemory(nullptr, "direct code");
++      chunks_.push_back(next_);
++      end_ = next_ + kChunk;
++    }
++    uint8_t* const block = next_;
++    next_ += size;
++    return reinterpret_cast<Header*>(block);
++  }
++
++  static inline thread_local SharePool* current_ = nullptr;
++  void* free_[kClasses] = {};
++  uint8_t* next_ = nullptr;
++  uint8_t* end_ = nullptr;
++  std::vector<void*> chunks_;
++};
++
++template <typename T>
++struct PoolAllocator {
++  using value_type = T;
++  PoolAllocator() = default;
++  template <typename U>
++  PoolAllocator(const PoolAllocator<U>&) {}
++  T* allocate(size_t count) {
++    return static_cast<T*>(SharePool::Allocate(count * sizeof(T)));
++  }
++  void deallocate(T* bytes, size_t) { SharePool::Free(bytes); }
++  bool operator==(const PoolAllocator&) const { return true; }
++};
++template <typename T>
++using PoolVector = std::vector<T, PoolAllocator<T>>;
++template <typename Key, typename Value>
++using PoolMap = std::map<Key, Value, std::less<Key>,
++                     PoolAllocator<std::pair<const Key, Value>>>;
++
++}  // namespace internal
++}  // namespace v8
++
++#endif  // V8_CODEGEN_WASM_SHARE_POOL_WASM_H_
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 2f33cde..a91b4e3 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -7,7 +7,11 @@
+ #include "src/wasm/direct-code.h"
+ 
+ #include <algorithm>
++#include <atomic>
++#include <compare>
++#include <functional>
+ #include <map>
++#include <memory>
+ #include <optional>
+ #include <string>
+ #include <utility>
+@@ -22,11 +26,13 @@
+ #include "src/codegen/wasm/code-dispatch-wasm.h"
+ #include "src/codegen/wasm/code-host-wasm.h"
+ #include "src/codegen/wasm/function-split-wasm.h"
++#include "src/codegen/wasm/share-pool-wasm.h"
+ #include "src/compiler/linkage.h"
+ #include "src/compiler/wasm-compiler-definitions.h"
+ #include "src/execution/frame-constants.h"
+ #include "src/execution/isolate-data.h"
+ #include "src/flags/flags.h"
++#include "src/init/v8.h"
+ #include "src/objects/fixed-array-inl.h"
+ #include "src/wasm/compilation-environment-inl.h"
+ #include "src/wasm/function-body-decoder-impl.h"
+@@ -264,6 +270,15 @@ class Bytes {
+   void Access(uint8_t opcode, uint32_t align, uint32_t offset) {
+     Byte(opcode), U32(align), U32(offset);
+   }
++  // An index of so many bytes, whatever it is.
++  void PaddedIndex(uint32_t value, int length) {
++    for (int i = 0; i < length; ++i) Byte(0);
++    PatchIndex(size() - length, value, length);
++  }
++  void PatchIndex(size_t at, uint32_t value, int length) {
++    for (; --length > 0; value >>= 7) data_[at++] = (value & 0x7f) | 0x80;
++    data_[at] = value & 0x7f;
++  }
+   // A number that is known later: five bytes, whatever it is.
+   size_t PaddedI32() {
+     Byte(kExprI32Const);
+@@ -283,13 +298,13 @@ class Bytes {
+ 
+   size_t size() const { return data_.size(); }
+   const uint8_t* data() const { return data_.data(); }
+-  std::vector<uint8_t>& raw() { return data_; }
++  PoolVector<uint8_t>& raw() { return data_; }
+ 
+   // Conditions made with If().
+   uint32_t constructs = 0;
+ 
+  private:
+-  std::vector<uint8_t> data_;
++  PoolVector<uint8_t> data_;
+ };
+ 
+ // Loads and stores of a value in V8's frames, whose slots are 4 bytes.
+@@ -349,6 +364,76 @@ class Locals {
+   Bytes declared_;
+ };
+ 
++// Several threads write the functions of a module, each some that lie together,
++// and which helpers and types the module will have is known when all are written
++// (ModuleMaker::Join). Until then code names what it wants by its place in the
++// Wants of its thread's share, as an index that no function or type can have.
++struct Want {
++  enum Kind : uint8_t {
++    kTrap,
++    kGuard,
++    kFramelessGuard,
++    kGrow,
++    kCheck,
++    kSecondCheck,
++    kCatch,
++    kMatch,
++    kThrow,
++    kRethrow,
++    kExit,
++    kBeginAnew,
++    kIndirect,
++  };
++  Kind kind;
++  const FunctionSig* sig = nullptr;
++  uint32_t a = 0, b = 0;
++  auto operator<=>(const Want&) const = default;
++};
++
++class Wants {
++ private:
++  // Everything else here lies in it.
++  SharePool pool_;
++
++ public:
++  SharePool* pool() { return &pool_; }
++  // Above the functions that a module may have, in three bytes.
++  static constexpr uint32_t kFirstHelper = 0x110000;
++  static constexpr int kHelperLength = 3;
++  static_assert(kFirstHelper > kV8MaxWasmDefinedFunctions + kImportedFunctions);
++  // Those of types, and of the parts that a function is cut in, take four.
++  static constexpr uint32_t kFirstType = 1 << 21, kFirstPart = 1 << 21;
++  static constexpr int kTypeLength = 4, kPartLength = 4;
++  using Type = std::pair<std::string, std::string>;
++  static constexpr uint32_t kUnknown = 0xffffffff;
++
++  uint32_t Helper(const Want& want) {
++    auto [it, is_new] = helper_places_.emplace(want, helpers.size());
++    if (is_new) helpers.push_back({want, kUnknown});
++    CHECK_LT(it->second, kFirstPart - kFirstHelper);
++    return kFirstHelper + it->second;
++  }
++  uint32_t TypeOf(Type type) {
++    auto [it, is_new] = type_places_.emplace(type, types.size());
++    if (is_new) types.push_back({std::move(type), kUnknown});
++    CHECK_LT(it->second, kFirstType);
++    return kFirstType + it->second;
++  }
++
++  // With the index each has got.
++  PoolVector<std::pair<Want, uint32_t>> helpers;
++  PoolVector<std::pair<Type, uint32_t>> types;
++  // What a function needs while it is written. A module may have more functions
++  // with the most locals than there is memory for their types at once.
++  Zone* zone() { return &zone_; }
++
++ private:
++  AccountingAllocator allocator_;
++  Zone zone_{&allocator_, "locals of direct code"};
++  PoolMap<Want, uint32_t> helper_places_;
++  PoolMap<Type, uint32_t> type_places_;
++};
++
+ struct DirectFunction {
+   bool eligible = false;
+   // What the scan found out.
+@@ -365,32 +450,51 @@ struct DirectFunction {
+   uint32_t function_type = 0;
+ 
+   Function code;
++  // Of a function that is cut, all but the first part, which is `code`, and the
++  // parameters of each.
++  PoolVector<Function> parts;
++  std::string part_parameters;
++  // Where `code` or a part of it names something by an index of Wants.
++  struct Reference {
++    enum Kind : uint8_t { kHelper, kType, kPart };
++    Kind kind;
++    int part;
++    uint32_t at;
++    uint32_t place;
++  };
++  static constexpr int kCode = -1;
++  PoolVector<Reference> references;
+   // Where the number of a site is written as an address: in the code above, or
+   // in a helper, which is a part of it.
+   struct AddressPatch {
++    // Until ModuleMaker::Join, of `parts`.
+     int helper;
+     uint32_t at;
+     uint32_t site;
+   };
+   static constexpr int kNoHelper = -1;
+-  std::vector<AddressPatch> address_patches;
++  PoolVector<AddressPatch> address_patches;
+   // Offsets before instructions of `code` where no operand is on the stack, if
+   // it may be so large that it is cut.
+-  std::vector<uint32_t> cut_points;
++  PoolVector<uint32_t> cut_points;
+   // Blocks, loops and conditions in `code`.
+   uint32_t constructs = 0;
+   // The position in the function of each place that can be on the stack.
+-  std::vector<uint32_t> sites;
++  PoolVector<uint32_t> sites;
+   // The one that is on the stack before there is a frame with references.
+   static constexpr uint32_t kNoSite = 0xffffffff;
+   uint32_t site_without_refs = kNoSite;
+   // The declared functions that it ends by a tail call of.
+-  std::vector<uint32_t> tail_callees;
++  PoolVector<uint32_t> tail_callees;
+ 
+   bool has_large_frame() const { return frame_size >= kLargeFrame; }
+   size_t size() const { return code.locals.size() + code.body.size(); }
+ };
+ 
++uint32_t DirectFunctionIndex(const WasmModule* module, uint32_t func_index) {
++  return kImportedFunctions + func_index - module->num_imported_functions;
++}
++
+ class ModuleMaker {
+  public:
+   explicit ModuleMaker(NativeModule* native_module)
+@@ -448,7 +552,7 @@ class ModuleMaker {
+   }
+ 
+   uint32_t FunctionIndex(uint32_t func_index) const {
+-    return kImportedFunctions + func_index - module_->num_imported_functions;
++    return DirectFunctionIndex(module_, func_index);
+   }
+   bool IsDirect(uint32_t func_index) const {
+     return func_index >= module_->num_imported_functions &&
+@@ -473,9 +577,6 @@ class ModuleMaker {
+ 
+   NativeModule* native_module() const { return native_module_; }
+   const WasmModule* module() const { return module_; }
+-  // A module may have more functions with the most locals than there is memory
+-  // for their types at once, so each function has a zone of its own.
+-  AccountingAllocator* allocator() { return &allocator_; }
+ 
+  private:
+   friend class EntryAndExit;
+@@ -494,11 +595,13 @@ class ModuleMaker {
+   }
+   // Helpers come after the functions of the module, in the order they are asked
+   // for.
++  uint32_t FirstHelperIndex() const {
++    return FunctionIndex(module_->num_imported_functions +
++                         module_->num_declared_functions);
++  }
+   uint32_t AddHelper(Function function) {
+     helpers_.push_back(std::move(function));
+-    return FunctionIndex(module_->num_imported_functions +
+-                         module_->num_declared_functions) +
+-           static_cast<uint32_t>(helpers_.size()) - 1;
++    return FirstHelperIndex() + static_cast<uint32_t>(helpers_.size()) - 1;
+   }
+   uint32_t EntryHelper(const FunctionSig* sig);
+   void CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+@@ -511,9 +614,17 @@ class ModuleMaker {
+     return compiler::GetI32WasmCallDescriptor(
+         &zone_, compiler::GetWasmCallDescriptor(&zone_, sig));
+   }
+-  // Gives the engine a large function as several (function-split-wasm.h), whose
+-  // others are helpers. False where it stays whole.
+-  bool Split(uint32_t func_index);
++  // Writes a function, or says why it stays with V8.
++  struct Written {
++    const char* reason = nullptr;
++    bool is_large = false;
++  };
++  Written WriteFunction(uint32_t func_index,
++                        base::Vector<const uint8_t> wire_bytes, Wants* wants);
++  // Makes the helpers and types that a function wants, and puts their indices
++  // into it.
++  void Join(uint32_t func_index, Wants* wants);
++  uint32_t HelperFor(const Want& want);
+   // Makes the function another's, which looks for the room of its large frame
+   // first and then goes on in it.
+   void LargeFrameGate(uint32_t func_index);
+@@ -531,6 +642,8 @@ class ModuleMaker {
+   Bytes types_;
+   uint32_t type_count_ = 0;
+   std::map<std::string, uint32_t> type_indices_;
++  // What the functions lie in.
++  std::vector<std::unique_ptr<Wants>> wants_;
+   std::vector<DirectFunction> functions_;
+   std::vector<Function> helpers_;
+   std::map<std::pair<uint32_t, bool>, uint32_t> trap_helpers_;
+@@ -575,7 +688,7 @@ struct Value {
+ // with WebAssembly's own null).
+ struct BlockSig {
+   std::string parameter_codes, result_codes;
+-  std::vector<uint8_t> parameters, results;
++  PoolVector<uint8_t> parameters, results;
+   void Add(ValueType type, bool is_result) {
+     const std::optional<uint8_t> code = NumericCode(type);
+     if (code) (is_result ? result_codes : parameter_codes).push_back(*code);
+@@ -598,10 +711,10 @@ enum class Way {
+ 
+ class BodyWriter {
+  public:
+-  BodyWriter(ModuleMaker* maker, uint32_t func_index, DirectFunction* function,
+-             FunctionBody body, Way way)
+-      : maker_(maker),
+-        module_(maker->module()),
++  BodyWriter(const WasmModule* module, Wants* wants, uint32_t func_index,
++             DirectFunction* function, FunctionBody body, Way way)
++      : wants_(wants),
++        module_(module),
+         f_(function),
+         sig_(module_->functions[func_index].sig),
+         start_(body.start),
+@@ -636,7 +749,7 @@ class BodyWriter {
+   // are as the instance has them, and what lies within the memory.
+   struct State {
+     bool instance = false, start = false, size = false, globals = false;
+-    std::vector<Fact> facts;
++    PoolVector<Fact> facts;
+   };
+   struct Control {
+     WasmOpcode opcode;
+@@ -707,6 +820,16 @@ class BodyWriter {
+     return it->second;
+   }
+ 
++  void CallHelper(const Want& want, bool is_tail_call = false) {
++    out_.Byte(is_tail_call ? kExprReturnCall : kExprCallFunction);
++    const uint32_t index = wants_->Helper(want);
++    f_->references.push_back({DirectFunction::Reference::kHelper,
++                              DirectFunction::kCode,
++                              static_cast<uint32_t>(out_.size()),
++                              index - Wants::kFirstHelper});
++    out_.PaddedIndex(index, Wants::kHelperLength);
++  }
++
+   uint32_t AddSite() {
+     if (!site_) {
+       site_ = static_cast<uint32_t>(f_->sites.size());
+@@ -730,7 +853,7 @@ class BodyWriter {
+     out_.Get(stack());
+     if (!f_->framed) out_.Get(instance());
+     PushSiteAddress();
+-    out_.Call(maker_->TrapHelper(trap, f_->framed));
++    CallHelper({Want::kTrap, nullptr, trap, f_->framed});
+     out_.Byte(kExprUnreachable);
+   }
+ 
+@@ -926,7 +1049,7 @@ class BodyWriter {
+     Push({Value::kRef, ref_height_++, kind == 2});
+     f_->ref_slots = std::max(f_->ref_slots, ref_height_);
+   }
+-  void PushValues(const std::vector<uint8_t>& values) {
++  void PushValues(const PoolVector<uint8_t>& values) {
+     for (uint8_t kind : values) kind ? PushRef(kind) : Push();
+   }
+   void LoadSlot(uint32_t slot) {
+@@ -955,12 +1078,12 @@ class BodyWriter {
+   // From where to where the references go that a branch to `target` takes along,
+   // with `above` more operands on them. In this order none is written over
+   // before it is read.
+-  std::vector<std::pair<uint32_t, uint32_t>> MovedRefs(const Control& target,
++  PoolVector<std::pair<uint32_t, uint32_t>> MovedRefs(const Control& target,
+                                                        bool to_loop,
+                                                        size_t above) const {
+-    const std::vector<uint8_t>& kinds =
++    const PoolVector<uint8_t>& kinds =
+         to_loop ? target.sig.parameters : target.sig.results;
+-    std::vector<std::pair<uint32_t, uint32_t>> moved;
++    PoolVector<std::pair<uint32_t, uint32_t>> moved;
+     uint32_t to = target.ref_height;
+     const size_t first = values_.size() - above - kinds.size();
+     for (size_t i = 0; i < kinds.size(); ++i) {
+@@ -1057,7 +1180,7 @@ class BodyWriter {
+     Push();
+   }
+ 
+-  ModuleMaker* const maker_;
++  Wants* const wants_;
+   const WasmModule* const module_;
+   DirectFunction* const f_;
+   const FunctionSig* const sig_;
+@@ -1068,11 +1191,11 @@ class BodyWriter {
+   const Way way_;
+   // The start of each block, loop and condition that is worth being cut in, in
+   // order, where the function is written for that.
+-  std::vector<uint32_t> large_blocks_;
++  PoolVector<uint32_t> large_blocks_;
+   std::optional<Locals> locals_;
+-  std::map<std::pair<uint8_t, int>, uint32_t> temps_;
++  PoolMap<std::pair<uint8_t, int>, uint32_t> temps_;
+   // Where a number is that the size of the frame is to be added to.
+-  std::vector<std::pair<uint32_t, int32_t>> frame_numbers_;
++  PoolVector<std::pair<uint32_t, int32_t>> frame_numbers_;
+   size_t most_operands_ = 0;
+   // The most parameters and results of a call: the engine copies them to where
+   // the function called looks for them.
+@@ -1090,21 +1213,21 @@ class BodyWriter {
+   uint32_t dead_depth_ = 0;
+   // With references: the engine's local, or the slot, of each local, and as in
+   // a BlockSig what it is.
+-  std::vector<uint32_t> local_indices_;
+-  std::vector<uint8_t> local_kinds_;
+-  std::vector<uint8_t> slot_kinds_;
++  PoolVector<uint32_t> local_indices_;
++  PoolVector<uint8_t> local_kinds_;
++  PoolVector<uint8_t> slot_kinds_;
+   uint32_t ref_height_ = 0;
+   uint32_t most_slots_expected_ = 0;
+   // What an entry set, which code that threw may have left changed.
+   uint32_t base_local_ = 0;
+   // Of each `try` that ends in a `delegate`, by its place: the depth.
+-  std::map<uint32_t, uint32_t> delegates_;
++  PoolMap<uint32_t, uint32_t> delegates_;
+   // Set while an exception passes all handlers there are.
+   std::optional<uint32_t> escaping_local_;
+   // Where each local is set for the last time, from the start of the function.
+-  std::vector<uint32_t> last_set_;
++  PoolVector<uint32_t> last_set_;
+   // How often each was set so far.
+-  std::vector<uint32_t> versions_;
++  PoolVector<uint32_t> versions_;
+   bool reachable_ = true;
+   bool gave_up_ = false;
+   bool instance_is_fresh_ = true;
+@@ -1113,9 +1236,9 @@ class BodyWriter {
+   bool globals_are_fresh_ = false;
+   uint32_t position_ = 0;
+   std::optional<uint32_t> site_;
+-  std::vector<Value> values_;
+-  std::vector<Fact> facts_;
+-  std::vector<Control> controls_;
++  PoolVector<Value> values_;
++  PoolVector<Fact> facts_;
++  PoolVector<Control> controls_;
+   const char* reason_ = "its type";
+   std::optional<WasmOpcode> obstacle_;
+ };
+@@ -1196,9 +1319,9 @@ bool BodyWriter::Scan() {
+   // With what is passed beside the parameters, the engine's own limit.
+   // BeginAnewHelper has the most: four more.
+   if (sig_->parameter_count() + 4 > kV8MaxWasmFunctionParams) return false;
+-  Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+-  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
++  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_,
++                   wants_->zone());
+   uint32_t ref_locals = 0;
+   for (uint32_t i = 0; i < decls.num_locals; ++i) {
+     const ValueType type = decls.local_types[i];
+@@ -1210,7 +1333,7 @@ bool BodyWriter::Scan() {
+   last_set_.assign(sig_->parameter_count() + decls.num_locals, 0);
+   const uint32_t large_block =
+       std::min<uint32_t>(2000, v8_flags.wasm_code_max_whole_joins);
+-  std::vector<uint32_t> open;
++  PoolVector<uint32_t> open;
+   uint32_t joins = 0;
+   uint32_t instructions = 0;
+   bool calls = false;
+@@ -1486,14 +1609,13 @@ void BodyWriter::CheckStack(bool in_loop) {
+     CHECK(f_->sites.empty());
+     f_->site_without_refs = 0;
+     PushSiteAddress();
+-    out_.Byte(kExprReturnCall);
+-    out_.U32(maker_->BeginAnewHelper(sig_));
++    CallHelper({Want::kBeginAnew, sig_}, true);
+     out_.End();
+     return;
+   }
+   out_.Get(stack());
+   PushSiteAddress();
+-  out_.Call(maker_->GuardHelper());
++  CallHelper({Want::kGuard});
+   if (in_loop) {
+     AfterCall();
+     RefreshAll();
+@@ -1517,13 +1639,13 @@ void BodyWriter::TrapIfBeyondMemory(Push push_condition) {
+   out_.Get(stack());
+   if (f_->framed) {
+     PushSiteAddress();
+-    out_.Call(maker_->GuardHelper());
++    CallHelper({Want::kGuard});
+     instance_is_fresh_ = false;
+   } else {
+     out_.Get(instance());
+     out_.I32(0);
+     PushSiteAddress();
+-    out_.Call(maker_->FramelessGuardHelper());
++    CallHelper({Want::kFramelessGuard});
+     out_.Set(instance());
+   }
+   // Where nothing waited all of it is as before.
+@@ -1545,7 +1667,7 @@ void BodyWriter::SecondCheck(uint32_t index, uint32_t end) {
+   out_.Get(stack());
+   if (!f_->framed) out_.Get(instance());
+   PushSiteAddress();
+-  out_.Call(maker_->SecondCheckHelper(f_->framed));
++  CallHelper({Want::kSecondCheck, nullptr, f_->framed});
+   // Of these the rest of the function may hold each for right.
+   if (globals_are_fresh_) {
+     out_.Set(globals_local_);
+@@ -1589,7 +1711,7 @@ void BodyWriter::Address(const Value& index, uint64_t offset, uint32_t size,
+         std::min<uint64_t>(end, std::numeric_limits<uint32_t>::max())));
+     PushSiteAddress();
+     out_.Get(stack());
+-    out_.Call(maker_->CheckHelper());
++    CallHelper({Want::kCheck});
+   } else if (!known) {
+     const uint32_t t = Temp(kI32Code);
+     out_.Set(t);
+@@ -1706,7 +1828,12 @@ void BodyWriter::Block(WasmOpcode opcode, const std::string& parameters,
+   if (parameters.empty() && results.size() <= 1) {
+     out_.Byte(results.empty() ? kVoidCode : static_cast<uint8_t>(results[0]));
+   } else {
+-    out_.S64(maker_->TypeIndex(parameters, results));
++    const uint32_t index = wants_->TypeOf({parameters, results});
++    f_->references.push_back({DirectFunction::Reference::kType,
++                              DirectFunction::kCode,
++                              static_cast<uint32_t>(out_.size()),
++                              index - Wants::kFirstType});
++    out_.PaddedIndex(index, Wants::kTypeLength);
+   }
+ }
+ 
+@@ -1735,7 +1862,7 @@ void BodyWriter::FlatBlock(Control* control) {
+ 
+ // False: some of its targets have their operand in a local and some do not.
+ bool BodyWriter::BranchTable(const uint8_t* pc) {
+-  std::vector<uint32_t> depths;
++  PoolVector<uint32_t> depths;
+   const auto [count, count_length] = decoder_.read_u32v<NoCheck>(pc + 1);
+   const uint8_t* at = pc + 1 + count_length;
+   for (uint32_t i = 0; i <= count; ++i) {
+@@ -1743,7 +1870,7 @@ bool BodyWriter::BranchTable(const uint8_t* pc) {
+     at += depth_length;
+     depths.push_back(depth);
+   }
+-  std::vector<uint32_t> targets(depths);
++  PoolVector<uint32_t> targets(depths);
+   std::sort(targets.begin(), targets.end());
+   targets.erase(std::unique(targets.begin(), targets.end()), targets.end());
+   const uint8_t result = BranchResult(targets[0]);
+@@ -1752,11 +1879,11 @@ bool BodyWriter::BranchTable(const uint8_t* pc) {
+   }
+   if (has_refs_) {
+     // The index is above them.
+-    std::optional<std::vector<std::pair<uint32_t, uint32_t>>> moved;
++    std::optional<PoolVector<std::pair<uint32_t, uint32_t>>> moved;
+     for (uint32_t depth : targets) {
+       const Control* target = Target(depth);
+       auto here = target ? MovedRefs(*target, target->opcode == kExprLoop, 1)
+-                         : std::vector<std::pair<uint32_t, uint32_t>>{};
++                         : PoolVector<std::pair<uint32_t, uint32_t>>{};
+       if (moved && *moved != here) return false;
+       moved = std::move(here);
+     }
+@@ -1926,7 +2053,7 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+     out_.Byte(kExprI32Add);
+     out_.Get(instance());
+     out_.Byte(kExprReturnCall);
+-    out_.U32(maker_->FunctionIndex(index));
++    out_.U32(DirectFunctionIndex(module_, index));
+     return;
+   }
+   out_.Get(stack());
+@@ -1935,7 +2062,7 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+   out_.Get(stack());
+   if (index >= module_->num_imported_functions) {
+     out_.Get(instance());
+-    out_.Call(maker_->FunctionIndex(index));
++    out_.Call(DirectFunctionIndex(module_, index));
+   } else {
+     const int entry = WasmDispatchTableForImports::OffsetOf(index) - kHeapObjectTag;
+     const uint32_t table = Temp(kI32Code);
+@@ -1951,7 +2078,7 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+     out_.I32(kSystemPointerSizeLog2);
+     out_.Byte(kExprI32Shl);
+     out_.Load(CodePointerTable());
+-    out_.Call(maker_->ExitHelper(function.sig));
++    CallHelper({Want::kExit, function.sig});
+   }
+   AfterCall();
+   EffectOf(function.sig);
+@@ -1967,8 +2094,8 @@ void BodyWriter::CallIndirect(uint32_t sig_index, uint32_t table_index) {
+   out_.Store(kPtr);
+   out_.Get(stack());
+   out_.Get(instance());
+-  out_.Call(maker_->IndirectHelper(sig, table_index,
+-                                   module_->canonical_sig_id(type)));
++  CallHelper({Want::kIndirect, sig, table_index,
++              module_->canonical_sig_id(type).index});
+   AfterCall();
+   Pop();
+   EffectOf(sig);
+@@ -2197,7 +2324,7 @@ void BodyWriter::BeginHandlers(Control* control) {
+   out_.Get(base_local_ + 1);
+   out_.Get(root_local_);
+   PushSiteAddress();
+-  out_.Call(maker_->CatchHelper());
++  CallHelper({Want::kCatch});
+   control->exception = ref_height_++;
+   f_->ref_slots = std::max(f_->ref_slots, ref_height_);
+   StoreSlot(control->exception);
+@@ -2235,7 +2362,7 @@ void BodyWriter::Match(const Control& control, uint32_t tag_index) {
+   out_.Get(stack());
+   FrameConstant(RefSlotOffset(control.exception));
+   out_.Byte(kExprI32Add);
+-  out_.Call(maker_->MatchHelper(tag_index));
++  CallHelper({Want::kMatch, nullptr, tag_index});
+   AfterCall();
+   out_.Byte(kExprI32Eqz);
+   out_.Byte(kExprBrIf);
+@@ -2254,7 +2381,7 @@ void BodyWriter::Rethrow(BuiltinImport builtin, uint32_t slot) {
+   out_.Get(stack());
+   PushSiteAddress();
+   LoadSlot(slot);
+-  out_.Call(maker_->RethrowHelper(builtin));
++  CallHelper({Want::kRethrow, nullptr, builtin});
+   out_.Byte(kExprUnreachable);
+ }
+ 
+@@ -2323,9 +2450,9 @@ void BodyWriter::EndTry(Control* control) {
+ }
+ 
+ bool BodyWriter::Write() {
+-  Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+-  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
++  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_,
++                   wants_->zone());
+   locals_.emplace(&f_->code, stack() + 2);
+   if (has_refs_) {
+     for (uint32_t i = 0; i < sig_->parameter_count(); ++i) {
+@@ -2461,7 +2588,7 @@ bool BodyWriter::Write() {
+         Passes(module_->tags[tag].sig);
+         out_.Get(stack());
+         PushSiteAddress();
+-        out_.Call(maker_->ThrowHelper(tag));
++        CallHelper({Want::kThrow, nullptr, tag});
+         out_.Byte(kExprUnreachable);
+         NeverGoesOn();
+         break;
+@@ -2651,7 +2778,7 @@ bool BodyWriter::Write() {
+       case kExprMemoryGrow:
+         out_.Get(stack());
+         PushSiteAddress();
+-        out_.Call(maker_->GrowHelper());
++        CallHelper({Want::kGrow});
+         AfterCall();
+         Pop();
+         Push();
+@@ -2721,7 +2848,7 @@ bool BodyWriter::FinishFrame() {
+   // unless it is large.
+   const uint32_t shared =
+       f_->framed && (f_->calls || code_size > abi::kHostStackGap / 8)
+-          ? BytesOfSharedValues(base::VectorOf(out_.raw()))
++          ? BytesOfSharedValues(base::VectorOf(out_.raw()), wants_->zone())
+           : 0;
+   const uint32_t on_host_stack = static_cast<uint32_t>(
+       abi::kHostFrameFixedSize +
+@@ -4275,41 +4402,54 @@ CodeDispatch::DirectModule ModuleMaker::Build(
+     out.Section(kElementSectionCode, section);
+   }
+   {
+-    Bytes section;
+-    size_t total = 16;
+-    for (const Function* f : all) total += f->locals.size() + f->body.size() + 5;
+-    section.raw().reserve(total);
+-    section.U32(static_cast<uint32_t>(all.size()));
++    // Most of the module, so it is written where it stays.
++    Bytes count_of_all;
++    count_of_all.U32(static_cast<uint32_t>(all.size()));
++    size_t total = count_of_all.size();
++    const auto size_of = [](const Function* f) {
++      return static_cast<uint32_t>(f->locals.size() + f->body.size());
++    };
+     for (const Function* f : all) {
+-      section.U32(static_cast<uint32_t>(f->locals.size() + f->body.size()));
+-      section.Append(f->locals);
+-      section.Append(f->body);
++      total += LEBHelper::sizeof_u32v(size_of(f)) + size_of(f);
+     }
+-    out.raw().reserve(out.size() + total);
+-    out.Section(kCodeSectionCode, section);
++    out.Byte(kCodeSectionCode);
++    out.U32(static_cast<uint32_t>(total));
++    out.Append(count_of_all);
++    std::vector<uint8_t> bytes;
++    bytes.reserve(out.size() + total);
++    const auto append = [&bytes](const Bytes& more) {
++      bytes.insert(bytes.end(), more.data(), more.data() + more.size());
++    };
++    append(out);
++    for (const Function* f : all) {
++      uint8_t size[5];
++      uint8_t* end = size;
++      LEBHelper::write_u32v(&end, size_of(f));
++      bytes.insert(bytes.end(), size, end);
++      append(f->locals);
++      append(f->body);
++    }
++    return {std::move(bytes), std::move(import_entries)};
+   }
+-  return {std::move(out.raw()), std::move(import_entries)};
+ }
+ 
+-bool ModuleMaker::Split(uint32_t func_index) {
+-  DirectFunction& f = functions_[func_index - module_->num_imported_functions];
+-  const FunctionSig* sig = module_->functions[func_index].sig;
+-  std::vector<uint8_t> whole(f.code.locals.raw());
++// Gives the engine a large function as several (function-split-wasm.h), whose
++// others are helpers. False where it stays whole.
++bool Split(DirectFunction* function, const FunctionSig* sig) {
++  DirectFunction& f = *function;
++  PoolVector<uint8_t> whole(f.code.locals.raw());
+   const uint32_t body_offset = static_cast<uint32_t>(whole.size());
+   whole.insert(whole.end(), f.code.body.raw().begin(), f.code.body.raw().end());
+   for (uint32_t& cut : f.cut_points) cut += body_offset;
+-  std::string parameters = Codes(sig->parameters());
++  std::string parameters = ModuleMaker::Codes(sig->parameters());
+   parameters.append(2, static_cast<char>(kI32Code));
+-  const uint32_t first_part =
+-      FunctionIndex(module_->num_imported_functions +
+-                    module_->num_declared_functions) +
+-      static_cast<uint32_t>(helpers_.size());
+   SplitFunction split;
+   if (!SplitForEngine({base::VectorOf(whole),
+-                       {Raw(parameters), parameters.size()},
+-                       f.cut_points,
++                       {reinterpret_cast<const uint8_t*>(parameters.data()),
++                        parameters.size()},
++                       base::VectorOf(f.cut_points),
+                        {},
+-                       first_part,
++                       Wants::kFirstPart,
+                        v8_flags.wasm_code_max_whole_joins,
+                        v8_flags.wasm_code_part_joins,
+                        true},
+@@ -4319,8 +4459,11 @@ bool ModuleMaker::Split(uint32_t func_index) {
+   // Each instruction is in one part, in the order they were in. So the numbers
+   // that took five bytes are found again by counting them.
+   uint32_t constructs = 0;
+-  const auto for_each_wide_number = [&](const std::vector<uint8_t>& body,
+-                                        auto visit) {
++  PoolVector<DirectFunction::Reference> references;
++  const auto for_each_wide_number = [&](const PoolVector<uint8_t>& body,
++                                        int part, auto visit) {
++    using Reference = DirectFunction::Reference;
++    Decoder decoder(body.data(), body.data() + body.size());
+     constructs = 0;
+     BodyLocalDecls decls;
+     AccountingAllocator allocator;
+@@ -4333,14 +4476,35 @@ bool ModuleMaker::Split(uint32_t func_index) {
+       if (*pc == kExprI32Const && length == 6) {
+         visit(static_cast<uint32_t>(pc + 1 - body.data()));
+       }
+-      constructs += *pc == kExprBlock || *pc == kExprLoop || *pc == kExprIf;
++      const bool is_block =
++          *pc == kExprBlock || *pc == kExprLoop || *pc == kExprIf;
++      constructs += is_block;
++      // What Wants numbered is larger than any other index.
++      const uint32_t at = static_cast<uint32_t>(pc + 1 - body.data());
++      if (*pc == kExprCallFunction || *pc == kExprReturnCall) {
++        const uint32_t index = decoder.read_u32v<NoCheck>(pc + 1).first;
++        if (index >= Wants::kFirstPart) {
++          references.push_back(
++              {Reference::kPart, part, at, index - Wants::kFirstPart});
++        } else if (index >= Wants::kFirstHelper) {
++          references.push_back(
++              {Reference::kHelper, part, at, index - Wants::kFirstHelper});
++        }
++      } else if (is_block || *pc == kExprTryTable) {
++        const int64_t type = decoder.read_i33v<NoCheck>(pc + 1).first;
++        if (type >= Wants::kFirstType) {
++          references.push_back(
++              {Reference::kType, part, at,
++               static_cast<uint32_t>(type - Wants::kFirstType)});
++        }
++      }
+       pc += length;
+     }
+   };
+-  std::vector<DirectFunction::AddressPatch> patches;
+-  std::vector<uint32_t> numbers;  // Of each patch, the count before it.
++  PoolVector<DirectFunction::AddressPatch> patches;
++  PoolVector<uint32_t> numbers;  // Of each patch, the count before it.
+   uint32_t count = 0;
+-  for_each_wide_number(whole, [&](uint32_t at) {
++  for_each_wide_number(whole, DirectFunction::kCode, [&](uint32_t at) {
+     const size_t next = numbers.size();
+     if (next < f.address_patches.size() &&
+         f.address_patches[next].at + body_offset == at) {
+@@ -4349,13 +4513,16 @@ bool ModuleMaker::Split(uint32_t func_index) {
+     ++count;
+   });
+   CHECK_EQ(numbers.size(), f.address_patches.size());
++  CHECK_EQ(references.size(), f.references.size());
++  references.clear();
+   const uint32_t whole_count = count;
+   count = 0;
+   uint32_t most_constructs = 0;
+   for (size_t part = 0; part < split.parts.size(); ++part) {
+-    const int helper = part == 0 ? DirectFunction::kNoHelper
+-                                 : static_cast<int>(helpers_.size() + part - 1);
+-    for_each_wide_number(split.parts[part].body, [&](uint32_t at) {
++    static_assert(DirectFunction::kNoHelper == -1 &&
++                  DirectFunction::kCode == -1);
++    const int helper = static_cast<int>(part) - 1;
++    for_each_wide_number(split.parts[part].body, helper, [&](uint32_t at) {
+       const size_t next = patches.size();
+       if (next < numbers.size() && numbers[next] == count) {
+         patches.push_back({helper, at, f.address_patches[next].site});
+@@ -4373,16 +4540,13 @@ bool ModuleMaker::Split(uint32_t func_index) {
+   f.constructs = most_constructs;
+   CHECK_EQ(patches.size(), numbers.size());
+   f.address_patches = std::move(patches);
++  f.references = std::move(references);
+   f.code.locals.raw().clear();
+   f.code.body.raw() = std::move(split.parts[0].body);
+-  const uint32_t type = TypeIndex(
+-      std::string(split.part_parameters.begin(), split.part_parameters.end()),
+-      Codes(sig->returns()));
++  f.part_parameters.assign(split.part_parameters.begin(),
++                           split.part_parameters.end());
+   for (size_t part = 1; part < split.parts.size(); ++part) {
+-    Function helper;
+-    helper.type = type;
+-    helper.body.raw() = std::move(split.parts[part].body);
+-    AddHelper(std::move(helper));
++    f.parts.emplace_back().body.raw() = std::move(split.parts[part].body);
+   }
+   return true;
+ }
+@@ -4431,77 +4595,222 @@ void ModuleMaker::StayWithTailCallees(std::vector<uint32_t>* direct) {
+   });
+ }
+ 
++ModuleMaker::Written ModuleMaker::WriteFunction(
++    uint32_t func_index, base::Vector<const uint8_t> wire_bytes, Wants* wants) {
++  const WasmFunction& function = module_->functions[func_index];
++  const base::Vector<const uint8_t> code = wire_bytes.SubVector(
++      function.code.offset(), function.code.end_offset());
++  const FunctionBody body{function.sig, function.code.offset(), code.begin(),
++                          code.end()};
++  DirectFunction& f = functions_[func_index - module_->num_imported_functions];
++  Written result;
++  const auto write = [&](Way way) {
++    f = {};
++    for (;;) {
++      wants->zone()->Reset();
++      BodyWriter writer(module_, wants, func_index, &f, body, way);
++      f.eligible = writer.Scan();
++      const bool is_written = !f.eligible || writer.Write();
++      result.reason = writer.reason();
++      if (is_written) {
++        if (!f.eligible) f = {};
++        return true;
++      }
++      if (writer.gave_up()) return false;
++      const int length = f.frame_number_length;
++      const uint32_t ref_slots = f.ref_slots;
++      f = {};
++      f.frame_number_length = length;
++      f.ref_slots = ref_slots;
++    }
++  };
++  write(Way::kPlain);
++  if (f.constructs > v8_flags.wasm_code_max_whole_joins ||
++      f.size() > kV8MaxWasmFunctionSize) {
++    result.is_large = true;
++    if (!write(Way::kForParts) || !f.eligible) write(Way::kPlain);
++    if (!Split(&f, function.sig)) write(Way::kOutlinedChecks);
++    // What is written for a division, a conversion or a store may be many
++    // times as large as they are, and has conditions that nobody took out.
++    if (f.size() > kV8MaxWasmFunctionSize ||
++        f.constructs > abi::kMaxGeneratedFunctionJoins) {
++      f = {};
++      result.reason = "the size of what was made";
++    }
++  }
++  f.code.body.raw().shrink_to_fit();
++  return result;
++}
++
++// The functions of a module, some that lie together at a time, on as many
++// threads as there are.
++class WritingJob : public JobTask {
++ public:
++  using WriteShare = std::function<void(size_t)>;
++  WritingJob(size_t shares, WriteShare write)
++      : shares_(shares), write_(std::move(write)) {}
++  void Run(JobDelegate* delegate) override {
++    for (;;) {
++      const size_t share = next_.fetch_add(1, std::memory_order_relaxed);
++      if (share >= shares_) return;
++      write_(share);
++    }
++  }
++  size_t GetMaxConcurrency(size_t workers) const override {
++    const size_t next = next_.load(std::memory_order_relaxed);
++    const size_t left = next < shares_ ? shares_ - next : 0;
++    return std::min(workers + left,
++                    size_t{1} + v8_flags.wasm_num_compilation_tasks);
++  }
++
++ private:
++  const size_t shares_;
++  const WriteShare write_;
++  std::atomic<size_t> next_{0};
++};
++
++uint32_t ModuleMaker::HelperFor(const Want& want) {
++  switch (want.kind) {
++    case Want::kTrap:
++      return TrapHelper(static_cast<BuiltinImport>(want.a), want.b);
++    case Want::kGuard:
++      return GuardHelper();
++    case Want::kFramelessGuard:
++      return FramelessGuardHelper();
++    case Want::kGrow:
++      return GrowHelper();
++    case Want::kCheck:
++      return CheckHelper();
++    case Want::kSecondCheck:
++      return SecondCheckHelper(want.a);
++    case Want::kCatch:
++      return CatchHelper();
++    case Want::kMatch:
++      return MatchHelper(want.a);
++    case Want::kThrow:
++      return ThrowHelper(want.a);
++    case Want::kRethrow:
++      return RethrowHelper(static_cast<BuiltinImport>(want.a));
++    case Want::kExit:
++      return ExitHelper(want.sig);
++    case Want::kBeginAnew:
++      return BeginAnewHelper(want.sig);
++    case Want::kIndirect:
++      return IndirectHelper(want.sig, want.a, CanonicalTypeIndex{want.b});
++  }
++  UNREACHABLE();
++}
++
++void ModuleMaker::Join(uint32_t func_index, Wants* wants) {
++  using Reference = DirectFunction::Reference;
++  DirectFunction& f = functions_[func_index - module_->num_imported_functions];
++  const uint32_t first_part = static_cast<uint32_t>(helpers_.size());
++  if (!f.parts.empty()) {
++    const uint32_t type =
++        TypeIndex(f.part_parameters,
++                  Codes(module_->functions[func_index].sig->returns()));
++    for (Function& part : f.parts) {
++      part.type = type;
++      AddHelper(std::move(part));
++    }
++    f.parts.clear();
++    for (DirectFunction::AddressPatch& patch : f.address_patches) {
++      if (patch.helper != DirectFunction::kNoHelper) patch.helper += first_part;
++    }
++  }
++  for (const Reference& reference : f.references) {
++    uint32_t index;
++    int length;
++    if (reference.kind == Reference::kHelper) {
++      auto& [want, known] = wants->helpers[reference.place];
++      if (known == Wants::kUnknown) known = HelperFor(want);
++      index = known;
++      length = Wants::kHelperLength;
++    } else if (reference.kind == Reference::kType) {
++      auto& [type, known] = wants->types[reference.place];
++      if (known == Wants::kUnknown) known = TypeIndex(type.first, type.second);
++      index = known;
++      length = Wants::kTypeLength;
++    } else {
++      index = FirstHelperIndex() + first_part + reference.place;
++      length = Wants::kPartLength;
++    }
++    Function& code = reference.part == DirectFunction::kCode
++                         ? f.code
++                         : helpers_[first_part + reference.part];
++    code.body.PatchIndex(reference.at, index, length);
++  }
++  f.references = {};
++}
++
+ std::vector<uint32_t> ModuleMaker::Translate() {
+   const uint32_t imported = module_->num_imported_functions;
+   const uint32_t declared = module_->num_declared_functions;
+-  const base::Vector<const uint8_t> wire_bytes = native_module_->wire_bytes();
+-  const auto body_of = [&](uint32_t func_index) {
+-    const WasmFunction& function = module_->functions[func_index];
+-    const base::Vector<const uint8_t> code = wire_bytes.SubVector(
+-        function.code.offset(), function.code.end_offset());
+-    return FunctionBody{function.sig, function.code.offset(), code.begin(),
+-                        code.end()};
+-  };
+   functions_.resize(declared);
+-  std::vector<uint32_t> direct;
+-  for (uint32_t i = 0; i < declared; ++i) {
+-    if (module_->type(module_->functions[imported + i].sig_index).is_shared) {
+-      continue;
++  std::vector<Written> written(declared);
++  // The first function of each share, and the end.
++  constexpr uint32_t kShareBytes = 128 * KB, kShareFunctions = 1024;
++  std::vector<uint32_t> shares{0};
++  // The largest function of each. One may take as long as a thousand others, so
++  // no thread is to begin it when all others are through.
++  std::vector<std::pair<uint32_t, uint32_t>> order;
++  uint32_t largest = 0;
++  for (uint32_t i = 0, bytes = 0; i < declared; ++i) {
++    const uint32_t length = module_->functions[imported + i].code.length();
++    bytes += length;
++    largest = std::max(largest, length);
++    if (i + 1 < declared && (bytes >= kShareBytes ||
++                             i + 1 - shares.back() >= kShareFunctions)) {
++      order.emplace_back(largest, order.size());
++      shares.push_back(i + 1);
++      bytes = largest = 0;
+     }
+-    const char* reason = nullptr;
+-    const auto write = [&](Way way) {
+-      functions_[i] = {};
+-      for (;;) {
+-        BodyWriter writer(this, imported + i, &functions_[i],
+-                          body_of(imported + i), way);
+-        functions_[i].eligible = writer.Scan();
+-        const bool is_written = !functions_[i].eligible || writer.Write();
+-        reason = writer.reason();
+-        if (is_written) {
+-          if (!functions_[i].eligible) functions_[i] = {};
+-          return true;
+-        }
+-        if (writer.gave_up()) return false;
+-        const int length = functions_[i].frame_number_length;
+-        const uint32_t ref_slots = functions_[i].ref_slots;
+-        functions_[i] = {};
+-        functions_[i].frame_number_length = length;
+-        functions_[i].ref_slots = ref_slots;
+-      }
+-    };
+-    write(Way::kPlain);
+-    if (functions_[i].constructs > v8_flags.wasm_code_max_whole_joins ||
+-        functions_[i].size() > kV8MaxWasmFunctionSize) {
+-      const size_t helpers = helpers_.size();
+-      if (!write(Way::kForParts) || !functions_[i].eligible) {
+-        write(Way::kPlain);
+-      }
+-      const bool split = Split(imported + i);
+-      if (!split) write(Way::kOutlinedChecks);
+-      if (v8_flags.trace_wasm_direct) {
+-        PrintF(
+-            "[direct code: function #%u of %u bytes is large and goes in %zu "
+-            "parts, the largest of %u blocks and conditions]\n",
+-            imported + i, module_->functions[imported + i].code.length(),
+-            split ? helpers_.size() - helpers + 1 : 1,
+-            functions_[i].constructs);
+-      }
+-      // What is written for a division, a conversion or a store may be many
+-      // times as large as they are, and has conditions that nobody took out.
+-      if (functions_[i].size() > kV8MaxWasmFunctionSize ||
+-          functions_[i].constructs > abi::kMaxGeneratedFunctionJoins) {
+-        functions_[i] = {};
+-        reason = "the size of what was made";
++  }
++  order.emplace_back(largest, order.size());
++  std::sort(order.begin(), order.end(), std::greater<>());
++  wants_.resize(shares.size());
++  shares.push_back(declared);
++  const base::Vector<const uint8_t> wire_bytes = native_module_->wire_bytes();
++  const auto write_share = [&](size_t place) {
++    const uint32_t share = order[place].second;
++    Wants* const wants = (wants_[share] = std::make_unique<Wants>()).get();
++    SharePool::Scope scope(wants->pool());
++    for (uint32_t i = shares[share]; i < shares[share + 1]; ++i) {
++      if (module_->type(module_->functions[imported + i].sig_index).is_shared) {
++        continue;
+       }
++      written[i] = WriteFunction(imported + i, wire_bytes, wants);
++    }
++  };
++  if (wants_.size() == 1) {
++    write_share(0);
++  } else {
++    V8::GetCurrentPlatform()
++        ->CreateJob(TaskPriority::kUserBlocking,
++                    std::make_unique<WritingJob>(wants_.size(), write_share))
++        ->Join();
++  }
++
++  std::vector<uint32_t> direct;
++  for (uint32_t i = 0, share = 0; i < declared; ++i) {
++    if (i >= shares[share + 1]) ++share;
++    DirectFunction& f = functions_[i];
++    if (written[i].is_large && v8_flags.trace_wasm_direct) {
++      PrintF(
++          "[direct code: function #%u of %u bytes is large and goes in %zu "
++          "parts, the largest of %u blocks and conditions]\n",
++          imported + i, module_->functions[imported + i].code.length(),
++          f.parts.size() + 1, f.constructs);
+     }
+-    if (functions_[i].has_large_frame()) LargeFrameGate(imported + i);
+-    if (functions_[i].eligible) {
+-      functions_[i].code.type = DirectType(module_->functions[imported + i].sig);
++    if (f.eligible) {
++      Join(imported + i, wants_[share].get());
++      if (f.has_large_frame()) LargeFrameGate(imported + i);
++      f.code.type = DirectType(module_->functions[imported + i].sig);
+       direct.push_back(imported + i);
+-    } else if (v8_flags.trace_wasm_direct) {
++    } else if (v8_flags.trace_wasm_direct && written[i].reason) {
+       PrintF("[direct code: function #%u of %u bytes stays, for %s]\n",
+              imported + i, module_->functions[imported + i].code.length(),
+-             reason);
++             written[i].reason);
+     }
+   }
+   StayWithTailCallees(&direct);

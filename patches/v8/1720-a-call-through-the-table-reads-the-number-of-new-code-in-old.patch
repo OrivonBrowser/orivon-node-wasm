@@ -1,0 +1,65 @@
+diff --git a/deps/v8/src/wasm/module-compiler.cc b/deps/v8/src/wasm/module-compiler.cc
+index eca1419..cb4a70e 100644
+--- a/deps/v8/src/wasm/module-compiler.cc
++++ b/deps/v8/src/wasm/module-compiler.cc
+@@ -1238,6 +1238,21 @@ class FeedbackMaker {
+     WasmCodePointer handle = WasmCodePointer{untrusted_code_pointer};
+     Address entry = GetProcessWideWasmCodePointerTable()
+                         ->GetEntrypointWithoutSignatureCheck(handle);
++#if V8_TARGET_ARCH_WASM
++    // The table names the function's slot of the main jump table here
++    // (NativeModule::PatchJumpTablesLocked).
++    const NativeModule* native_module = instance_data_->native_module();
++    const Address slots = native_module->jump_table_start();
++    const uint32_t slot_count = native_module->module()->num_declared_functions;
++    if (slots != kNullAddress && entry >= slots &&
++        entry - slots < JumpTableAssembler::SizeForNumberOfSlots(slot_count)) {
++      AddCall(native_module->module()->num_imported_functions +
++                  JumpTableAssembler::SlotOffsetToIndex(
++                      static_cast<uint32_t>(entry - slots)),
++              count);
++      return;
++    }
++#endif
+     WasmCodeRefScope code_ref_scope;
+     wasm::WasmCode* code = instance_data_->native_module()->Lookup(entry);
+     if (!code || code->IsAnonymous()) {
+diff --git a/deps/v8/src/wasm/wasm-code-manager.cc b/deps/v8/src/wasm/wasm-code-manager.cc
+index 335efd3..e02a268 100644
+--- a/deps/v8/src/wasm/wasm-code-manager.cc
++++ b/deps/v8/src/wasm/wasm-code-manager.cc
+@@ -1820,9 +1820,11 @@ void NativeModule::PatchJumpTablesLocked(uint32_t slot_index, Address target,
+                                          uint64_t signature_hash) {
+   allocation_mutex_.AssertHeld();
+ 
++#if !V8_TARGET_ARCH_WASM
+   GetProcessWideWasmCodePointerTable()->SetEntrypointAndSignature(
+       code_pointer_handles_[slot_index], code_pointer_table_target,
+       signature_hash);
++#endif
+ 
+   for (auto& code_space_data : code_space_data_) {
+     // TODO(sroettger): need to unlock both jump tables together
+@@ -1837,6 +1839,22 @@ void NativeModule::PatchJumpTablesLocked(uint32_t slot_index, Address target,
+     PatchJumpTableLocked(writable_jump_tables, code_space_data, slot_index,
+                          target);
+   }
++
++#if V8_TARGET_ARCH_WASM
++  // A call through the table loads the number of the code from the address it
++  // finds there. The header of new code may lie in memory that this thread has
++  // just made larger, and an engine that compares each load with the size of
++  // the memory traps in a thread that has not heard of it. The slot of the
++  // first jump table holds the same number and is as old as the module.
++  if (main_jump_table_ != nullptr) {
++    code_pointer_table_target =
++        main_jump_table_->instruction_start() +
++        JumpTableAssembler::JumpSlotIndexToOffset(slot_index);
++  }
++  GetProcessWideWasmCodePointerTable()->SetEntrypointAndSignature(
++      code_pointer_handles_[slot_index], code_pointer_table_target,
++      signature_hash);
++#endif
+ }
+ 
+ void NativeModule::PatchJumpTableLocked(WritableJumpTablePair& jump_table_pair,

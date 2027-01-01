@@ -1,0 +1,55 @@
+# The programs on processors and systems that no build machine here has. Started by hand, never by a push.
+# Two files, each named by its address and its SHA-256, either of them or both:
+#   package   the packed npm package, orivon-node-wasm-<version>.tgz: the node.wasm that ships is asked the cases of tests/smoke
+#   url       V8 alone, a .tar.gz of d8, icudt.dat and test/mjsunit/wasm/wasm-module-builder.js, as tests/machines/pack.sh makes it: everything else
+# The host is the released orivon-shim of deps.json.
+name: machines
+on:
+  workflow_dispatch:
+    inputs:
+      package: { description: "Address of the packed npm package (.tgz) in a pre-release", required: false, default: "" }
+      package_sha256: { description: "Its SHA-256", required: false, default: "" }
+      url: { description: "Address of the .tar.gz with d8 in a pre-release", required: false, default: "" }
+      sha256: { description: "Its SHA-256", required: false, default: "" }
+      arm: { description: "How much the thread tests ask", required: false, default: "1" }
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15, windows-11-arm, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - name: Fetch the programs and hold them to their sums
+        env: { PACKAGE: "${{ inputs.package }}", PACKAGE_SHA256: "${{ inputs.package_sha256 }}", URL: "${{ inputs.url }}", SHA256: "${{ inputs.sha256 }}" }
+        run: |
+          [ -n "$PACKAGE$URL" ] || { echo "name the package, the .tar.gz with d8, or both"; exit 1; }
+          fetch () { # fetch <address> <sum> <folder>
+            curl -sSfL --retry 4 "$1" -o "$3.tgz"
+            SUM=$2 FILE=$3.tgz node -e 'const s=require("crypto").createHash("sha256").update(require("fs").readFileSync(process.env.FILE)).digest("hex");if(s!==process.env.SUM){console.error("not the named file: "+s);process.exit(1)}'
+            mkdir "$3" && tar xzf "$3.tgz" -C "$3"; }
+          [ -z "$PACKAGE" ] || fetch "$PACKAGE" "$PACKAGE_SHA256" package
+          [ -z "$URL" ] || fetch "$URL" "$SHA256" programs
+      - name: Install the host
+        run: |
+          url=$(node -p 'require("./deps.json").sources.host.url')
+          sum=$(node -p 'require("./deps.json").sources.host.sha256')
+          curl -sSfL --retry 4 "$url" -o host.tgz
+          SHA256=$sum node -e 'const s=require("crypto").createHash("sha256").update(require("fs").readFileSync("host.tgz")).digest("hex");if(s!==process.env.SHA256){console.error("not the pinned host: "+s);process.exit(1)}'
+          mkdir host-at && (cd host-at && npm init -y > /dev/null && npm install --no-audit --no-fund ../host.tgz)
+      - name: Ask the programs
+        env: { ARM: "${{ inputs.arm }}" }
+        run: |
+          given=(); [ ! -d package ] || given+=(--node package/package/program); [ ! -d programs ] || given+=(--programs programs)
+          node tests/machines/run.mjs --host host-at/node_modules/orivon-shim "${given[@]}" --jobs 2 --arm "$ARM" --results machine.tsv
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: "results-${{ matrix.runner }}", path: machine.tsv, if-no-files-found: warn }

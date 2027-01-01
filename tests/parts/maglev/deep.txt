@@ -1,0 +1,144 @@
+plain 40 : 41 1, 41 1, 41 1 wrong 0
+plain 40 deopt: 41 1, 41 1, 41 1 wrong 0
+plain 40 gc deopt: 41 1, 41 1, 41 1 wrong 0
+plain 40 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+plain 40 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+plain 40 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+plain 600 : 601 1, 601 1, 601 1 wrong 0
+plain 600 deopt: 601 1, 601 1, 601 1 wrong 0
+plain 600 gc deopt: 601 1, 601 1, 601 1 wrong 0
+plain 600 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+plain 600 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+plain 600 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+plain 1000000000 : RangeError, RangeError, RangeError wrong 0
+plain 1000000000 deopt: RangeError, RangeError, RangeError wrong 0
+plain 1000000000 gc deopt: RangeError, RangeError, RangeError wrong 0
+plain 1000000000 throw: RangeError, RangeError, RangeError wrong 0
+plain 1000000000 throw deopt: RangeError, RangeError, RangeError wrong 0
+plain 1000000000 gc throw: RangeError, RangeError, RangeError wrong 0
+caught 40 : 41 1, 41 1, 41 1 wrong 0
+caught 40 deopt: 41 1, 41 1, 41 1 wrong 0
+caught 40 gc deopt: 41 1, 41 1, 41 1 wrong 0
+caught 40 throw: 40 1, 40 1, 40 1 wrong 0
+caught 40 throw deopt: 40 1, 40 1, 40 1 wrong 0
+caught 40 gc throw: 40 1, 40 1, 40 1 wrong 0
+caught 600 : 601 1, 601 1, 601 1 wrong 0
+caught 600 deopt: 601 1, 601 1, 601 1 wrong 0
+caught 600 gc deopt: 601 1, 601 1, 601 1 wrong 0
+caught 600 throw: 600 1, 600 1, 600 1 wrong 0
+caught 600 throw deopt: 600 1, 600 1, 600 1 wrong 0
+caught 600 gc throw: 600 1, 600 1, 600 1 wrong 0
+caught 1000000000 : number, number, number wrong 0
+caught 1000000000 deopt: number, number, number wrong 0
+caught 1000000000 gc deopt: number, number, number wrong 0
+caught 1000000000 throw: number, number, number wrong 0
+caught 1000000000 throw deopt: number, number, number wrong 0
+caught 1000000000 gc throw: number, number, number wrong 0
+after 40 : 20.5 1, 20.5 1, 20.5 1 wrong 0
+after 40 deopt: 20.5 1, 20.5 1, 20.5 1 wrong 0
+after 40 gc deopt: 20.5 1, 20.5 1, 20.5 1 wrong 0
+after 40 throw: 21 1, 21 1, 21 1 wrong 0
+after 40 throw deopt: 21 1, 21 1, 21 1 wrong 0
+after 40 gc throw: 21 1, 21 1, 21 1 wrong 0
+after 600 : 300.5 1, 300.5 1, 300.5 1 wrong 0
+after 600 deopt: 300.5 1, 300.5 1, 300.5 1 wrong 0
+after 600 gc deopt: 300.5 1, 300.5 1, 300.5 1 wrong 0
+after 600 throw: 301 1, 301 1, 301 1 wrong 0
+after 600 throw deopt: 301 1, 301 1, 301 1 wrong 0
+after 600 gc throw: 301 1, 301 1, 301 1 wrong 0
+after 1000000000 : number, number, number wrong 0
+after 1000000000 deopt: number, number, number wrong 0
+after 1000000000 gc deopt: number, number, number wrong 0
+after 1000000000 throw: number, number, number wrong 0
+after 1000000000 throw deopt: number, number, number wrong 0
+after 1000000000 gc throw: number, number, number wrong 0
+made 40 : 1 1, 1 1, 1 1 wrong 0
+made 40 deopt: 1 1, 1 1, 1 1 wrong 0
+made 40 gc deopt: 1 1, 1 1, 1 1 wrong 0
+made 40 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+made 40 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+made 40 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+made 600 : 1 1, 1 1, 1 1 wrong 0
+made 600 deopt: 1 1, 1 1, 1 1 wrong 0
+made 600 gc deopt: 1 1, 1 1, 1 1 wrong 0
+made 600 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+made 600 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+made 600 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+made 1000000000 : RangeError, RangeError, RangeError wrong 0
+made 1000000000 deopt: RangeError, RangeError, RangeError wrong 0
+made 1000000000 gc deopt: RangeError, RangeError, RangeError wrong 0
+made 1000000000 throw: RangeError, RangeError, RangeError wrong 0
+made 1000000000 throw deopt: RangeError, RangeError, RangeError wrong 0
+made 1000000000 gc throw: RangeError, RangeError, RangeError wrong 0
+spread 40 : 41 1, 41 1, 41 1 wrong 0
+spread 40 deopt: 41 1, 41 1, 41 1 wrong 0
+spread 40 gc deopt: 41 1, 41 1, 41 1 wrong 0
+spread 40 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+spread 40 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+spread 40 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+spread 600 : 601 1, 601 1, 601 1 wrong 0
+spread 600 deopt: 601 1, 601 1, 601 1 wrong 0
+spread 600 gc deopt: 601 1, 601 1, 601 1 wrong 0
+spread 600 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+spread 600 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+spread 600 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+spread 1000000000 : RangeError, RangeError, RangeError wrong 0
+spread 1000000000 deopt: RangeError, RangeError, RangeError wrong 0
+spread 1000000000 gc deopt: RangeError, RangeError, RangeError wrong 0
+spread 1000000000 throw: RangeError, RangeError, RangeError wrong 0
+spread 1000000000 throw deopt: RangeError, RangeError, RangeError wrong 0
+spread 1000000000 gc throw: RangeError, RangeError, RangeError wrong 0
+each 40 : 41 1, 41 1, 41 1 wrong 0
+each 40 deopt: 41 1, 41 1, 41 1 wrong 0
+each 40 gc deopt: 41 1, 41 1, 41 1 wrong 0
+each 40 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+each 40 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+each 40 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+each 600 : 601 1, 601 1, 601 1 wrong 0
+each 600 deopt: 601 1, 601 1, 601 1 wrong 0
+each 600 gc deopt: 601 1, 601 1, 601 1 wrong 0
+each 600 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+each 600 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+each 600 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+each 1000000000 : RangeError, RangeError, RangeError wrong 0
+each 1000000000 deopt: RangeError, RangeError, RangeError wrong 0
+each 1000000000 gc deopt: RangeError, RangeError, RangeError wrong 0
+each 1000000000 throw: RangeError, RangeError, RangeError wrong 0
+each 1000000000 throw deopt: RangeError, RangeError, RangeError wrong 0
+each 1000000000 gc throw: RangeError, RangeError, RangeError wrong 0
+mutual 40 : 41 1, 41 1, 41 1 wrong 0
+mutual 40 deopt: 41 1, 41 1, 41 1 wrong 0
+mutual 40 gc deopt: 41 1, 41 1, 41 1 wrong 0
+mutual 40 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+mutual 40 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+mutual 40 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+mutual 600 : 601 1, 601 1, 601 1 wrong 0
+mutual 600 deopt: 601 1, 601 1, 601 1 wrong 0
+mutual 600 gc deopt: 601 1, 601 1, 601 1 wrong 0
+mutual 600 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+mutual 600 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+mutual 600 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+mutual 1000000000 : RangeError, RangeError, RangeError wrong 0
+mutual 1000000000 deopt: RangeError, RangeError, RangeError wrong 0
+mutual 1000000000 gc deopt: RangeError, RangeError, RangeError wrong 0
+mutual 1000000000 throw: RangeError, RangeError, RangeError wrong 0
+mutual 1000000000 throw deopt: RangeError, RangeError, RangeError wrong 0
+mutual 1000000000 gc throw: RangeError, RangeError, RangeError wrong 0
+few 40 : 41 1, 41 1, 41 1 wrong 0
+few 40 deopt: 41 1, 41 1, 41 1 wrong 0
+few 40 gc deopt: 41 1, 41 1, 41 1 wrong 0
+few 40 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+few 40 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+few 40 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+few 600 : 601 1, 601 1, 601 1 wrong 0
+few 600 deopt: 601 1, 601 1, 601 1 wrong 0
+few 600 gc deopt: 601 1, 601 1, 601 1 wrong 0
+few 600 throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+few 600 throw deopt: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+few 600 gc throw: RangeError mine 1, RangeError mine 1, RangeError mine 1 wrong 0
+few 1000000000 : RangeError, RangeError, RangeError wrong 0
+few 1000000000 deopt: RangeError, RangeError, RangeError wrong 0
+few 1000000000 gc deopt: RangeError, RangeError, RangeError wrong 0
+few 1000000000 throw: RangeError, RangeError, RangeError wrong 0
+few 1000000000 throw deopt: RangeError, RangeError, RangeError wrong 0
+few 1000000000 gc throw: RangeError, RangeError, RangeError wrong 0

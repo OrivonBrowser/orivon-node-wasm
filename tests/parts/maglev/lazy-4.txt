@@ -1,0 +1,14 @@
+b.m(i): 2239013768 of 92
+(b.p=i,b.q): 4254932988 of 92
+i>=b: 3700539182 of 92
+fpx(1,i): 3966861744 of 92
+i instanceof inst: 604162942 of 92
+i-obj.v: 1843904336 of 92
+obj.s in obj: 3847629456 of 92
+Math.pow(obj.v,2): 3660257648 of 92
+"abc".charCodeAt(obj.v): 2277410064 of 92
+smis.every((x)=>hit(x)<4): 891759624 of 92
+smis.flatMap((x)=>[hit(x),d]).length: 706067488 of 92
+(()=>{try{hit(1)}finally{o.i+=10}})(): 3681200262 of 92
+(smis[hit(1)]=smis[hit(1)]): 4239497192 of 92
+Object.assign({},{get q(){return hit(4)}}).q: 2799970888 of 92

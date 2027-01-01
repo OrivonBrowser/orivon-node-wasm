@@ -1,0 +1,130 @@
+-a smi: 1028563704 of 55
+-a neg: 3906000055 of 55
+-a big: 3675171335 of 55
+-a dbl: 1791016331 of 55
+-a mix: 40310519 of 55
+~a smi: 1203829002 of 55
+~a neg: 620119767 of 55
+~a big: 312761711 of 55
+~a dbl: 1960621611 of 55
+~a mix: 1960621611 of 55
++a smi: 1217538913 of 55
++a neg: 1538893344 of 55
++a big: 2480876264 of 55
++a dbl: 1551450168 of 55
++a mix: 3979937973 of 55
+!a smi: 3667973687 of 55
+!a neg: 3667973687 of 55
+!a big: 3667973687 of 55
+!a dbl: 3667973687 of 55
+!a mix: 1838529160 of 55
+a+1 smi: 826328288 of 55
+a+1 neg: 3405879963 of 55
+a+1 big: 1197557283 of 55
+a+1 dbl: 1752955101 of 55
+a+1 mix: 3978840727 of 55
+a-1 smi: 1188502489 of 55
+a-1 neg: 1252072750 of 55
+a-1 big: 1161237774 of 55
+a-1 dbl: 3711125817 of 55
+a-1 mix: 3995452874 of 55
+a*2 smi: 1441645620 of 55
+a*2 neg: 2921735443 of 55
+a*2 big: 4243160969 of 55
+a*2 dbl: 3452530863 of 55
+a*2 mix: 3411119078 of 55
+a*-1 smi: 1677738745 of 55
+a*-1 neg: 2975248872 of 55
+a*-1 big: 2965102868 of 55
+a*-1 dbl: 2937137498 of 55
+a*-1 mix: 3770713036 of 55
+1/a smi: 757044652 of 55
+1/a neg: 722416643 of 55
+1/a big: 2778599399 of 55
+1/a dbl: 2353949595 of 55
+1/a mix: 3734506463 of 55
+a%8 smi: 1861379127 of 55
+a%8 neg: 1086709286 of 55
+a%8 big: 822435658 of 55
+a%8 dbl: 3378310708 of 55
+a%8 mix: 3560442507 of 55
+a%-3 smi: 2905290498 of 55
+a%-3 neg: 3251074360 of 55
+a%-3 big: 2905290498 of 55
+a%-3 dbl: 1501789985 of 55
+a%-3 mix: 3389322884 of 55
+(()=>{let x=a;x++;return x})() smi: 1605583798 of 55
+(()=>{let x=a;x++;return x})() neg: 4256412055 of 55
+(()=>{let x=a;x++;return x})() big: 2216789615 of 55
+(()=>{let x=a;x++;return x})() dbl: 3962515869 of 55
+(()=>{let x=a;x++;return x})() mix: 356065171 of 55
+(()=>{let x=a;x--;return x})() smi: 2112106482 of 55
+(()=>{let x=a;x--;return x})() neg: 598186665 of 55
+(()=>{let x=a;x--;return x})() big: 1131491665 of 55
+(()=>{let x=a;x--;return x})() dbl: 3142073100 of 55
+(()=>{let x=a;x--;return x})() mix: 2898957495 of 55
+[a].length+a smi: 2102402022 of 55
+[a].length+a neg: 2301780949 of 55
+[a].length+a big: 398373213 of 55
+[a].length+a dbl: 2203939379 of 55
+[a].length+a mix: 4111509661 of 55
+`${a}` smi: 3657856659 of 55
+`${a}` neg: 263218546 of 55
+`${a}` big: 727674810 of 55
+`${a}` dbl: 2117382784 of 55
+`${a}` mix: 341272744 of 55
+typeof a smi: 1741482919 of 55
+typeof a neg: 1741482919 of 55
+typeof a big: 1741482919 of 55
+typeof a dbl: 1741482919 of 55
+typeof a mix: 506272810 of 55
+a?1:2 smi: 368847589 of 55
+a?1:2 neg: 368847589 of 55
+a?1:2 big: 368847589 of 55
+a?1:2 dbl: 368847589 of 55
+a?1:2 mix: 824736164 of 55
+!!a smi: 574956746 of 55
+!!a neg: 574956746 of 55
+!!a big: 574956746 of 55
+!!a dbl: 574956746 of 55
+!!a mix: 4234248409 of 55
+a|0 smi: 479069209 of 55
+a|0 neg: 823164078 of 55
+a|0 big: 151990790 of 55
+a|0 dbl: 2781789416 of 55
+a|0 mix: 2781789416 of 55
+a>>>0 smi: 4045844751 of 55
+a>>>0 neg: 500985245 of 55
+a>>>0 big: 1173254848 of 55
+a>>>0 dbl: 572735142 of 55
+a>>>0 mix: 572735142 of 55
+-(a|0) smi: 3367795188 of 55
+-(a|0) neg: 1556862733 of 55
+-(a|0) big: 3094590501 of 55
+-(a|0) dbl: 2524297851 of 55
+-(a|0) mix: 2524297851 of 55
+-(a>>>0) smi: 2140423652 of 55
+-(a>>>0) neg: 2716649670 of 55
+-(a>>>0) big: 53971685 of 55
+-(a>>>0) dbl: 1054122759 of 55
+-(a>>>0) mix: 1054122759 of 55
+(a|0)+(a|0) smi: 1550743355 of 55
+(a|0)+(a|0) neg: 2599913310 of 55
+(a|0)+(a|0) big: 1938171270 of 55
+(a|0)+(a|0) dbl: 552390594 of 55
+(a|0)+(a|0) mix: 552390594 of 55
+(a|0)*(a|0) smi: 3739103807 of 55
+(a|0)*(a|0) neg: 3362663976 of 55
+(a|0)*(a|0) big: 4264766851 of 55
+(a|0)*(a|0) dbl: 4095899574 of 55
+(a|0)*(a|0) mix: 4095899574 of 55
+a===a smi: 1979934114 of 55
+a===a neg: 1979934114 of 55
+a===a big: 1979934114 of 55
+a===a dbl: 1979934114 of 55
+a===a mix: 1979934114 of 55
+a==null smi: 3664179950 of 55
+a==null neg: 3664179950 of 55
+a==null big: 3664179950 of 55
+a==null dbl: 3664179950 of 55
+a==null mix: 1218174641 of 55

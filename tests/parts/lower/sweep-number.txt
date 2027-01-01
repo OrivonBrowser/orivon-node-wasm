@@ -1,0 +1,358 @@
+Math.abs.0 78 -701185055 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.acos.0 78 -1118809459 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.acosh.0 78 1603511254 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 1.762747174039086 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:as ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.asin.0 78 887764549 1.5707963267948966 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.asinh.0 78 741324571 0.881373587019543 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:as ; 1.8184464592320668 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.atan.0 78 -540485513 0.7853981633974483 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; 1.2490457723982544 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.atanh.0 78 -698738877 Infinity {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,ata ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.atan2.0 1170 2037501098 NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.ceil.0 78 -1301936577 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.cbrt.0 78 -1378458082 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 1.4422495703074083 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.expm1.0 78 973789128 1.7182818284590453 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; 19.085536923187668 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.clz32.0 78 422777901 31 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn ; 30 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn ; 32 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn
+Math.cos.0 78 1865033908 0.5403023058681398 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; -0.9899924966004454 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.cosh.0 78 2018999095 1.5430806348152437 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; 10.067661995777765 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.exp.0 78 1130700979 2.718281828459045 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:as ; 20.085536923187668 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.floor.0 78 1351884447 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.f16round.0 78 325700518 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.fround.0 78 -1414314531 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.hypot.0 1170 3681105 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.imul.0 1170 -2069773394 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn:
+Math.log.0 78 -2076001721 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 1.0986122886681098 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.log1p.0 78 -1646776364 0.6931471805599453 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; 1.3862943611198906 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.log2.0 78 2048128862 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 1.584962500721156 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:as ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.log10.0 78 1858007346 0 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 0.47712125471966244 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.max.0 1170 806833328 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.min.0 1170 1941922793 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.pow.0 1170 -2065101883 NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.round.0 78 1447436383 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.sign.0 78 1513086822 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.sin.0 78 -1898254991 0.8414709848078965 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; 0.1411200080598672 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.sinh.0 78 -1351873900 1.1752011936438014 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; 10.017874927409903 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.sqrt.0 78 -1107118097 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 1.7320508075688772 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.sumPrecise.0 78 -1565130486 !E:TypeError:? is not iterable {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1, ; !E:TypeError:Type of 'Iterator value' must be 'number', found 'string' {abs!h:fn:abs/1,acos!h:fn:aco ; !E:TypeError:? is not iterable {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,
+Math.tan.0 78 315603626 1.5574077246549023 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:a ; -0.1425465430742778 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.trunc.0 78 -2082747938 1 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; 3 {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:fn: ; NaN {abs!h:fn:abs/1,acos!h:fn:acos/1,acosh!h:fn:acosh/1,asin!h:fn:asin/1,asinh!h:fn:asinh/1,atan!h:f
+Math.tanh.0 74 -952945546 0.76159415595576 ; 0.99505475368673 ; NaN
+Number.prototype.toExponential.0 15 -1648644110 '0.0e+0'
+Number.prototype.toExponential.1 15 -1648644110 '0.0e+0'
+Number.prototype.toExponential.2 15 -542135118 '1.0e+0'
+Number.prototype.toExponential.3 15 -2052517623 '-1.0e+0'
+Number.prototype.toExponential.4 15 1374175384 '5.0e-1'
+Number.prototype.toExponential.5 15 -421215157 '-5.0e-1'
+Number.prototype.toExponential.6 15 -1901129425 '1.5e+0'
+Number.prototype.toExponential.7 15 -374861241 '2.5e+0'
+Number.prototype.toExponential.8 15 -1169054055 'NaN'
+Number.prototype.toExponential.9 15 -1776820087 'Infinity'
+Number.prototype.toExponential.10 15 -622746983 '-Infinity'
+Number.prototype.toExponential.11 15 1327062257 '1.1e+9'
+Number.prototype.toExponential.12 15 1019491192 '1.1e+9'
+Number.prototype.toExponential.13 15 1067936997 '-1.1e+9'
+Number.prototype.toExponential.14 15 -1300691125 '2.1e+9'
+Number.prototype.toExponential.15 15 35428613 '2.1e+9'
+Number.prototype.toExponential.16 15 1585150235 '-2.1e+9'
+Number.prototype.toExponential.17 15 2068491213 '4.3e+9'
+Number.prototype.toExponential.18 15 -54765978 '4.3e+9'
+Number.prototype.toExponential.19 15 1852729553 '9.0e+15'
+Number.prototype.toExponential.20 15 1869865197 '9.0e+15'
+Number.prototype.toExponential.21 15 455085203 '-9.0e+15'
+Number.prototype.toExponential.22 15 414273414 '9.2e+18'
+Number.prototype.toExponential.23 15 -470735378 '1.8e+19'
+Number.prototype.toExponential.24 15 531297524 '4.9e-324'
+Number.prototype.toExponential.25 15 -99358800 '2.2e-308'
+Number.prototype.toExponential.26 15 -1205530555 '1.8e+308'
+Number.prototype.toExponential.27 15 370921994 '1.0e+21'
+Number.prototype.toExponential.28 15 -1609203677 '1.0e-7'
+Number.prototype.toExponential.29 15 -2090496040 '1.2e+2'
+Number.prototype.toExponential.30 15 -1155235894 '3.0e-1'
+Number.prototype.toExponential.31 15 -122739761 '4.3e+9'
+Number.prototype.toExponential.32 15 969206261 '3.3e-1'
+Number.prototype.toExponential.33 15 -1313533820 !E:TypeError:Number.prototype.toExponential requires that 'this' be a Number
+Number.prototype.toExponential.34 15 1492045288 !E:TypeError:Number.prototype.toExponential requires that 'this' be a Number {}
+Number.prototype.toExponential.35 15 1141298355 '7.0e+0' Number{}
+Number.prototype.toFixed.0 15 -1644195286 '0.0'
+Number.prototype.toFixed.1 15 -1644195286 '0.0'
+Number.prototype.toFixed.2 15 -1401124407 '1.0'
+Number.prototype.toFixed.3 15 -1597450196 '-1.0'
+Number.prototype.toFixed.4 15 2049258473 '0.5'
+Number.prototype.toFixed.5 15 -1204982784 '-0.5'
+Number.prototype.toFixed.6 15 -317220496 '1.5'
+Number.prototype.toFixed.7 15 -219186046 '2.5'
+Number.prototype.toFixed.8 15 -1131900871 'NaN'
+Number.prototype.toFixed.9 15 -60612263 'Infinity'
+Number.prototype.toFixed.10 15 -1929467463 '-Infinity'
+Number.prototype.toFixed.11 15 -2055998100 '1073741824.0'
+Number.prototype.toFixed.12 15 1292246398 '1073741823.0'
+Number.prototype.toFixed.13 15 110401675 '-1073741825.0'
+Number.prototype.toFixed.14 15 1554186717 '2147483648.0'
+Number.prototype.toFixed.15 15 -484786868 '2147483647.0'
+Number.prototype.toFixed.16 15 580815903 '-2147483648.0'
+Number.prototype.toFixed.17 15 -899222358 '4294967296.0'
+Number.prototype.toFixed.18 15 1260136645 '4294967295.0'
+Number.prototype.toFixed.19 15 -1496188524 '9007199254740992.0'
+Number.prototype.toFixed.20 15 526485354 '9007199254740994.0'
+Number.prototype.toFixed.21 15 -550145200 '-9007199254740992.0'
+Number.prototype.toFixed.22 15 -560517376 '9223372036854775808.0'
+Number.prototype.toFixed.23 15 -184277217 '18446744073709551616.0'
+Number.prototype.toFixed.24 15 -1644195286 '0.0'
+Number.prototype.toFixed.25 15 -1644195286 '0.0'
+Number.prototype.toFixed.26 15 -348280007 '1.7976931348623157e+308'
+Number.prototype.toFixed.27 15 1192380217 '1e+21'
+Number.prototype.toFixed.28 15 1821943083 '0.0'
+Number.prototype.toFixed.29 15 -2115467992 '123.5'
+Number.prototype.toFixed.30 15 1265872890 '0.3'
+Number.prototype.toFixed.31 15 -1778261139 '4294967296.5'
+Number.prototype.toFixed.32 15 -1494324826 '0.3'
+Number.prototype.toFixed.33 15 -1737299805 !E:TypeError:Number.prototype.toFixed requires that 'this' be a Number
+Number.prototype.toFixed.34 15 1486832375 !E:TypeError:Number.prototype.toFixed requires that 'this' be a Number {}
+Number.prototype.toFixed.35 15 294539510 '7.0' Number{}
+Number.prototype.toPrecision.0 15 1986315895 '0'
+Number.prototype.toPrecision.1 15 1986315895 '0'
+Number.prototype.toPrecision.2 15 128702214 '1'
+Number.prototype.toPrecision.3 15 -891082130 '-1'
+Number.prototype.toPrecision.4 15 676448097 '0.5'
+Number.prototype.toPrecision.5 15 -1464405456 '-0.5'
+Number.prototype.toPrecision.6 15 -1704961905 '2'
+Number.prototype.toPrecision.7 15 590968118 '3'
+Number.prototype.toPrecision.8 15 -1169054055 'NaN'
+Number.prototype.toPrecision.9 15 -1776820087 'Infinity'
+Number.prototype.toPrecision.10 15 -622746983 '-Infinity'
+Number.prototype.toPrecision.11 15 747806127 '1e+9'
+Number.prototype.toPrecision.12 15 -928941006 '1e+9'
+Number.prototype.toPrecision.13 15 -629476602 '-1e+9'
+Number.prototype.toPrecision.14 15 515360668 '2e+9'
+Number.prototype.toPrecision.15 15 -1908650721 '2e+9'
+Number.prototype.toPrecision.16 15 660748349 '-2e+9'
+Number.prototype.toPrecision.17 15 1960184009 '4e+9'
+Number.prototype.toPrecision.18 15 -966342740 '4e+9'
+Number.prototype.toPrecision.19 15 445686293 '9e+15'
+Number.prototype.toPrecision.20 15 503474551 '9e+15'
+Number.prototype.toPrecision.21 15 -217509568 '-9e+15'
+Number.prototype.toPrecision.22 15 257618284 '9e+18'
+Number.prototype.toPrecision.23 15 -816482348 '2e+19'
+Number.prototype.toPrecision.24 15 1435797669 '5e-324'
+Number.prototype.toPrecision.25 15 431047439 '2e-308'
+Number.prototype.toPrecision.26 15 285987539 '2e+308'
+Number.prototype.toPrecision.27 15 -1342726333 '1e+21'
+Number.prototype.toPrecision.28 15 1199316713 '1e-7'
+Number.prototype.toPrecision.29 15 545541200 '1e+2'
+Number.prototype.toPrecision.30 15 185028370 '0.3'
+Number.prototype.toPrecision.31 15 -388073425 '4e+9'
+Number.prototype.toPrecision.32 15 722079588 '0.3'
+Number.prototype.toPrecision.33 15 -16187699 !E:TypeError:Number.prototype.toPrecision requires that 'this' be a Number
+Number.prototype.toPrecision.34 15 1445151169 !E:TypeError:Number.prototype.toPrecision requires that 'this' be a Number {}
+Number.prototype.toPrecision.35 15 -1453493927 '7' Number{}
+Number.prototype.toString.0 15 -385035346 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.1 15 -385035346 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.2 15 1482411693 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.3 15 -1385288736 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.4 15 -1762464456 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.5 15 -1896885659 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.6 15 -976283474 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.7 15 1547069613 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.8 15 -837380605 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.9 15 1983093412 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.10 15 1724956521 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.11 15 590335696 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.12 15 1334716103 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.13 15 -565070224 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.14 15 326526817 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.15 15 2095973680 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.16 15 2095957844 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.17 15 -367540104 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.18 15 -461499423 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.19 15 -418490143 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.20 15 1903356410 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.21 15 -368600268 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.22 15 -2146228758 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.23 15 523531699 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.24 15 -1751508336 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.25 15 948846773 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.26 15 -1447916285 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.27 15 186639943 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.28 15 -1496121517 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.29 15 -1829555614 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.30 15 273235927 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.31 15 1764286263 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.32 15 -94153905 !E:RangeError:toString() radix argument must be between 2 and 36
+Number.prototype.toString.33 15 -568709428 !E:TypeError:Number.prototype.toString requires that 'this' be a Number
+Number.prototype.toString.34 15 1050025384 !E:TypeError:Number.prototype.toString requires that 'this' be a Number {}
+Number.prototype.toString.35 15 1510201718 !E:RangeError:toString() radix argument must be between 2 and 36 Number{}
+Number.prototype.valueOf.0 15 -954620087 0
+Number.prototype.valueOf.1 15 956208020 -0
+Number.prototype.valueOf.2 15 -1257969046 1
+Number.prototype.valueOf.3 15 996838755 -1
+Number.prototype.valueOf.4 15 206928112 0.5
+Number.prototype.valueOf.5 15 1235366525 -0.5
+Number.prototype.valueOf.6 15 1747180049 1.5
+Number.prototype.valueOf.7 15 -1007535310 2.5
+Number.prototype.valueOf.8 15 1886894420 NaN
+Number.prototype.valueOf.9 15 -956787393 Infinity
+Number.prototype.valueOf.10 15 -1784707538 -Infinity
+Number.prototype.valueOf.11 15 -124704362 1073741824
+Number.prototype.valueOf.12 15 -1944131385 1073741823
+Number.prototype.valueOf.13 15 667121640 -1073741825
+Number.prototype.valueOf.14 15 -470609622 2147483648
+Number.prototype.valueOf.15 15 2004930651 2147483647
+Number.prototype.valueOf.16 15 276532787 -2147483648
+Number.prototype.valueOf.17 15 -34786567 4294967296
+Number.prototype.valueOf.18 15 -1854213590 4294967295
+Number.prototype.valueOf.19 15 1676733594 9007199254740992
+Number.prototype.valueOf.20 15 478218424 9007199254740994
+Number.prototype.valueOf.21 15 -1448127549 -9007199254740992
+Number.prototype.valueOf.22 15 -1829516149 9223372036854776000
+Number.prototype.valueOf.23 15 1482402157 18446744073709552000
+Number.prototype.valueOf.24 15 1688378767 5e-324
+Number.prototype.valueOf.25 15 -1080993225 2.2250738585072014e-308
+Number.prototype.valueOf.26 15 -350880332 1.7976931348623157e+308
+Number.prototype.valueOf.27 15 973131311 1e+21
+Number.prototype.valueOf.28 15 -32389783 1e-7
+Number.prototype.valueOf.29 15 -1906906414 123.456
+Number.prototype.valueOf.30 15 851426738 0.30000000000000004
+Number.prototype.valueOf.31 15 437278946 4294967296.5
+Number.prototype.valueOf.32 15 1339730729 0.3333333333333333
+Number.prototype.valueOf.33 15 1623886978 !E:TypeError:Number.prototype.valueOf requires that 'this' be a Number
+Number.prototype.valueOf.34 15 -339015994 !E:TypeError:Number.prototype.valueOf requires that 'this' be a Number {}
+Number.prototype.valueOf.35 15 -435317069 7 Number{}
+Number.prototype.toLocaleString.0 15 232340974 '0'
+Number.prototype.toLocaleString.1 15 -356880988 '-0'
+Number.prototype.toLocaleString.2 15 -1863117460 '1'
+Number.prototype.toLocaleString.3 15 -1936951664 '-1'
+Number.prototype.toLocaleString.4 15 -1208281760 '0.5'
+Number.prototype.toLocaleString.5 15 2054371928 '-0.5'
+Number.prototype.toLocaleString.6 15 -1822719202 '1.5'
+Number.prototype.toLocaleString.7 15 1857810652 '2.5'
+Number.prototype.toLocaleString.8 15 -435858280 'NaN'
+Number.prototype.toLocaleString.9 15 1226494852 '\221e;'
+Number.prototype.toLocaleString.10 15 773759902 '-\221e;'
+Number.prototype.toLocaleString.11 15 883384704 '1,073,741,824'
+Number.prototype.toLocaleString.12 15 -1296480382 '1,073,741,823'
+Number.prototype.toLocaleString.13 15 -1114618556 '-1,073,741,825'
+Number.prototype.toLocaleString.14 15 -983984968 '2,147,483,648'
+Number.prototype.toLocaleString.15 15 1131117242 '2,147,483,647'
+Number.prototype.toLocaleString.16 15 -563097848 '-2,147,483,648'
+Number.prototype.toLocaleString.17 15 -1656474430 '4,294,967,296'
+Number.prototype.toLocaleString.18 15 458627780 '4,294,967,295'
+Number.prototype.toLocaleString.19 15 1163878872 '9,007,199,254,740,992'
+Number.prototype.toLocaleString.20 15 -1690450988 '9,007,199,254,740,994'
+Number.prototype.toLocaleString.21 15 354297672 '-9,007,199,254,740,992'
+Number.prototype.toLocaleString.22 15 909260170 '9,223,372,036,854,776,000'
+Number.prototype.toLocaleString.23 15 1278745176 '18,446,744,073,709,552,000'
+Number.prototype.toLocaleString.24 15 232340974 '0'
+Number.prototype.toLocaleString.25 15 232340974 '0'
+Number.prototype.toLocaleString.26 15 -1542310948 '179,769,313,486,231,570,000,000,000,000,..411#-1011058445'
+Number.prototype.toLocaleString.27 15 -705391308 '1,000,000,000,000,000,000,000'
+Number.prototype.toLocaleString.28 15 232340974 '0'
+Number.prototype.toLocaleString.29 15 1155637148 '123.456'
+Number.prototype.toLocaleString.30 15 687966948 '0.3'
+Number.prototype.toLocaleString.31 15 326711092 '4,294,967,296.5'
+Number.prototype.toLocaleString.32 15 418421668 '0.333'
+Number.prototype.toLocaleString.33 15 1735214418 !E:TypeError:Number.prototype.toLocaleString requires that 'this' be a Number
+Number.prototype.toLocaleString.34 15 -1728945458 !E:TypeError:Number.prototype.toLocaleString requires that 'this' be a Number {}
+Number.prototype.toLocaleString.35 15 -169626653 '7' Number{}
+Number.isFinite.0 76 -1719005422 false ; false ; false
+Number.isInteger.0 76 618999350 false ; false ; false
+Number.isNaN.0 76 -1101919421 false ; false ; false
+Number.isSafeInteger.0 76 1569213462 false ; false ; false
+Number.parseFloat.0 76 -299968675 NaN ; 3 ; NaN
+Number.parseInt.0 76 -1207059797 NaN ; 3 ; NaN
+BigInt.prototype.toLocaleString.0 15 232340974 '0'
+BigInt.prototype.toLocaleString.1 15 -1863117460 '1'
+BigInt.prototype.toLocaleString.2 15 -1936951664 '-1'
+BigInt.prototype.toLocaleString.3 15 -983984968 '2,147,483,648'
+BigInt.prototype.toLocaleString.4 15 458627780 '4,294,967,295'
+BigInt.prototype.toLocaleString.5 15 701888366 '9,223,372,036,854,775,807'
+BigInt.prototype.toLocaleString.6 15 1974156432 '-9,223,372,036,854,775,808'
+BigInt.prototype.toLocaleString.7 15 872125420 '9,223,372,036,854,775,808'
+BigInt.prototype.toLocaleString.8 15 -480701660 '18,446,744,073,709,551,615'
+BigInt.prototype.toLocaleString.9 15 -436225264 '18,446,744,073,709,551,616'
+BigInt.prototype.toLocaleString.10 15 247671722 '-18,446,744,073,709,551,617'
+BigInt.prototype.toLocaleString.11 15 733534572 '265,613,988,875,874,769,338,781,322,035,..127#-543515967'
+BigInt.prototype.toLocaleString.12 15 1840712032 '-80,153,343,160,247,310,515,380,886,994,..103#1165825050'
+BigInt.prototype.toLocaleString.13 15 1290016862 !E:TypeError:BigInt.prototype.toLocaleString requires that 'this' be a BigInt
+BigInt.prototype.toLocaleString.14 15 87831329 '5' BigInt{}
+BigInt.prototype.toString.0 15 -385035346 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.1 15 1482411693 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.2 15 -1385288736 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.3 15 326526817 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.4 15 -461499423 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.5 15 -841531000 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.6 15 -906535484 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.7 15 -1548636321 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.8 15 -825219663 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.9 15 -780993944 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.10 15 -1214972896 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.11 15 1361384857 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.12 15 -1428851492 !E:RangeError:toString() radix argument must be between 2 and 36
+BigInt.prototype.toString.13 15 25083224 !E:TypeError:BigInt.prototype.toString requires that 'this' be a BigInt
+BigInt.prototype.toString.14 15 -452690338 !E:RangeError:toString() radix argument must be between 2 and 36 BigInt{}
+BigInt.prototype.valueOf.0 15 -1335962647 0n
+BigInt.prototype.valueOf.1 15 -76409862 1n
+BigInt.prototype.valueOf.2 15 -544367517 -1n
+BigInt.prototype.valueOf.3 15 1652980890 2147483648n
+BigInt.prototype.valueOf.4 15 -861114982 4294967295n
+BigInt.prototype.valueOf.5 15 900686779 9223372036854775807n
+BigInt.prototype.valueOf.6 15 1348046577 -9223372036854775808n
+BigInt.prototype.valueOf.7 15 -1574099956 9223372036854775808n
+BigInt.prototype.valueOf.8 15 673536578 18446744073709551615n
+BigInt.prototype.valueOf.9 15 2021557441 18446744073709551616n
+BigInt.prototype.valueOf.10 15 1093277997 -18446744073709551617n
+BigInt.prototype.valueOf.11 15 2061889997 2656139888758747693387813220357796268292..96#1353932307n
+BigInt.prototype.valueOf.12 15 -632988738 -80153343160247310515380886994816022539378033762994852007501964604841680190743n
+BigInt.prototype.valueOf.13 15 1961546306 !E:TypeError:BigInt.prototype.valueOf requires that 'this' be a BigInt
+BigInt.prototype.valueOf.14 15 -1558560431 5n BigInt{}
+BigInt.asUintN.0 206 -1355141719 !E:TypeError:Cannot convert undefined to a BigInt ; !E:TypeError:Cannot convert undefined to a BigInt ; !E:TypeError:Cannot convert undefined to a BigInt
+BigInt.asIntN.0 206 2100893959 !E:TypeError:Cannot convert undefined to a BigInt ; !E:TypeError:Cannot convert undefined to a BigInt ; !E:TypeError:Cannot convert undefined to a BigInt
+Number().0 93 -1656417472 1 ; 3 ; NaN
+new Number.0 41 1268702499 Number{} ; Number{} ; Number{}
+BigInt().0 93 -374906796 1n ; 3n ; !E:SyntaxError:Cannot convert /a(b)?/g to a BigInt
+new BigInt.0 41 1559032756 !E:TypeError:? is not a constructor ; !E:TypeError:? is not a constructor ; !E:TypeError:? is not a constructor
+Boolean().0 93 1819417012 true ; true ; true
+new Boolean.0 41 -1353481405 Boolean{} ; Boolean{} ; Boolean{}
+Symbol().0 93 -543858019 Symbol(true) ; Symbol(3) ; Symbol(/a(b)?/g)
+new Symbol.0 41 1559032756 !E:TypeError:? is not a constructor ; !E:TypeError:? is not a constructor ; !E:TypeError:? is not a constructor
+Object().0 93 729314194 Boolean{} ; String{0!rc:'3',length!rhc:1} ; RegExp{lastIndex!hc:0}
+new Object.0 41 -1884368207 Boolean{} ; String{0!rc:'3',length!rhc:1} ; RegExp{lastIndex!hc:0}
++.0 2858 -1198846862 -1 ; 9007199254740994 ; 0.5
+-.0 2858 2034290267 1 ; -9007199254740994 ; -0.5
+*.0 2858 -1814789285 -0 ; 0 ; -0
+/.0 2858 -1943472140 -0 ; 0 ; -0
+%.0 2858 1093241830 0 ; 0 ; -0
+&.0 2858 -334869885 0 ; 0 ; 0
+|.0 2858 417726217 -1 ; 2 ; 0
+^.0 2858 500079811 -1 ; 2 ; 0
+<<.0 2728 1052561680 0 ; 0 ; 0
+>>.0 2728 -396534561 0 ; 0 ; 0
+>>>.0 2728 -370415436 0 ; 0 ; 0
+<.0 2858 -1869701364 false ; true ; true
+>.0 2858 -40444914 true ; false ; false
+<=.0 2858 -131841707 false ; true ; true
+>=.0 2858 -1687461593 true ; false ; false
+==.0 2858 618086847 false ; false ; false
+!=.0 2858 -230761625 true ; true ; true
+===.0 2858 -1668326013 false ; false ; false
+!==.0 2858 -1185720265 true ; true ; true
+in.0 2858 856209844 !E:TypeError:Cannot use 'in' operator to search for '0' in -1 ; !E:TypeError:Cannot use 'in' operator to search for '0' in 9007199254740994 ; !E:TypeError:Cannot use 'in' operator to search for '0' in 0.5
+instanceof.0 2858 -1445231017 !E:TypeError:Right-hand side of 'instanceof' is not an object ; !E:TypeError:Right-hand side of 'instanceof' is not an object ; !E:TypeError:Right-hand side of 'instanceof' is not an object
+**.0 1301 -370223055 Infinity ; 0 ; 0
+unary -.0 86 1583883192 -0 ; NaN ; NaN
+unary +.0 86 -1057477049 0 ; NaN ; NaN
+unary ~.0 86 36108870 -1 ; -1 ; -1
+unary !.0 86 -860683201 true ; false ; false
+unary typeof.0 86 518083471 'number' ; 'string' ; 'object'
+unary ++.0 86 -1089892652 1 ; NaN ; NaN
+unary --.0 86 -372449549 -1 ; NaN ; NaN
+unary x++.0 86 1536139862 [0,1] ; [NaN,NaN] ; [NaN,NaN]
+unary void.0 86 -1531839289 undefined ; undefined ; undefined
+unary |0.0 86 863669923 0 ; 0 ; 0
+unary >>>0.0 86 -422873020 0 ; 0 ; 0
+unary tpl.0 86 -647266667 '0' ; '\e9;\d835;\dcb3;' ; '3,1,2'
+unary spread.0 86 1909447597 !E:TypeError:? is not iterable ; ['\e9;','\d835;\dcb3;'] ; [3,1,2]
+unary key.0 86 -759690564 {0:1} ; {\e9;\d835;\dcb3;:1} ; {3,1,2:1}
+unary forin.0 86 -1492565825 [] ; ['0','1','2'] ; ['0','1','2']
+unary forof.0 86 1909447597 !E:TypeError:? is not iterable ; ['\e9;','\d835;\dcb3;'] ; [3,1,2]
+unary rest.0 86 414486232 {} ; {0:'\e9;',1:'\d835;',2:'\dcb3;'} ; {0:3,1:1,2:2}
+unary bool.0 86 -1400226455 2 ; 1 ; 1
+unary get.0 86 1251054217 undefined ; 3 ; 3
+unary call.0 86 1621434858 !E:TypeError:? is not a function ; !E:TypeError:? is not a function ; !E:TypeError:? is not a function
+unary neww.0 86 1719248295 !E:TypeError:? is not a constructor ; !E:TypeError:? is not a constructor ; !E:TypeError:? is not a constructor

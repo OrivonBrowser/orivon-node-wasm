@@ -1,0 +1,14 @@
+diff --git a/deps/v8/src/wasm/turboshaft-graph-interface.cc b/deps/v8/src/wasm/turboshaft-graph-interface.cc
+index 6694620..c8d5d3a 100644
+--- a/deps/v8/src/wasm/turboshaft-graph-interface.cc
++++ b/deps/v8/src/wasm/turboshaft-graph-interface.cc
+@@ -8186,6 +8186,9 @@ class TurboshaftGraphBuildingInterface
+         __ Call(
+             __ RelocatableWasmBuiltinCallTarget(Builtin::kWasmStackGuardLoop),
+             {}, descriptor);
++        // An interrupt may run JavaScript, which may move a memory that is not
++        // shared.
++        instance_cache_.ReloadCachedMemory();
+         __ TrapIfNot(is_in_bounds(), TrapId::kTrapMemOutOfBounds);
+       }
+       return;

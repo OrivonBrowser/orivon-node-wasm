@@ -1,0 +1,26 @@
+add 0,undefined 1,undefined 2,undefined 3,undefined 3a98 0 3a98 0 98 0 3a98 0 98 0 3a98 0 3a98 0
+sub 0,undefined 1,undefined 2,undefined 3,undefined ffff5038 0 ffffffffffff5038 0 38 0 5038 0 38 0 5038 0 ffff5038 0
+bits 0,undefined 1,undefined 2,undefined 3,undefined 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 0 0
+cas 0,undefined 1,undefined 2,undefined 3,undefined 3a98 0 3a98 0 98 0 3a98 0 98 0 3a98 0 3a98 0
+lock 0,undefined 1,undefined 2,undefined 3,undefined 0 0 0 0 0 0 0 0 3a98 3a98
+add 0,undefined 1,undefined 2,undefined 3,undefined 3a98 0 3a98 0 98 0 3a98 0 98 0 3a98 0 3a98 0
+sub 0,undefined 1,undefined 2,undefined 3,undefined ffff5038 0 ffffffffffff5038 0 38 0 5038 0 38 0 5038 0 ffff5038 0
+bits 0,undefined 1,undefined 2,undefined 3,undefined 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 0 0
+cas 0,undefined 1,undefined 2,undefined 3,undefined 3a98 0 3a98 0 98 0 3a98 0 98 0 3a98 0 3a98 0
+lock 0,undefined 1,undefined 2,undefined 3,undefined 0 0 0 0 0 0 0 0 3a98 3a98
+add 0,undefined 1,undefined 2,undefined 3,undefined 3a98 0 3a98 0 98 0 3a98 0 98 0 3a98 0 3a98 0
+sub 0,undefined 1,undefined 2,undefined 3,undefined ffff5038 0 ffffffffffff5038 0 38 0 5038 0 38 0 5038 0 ffff5038 0
+bits 0,undefined 1,undefined 2,undefined 3,undefined 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 0 0
+cas 0,undefined 1,undefined 2,undefined 3,undefined 3a98 0 3a98 0 98 0 3a98 0 98 0 3a98 0 3a98 0
+lock 0,undefined 1,undefined 2,undefined 3,undefined 0 0 0 0 0 0 0 0 3a98 3a98
+0,-4650906311401234813 1,-4650906311401234813 2,-4650906311401234813 3,-4650906311401234813
+1966080
+ended
+woke 1
+woke 1
+w,0 z,0
+other,1
+late,2
+odd,RuntimeError: operation does not support unaligned accesses
+odd,RuntimeError: memory access out of bounds
+odd,RuntimeError: operation does not support unaligned accesses

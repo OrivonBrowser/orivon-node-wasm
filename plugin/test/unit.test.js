@@ -13,7 +13,7 @@ import { toolsFor, versionsOf } from '../addons/tools.js'
 import { telling, whyNot } from '../addons/why.js'
 import { buildSite, bytesOf } from '../index.js'
 import { compat } from '../lib/compat.js'
-import { CODE, codeFiles, isCode, readCode } from '../runtime/code.js'
+import { clearLeft, CODE, codeFiles, isCode, readCode } from '../runtime/code.js'
 import { FIRST } from '../runtime/view.js'
 import { amount, declares, ended, saysNoRoom, saysRefused } from '../runtime/words.js'
 import { pagesOf, withLessMemory } from '../lib/memory.js'
@@ -685,6 +685,21 @@ describe('the code that a start leaves for the next one', () => {
     assert.equal(await readCode(fs((64 << 20) + 1), '/orivon/app'), undefined)
     assert.equal(await readCode({ stat: async () => { throw new Error('ENOENT') } }, '/orivon/app'), undefined)
     assert.deepEqual(read, [`/orivon/app/${CODE}`])
+  })
+
+  it('takes away what a start that was cut off left of the file, and nothing a program may still write', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'orivon-left-'))
+    const all = [CODE, `${CODE}.12`, `${CODE}.345`, `${CODE}.txt`, `${CODE}.1.bak`, 'x.12']
+    for (const name of all) writeFileSync(join(dir, name), 'x')
+    await clearLeft(fs, dir)
+    assert.deepEqual((await fs.readdir(dir)).sort(), [...all].sort())
+    await fs.utimes(join(dir, `${CODE}.345`), 1, 1)
+    await clearLeft(fs, dir)
+    assert.deepEqual((await fs.readdir(dir)).sort(), all.filter((name) => name !== `${CODE}.345`).sort())
+    await clearLeft(fs, dir, Date.now() + 61_000)
+    assert.deepEqual((await fs.readdir(dir)).sort(), [CODE, `${CODE}.txt`, `${CODE}.1.bak`, 'x.12'].sort())
+    await clearLeft(fs, join(dir, 'none'))
+    rmSync(dir, { recursive: true })
   })
   it('is asked for in an order of its own, whatever there is', async () => {
     for (const [kept, paths] of [[undefined, ['/usr/lib/node/code.order']], [pack('other'), ['/usr/lib/node/code.order']], [pack('mine'), ['/usr/lib/node/code.order', '/usr/lib/node/code.pack']]]) {

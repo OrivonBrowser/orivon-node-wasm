@@ -12,6 +12,19 @@ const MAGIC = 'ONCODE1\n'
 /** What Node.js writes at the most (patch 1361): a longer file is none of its, and is not read into the page at every visit. */
 const MOST = 64 << 20
 
+/** Node.js writes under a name of its own, `CODE.<number>`, and renames it: a tab that ends in between leaves that file, of up to MOST bytes. A program that writes one now takes far less than this. */
+const LEFT_MS = 60_000
+
+/** Removes from the project's folder `home` what a start that was cut off left of the file. */
+export async function clearLeft (fs, home, now = Date.now()) {
+  try {
+    for (const name of await fs.readdir(home)) {
+      if (!name.startsWith(`${CODE}.`) || !/^\d+$/.test(name.slice(CODE.length + 1))) continue
+      if (now - (await fs.stat(`${home}/${name}`)).mtimeMs > LEFT_MS) await fs.rm(`${home}/${name}`, { force: true })
+    }
+  } catch {}
+}
+
 /** The bytes that were kept in the project's folder `home`, if any. */
 export async function readCode (fs, home) {
   try {

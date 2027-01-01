@@ -1,0 +1,2 @@
+204a205
+>     try { const p = (globalThis as any).process ?? (globalThis as any).__p, fs = p.getBuiltinModule('fs'); if (fs.existsSync('/tmp/made-modules')) fs.writeFileSync(`/tmp/made-modules/${String(Math.round(performance.timeOrigin+performance.now())%1e7).padStart(7,'0')}-${(globalThis as any).dn=((globalThis as any).dn??0)+1}.wasm`, Uint8Array.from(followed as any)) } catch (e) { console.log('dump', String(e)) }

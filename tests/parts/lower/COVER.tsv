@@ -1,0 +1,2445 @@
+# builtin	tests of this folder that ask what it computes	why none. By family, from the names; which of them a run enters was not counted (that needs a build with NW_COUNT=1).
+DeoptimizationEntry_Eager	sweep-array (jit-fuzzing tiers), end.cjs
+DeoptimizationEntry_Lazy	sweep-array (jit-fuzzing tiers), end.cjs
+DeoptimizationEntry_LazyAfterFastCall	sweep-array (jit-fuzzing tiers), end.cjs
+RecordWriteSaveFP	all, with --verify-heap: bytecode, calls, async
+RecordWriteIgnoreFP	all, with --verify-heap: bytecode, calls, async
+EphemeronKeyBarrierSaveFP	all, with --verify-heap: bytecode, calls, async
+EphemeronKeyBarrierIgnoreFP	all, with --verify-heap: bytecode, calls, async
+IndirectPointerBarrierSaveFP	all, with --verify-heap: bytecode, calls, async
+IndirectPointerBarrierIgnoreFP	all, with --verify-heap: bytecode, calls, async
+AdaptorWithBuiltinExitFrame0	calls, depth, end
+AdaptorWithBuiltinExitFrame1	calls, depth, end
+AdaptorWithBuiltinExitFrame2	calls, depth, end
+AdaptorWithBuiltinExitFrame3	calls, depth, end
+AdaptorWithBuiltinExitFrame4	calls, depth, end
+AdaptorWithBuiltinExitFrame5	calls, depth, end
+CallFunction_ReceiverIsNullOrUndefined	calls, depth, end
+CallFunction_ReceiverIsNotNullOrUndefined	calls, depth, end
+CallFunction_ReceiverIsAny	calls, depth, end
+CallBoundFunction	calls, depth, end
+CallWrappedFunction	calls, depth, end
+Call_ReceiverIsNullOrUndefined	calls, depth, end
+Call_ReceiverIsNotNullOrUndefined	calls, depth, end
+Call_ReceiverIsAny	calls, depth, end
+Call_ReceiverIsNullOrUndefined_Baseline_Compact	calls, depth, end
+Call_ReceiverIsNullOrUndefined_Baseline	calls, depth, end
+Call_ReceiverIsNotNullOrUndefined_Baseline_Compact	calls, depth, end
+Call_ReceiverIsNotNullOrUndefined_Baseline	calls, depth, end
+Call_ReceiverIsAny_Baseline_Compact	calls, depth, end
+Call_ReceiverIsAny_Baseline	calls, depth, end
+Call_ReceiverIsNullOrUndefined_WithFeedback	calls, depth, end
+Call_ReceiverIsNotNullOrUndefined_WithFeedback	calls, depth, end
+Call_ReceiverIsAny_WithFeedback	calls, depth, end
+CallProxy	calls, depth, end
+CallVarargs	calls, depth, end
+CallWithSpread	calls, depth, end
+CallWithSpread_Baseline	calls, depth, end
+CallWithSpread_WithFeedback	calls, depth, end
+CallWithArrayLike	calls, depth, end
+CallWithArrayLike_WithFeedback	calls, depth, end
+CallForwardVarargs	calls, depth, end
+CallFunctionForwardVarargs	calls, depth, end
+CallFunctionTemplate_Generic	fastapi, node programs
+CallFunctionTemplate_CheckAccess	fastapi, node programs
+CallFunctionTemplate_CheckCompatibleReceiver	fastapi, node programs
+CallFunctionTemplate_CheckAccessAndCompatibleReceiver	fastapi, node programs
+ConstructFunction	calls, depth, end
+ConstructBoundFunction	calls, depth, end
+ConstructedNonConstructable	calls, depth, end
+Construct	calls, depth, end
+ConstructVarargs	calls, depth, end
+ConstructWithSpread	calls, depth, end
+ConstructWithSpread_Baseline	calls, depth, end
+ConstructWithSpread_WithFeedback	calls, depth, end
+ConstructWithArrayLike	calls, depth, end
+ConstructForwardVarargs	calls, depth, end
+ConstructForwardAllArgs	calls, depth, end
+ConstructForwardAllArgs_Baseline	calls, depth, end
+ConstructForwardAllArgs_WithFeedback	calls, depth, end
+ConstructFunctionForwardVarargs	calls, depth, end
+Construct_Baseline	calls, depth, end
+Construct_WithFeedback	calls, depth, end
+JSConstructStubGeneric	calls, depth, end
+JSBuiltinsConstructStub	calls, depth, end
+FastNewObject	calls, depth, end
+FastNewClosure	calls, depth, end
+ConstructProxy	calls, depth, end
+JSEntry	calls, depth, end
+JSConstructEntry	calls, depth, end
+JSRunMicrotasksEntry	calls, depth, end
+JSEntryTrampoline	calls, depth, end
+JSConstructEntryTrampoline	calls, depth, end
+ResumeGeneratorTrampoline	bytecode, sweep-number
+ResumeGeneratorTrampoline_WithCatch	bytecode, sweep-number
+StringFromCodePointAt	sweep-string, sweep-object
+StringEqual	sweep-string, sweep-object
+WasmJSStringEqual	-	the tests of ../wasm
+StringGreaterThan	sweep-string, sweep-object
+StringGreaterThanOrEqual	sweep-string, sweep-object
+StringLessThan	sweep-string, sweep-object
+StringLessThanOrEqual	sweep-string, sweep-object
+StringCompare	sweep-string, sweep-object
+WasmStringCompare	-	the tests of ../wasm
+StringSubstring	sweep-string, sweep-object
+OrderedHashTableHealIndex	sweep-object, sweep-iterator
+InterpreterEntryTrampoline	calls, depth, end
+InterpreterEntryTrampolineForProfiling	calls, depth, end
+InterpreterForwardAllArgsThenConstruct	bytecode, sweep-number
+InterpreterPushArgsThenCall	calls, depth, end
+InterpreterPushUndefinedAndArgsThenCall	bytecode, sweep-number
+InterpreterPushArgsThenCallWithFinalSpread	calls, depth, end
+InterpreterPushArgsThenConstruct	calls, depth, end
+InterpreterPushArgsThenFastConstructFunction	calls, depth, end
+InterpreterPushArgsThenConstructArrayFunction	calls, depth, end
+InterpreterPushArgsThenConstructWithFinalSpread	calls, depth, end
+InterpreterEnterAtBytecode	bytecode, sweep-number
+InterpreterEnterAtNextBytecode	bytecode, sweep-number
+InterpreterOnStackReplacement	bytecode, sweep-number
+BaselineOutOfLinePrologue	bytecode, sweep-number
+BaselineOutOfLinePrologueDeopt	bytecode, sweep-number
+BaselineOnStackReplacement	bytecode, sweep-number
+BaselineLeaveFrame	bytecode, sweep-number
+InterpreterOnStackReplacement_ToBaseline	bytecode, sweep-number
+MaglevFunctionEntryStackCheck_WithoutNewTarget	depth
+MaglevFunctionEntryStackCheck_WithNewTarget	depth
+MaglevOptimizeCodeOrTailCallOptimizedCodeSlot	bytecode, all in tiers
+CompileLazy	bytecode, all in tiers
+NotifyDeoptimized	sweep-array (jit-fuzzing tiers), end.cjs
+StartMaglevOptimizeJob	bytecode, all in tiers
+OptimizeMaglevEager	bytecode, all in tiers
+StartTurbofanOptimizeJob	bytecode, all in tiers
+OptimizeTurbofanEager	bytecode, all in tiers
+FunctionLogNextExecution	sweep-object, stacks
+MarkReoptimizeLazyDeoptimized	-	no test of this folder names it; V8's own ran it
+MarkLazyDeoptimized	-	no test of this folder names it; V8's own ran it
+MarkFlushed	-	no test of this folder names it; V8's own ran it
+ContinueToCodeStubBuiltin	sweep-array (jit-fuzzing tiers), end.cjs
+ContinueToCodeStubBuiltinWithResult	sweep-array (jit-fuzzing tiers), end.cjs
+ContinueToJavaScriptBuiltin	sweep-array (jit-fuzzing tiers), end.cjs
+ContinueToJavaScriptBuiltinWithResult	sweep-array (jit-fuzzing tiers), end.cjs
+CallApiCallbackGeneric	fastapi, node programs
+CallApiCallbackOptimizedNoProfiling	fastapi, node programs
+CallApiCallbackOptimized	fastapi, node programs
+CallApiGetter	fastapi, node programs
+CallNamedInterceptorGetter	fastapi, node programs
+CallNamedInterceptorSetter	fastapi, node programs
+HandleApiCallOrConstruct	fastapi, node programs
+HandleApiConstruct	fastapi, node programs
+HandleApiCallAsFunctionDelegate	fastapi, node programs
+HandleApiCallAsConstructorDelegate	fastapi, node programs
+AllocateInYoungGeneration	all, with --verify-heap: bytecode, calls, async
+AllocateInOldGeneration	all, with --verify-heap: bytecode, calls, async
+WasmAllocateInYoungGeneration	-	the tests of ../wasm
+WasmAllocateInOldGeneration	-	No WebAssembly instruction allocates there.
+WasmAllocateInSharedHeap	-	the tests of ../wasm
+NewHeapNumber	-	no test of this folder names it; V8's own ran it
+CopyFastSmiOrObjectElements	bytecode, edges, sweep-object, sweep-typed
+GrowFastDoubleElements	bytecode, edges, sweep-object, sweep-typed
+GrowFastSmiOrObjectElements	bytecode, edges, sweep-object, sweep-typed
+DebugBreakTrampoline	debug
+RestartFrameTrampoline	debug
+ToNumber	sweep-number
+ToBigInt	sweep-number
+ToNumber_Baseline	bytecode, sweep-number
+ToNumeric_Baseline	bytecode, sweep-number
+PlainPrimitiveToNumber	sweep-number
+ToNumberConvertBigInt	sweep-number
+ToBigIntConvertNumber	sweep-number
+Typeof	bytecode, sweep-number
+Typeof_Baseline	bytecode, sweep-number
+BigIntToI64	sweep-number
+BigIntToI32Pair	sweep-number
+I64ToBigInt	sweep-number
+I32PairToBigInt	-	the tests of ../wasm
+ToBooleanLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+MathCeilContinuation	sweep-number
+MathFloorContinuation	sweep-number
+MathRoundContinuation	sweep-number
+MathClz32Continuation	sweep-number
+KeyedLoadIC_PolymorphicName	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreIC_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+DefineKeyedOwnIC_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+LoadGlobalIC_NoFeedback	bytecode, edges, sweep-object, sweep-typed
+LoadIC_FunctionPrototype	bytecode, edges, sweep-object, sweep-typed
+LoadIC_StringLength	bytecode, edges, sweep-object, sweep-typed
+LoadIC_StringWrapperLength	bytecode, edges, sweep-object, sweep-typed
+LoadIC_NoFeedback	bytecode, edges, sweep-object, sweep-typed
+StoreGlobalIC_Slow	bytecode, edges, sweep-object, sweep-typed
+StoreIC_NoFeedback	bytecode, edges, sweep-object, sweep-typed
+DefineNamedOwnIC_NoFeedback	bytecode, edges, sweep-object, sweep-typed
+KeyedLoadIC_SloppyArguments	bytecode, edges, sweep-object, sweep-typed
+LoadIndexedInterceptorIC	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreIC_SloppyArguments_InBounds	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreIC_SloppyArguments_NoTransitionGrowAndHandleCOW	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreIC_SloppyArguments_NoTransitionIgnoreTypedArrayOOB	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreIC_SloppyArguments_NoTransitionHandleCOW	bytecode, edges, sweep-object, sweep-typed
+StoreFastElementIC_InBounds	bytecode, edges, sweep-object, sweep-typed
+StoreFastElementIC_NoTransitionGrowAndHandleCOW	bytecode, edges, sweep-object, sweep-typed
+StoreFastElementIC_NoTransitionIgnoreTypedArrayOOB	bytecode, edges, sweep-object, sweep-typed
+StoreFastElementIC_NoTransitionHandleCOW	bytecode, edges, sweep-object, sweep-typed
+ElementsTransitionAndStore_InBounds	bytecode, edges, sweep-object, sweep-typed
+ElementsTransitionAndStore_NoTransitionGrowAndHandleCOW	bytecode, edges, sweep-object, sweep-typed
+ElementsTransitionAndStore_NoTransitionIgnoreTypedArrayOOB	-	A typed array does not change the kind of its elements.
+ElementsTransitionAndStore_NoTransitionHandleCOW	bytecode, edges, sweep-object, sweep-typed
+KeyedHasIC_PolymorphicName	bytecode, edges, sweep-object, sweep-typed
+KeyedHasIC_SloppyArguments	bytecode, edges, sweep-object, sweep-typed
+HasIndexedInterceptorIC	bytecode, edges, sweep-object, sweep-typed
+EnqueueMicrotask	async, sweep-iterator, end.cjs
+GlobalQueueMicrotask	sweep-string, sweep-object
+RunMicrotasksTrampoline	calls, depth, end
+RunMicrotasks	calls, depth, end
+HasProperty	bytecode, edges, sweep-object, sweep-typed
+DeleteProperty	bytecode, edges, sweep-object, sweep-typed
+CopyDataProperties	bytecode, sweep-number
+SetDataProperties	sweep-object, sweep-iterator
+ProxyGetPropertyFastPath	bytecode, edges, sweep-object, sweep-typed
+CopyDataPropertiesWithExcludedPropertiesOnStack	bytecode, sweep-number
+CopyDataPropertiesWithExcludedProperties	bytecode, sweep-number
+Abort	-	no test
+AbortCSADcheck	-	no test
+EmptyFunction	-	no test of this folder names it; V8's own ran it
+EmptyFunction1	-	no test of this folder names it; V8's own ran it
+Illegal	-	no test
+IllegalInvocationThrower	-	no test
+StrictPoisonPillThrower	sweep-number
+UnsupportedThrower	-	no test of this folder names it; V8's own ran it
+ReturnReceiver	-	no test of this folder names it; V8's own ran it
+AbstractModuleSourceToStringTag	-	no test of this folder names it; V8's own ran it
+ArrayConstructor	sweep-array, sweep-iterator, edges
+ArrayConstructorImpl	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_PackedSmi_DontOverride	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_HoleySmi_DontOverride	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_PackedSmi_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_HoleySmi_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_Packed_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_Holey_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_PackedDouble_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArrayNoArgumentConstructor_HoleyDouble_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_PackedSmi_DontOverride	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_HoleySmi_DontOverride	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_PackedSmi_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_HoleySmi_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_Packed_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_Holey_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_PackedDouble_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArraySingleArgumentConstructor_HoleyDouble_DisableAllocationSites	sweep-array, sweep-iterator, edges
+ArrayNArgumentsConstructor	sweep-array, sweep-iterator, edges
+ArrayConcat	sweep-array, sweep-iterator, edges
+ArrayPrototypeFill	sweep-array, sweep-iterator, edges
+ArrayIncludesSmi	sweep-array, sweep-iterator, edges
+ArrayIncludesSmiOrObject	sweep-array, sweep-iterator, edges
+ArrayIncludesPackedDoubles	sweep-array, sweep-iterator, edges
+ArrayIncludesHoleyDoubles	sweep-array, sweep-iterator, edges
+ArrayIncludes	sweep-array, sweep-iterator, edges
+ArrayIndexOfSmi	sweep-array, sweep-iterator, edges
+ArrayIndexOfSmiOrObject	sweep-array, sweep-iterator, edges
+ArrayIndexOfPackedDoubles	sweep-array, sweep-iterator, edges
+ArrayIndexOfHoleyDoubles	sweep-array, sweep-iterator, edges
+ArrayIndexOf	sweep-array, sweep-iterator, edges
+ArrayPop	sweep-array, sweep-iterator, edges
+ArrayPrototypePop	sweep-array, sweep-iterator, edges
+ArrayPush	sweep-array, sweep-iterator, edges
+ArrayPrototypePush	sweep-array, sweep-iterator, edges
+ArrayShift	sweep-array, sweep-iterator, edges
+ArrayUnshift	sweep-array, sweep-iterator, edges
+CloneFastJSArray	bytecode, sweep-number
+CloneFastJSArrayFillingHoles	bytecode, sweep-number
+ExtractFastJSArray	sweep-array, sweep-iterator, edges
+CreateArrayFromSlowBoilerplate	sweep-array, sweep-iterator, edges
+CreateObjectFromSlowBoilerplate	-	no test of this folder names it; V8's own ran it
+CreateArrayFromSlowBoilerplateHelper	sweep-array, sweep-iterator, edges
+CreateObjectFromSlowBoilerplateHelper	-	no test of this folder names it; V8's own ran it
+ArrayPrototypeEntries	sweep-array, sweep-iterator, edges
+ArrayPrototypeKeys	sweep-array, sweep-iterator, edges
+ArrayPrototypeValues	sweep-array, sweep-iterator, edges
+ArrayIteratorPrototypeNext	sweep-iterator
+ArrayBufferConstructor	sweep-typed, sweep-buffer
+ArrayBufferConstructor_DoNotInitialize	sweep-typed, sweep-buffer
+ArrayBufferPrototypeSlice	sweep-typed, sweep-buffer
+ArrayBufferPrototypeResize	sweep-typed, sweep-buffer
+ArrayBufferPrototypeTransfer	sweep-typed, sweep-buffer
+ArrayBufferPrototypeTransferToFixedLength	sweep-typed, sweep-buffer
+ArrayBufferPrototypeTransferToImmutable	sweep-typed, sweep-buffer
+ArrayBufferPrototypeSliceToImmutable	sweep-typed, sweep-buffer
+AsyncFunctionEnter	async, sweep-iterator, end.cjs
+AsyncFunctionReject	async, sweep-iterator, end.cjs
+AsyncFunctionResolve	async, sweep-iterator, end.cjs
+AsyncFunctionLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+AsyncFunctionAwait	async, sweep-iterator, end.cjs
+AsyncFunctionAwaitRejectClosure	bytecode, sweep-number
+AsyncFunctionAwaitResolveClosure	bytecode, sweep-number
+BigIntConstructor	sweep-number
+BigIntAsUintN	sweep-number
+BigIntAsIntN	sweep-number
+BigIntPrototypeToLocaleString	sweep-intl, sweep-string
+BigIntPrototypeToString	sweep-number
+BigIntPrototypeValueOf	sweep-number
+CallSitePrototypeGetColumnNumber	calls, depth, end
+CallSitePrototypeGetEnclosingColumnNumber	calls, depth, end
+CallSitePrototypeGetEnclosingLineNumber	calls, depth, end
+CallSitePrototypeGetEvalOrigin	calls, depth, end
+CallSitePrototypeGetFileName	calls, depth, end
+CallSitePrototypeGetFunction	calls, depth, end
+CallSitePrototypeGetFunctionName	calls, depth, end
+CallSitePrototypeGetLineNumber	calls, depth, end
+CallSitePrototypeGetMethodName	calls, depth, end
+CallSitePrototypeGetPosition	calls, depth, end
+CallSitePrototypeGetPromiseIndex	calls, depth, end
+CallSitePrototypeGetScriptHash	calls, depth, end
+CallSitePrototypeGetScriptNameOrSourceURL	calls, depth, end
+CallSitePrototypeGetThis	calls, depth, end
+CallSitePrototypeGetTypeName	calls, depth, end
+CallSitePrototypeIsAsync	calls, depth, end
+CallSitePrototypeIsConstructor	calls, depth, end
+CallSitePrototypeIsEval	calls, depth, end
+CallSitePrototypeIsNative	calls, depth, end
+CallSitePrototypeIsPromiseAll	calls, depth, end
+CallSitePrototypeIsToplevel	calls, depth, end
+CallSitePrototypeToString	calls, depth, end
+ConsoleDebug	-	no test of this folder names it; V8's own ran it
+ConsoleError	-	no test of this folder names it; V8's own ran it
+ConsoleInfo	-	no test of this folder names it; V8's own ran it
+ConsoleLog	-	no test of this folder names it; V8's own ran it
+ConsoleWarn	-	no test of this folder names it; V8's own ran it
+ConsoleDir	-	no test
+ConsoleDirXml	-	no test
+ConsoleTable	-	no test
+ConsoleTrace	-	no test of this folder names it; V8's own ran it
+ConsoleGroup	-	no test
+ConsoleGroupCollapsed	-	no test
+ConsoleGroupEnd	-	no test
+ConsoleClear	-	no test
+ConsoleCount	-	no test
+ConsoleCountReset	-	no test
+ConsoleAssert	-	no test of this folder names it; V8's own ran it
+ConsoleProfile	-	no test of this folder names it; V8's own ran it
+ConsoleProfileEnd	-	no test of this folder names it; V8's own ran it
+ConsoleTime	-	no test of this folder names it; V8's own ran it
+ConsoleTimeLog	-	no test of this folder names it; V8's own ran it
+ConsoleTimeEnd	-	no test of this folder names it; V8's own ran it
+ConsoleTimeStamp	-	no test of this folder names it; V8's own ran it
+ConsoleContext	bytecode, sweep-number
+DataViewConstructor	sweep-typed, sweep-buffer
+DateConstructor	sweep-date
+DatePrototypeGetDate	sweep-date
+DatePrototypeGetDay	sweep-date
+DatePrototypeGetFullYear	sweep-date
+DatePrototypeGetHours	sweep-date
+DatePrototypeGetMilliseconds	sweep-date
+DatePrototypeGetMinutes	sweep-date
+DatePrototypeGetMonth	sweep-date
+DatePrototypeGetSeconds	sweep-date
+DatePrototypeGetTime	sweep-date
+DatePrototypeGetTimezoneOffset	sweep-date
+DatePrototypeGetUTCDate	sweep-date
+DatePrototypeGetUTCDay	sweep-date
+DatePrototypeGetUTCFullYear	sweep-date
+DatePrototypeGetUTCHours	sweep-date
+DatePrototypeGetUTCMilliseconds	sweep-date
+DatePrototypeGetUTCMinutes	sweep-date
+DatePrototypeGetUTCMonth	sweep-date
+DatePrototypeGetUTCSeconds	sweep-date
+DatePrototypeValueOf	sweep-date
+DatePrototypeToPrimitive	sweep-date
+DatePrototypeGetYear	sweep-date
+DatePrototypeSetYear	sweep-date
+DateNow	sweep-date
+DateParse	sweep-date
+DatePrototypeSetDate	sweep-date
+DatePrototypeSetFullYear	sweep-date
+DatePrototypeSetHours	sweep-date
+DatePrototypeSetMilliseconds	sweep-date
+DatePrototypeSetMinutes	sweep-date
+DatePrototypeSetMonth	sweep-date
+DatePrototypeSetSeconds	sweep-date
+DatePrototypeSetTime	sweep-date
+DatePrototypeSetUTCDate	sweep-date
+DatePrototypeSetUTCFullYear	sweep-date
+DatePrototypeSetUTCHours	sweep-date
+DatePrototypeSetUTCMilliseconds	sweep-date
+DatePrototypeSetUTCMinutes	sweep-date
+DatePrototypeSetUTCMonth	sweep-date
+DatePrototypeSetUTCSeconds	sweep-date
+DatePrototypeToDateString	sweep-date
+DatePrototypeToISOString	sweep-date
+DatePrototypeToUTCString	sweep-date
+DatePrototypeToString	sweep-date
+DatePrototypeToTimeString	sweep-date
+DatePrototypeToJson	sweep-date
+DateUTC	sweep-date
+DisposableStackConstructor	async, sweep-iterator, end.cjs
+DisposableStackPrototypeUse	async, sweep-iterator, end.cjs
+DisposableStackPrototypeDispose	async, sweep-iterator, end.cjs
+DisposableStackPrototypeGetDisposed	async, sweep-iterator, end.cjs
+DisposableStackPrototypeAdopt	async, sweep-iterator, end.cjs
+DisposableStackPrototypeDefer	async, sweep-iterator, end.cjs
+DisposableStackPrototypeMove	async, sweep-iterator, end.cjs
+AsyncDisposableStackOnFulfilled	async, sweep-iterator, end.cjs
+AsyncDisposableStackOnRejected	async, sweep-iterator, end.cjs
+AsyncDisposeFromSyncDispose	async, sweep-iterator, end.cjs
+AsyncDisposableStackConstructor	async, sweep-iterator, end.cjs
+AsyncDisposableStackPrototypeUse	async, sweep-iterator, end.cjs
+AsyncDisposableStackPrototypeDisposeAsync	async, sweep-iterator, end.cjs
+AsyncDisposableStackPrototypeGetDisposed	async, sweep-iterator, end.cjs
+AsyncDisposableStackPrototypeAdopt	async, sweep-iterator, end.cjs
+AsyncDisposableStackPrototypeDefer	async, sweep-iterator, end.cjs
+AsyncDisposableStackPrototypeMove	async, sweep-iterator, end.cjs
+ErrorConstructor	sweep-object, stacks
+ErrorCaptureStackTrace	sweep-object, stacks
+ErrorPrototypeToString	sweep-object, stacks
+ErrorIsError	sweep-object, stacks
+FunctionConstructor	sweep-object, stacks
+FunctionPrototypeApply	calls, depth, end
+FunctionPrototypeBind	calls, depth, end
+WasmConstructorWrapper	-	the tests of ../wasm
+WasmMethodWrapper	-	the tests of ../wasm
+FunctionPrototypeCall	calls, depth, end
+FunctionPrototypeToString	sweep-object, stacks
+FunctionPrototypeLegacyArgumentsGetter	sweep-object, stacks
+FunctionPrototypeLegacyArgumentsSetter	sweep-object, stacks
+FunctionPrototypeLegacyCallerGetter	sweep-object, stacks
+FunctionPrototypeLegacyCallerSetter	sweep-object, stacks
+CreateIterResultObject	-	no test of this folder names it; V8's own ran it
+CreateGeneratorObject	-	no test of this folder names it; V8's own ran it
+GeneratorFunctionConstructor	sweep-iterator
+GeneratorPrototypeNext	sweep-iterator
+GeneratorPrototypeReturn	sweep-iterator
+GeneratorPrototypeThrow	sweep-iterator
+AsyncFunctionConstructor	async, sweep-iterator, end.cjs
+SuspendGeneratorBaseline	bytecode, sweep-number
+ResumeGeneratorBaseline	bytecode, sweep-number
+GetIteratorWithFeedbackLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+CallIteratorWithFeedbackLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ForOfNextResultDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ForOfNextLoadDoneLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ForOfNextLoadValueEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ForOfNextLoadValueLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+GlobalDecodeURI	sweep-string, sweep-object
+GlobalDecodeURIComponent	bytecode, edges, sweep-object, sweep-typed
+GlobalEncodeURI	sweep-string, sweep-object
+GlobalEncodeURIComponent	bytecode, edges, sweep-object, sweep-typed
+GlobalEscape	sweep-string, sweep-object
+GlobalUnescape	sweep-string, sweep-object
+GlobalEval	sweep-string, sweep-object
+GlobalIsFinite	sweep-number
+GlobalIsNaN	sweep-number
+JsonParse	sweep-date
+JsonStringify	sweep-date
+JsonRawJson	sweep-date
+JsonIsRawJson	sweep-date
+LoadIC	bytecode, edges, sweep-object, sweep-typed
+LoadIC_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+LoadIC_Noninlined	bytecode, edges, sweep-object, sweep-typed
+LoadICTrampoline	bytecode, edges, sweep-object, sweep-typed
+LoadICUninitializedBaseline	bytecode, sweep-number
+LoadICInObjectNonDoubleFieldBaseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField0Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField1Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField2Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField3Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField4Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField5Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField6Baseline	bytecode, sweep-number
+LoadICInObjectNonDoubleField7Baseline	bytecode, sweep-number
+LoadICOutOfObjectNonDoubleFieldBaseline	bytecode, sweep-number
+LoadICOutOfObjectNonDoubleField0Baseline	bytecode, sweep-number
+LoadICOutOfObjectNonDoubleField1Baseline	bytecode, sweep-number
+LoadICOutOfObjectNonDoubleField2Baseline	bytecode, sweep-number
+LoadICOutOfObjectNonDoubleField3Baseline	bytecode, sweep-number
+LoadICDoubleFieldBaseline	bytecode, sweep-number
+LoadICConstantFromPrototypeBaseline	bytecode, sweep-number
+LoadICStringLengthBaseline	bytecode, sweep-number
+LoadICGenericBaseline	bytecode, sweep-number
+LoadICTrampoline_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+LoadSuperIC	bytecode, edges, sweep-object, sweep-typed
+LoadSuperICBaseline	bytecode, sweep-number
+KeyedLoadIC	bytecode, edges, sweep-object, sweep-typed
+EnumeratedKeyedLoadIC	bytecode, edges, sweep-object, sweep-typed
+KeyedLoadIC_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+KeyedLoadICTrampoline	bytecode, edges, sweep-object, sweep-typed
+KeyedLoadICBaseline	bytecode, sweep-number
+EnumeratedKeyedLoadICBaseline	bytecode, sweep-number
+KeyedLoadICTrampoline_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+StoreGlobalIC	bytecode, edges, sweep-object, sweep-typed
+StoreGlobalICTrampoline	bytecode, edges, sweep-object, sweep-typed
+StoreGlobalICBaseline	bytecode, sweep-number
+StoreIC	bytecode, edges, sweep-object, sweep-typed
+StoreIC_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+StoreICTrampoline	bytecode, edges, sweep-object, sweep-typed
+StoreICTrampoline_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+StoreICBaseline	bytecode, sweep-number
+DefineNamedOwnIC	bytecode, edges, sweep-object, sweep-typed
+DefineNamedOwnICTrampoline	bytecode, edges, sweep-object, sweep-typed
+DefineNamedOwnICBaseline	bytecode, sweep-number
+KeyedStoreIC	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreICTrampoline	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreICTrampoline_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+KeyedStoreICBaseline	bytecode, sweep-number
+DefineKeyedOwnIC	bytecode, edges, sweep-object, sweep-typed
+DefineKeyedOwnICTrampoline	bytecode, edges, sweep-object, sweep-typed
+DefineKeyedOwnICBaseline	bytecode, sweep-number
+StoreInArrayLiteralIC	bytecode, edges, sweep-object, sweep-typed
+StoreInArrayLiteralICBaseline	bytecode, sweep-number
+LookupContextNoCellTrampoline	bytecode, sweep-number
+LookupContextTrampoline	bytecode, sweep-number
+LookupContextNoCellBaseline	bytecode, sweep-number
+LookupScriptContextBaseline	bytecode, sweep-number
+LookupContextNoCellInsideTypeofTrampoline	bytecode, sweep-number
+LookupContextInsideTypeofTrampoline	bytecode, sweep-number
+LookupContextNoCellInsideTypeofBaseline	bytecode, sweep-number
+LookupContextInsideTypeofBaseline	bytecode, sweep-number
+LoadGlobalIC	bytecode, edges, sweep-object, sweep-typed
+LoadGlobalICInsideTypeof	bytecode, edges, sweep-object, sweep-typed
+LoadGlobalICTrampoline	bytecode, edges, sweep-object, sweep-typed
+LoadGlobalICBaseline	bytecode, sweep-number
+LoadGlobalICInsideTypeofTrampoline	bytecode, edges, sweep-object, sweep-typed
+LoadGlobalICInsideTypeofBaseline	bytecode, sweep-number
+LookupGlobalIC	bytecode, edges, sweep-object, sweep-typed
+LookupGlobalICTrampoline	bytecode, edges, sweep-object, sweep-typed
+LookupGlobalICBaseline	bytecode, sweep-number
+LookupGlobalICInsideTypeof	bytecode, edges, sweep-object, sweep-typed
+LookupGlobalICInsideTypeofTrampoline	bytecode, edges, sweep-object, sweep-typed
+LookupGlobalICInsideTypeofBaseline	bytecode, sweep-number
+CloneObjectIC	bytecode, sweep-number
+CloneObjectICBaseline	bytecode, sweep-number
+CloneObjectIC_Slow	bytecode, sweep-number
+KeyedHasIC	bytecode, edges, sweep-object, sweep-typed
+KeyedHasICBaseline	bytecode, sweep-number
+KeyedHasIC_Megamorphic	bytecode, edges, sweep-object, sweep-typed
+AddLhsIsStringConstantInternalizeWithVector	sweep-number
+AddLhsIsStringConstantInternalizeTrampoline	sweep-number
+AddRhsIsStringConstantInternalizeWithVector	sweep-number
+AddRhsIsStringConstantInternalizeTrampoline	sweep-number
+IterableToList	sweep-iterator
+IterableToFixedArray	sweep-iterator
+IterableToListWithSymbolLookup	sweep-iterator
+IterableToFixedArrayWithSymbolLookupSlow	sweep-iterator
+IterableToListMayPreserveHoles	sweep-iterator
+IterableToListConvertHoles	sweep-iterator
+IterableToFixedArrayForWasm	-	the tests of ../wasm
+StringListFromIterable	sweep-string, sweep-object
+FindOrderedHashMapEntry	sweep-object, sweep-iterator
+MapConstructor	sweep-object, sweep-iterator
+MapPrototypeSet	sweep-object, sweep-iterator
+MapPrototypeDelete	sweep-object, sweep-iterator
+MapPrototypeGet	sweep-object, sweep-iterator
+MapPrototypeHas	sweep-object, sweep-iterator
+MapPrototypeClear	sweep-object, sweep-iterator
+MapPrototypeGetOrInsert	sweep-object, sweep-iterator
+MapPrototypeGetOrInsertComputed	sweep-object, sweep-iterator
+MapPrototypeEntries	sweep-object, sweep-iterator
+MapPrototypeGetSize	sweep-object, sweep-iterator
+MapPrototypeForEach	sweep-object, sweep-iterator
+MapPrototypeKeys	sweep-object, sweep-iterator
+MapPrototypeValues	sweep-object, sweep-iterator
+MapIteratorPrototypeNext	sweep-iterator
+MapIteratorToList	sweep-iterator
+NumberPrototypeToExponential	sweep-number
+NumberPrototypeToFixed	sweep-number
+NumberPrototypeToLocaleString	sweep-intl, sweep-string
+NumberPrototypeToPrecision	sweep-number
+MathSumPrecise	sweep-number
+SameValue	sweep-number
+SameValueNumbersOnly	sweep-number
+Add_Generic_Baseline	bytecode, sweep-number
+Subtract_Generic_Baseline	bytecode, sweep-number
+Multiply_Generic_Baseline	bytecode, sweep-number
+Divide_Generic_Baseline	bytecode, sweep-number
+Modulus_Generic_Baseline	bytecode, sweep-number
+Exponentiate_Generic_Baseline	bytecode, sweep-number
+BitwiseAnd_Generic_Baseline	bytecode, sweep-number
+BitwiseOr_Generic_Baseline	bytecode, sweep-number
+BitwiseXor_Generic_Baseline	bytecode, sweep-number
+ShiftLeft_Generic_Baseline	bytecode, sweep-number
+ShiftRight_Generic_Baseline	bytecode, sweep-number
+ShiftRightLogical_Generic_Baseline	bytecode, sweep-number
+AddSmi_Generic_Baseline	bytecode, sweep-number
+SubtractSmi_Generic_Baseline	bytecode, sweep-number
+MultiplySmi_Generic_Baseline	bytecode, sweep-number
+DivideSmi_Generic_Baseline	bytecode, sweep-number
+ModulusSmi_Generic_Baseline	bytecode, sweep-number
+ExponentiateSmi_Generic_Baseline	bytecode, sweep-number
+BitwiseAndSmi_Generic_Baseline	bytecode, sweep-number
+BitwiseOrSmi_Generic_Baseline	bytecode, sweep-number
+BitwiseXorSmi_Generic_Baseline	bytecode, sweep-number
+ShiftLeftSmi_Generic_Baseline	bytecode, sweep-number
+ShiftRightSmi_Generic_Baseline	bytecode, sweep-number
+ShiftRightLogicalSmi_Generic_Baseline	bytecode, sweep-number
+Add_WithFeedback	bytecode, sweep-number
+Subtract_WithFeedback	bytecode, sweep-number
+Multiply_WithFeedback	bytecode, sweep-number
+Divide_WithFeedback	bytecode, sweep-number
+Modulus_WithFeedback	bytecode, sweep-number
+Exponentiate_WithFeedback	bytecode, sweep-number
+BitwiseAnd_WithFeedback	bytecode, sweep-number
+BitwiseOr_WithFeedback	bytecode, sweep-number
+BitwiseXor_WithFeedback	bytecode, sweep-number
+ShiftLeft_WithFeedback	bytecode, sweep-number
+ShiftRight_WithFeedback	bytecode, sweep-number
+ShiftRightLogical_WithFeedback	bytecode, sweep-number
+Add_LhsIsStringConstant_Internalize_WithFeedback	bytecode, sweep-number
+Add_LhsIsStringConstant_Internalize_Baseline	bytecode, sweep-number
+Add_RhsIsStringConstant_Internalize_WithFeedback	bytecode, sweep-number
+Add_RhsIsStringConstant_Internalize_Baseline	bytecode, sweep-number
+Equal_Generic_Baseline	bytecode, sweep-number
+StrictEqual_Generic_Baseline	bytecode, sweep-number
+LessThan_Generic_Baseline	bytecode, sweep-number
+GreaterThan_Generic_Baseline	bytecode, sweep-number
+LessThanOrEqual_Generic_Baseline	bytecode, sweep-number
+GreaterThanOrEqual_Generic_Baseline	bytecode, sweep-number
+Equal_WithEmbeddedFeedback	bytecode, sweep-number
+StrictEqual_WithEmbeddedFeedback	bytecode, sweep-number
+LessThan_WithEmbeddedFeedback	bytecode, sweep-number
+GreaterThan_WithEmbeddedFeedback	bytecode, sweep-number
+LessThanOrEqual_WithEmbeddedFeedback	bytecode, sweep-number
+GreaterThanOrEqual_WithEmbeddedFeedback	bytecode, sweep-number
+BitwiseNot_Generic_Baseline	bytecode, sweep-number
+Decrement_Generic_Baseline	bytecode, sweep-number
+Increment_Generic_Baseline	bytecode, sweep-number
+Negate_Generic_Baseline	bytecode, sweep-number
+BitwiseNot_WithFeedback	bytecode, sweep-number
+Decrement_WithFeedback	bytecode, sweep-number
+Increment_WithFeedback	bytecode, sweep-number
+Negate_WithFeedback	bytecode, sweep-number
+ObjectAssign	sweep-object, stacks
+ObjectCreate	sweep-object, stacks
+ObjectDefineGetter	sweep-object, stacks
+ObjectDefineProperties	sweep-object, stacks
+ObjectDefineProperty	bytecode, edges, sweep-object, sweep-typed
+ObjectDefineSetter	sweep-object, stacks
+ObjectEntries	sweep-object, stacks
+ObjectFreeze	sweep-object, stacks
+ObjectGetOwnPropertyDescriptor	sweep-object, stacks
+ObjectGetOwnPropertyDescriptors	sweep-object, stacks
+ObjectGetOwnPropertyNames	sweep-object, stacks
+ObjectGetOwnPropertySymbols	sweep-object, stacks
+ObjectHasOwn	sweep-object, stacks
+ObjectIs	sweep-object, stacks
+ObjectIsFrozen	sweep-object, stacks
+ObjectIsSealed	sweep-object, stacks
+ObjectKeys	sweep-object, stacks
+ObjectLookupGetter	sweep-object, stacks
+ObjectLookupSetter	sweep-object, stacks
+ObjectPrototypeHasOwnProperty	sweep-object, stacks
+ObjectPrototypeIsPrototypeOf	sweep-object, stacks
+ObjectPrototypePropertyIsEnumerable	sweep-object, stacks
+ObjectPrototypeGetProto	sweep-object, stacks
+ObjectPrototypeSetProto	sweep-object, stacks
+ObjectSeal	sweep-object, stacks
+ObjectToString	sweep-object, stacks
+ObjectValues	sweep-object, stacks
+OrdinaryHasInstance	sweep-object, stacks
+InstanceOf	sweep-object, stacks
+InstanceOf_WithFeedback	bytecode, sweep-number
+InstanceOf_Baseline	bytecode, sweep-number
+ForInEnumerate	bytecode, sweep-number
+ForInPrepare	bytecode, sweep-number
+ForInFilter	bytecode, sweep-number
+ReflectApply	calls, depth, end
+ReflectConstruct	calls, depth, end
+ReflectDefineProperty	bytecode, edges, sweep-object, sweep-typed
+ReflectOwnKeys	sweep-object, stacks
+ReflectSet	sweep-object, stacks
+RegExpCapture1Getter	sweep-regexp
+RegExpCapture2Getter	sweep-regexp
+RegExpCapture3Getter	sweep-regexp
+RegExpCapture4Getter	sweep-regexp
+RegExpCapture5Getter	sweep-regexp
+RegExpCapture6Getter	sweep-regexp
+RegExpCapture7Getter	sweep-regexp
+RegExpCapture8Getter	sweep-regexp
+RegExpCapture9Getter	sweep-regexp
+RegExpConstructor	sweep-regexp
+RegExpInputGetter	sweep-regexp
+RegExpInputSetter	sweep-regexp
+RegExpLastMatchGetter	sweep-regexp
+RegExpLastParenGetter	sweep-regexp
+RegExpLeftContextGetter	bytecode, sweep-number
+RegExpPrototypeCompile	sweep-regexp
+RegExpPrototypeToString	sweep-regexp
+RegExpRightContextGetter	bytecode, sweep-number
+RegExpEscape	sweep-regexp
+RegExpExecAtom	sweep-regexp
+RegExpInterpreterTrampoline	sweep-regexp
+RegExpExperimentalTrampoline	sweep-regexp
+FindOrderedHashSetEntry	sweep-object, sweep-iterator
+SetConstructor	sweep-object, sweep-iterator
+SetPrototypeHas	sweep-object, sweep-iterator
+SetPrototypeAdd	sweep-object, sweep-iterator
+SetPrototypeDelete	sweep-object, sweep-iterator
+SetPrototypeClear	sweep-object, sweep-iterator
+SetPrototypeEntries	sweep-object, sweep-iterator
+SetPrototypeGetSize	sweep-object, sweep-iterator
+SetPrototypeForEach	sweep-object, sweep-iterator
+SetPrototypeValues	sweep-object, sweep-iterator
+SetIteratorPrototypeNext	sweep-iterator
+SetOrSetIteratorToList	sweep-iterator
+ShadowRealmConstructor	-	no test of this folder names it; V8's own ran it
+ShadowRealmGetWrappedValue	-	no test of this folder names it; V8's own ran it
+ShadowRealmPrototypeEvaluate	-	no test of this folder names it; V8's own ran it
+ShadowRealmPrototypeImportValue	-	no test of this folder names it; V8's own ran it
+ShadowRealmImportValueFulfilled	-	no test of this folder names it; V8's own ran it
+ShadowRealmImportValueRejected	-	no test of this folder names it; V8's own ran it
+SharedArrayBufferPrototypeGetByteLength	sweep-typed, sweep-buffer
+SharedArrayBufferPrototypeSlice	sweep-typed, sweep-buffer
+SharedArrayBufferPrototypeGrow	sweep-typed, sweep-buffer
+AtomicsLoad	sweep-typed, sweep-buffer
+AtomicsStore	sweep-typed, sweep-buffer
+AtomicsExchange	sweep-typed, sweep-buffer
+AtomicsCompareExchange	sweep-typed, sweep-buffer
+AtomicsAdd	sweep-typed, sweep-buffer
+AtomicsSub	sweep-typed, sweep-buffer
+AtomicsAnd	sweep-typed, sweep-buffer
+AtomicsOr	sweep-typed, sweep-buffer
+AtomicsXor	sweep-typed, sweep-buffer
+AtomicsNotify	sweep-typed, sweep-buffer
+AtomicsIsLockFree	sweep-typed, sweep-buffer
+AtomicsWait	sweep-typed, sweep-buffer
+AtomicsWaitAsync	async, sweep-iterator, end.cjs
+AtomicsPause	sweep-typed, sweep-buffer
+StringFromCodePoint	sweep-string, sweep-object
+StringFromCharCode	sweep-string, sweep-object
+StringPrototypeLastIndexOf	sweep-string, sweep-object
+StringPrototypeMatchAll	sweep-string, sweep-object
+StringPrototypeReplace	sweep-string, sweep-object
+StringPrototypeSplit	sweep-string, sweep-object
+StringRaw	sweep-string, sweep-object
+SymbolConstructor	sweep-string, sweep-object
+SymbolFor	sweep-string, sweep-object
+SymbolKeyFor	sweep-string, sweep-object
+TypedArrayBaseConstructor	sweep-typed, sweep-buffer
+TypedArrayConstructor	sweep-typed, sweep-buffer
+TypedArrayPrototypeBuffer	sweep-typed, sweep-buffer
+TypedArrayPrototypeByteLength	sweep-typed, sweep-buffer
+TypedArrayPrototypeByteOffset	sweep-typed, sweep-buffer
+TypedArrayPrototypeLength	sweep-typed, sweep-buffer
+TypedArrayPrototypeCopyWithin	sweep-typed, sweep-buffer
+TypedArrayPrototypeFill	sweep-typed, sweep-buffer
+TypedArrayPrototypeIncludes	sweep-typed, sweep-buffer
+TypedArrayPrototypeIndexOf	sweep-typed, sweep-buffer
+TypedArrayPrototypeLastIndexOf	sweep-typed, sweep-buffer
+TypedArrayPrototypeReverse	sweep-typed, sweep-buffer
+TypedArrayPrototypeToStringTag	sweep-typed, sweep-buffer
+TypedArrayPrototypeMap	sweep-typed, sweep-buffer
+Uint8ArrayFromBase64	sweep-typed, sweep-buffer
+Uint8ArrayPrototypeSetFromBase64	sweep-typed, sweep-buffer
+Uint8ArrayFromHex	sweep-typed, sweep-buffer
+Uint8ArrayPrototypeSetFromHex	sweep-typed, sweep-buffer
+Uint8ArrayPrototypeToBase64	sweep-typed, sweep-buffer
+Uint8ArrayPrototypeToHex	sweep-typed, sweep-buffer
+JSToWasmWrapperAsm	-	the tests of ../wasm
+WasmReturnPromiseOnSuspendAsm	-	the tests of ../wasm
+JSToWasmStressSwitchStacksAsm	-	the tests of ../wasm
+WasmToJsWrapperAsm	-	the tests of ../wasm
+WasmToJsWrapperCSA	-	the tests of ../wasm
+WasmToJsWrapperInvalidSig	-	Such an import is told apart before it gets here (ImportCallKind::kRuntimeTypeError).
+WasmSuspend	-	the tests of ../wasm
+WasmResume	-	the tests of ../wasm
+WasmFXResume	-	the tests of ../wasm
+WasmFXResumeThrow	-	the tests of ../wasm
+WasmFXResumeThrowRef	-	the tests of ../wasm
+WasmFXSuspend	-	the tests of ../wasm
+WasmFXSwitch	-	the tests of ../wasm
+WasmFXReturn	-	A continuation returns to WasmFXStackStart as a function of the engine does; the builtin is a trap.
+WasmReject	-	the tests of ../wasm
+WasmTrapHandlerLandingPad	-	the tests of ../wasm
+WasmCompileLazy	-	the tests of ../wasm
+WasmLiftoffFrameSetup	-	the tests of ../wasm
+WasmDebugBreak	-	the tests of ../wasm
+WasmDebugTrap	-	the tests of ../wasm
+WasmOnStackReplace	-	the tests of ../wasm
+WasmHandleStackOverflow	-	the tests of ../wasm
+WasmFloat32ToNumber	-	the tests of ../wasm
+WasmFloat64ToNumber	-	the tests of ../wasm
+WasmFloat64ToString	-	the tests of ../wasm
+JSToWasmLazyDeoptContinuation	-	the tests of ../wasm
+WasmGetOwnProperty	-	the tests of ../wasm
+WeakMapConstructor	sweep-object, sweep-iterator
+WeakMapLookupHashIndex	sweep-object, sweep-iterator
+WeakMapPrototypeGet	sweep-object, sweep-iterator
+WeakMapPrototypeHas	sweep-object, sweep-iterator
+WeakMapPrototypeSet	sweep-object, sweep-iterator
+WeakMapPrototypeGetOrInsert	sweep-object, sweep-iterator
+WeakMapPrototypeGetOrInsertComputed	sweep-object, sweep-iterator
+WeakMapPrototypeDelete	sweep-object, sweep-iterator
+WeakSetConstructor	sweep-object, sweep-iterator
+WeakSetPrototypeHas	sweep-object, sweep-iterator
+WeakSetPrototypeAdd	sweep-object, sweep-iterator
+WeakSetPrototypeDelete	sweep-object, sweep-iterator
+WeakCollectionDelete	sweep-object, sweep-iterator
+WeakCollectionSet	sweep-object, sweep-iterator
+SharedSpaceJSObjectHasInstance	-	no test of this folder names it; V8's own ran it
+SharedStructTypeConstructor	-	no test of this folder names it; V8's own ran it
+SharedStructTypeIsSharedStruct	-	no test of this folder names it; V8's own ran it
+SharedStructConstructor	-	no test of this folder names it; V8's own ran it
+SharedArrayConstructor	sweep-array, sweep-iterator, edges
+SharedArrayIsSharedArray	sweep-array, sweep-iterator, edges
+AtomicsMutexConstructor	sweep-typed, sweep-buffer
+AtomicsMutexIsMutex	sweep-typed, sweep-buffer
+AtomicsMutexLock	sweep-typed, sweep-buffer
+AtomicsMutexLockWithTimeout	sweep-typed, sweep-buffer
+AtomicsMutexTryLock	sweep-typed, sweep-buffer
+AtomicsConditionConstructor	sweep-typed, sweep-buffer
+AtomicsConditionIsCondition	sweep-typed, sweep-buffer
+AtomicsConditionWait	sweep-typed, sweep-buffer
+AtomicsConditionNotify	sweep-typed, sweep-buffer
+AsyncGeneratorResolve	async, sweep-iterator, end.cjs
+AsyncGeneratorReject	async, sweep-iterator, end.cjs
+AsyncGeneratorYieldWithAwait	async, sweep-iterator, end.cjs
+AsyncGeneratorReturn	async, sweep-iterator, end.cjs
+AsyncGeneratorResumeNext	async, sweep-iterator, end.cjs
+AsyncGeneratorFunctionConstructor	async, sweep-iterator, end.cjs
+AsyncGeneratorPrototypeNext	async, sweep-iterator, end.cjs
+AsyncGeneratorPrototypeReturn	async, sweep-iterator, end.cjs
+AsyncGeneratorPrototypeThrow	async, sweep-iterator, end.cjs
+AsyncGeneratorAwait	async, sweep-iterator, end.cjs
+AsyncGeneratorAwaitResolveClosure	bytecode, sweep-number
+AsyncGeneratorAwaitRejectClosure	bytecode, sweep-number
+AsyncGeneratorYieldWithAwaitResolveClosure	bytecode, sweep-number
+AsyncGeneratorReturnClosedResolveClosure	bytecode, sweep-number
+AsyncGeneratorReturnClosedRejectClosure	bytecode, sweep-number
+AsyncGeneratorReturnResolveClosure	bytecode, sweep-number
+AsyncFromSyncIteratorPrototypeNext	async, sweep-iterator, end.cjs
+AsyncFromSyncIteratorPrototypeThrow	async, sweep-iterator, end.cjs
+AsyncFromSyncIteratorPrototypeReturn	async, sweep-iterator, end.cjs
+AsyncFromSyncIteratorCloseSyncAndRethrow	async, sweep-iterator, end.cjs
+AsyncIteratorValueUnwrap	async, sweep-iterator, end.cjs
+CEntry_Return1_ArgvInRegister_NoBuiltinExit	calls, depth, end
+CEntry_Return1_ArgvOnStack_BuiltinExit	calls, depth, end
+CEntry_Return1_ArgvOnStack_NoBuiltinExit	calls, depth, end
+CEntry_Return2_ArgvInRegister_NoBuiltinExit	calls, depth, end
+CEntry_Return2_ArgvOnStack_NoBuiltinExit	calls, depth, end
+WasmCEntry	-	the tests of ../wasm
+DirectCEntry	calls, depth, end
+StringAdd_NoMapCheck	sweep-string, sweep-object
+WasmStringAdd_NoMapCheck	-	the tests of ../wasm
+SubString	sweep-regexp
+DoubleToI	sweep-number
+GetProperty	bytecode, edges, sweep-object, sweep-typed
+GetPropertyWithReceiver	bytecode, edges, sweep-object, sweep-typed
+SetProperty	bytecode, edges, sweep-object, sweep-typed
+CreateDataProperty	-	no test of this folder names it; V8's own ran it
+GetOwnPropertyDescriptor	sweep-object, stacks
+FindNonDefaultConstructorOrConstruct	-	no test of this folder names it; V8's own ran it
+OrdinaryGetOwnPropertyDescriptor	-	no test of this folder names it; V8's own ran it
+CheckMaglevType	-	no test of this folder names it; V8's own ran it
+IsTraceCategoryEnabled	-	no test
+Trace	-	no test of this folder names it; V8's own ran it
+FinalizationRegistryUnregister	sweep-object, sweep-iterator
+AsyncModuleEvaluate	async, sweep-iterator, end.cjs
+CallAsyncModuleFulfilled	calls, depth, end
+CallAsyncModuleRejected	calls, depth, end
+AggregateErrorConstructor	sweep-object, stacks
+ArrayPrototypeAt	sweep-array, sweep-iterator, edges
+ArrayPrototypeConcat	sweep-array, sweep-iterator, edges
+ArrayPrototypeCopyWithin	sweep-array, sweep-iterator, edges
+ArrayEveryLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayEveryLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayEveryLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayEvery	sweep-array, sweep-iterator, edges
+ArrayFilterLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFilterLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFilterLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayFilter	sweep-array, sweep-iterator, edges
+ArrayFindLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFindLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFindLoopAfterCallbackLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFindLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayPrototypeFind	sweep-array, sweep-iterator, edges
+ArrayFindIndexLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFindIndexLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFindIndexLoopAfterCallbackLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayFindIndexLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayPrototypeFindIndex	sweep-array, sweep-iterator, edges
+ArrayFindLastLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayPrototypeFindLast	sweep-array, sweep-iterator, edges
+ArrayFindLastIndexLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayPrototypeFindLastIndex	sweep-array, sweep-iterator, edges
+FlattenIntoArrayWithoutMapFn	sweep-array, sweep-iterator, edges
+FlattenIntoArrayWithMapFn	sweep-array, sweep-iterator, edges
+ArrayPrototypeFlat	sweep-array, sweep-iterator, edges
+ArrayPrototypeFlatMap	sweep-array, sweep-iterator, edges
+ArrayForEachLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayForEachLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayForEachLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayForEach	sweep-array, sweep-iterator, edges
+ArrayFromAsyncIterableOnFulfilled	async, sweep-iterator, end.cjs
+ArrayFromAsyncIterableOnRejected	async, sweep-iterator, end.cjs
+ArrayFromAsyncArrayLikeOnFulfilled	async, sweep-iterator, end.cjs
+ArrayFromAsyncArrayLikeOnRejected	async, sweep-iterator, end.cjs
+ArrayFromAsync	async, sweep-iterator, end.cjs
+ArrayFrom	sweep-array, sweep-iterator, edges
+ArrayIsArray	sweep-array, sweep-iterator, edges
+LoadJoinElement_DictionaryElements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinElement_FastSmiOrObjectElements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinElement_FastDoubleElements_0	bytecode, edges, sweep-object, sweep-typed
+ConvertToLocaleString	sweep-intl, sweep-string
+JoinStackPush	-	no test of this folder names it; V8's own ran it
+JoinStackPop	-	no test of this folder names it; V8's own ran it
+ArrayPrototypeJoin	sweep-array, sweep-iterator, edges
+ArrayPrototypeJoinImpl	sweep-array, sweep-iterator, edges
+ArrayPrototypeToLocaleString	sweep-intl, sweep-string
+ArrayPrototypeToString	sweep-array, sweep-iterator, edges
+TypedArrayPrototypeJoin	sweep-typed, sweep-buffer
+TypedArrayPrototypeToLocaleString	sweep-intl, sweep-string
+ArrayPrototypeLastIndexOf	sweep-array, sweep-iterator, edges
+ArrayMapPreLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayMapLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayMapLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayMapLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayMap	sweep-array, sweep-iterator, edges
+ArrayOf	sweep-array, sweep-iterator, edges
+ArrayReduceRightPreLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayReduceRightLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayReduceRightLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayReduceRightLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayReduceRight	sweep-array, sweep-iterator, edges
+ArrayReducePreLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayReduceLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayReduceLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayReduceLoopContinuation	sweep-array, sweep-iterator, edges
+ArrayReduce	sweep-array, sweep-iterator, edges
+ArrayPrototypeReverse	sweep-array, sweep-iterator, edges
+ArrayPrototypeShift	sweep-array, sweep-iterator, edges
+ArrayPrototypeSlice	sweep-array, sweep-iterator, edges
+ArraySomeLoopEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArraySomeLoopLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArraySomeLoopContinuation	sweep-array, sweep-iterator, edges
+ArraySome	sweep-array, sweep-iterator, edges
+ArrayPrototypeSplice	sweep-array, sweep-iterator, edges
+GenericArrayToReversed	sweep-array, sweep-iterator, edges
+ArrayPrototypeToReversed	sweep-array, sweep-iterator, edges
+ArrayPowerSortIntoCopy	sweep-array, sweep-iterator, edges
+ArrayPrototypeToSorted	sweep-array, sweep-iterator, edges
+ArrayPrototypeToSpliced	sweep-array, sweep-iterator, edges
+ArrayPrototypeUnshift	sweep-array, sweep-iterator, edges
+GenericArrayWith	sweep-array, sweep-iterator, edges
+ArrayPrototypeWith	sweep-array, sweep-iterator, edges
+ArraySortContinueFromSnapshotEagerDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArraySortContinueFromSnapshotLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+ArrayBufferPrototypeGetByteLength	sweep-typed, sweep-buffer
+ArrayBufferPrototypeGetMaxByteLength	sweep-typed, sweep-buffer
+ArrayBufferPrototypeGetResizable	sweep-typed, sweep-buffer
+ArrayBufferPrototypeGetDetached	sweep-typed, sweep-buffer
+ArrayBufferPrototypeGetImmutable	sweep-typed, sweep-buffer
+SharedArrayBufferPrototypeGetMaxByteLength	sweep-typed, sweep-buffer
+SharedArrayBufferPrototypeGetGrowable	sweep-typed, sweep-buffer
+ArrayBufferIsView	sweep-typed, sweep-buffer
+ToInteger	-	no test of this folder names it; V8's own ran it
+FastCreateDataProperty	-	no test of this folder names it; V8's own ran it
+BooleanConstructor	sweep-number
+BooleanPrototypeToString	sweep-number
+BooleanPrototypeValueOf	sweep-number
+BigIntAddNoThrow	sweep-number
+BigIntAdd	sweep-number
+BigIntSubtractNoThrow	sweep-number
+BigIntSubtract	sweep-number
+BigIntMultiplyNoThrow	sweep-number
+BigIntMultiply	sweep-number
+BigIntDivideNoThrow	sweep-number
+BigIntDivide	sweep-number
+BigIntModulusNoThrow	sweep-number
+BigIntModulus	sweep-number
+BigIntBitwiseAndNoThrow	sweep-number
+BigIntBitwiseAnd	sweep-number
+BigIntBitwiseOrNoThrow	sweep-number
+BigIntBitwiseOr	sweep-number
+BigIntBitwiseXorNoThrow	sweep-number
+BigIntBitwiseXor	sweep-number
+BigIntShiftLeftNoThrow	sweep-number
+BigIntShiftLeft	sweep-number
+BigIntShiftRightNoThrow	sweep-number
+BigIntShiftRight	sweep-number
+BigIntEqual	sweep-number
+BigIntLessThan	sweep-number
+BigIntGreaterThan	sweep-number
+BigIntLessThanOrEqual	sweep-number
+BigIntGreaterThanOrEqual	sweep-number
+BigIntUnaryMinus	sweep-number
+ToString	sweep-number
+ToStringConvertSymbol	sweep-number
+StringPrototypeToString	sweep-string, sweep-object
+StringPrototypeValueOf	sweep-string, sweep-object
+StringToList	sweep-iterator
+StringPrototypeCharAt	sweep-string, sweep-object
+StringPrototypeCharCodeAt	sweep-string, sweep-object
+StringPrototypeCodePointAt	sweep-string, sweep-object
+StringPrototypeConcat	sweep-string, sweep-object
+StringConstructor	sweep-string, sweep-object
+StringCreateLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+StringAddConvertLeft	sweep-string, sweep-object
+StringAddConvertRight	sweep-string, sweep-object
+StringCharAt	sweep-string, sweep-object
+FastNewClosureBaseline	calls, depth, end
+FastNewFunctionContextEval	calls, depth, end
+FastNewFunctionContextFunction	calls, depth, end
+FastNewFunctionContextFunctionWithCells	calls, depth, end
+CreateRegExpLiteral	bytecode, sweep-number
+CreateShallowArrayLiteral	bytecode, sweep-number
+CreateEmptyArrayLiteral	bytecode, sweep-number
+CreateShallowObjectLiteral	bytecode, sweep-number
+ObjectConstructor	sweep-object, stacks
+CreateEmptyLiteralObject	bytecode, sweep-number
+NumberConstructor	sweep-number
+GenericLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+StringToNumber	sweep-number
+NonNumberToNumber	sweep-number
+NonNumberToNumeric	sweep-number
+ToNumeric	sweep-number
+NumberToString	sweep-number
+SmiToString	-	no test of this folder names it; V8's own ran it
+Int32ToString	-	no test of this folder names it; V8's own ran it
+Float64ToString	sweep-number
+ToBoolean	sweep-number
+ToBooleanForBaselineJump	bytecode, sweep-number
+ToLength	sweep-number
+ToName	sweep-number
+ToObject	sweep-number
+NonPrimitiveToPrimitive_Default	sweep-number
+NonPrimitiveToPrimitive_Number	sweep-number
+NonPrimitiveToPrimitive_String	sweep-number
+OrdinaryToPrimitive_Number	sweep-number
+OrdinaryToPrimitive_Number_Inline	sweep-number
+OrdinaryToPrimitive_String	sweep-number
+FastConsoleAssert	sweep-array, sweep-iterator, edges
+DataViewPrototypeGetBuffer	sweep-typed, sweep-buffer
+DataViewPrototypeGetByteLength	sweep-typed, sweep-buffer
+DataViewPrototypeGetByteOffset	sweep-typed, sweep-buffer
+DataViewPrototypeGetUint8	sweep-typed, sweep-buffer
+DataViewPrototypeGetInt8	sweep-typed, sweep-buffer
+DataViewPrototypeGetUint16	sweep-typed, sweep-buffer
+DataViewPrototypeGetInt16	sweep-typed, sweep-buffer
+DataViewPrototypeGetUint32	sweep-typed, sweep-buffer
+DataViewPrototypeGetInt32	sweep-typed, sweep-buffer
+DataViewPrototypeGetFloat16	sweep-typed, sweep-buffer
+DataViewPrototypeGetFloat32	sweep-typed, sweep-buffer
+DataViewPrototypeGetFloat64	sweep-typed, sweep-buffer
+DataViewPrototypeGetBigUint64	sweep-typed, sweep-buffer
+DataViewPrototypeGetBigInt64	sweep-typed, sweep-buffer
+DataViewPrototypeSetUint8	sweep-typed, sweep-buffer
+DataViewPrototypeSetInt8	sweep-typed, sweep-buffer
+DataViewPrototypeSetUint16	sweep-typed, sweep-buffer
+DataViewPrototypeSetInt16	sweep-typed, sweep-buffer
+DataViewPrototypeSetUint32	sweep-typed, sweep-buffer
+DataViewPrototypeSetInt32	sweep-typed, sweep-buffer
+DataViewPrototypeSetFloat16	sweep-typed, sweep-buffer
+DataViewPrototypeSetFloat32	sweep-typed, sweep-buffer
+DataViewPrototypeSetFloat64	sweep-typed, sweep-buffer
+DataViewPrototypeSetBigUint64	sweep-typed, sweep-buffer
+DataViewPrototypeSetBigInt64	sweep-typed, sweep-buffer
+FinalizationRegistryConstructor	sweep-object, sweep-iterator
+FinalizationRegistryRegister	sweep-object, sweep-iterator
+FunctionPrototypeHasInstance	sweep-object, stacks
+FastFunctionPrototypeBind	calls, depth, end
+GeneratorPrototypeNextLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+IncBlockCounter	-	no test of this folder names it; V8's own ran it
+GetTemplateObject	bytecode, sweep-number
+ForInNext	bytecode, sweep-number
+GetImportMetaObjectBaseline	bytecode, sweep-number
+GetIteratorWithFeedback	sweep-iterator
+GetIteratorBaseline	bytecode, sweep-number
+CreateAsyncFromSyncIteratorBaseline	bytecode, sweep-number
+ForOfNext	-	no test of this folder names it; V8's own ran it
+ForOfNextBaseline	bytecode, sweep-number
+CallIteratorWithFeedback	calls, depth, end
+IteratorClose	sweep-iterator
+IteratorConstructor	sweep-iterator
+IteratorPrototypeGetToStringTag	sweep-iterator
+IteratorPrototypeSetToStringTag	sweep-iterator
+IteratorPrototypeGetConstructor	sweep-iterator
+IteratorPrototypeSetConstructor	sweep-iterator
+IteratorPrototypeDispose	async, sweep-iterator, end.cjs
+AsyncIteratorPrototypeAsyncDisposeResolveClosure	bytecode, sweep-number
+AsyncIteratorPrototypeAsyncDispose	async, sweep-iterator, end.cjs
+ArrayDestructure	sweep-array, sweep-iterator, edges
+ArrayDestructureLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+IteratorFrom	sweep-iterator
+WrapForValidIteratorPrototypeNext	sweep-iterator
+WrapForValidIteratorPrototypeReturn	sweep-iterator
+IteratorHelperPrototypeNext	sweep-iterator
+IteratorHelperPrototypeReturn	sweep-iterator
+IteratorPrototypeMap	sweep-iterator
+IteratorMapHelperNext	sweep-iterator
+IteratorPrototypeFilter	sweep-iterator
+IteratorFilterHelperNext	sweep-iterator
+IteratorPrototypeTake	sweep-iterator
+IteratorTakeHelperNext	sweep-iterator
+IteratorPrototypeDrop	sweep-iterator
+IteratorDropHelperNext	sweep-iterator
+IteratorPrototypeFlatMap	sweep-iterator
+IteratorFlatMapHelperNext	sweep-iterator
+IteratorPrototypeReduce	sweep-iterator
+IteratorPrototypeToArray	sweep-iterator
+IteratorPrototypeForEach	sweep-iterator
+IteratorPrototypeSome	sweep-iterator
+IteratorPrototypeEvery	sweep-iterator
+IteratorPrototypeFind	sweep-iterator
+IteratorConcat	sweep-iterator
+IteratorConcatHelperNext	sweep-iterator
+IteratorPrototypeJoin	sweep-iterator
+IteratorZip	sweep-iterator
+IteratorZipHelperNext	sweep-iterator
+IteratorZipKeyed	sweep-iterator
+IteratorZipKeyedHelperNext	sweep-iterator
+IteratorPrototypeIncludes	sweep-iterator
+MapGroupBy	sweep-object, sweep-iterator
+MathAbs	sweep-number
+MathCeil	sweep-number
+MathFloor	sweep-number
+MathRound	sweep-number
+MathTrunc	sweep-number
+MathPow	sweep-number
+MathMax	sweep-number
+MathMin	sweep-number
+MathAcos	sweep-number
+MathAcosh	sweep-number
+MathAsin	sweep-number
+MathAsinh	sweep-number
+MathAtan	sweep-number
+MathAtan2	sweep-number
+MathAtanh	sweep-number
+MathCbrt	sweep-number
+MathClz32	sweep-number
+MathCos	sweep-number
+MathCosh	sweep-number
+MathExp	sweep-number
+MathExpm1	sweep-number
+MathFround	sweep-number
+MathF16round	sweep-number
+MathImul	sweep-number
+MathLog	sweep-number
+MathLog1p	sweep-number
+MathLog10	sweep-number
+MathLog2	sweep-number
+MathSin	sweep-number
+MathSign	sweep-number
+MathSinh	sweep-number
+MathSqrt	sweep-number
+MathTan	sweep-number
+MathTanh	sweep-number
+MathHypot	sweep-number
+MathRandom	sweep-number
+NumberPrototypeToString	sweep-number
+NumberIsFinite	sweep-number
+NumberIsInteger	sweep-number
+NumberIsNaN	sweep-number
+NumberIsSafeInteger	sweep-number
+NumberPrototypeValueOf	sweep-number
+NumberParseFloat	sweep-number
+ParseInt	sweep-number
+NumberParseInt	sweep-number
+Add	sweep-number
+Subtract	sweep-number
+Multiply	sweep-number
+Divide	sweep-number
+Modulus	sweep-number
+Exponentiate	sweep-number
+Negate	sweep-number
+BitwiseNot	sweep-number
+Decrement	sweep-number
+Increment	sweep-number
+ShiftLeft	sweep-number
+ShiftRight	sweep-number
+ShiftRightLogical	sweep-number
+BitwiseAnd	sweep-number
+BitwiseOr	sweep-number
+BitwiseXor	sweep-number
+LessThan	sweep-number
+LessThanOrEqual	sweep-number
+GreaterThan	sweep-number
+GreaterThanOrEqual	sweep-number
+Equal	sweep-number
+StrictEqual	sweep-number
+ObjectFromEntries	sweep-object, stacks
+GroupByGeneric	sweep-object, sweep-iterator
+ObjectGroupBy	sweep-object, sweep-iterator
+CreateObjectWithoutProperties	-	no test of this folder names it; V8's own ran it
+ObjectIsExtensible	sweep-object, stacks
+ObjectPreventExtensions	sweep-object, stacks
+ObjectGetPrototypeOf	sweep-object, stacks
+ObjectSetPrototypeOf	sweep-object, stacks
+ObjectPrototypeToString	sweep-object, stacks
+ObjectPrototypeValueOf	sweep-object, stacks
+ObjectPrototypeToLocaleString	sweep-intl, sweep-string
+FulfillPromise	async, sweep-iterator, end.cjs
+RejectPromise	async, sweep-iterator, end.cjs
+NewPromiseCapability	async, sweep-iterator, end.cjs
+PromiseCapabilityDefaultReject	async, sweep-iterator, end.cjs
+PromiseCapabilityDefaultResolve	async, sweep-iterator, end.cjs
+PerformPromiseThenFunction	async, sweep-iterator, end.cjs
+PerformPromiseThen	async, sweep-iterator, end.cjs
+PromiseReject	async, sweep-iterator, end.cjs
+PromiseGetCapabilitiesExecutor	async, sweep-iterator, end.cjs
+PromiseConstructorLazyDeoptContinuation	sweep-array (jit-fuzzing tiers), end.cjs
+PromiseAll	async, sweep-iterator, end.cjs
+PromiseAllSettled	async, sweep-iterator, end.cjs
+PromiseAllResolveElementClosure	bytecode, sweep-number
+PromiseAllSettledResolveElementClosure	bytecode, sweep-number
+PromiseAllSettledRejectElementClosure	bytecode, sweep-number
+PromiseAnyRejectElementClosure	bytecode, sweep-number
+PromiseAny	async, sweep-iterator, end.cjs
+PromiseConstructor	async, sweep-iterator, end.cjs
+PromisePrototypeCatch	async, sweep-iterator, end.cjs
+PromiseValueThunkFinally	async, sweep-iterator, end.cjs
+PromiseThrowerFinally	async, sweep-iterator, end.cjs
+PromiseCatchFinally	async, sweep-iterator, end.cjs
+PromiseThenFinally	async, sweep-iterator, end.cjs
+PromisePrototypeFinally	async, sweep-iterator, end.cjs
+PromiseResolveThenableJob	async, sweep-iterator, end.cjs
+GetContinuationPreservedEmbedderData	sweep-object, stacks
+SetContinuationPreservedEmbedderData	sweep-object, sweep-iterator
+AsyncAwaitNonThenableFastPath	async, sweep-iterator, end.cjs
+PromiseRace	async, sweep-iterator, end.cjs
+PromiseFulfillReactionJob	async, sweep-iterator, end.cjs
+PromiseRejectReactionJob	async, sweep-iterator, end.cjs
+PromiseResolveTrampoline	async, sweep-iterator, end.cjs
+PromiseResolve	async, sweep-iterator, end.cjs
+ResolvePromise	async, sweep-iterator, end.cjs
+PromisePrototypeThen	async, sweep-iterator, end.cjs
+PromiseTry	async, sweep-iterator, end.cjs
+PromiseWithResolvers	async, sweep-iterator, end.cjs
+ProxyConstructor	sweep-object, stacks
+ProxyDeleteProperty	bytecode, edges, sweep-object, sweep-typed
+ProxyGetProperty	bytecode, edges, sweep-object, sweep-typed
+ProxyGetPrototypeOf	bytecode, edges, sweep-object, sweep-typed
+ProxyHasProperty	bytecode, edges, sweep-object, sweep-typed
+ProxyIsExtensible	sweep-object, stacks
+ProxyPreventExtensions	sweep-object, stacks
+ProxyRevocable	sweep-object, stacks
+ProxyRevoke	sweep-object, stacks
+ProxySetProperty	bytecode, edges, sweep-object, sweep-typed
+ProxySetPrototypeOf	bytecode, edges, sweep-object, sweep-typed
+ReflectIsExtensible	sweep-object, stacks
+ReflectPreventExtensions	sweep-object, stacks
+ReflectGetPrototypeOf	sweep-object, stacks
+ReflectSetPrototypeOf	sweep-object, stacks
+ReflectGet	sweep-object, stacks
+ReflectDeleteProperty	bytecode, edges, sweep-object, sweep-typed
+ReflectHas	sweep-object, stacks
+ReflectGetOwnPropertyDescriptor	sweep-object, stacks
+RegExpPrototypeExecSlow	sweep-regexp
+RegExpPrototypeExec	sweep-regexp
+RegExpPrototypeMatchAll	sweep-regexp
+RegExpStringIteratorPrototypeNext	sweep-regexp
+RegExpMatchFast	sweep-regexp
+RegExpPrototypeMatch	sweep-regexp
+RegExpReplace	sweep-regexp
+RegExpPrototypeReplace	sweep-regexp
+RegExpSearchFast	sweep-regexp
+RegExpPrototypeSearch	sweep-regexp
+RegExpPrototypeSourceGetter	sweep-regexp
+RegExpSplit	sweep-regexp
+RegExpPrototypeSplit	sweep-regexp
+RegExpPrototypeTest	sweep-regexp
+RegExpPrototypeTestFast	sweep-regexp
+RegExpPrototypeGlobalGetter	sweep-regexp
+RegExpPrototypeIgnoreCaseGetter	sweep-regexp
+RegExpPrototypeMultilineGetter	sweep-regexp
+RegExpPrototypeHasIndicesGetter	sweep-regexp
+RegExpPrototypeLinearGetter	sweep-regexp
+RegExpPrototypeDotAllGetter	sweep-regexp
+RegExpPrototypeStickyGetter	sweep-regexp
+RegExpPrototypeUnicodeGetter	sweep-regexp
+RegExpPrototypeUnicodeSetsGetter	sweep-regexp
+RegExpPrototypeFlagsGetter	sweep-regexp
+SetPrototypeDifference	sweep-object, sweep-iterator
+SetPrototypeIntersection	sweep-object, sweep-iterator
+SetPrototypeIsDisjointFrom	sweep-object, sweep-iterator
+SetPrototypeIsSubsetOf	sweep-object, sweep-iterator
+SetPrototypeIsSupersetOf	sweep-object, sweep-iterator
+SetPrototypeSymmetricDifference	sweep-object, sweep-iterator
+SetPrototypeUnion	sweep-object, sweep-iterator
+StringPrototypeAt	sweep-string, sweep-object
+StringPrototypeEndsWith	sweep-string, sweep-object
+CreateHTML	-	no test of this folder names it; V8's own ran it
+StringPrototypeAnchor	sweep-string, sweep-object
+StringPrototypeBig	sweep-string, sweep-object
+StringPrototypeBlink	sweep-string, sweep-object
+StringPrototypeBold	sweep-string, sweep-object
+StringPrototypeFontcolor	sweep-string, sweep-object
+StringPrototypeFontsize	sweep-string, sweep-object
+StringPrototypeFixed	sweep-string, sweep-object
+StringPrototypeItalics	sweep-string, sweep-object
+StringPrototypeLink	sweep-string, sweep-object
+StringPrototypeSmall	sweep-string, sweep-object
+StringPrototypeStrike	sweep-string, sweep-object
+StringPrototypeSub	sweep-string, sweep-object
+StringPrototypeSup	sweep-string, sweep-object
+StringPrototypeIncludes	sweep-string, sweep-object
+StringPrototypeIndexOf	sweep-string, sweep-object
+StringPrototypeIsWellFormed	sweep-string, sweep-object
+StringPrototypeIterator	sweep-iterator
+StringIteratorPrototypeNext	sweep-iterator
+StringPrototypeMatch	sweep-string, sweep-object
+StringPrototypeSearch	sweep-string, sweep-object
+StringPrototypePadStart	sweep-string, sweep-object
+StringPrototypePadEnd	sweep-string, sweep-object
+StringRepeat	sweep-string, sweep-object
+StringPrototypeRepeat	sweep-string, sweep-object
+StringPrototypeReplaceAll	sweep-string, sweep-object
+StringPrototypeSlice	sweep-string, sweep-object
+StringPrototypeStartsWith	sweep-string, sweep-object
+StringPrototypeSubstr	sweep-string, sweep-object
+StringPrototypeSubstring	sweep-string, sweep-object
+StringPrototypeToWellFormed	sweep-string, sweep-object
+StringPrototypeTrim	sweep-string, sweep-object
+StringPrototypeTrimStart	sweep-string, sweep-object
+StringPrototypeTrimEnd	sweep-string, sweep-object
+SuppressedErrorConstructor	async, sweep-iterator, end.cjs
+SymbolPrototypeDescriptionGetter	sweep-string, sweep-object
+SymbolPrototypeToPrimitive	sweep-string, sweep-object
+SymbolPrototypeToString	sweep-string, sweep-object
+SymbolPrototypeValueOf	sweep-string, sweep-object
+TypedArrayPrototypeAt	sweep-typed, sweep-buffer
+CreateTypedArray	sweep-typed, sweep-buffer
+TypedArrayPrototypeEvery	sweep-typed, sweep-buffer
+TypedArrayPrototypeEntries	sweep-typed, sweep-buffer
+TypedArrayPrototypeFilter	sweep-typed, sweep-buffer
+TypedArrayPrototypeFind	sweep-typed, sweep-buffer
+TypedArrayPrototypeFindIndex	sweep-typed, sweep-buffer
+TypedArrayPrototypeFindLast	sweep-typed, sweep-buffer
+TypedArrayPrototypeFindLastIndex	sweep-typed, sweep-buffer
+TypedArrayPrototypeForEach	sweep-typed, sweep-buffer
+TypedArrayFrom	sweep-typed, sweep-buffer
+TypedArrayPrototypeKeys	sweep-typed, sweep-buffer
+TypedArrayOf	sweep-typed, sweep-buffer
+TypedArrayPrototypeReduce	sweep-typed, sweep-buffer
+TypedArrayPrototypeReduceRight	sweep-typed, sweep-buffer
+TypedArrayPrototypeSet	sweep-typed, sweep-buffer
+TypedArrayPrototypeSlice	sweep-typed, sweep-buffer
+TypedArrayPrototypeSome	sweep-typed, sweep-buffer
+TypedArrayMergeSort	sweep-typed, sweep-buffer
+TypedArrayPrototypeSort	sweep-typed, sweep-buffer
+TypedArrayPrototypeSubArray	sweep-typed, sweep-buffer
+TypedArrayPrototypeToReversed	sweep-typed, sweep-buffer
+TypedArrayPrototypeToSorted	sweep-typed, sweep-buffer
+TypedArrayPrototypeValues	sweep-typed, sweep-buffer
+TypedArrayPrototypeWith	sweep-typed, sweep-buffer
+WeakRefConstructor	sweep-object, sweep-iterator
+WeakRefDeref	sweep-object, sweep-iterator
+NewSloppyArgumentsElements	bytecode, edges, sweep-object, sweep-typed
+NewStrictArgumentsElements	bytecode, edges, sweep-object, sweep-typed
+NewRestArgumentsElements	bytecode, edges, sweep-object, sweep-typed
+FastNewSloppyArguments	calls, depth, end
+FastNewStrictArguments	calls, depth, end
+FastNewRestArguments	calls, depth, end
+LoadFromContextCell	bytecode, sweep-number
+StoreCurrentContextElementBaseline	bytecode, sweep-number
+StoreContextElementBaseline	bytecode, sweep-number
+DetachContextCell	bytecode, sweep-number
+StringSlowFlatten	sweep-string, sweep-object
+StringIndexOf	sweep-string, sweep-object
+TestTurbofanType	-	no test of this folder names it; V8's own ran it
+CheckTurbofanType	-	no test of this folder names it; V8's own ran it
+CheckTurboshaftWord32Type	-	no test of this folder names it; V8's own ran it
+CheckTurboshaftWord64Type	-	no test of this folder names it; V8's own ran it
+CheckTurboshaftFloat32Type	-	no test
+CheckTurboshaftFloat64Type	-	no test of this folder names it; V8's own ran it
+DebugPrintWord32	debug
+DebugPrintWord64	debug
+DebugPrintFloat32	debug
+DebugPrintFloat64	debug
+DebugPrintObject	debug
+GenericBuiltinTest_JSAny_0	-	the tests of ../wasm
+TestHelperPlus1	-	the tests of ../wasm
+TestHelperPlus2	-	the tests of ../wasm
+ReturnTwoValues	-	no test
+ThrowAsBuiltin	-	no test
+TestCallNever	-	no test
+TestIncrementArraySpeciesModified	sweep-array, sweep-iterator, edges
+Load_FastSmiElements_0	bytecode, edges, sweep-object, sweep-typed
+Load_FastObjectElements_0	bytecode, edges, sweep-object, sweep-typed
+Load_FastDoubleElements_0	bytecode, edges, sweep-object, sweep-typed
+Store_FastSmiElements_0	bytecode, edges, sweep-object, sweep-typed
+Store_FastObjectElements_0	bytecode, edges, sweep-object, sweep-typed
+Store_FastDoubleElements_0	bytecode, edges, sweep-object, sweep-typed
+Delete_FastSmiElements_0	bytecode, edges, sweep-object, sweep-typed
+Delete_FastObjectElements_0	bytecode, edges, sweep-object, sweep-typed
+Delete_FastDoubleElements_0	bytecode, edges, sweep-object, sweep-typed
+SortCompareDefault	sweep-array, sweep-iterator, edges
+SortCompareUserFn	sweep-array, sweep-iterator, edges
+CanUseSameAccessor_GenericElementsAccessor_0	bytecode, edges, sweep-object, sweep-typed
+Copy	sweep-array, sweep-iterator, edges
+MergeAt	sweep-array, sweep-iterator, edges
+GallopLeft	-	no test of this folder names it; V8's own ran it
+GallopRight	-	no test of this folder names it; V8's own ran it
+ArrayPowerSort	sweep-array, sweep-iterator, edges
+ArrayPrototypeSort	sweep-array, sweep-iterator, edges
+StringFastLocaleCompare	sweep-intl, sweep-string
+JSToWasmWrapper	-	the tests of ../wasm
+WasmPromising	-	the tests of ../wasm
+WasmStressSwitch	-	the tests of ../wasm
+JSToWasmHandleReturns	-	the tests of ../wasm
+WasmInt32ToHeapNumber	-	the tests of ../wasm
+WasmInt32ToSharedHeapNumber	-	Asked for a small integer of more than 31 bits (wasm-lowering-reducer.h): there is none with 32 bits.
+WasmFuncRefToJS	-	the tests of ../wasm
+WasmTaggedNonSmiToInt32	-	the tests of ../wasm
+WasmTaggedToFloat64	-	the tests of ../wasm
+WasmTaggedToFloat32	-	the tests of ../wasm
+WasmMemoryGrow	-	the tests of ../wasm
+WasmTableInit	-	the tests of ../wasm
+WasmTableCopy	-	the tests of ../wasm
+WasmTableFill	-	the tests of ../wasm
+WasmTableGrow	-	the tests of ../wasm
+WasmTableGet	-	the tests of ../wasm
+WasmTableSet	-	the tests of ../wasm
+WasmTableGetFuncRef	-	the tests of ../wasm
+WasmFunctionTableGet	-	the tests of ../wasm
+WasmTableSetFuncRef	-	the tests of ../wasm
+WasmRefFunc	-	the tests of ../wasm
+WasmInternalFunctionCreateExternal	-	the tests of ../wasm
+WasmAllocateZeroedFixedArray	-	the tests of ../wasm
+WasmAllocateFixedArray	-	the tests of ../wasm
+WasmLiftoffDeoptFinish	-	the tests of ../wasm
+WasmThrow	-	the tests of ../wasm
+WasmRethrow	-	the tests of ../wasm
+WasmThrowRef	-	the tests of ../wasm
+WasmRethrowExplicitContext	-	Only for functions of a program around V8 that speaks V8's C interface to WebAssembly (third_party/wasm-api): neither d8 nor Node.js is one.
+WasmTriggerTierUp	-	the tests of ../wasm
+WasmGrowableStackGuard	-	the tests of ../wasm
+WasmStackGuard	-	the tests of ../wasm
+WasmStackGuardLoop	-	the tests of ../wasm
+WasmStackOverflow	-	the tests of ../wasm
+WasmTraceGlobal	-	the tests of ../wasm
+WasmTraceMemory	-	the tests of ../wasm
+WasmTraceEnter	-	the tests of ../wasm
+WasmTraceExit	-	the tests of ../wasm
+WasmConfigureAllPrototypesOpt	-	the tests of ../wasm
+WasmAllocateJSArray	-	the tests of ../wasm
+WasmAllocateStructWithRtt	-	the tests of ../wasm
+WasmAllocateDescriptorStruct	-	the tests of ../wasm
+WasmAllocateSharedStructWithRtt	-	the tests of ../wasm
+WasmAllocateArray_Uninitialized	-	the tests of ../wasm
+WasmAllocateSharedArray_Uninitialized	-	the tests of ../wasm
+WasmArrayNewSegment	-	the tests of ../wasm
+WasmArrayInitSegment	-	the tests of ../wasm
+WasmArrayCopy	-	the tests of ../wasm
+WasmUint32ToNumber	-	the tests of ../wasm
+UintPtr53ToNumber	-	no test of this folder names it; V8's own ran it
+WasmI32AtomicWait	-	the tests of ../wasm
+WasmI64AtomicWait	-	the tests of ../wasm
+WasmManagedObjectWait32	-	the tests of ../wasm
+WasmManagedObjectWait64	-	the tests of ../wasm
+WasmManagedObjectWaitRef	-	the tests of ../wasm
+WasmWaitqueueNew	-	the tests of ../wasm
+CallRefIC	calls, depth, end
+CallIndirectIC	calls, depth, end
+WasmTrap	-	the tests of ../wasm
+ThrowWasmTrapUnreachable	-	the tests of ../wasm
+WasmTrapHandlerThrowTrap	-	the tests of ../wasm
+WasmPropagateException	-	the tests of ../wasm
+ThrowWasmTrapMemOutOfBounds	-	the tests of ../wasm
+ThrowWasmTrapUnalignedAccess	-	the tests of ../wasm
+ThrowWasmTrapDivByZero	-	the tests of ../wasm
+ThrowWasmTrapDivUnrepresentable	-	the tests of ../wasm
+ThrowWasmTrapRemByZero	-	the tests of ../wasm
+ThrowWasmTrapFloatUnrepresentable	-	the tests of ../wasm
+ThrowWasmTrapFuncSigMismatch	-	the tests of ../wasm
+ThrowWasmTrapNullFunc	-	the tests of ../wasm
+ThrowWasmTrapDataSegmentOutOfBounds	-	the tests of ../wasm
+ThrowWasmTrapElementSegmentOutOfBounds	-	the tests of ../wasm
+ThrowWasmTrapTableOutOfBounds	-	the tests of ../wasm
+ThrowWasmTrapRethrowNull	-	the tests of ../wasm
+ThrowWasmTrapNullDereference	-	the tests of ../wasm
+ThrowWasmTrapIllegalCast	-	the tests of ../wasm
+ThrowWasmTrapArrayOutOfBounds	-	the tests of ../wasm
+ThrowWasmTrapArrayTooLarge	-	the tests of ../wasm
+ThrowWasmTrapStringOffsetOutOfBounds	-	the tests of ../wasm
+WasmTypeAssertionFailed	-	the tests of ../wasm
+ThrowWasmTrapResume	-	the tests of ../wasm
+ThrowWasmTrapSuspend	-	the tests of ../wasm
+ThrowWasmTrapSwitch	-	the tests of ../wasm
+WasmStringNewWtf8	-	the tests of ../wasm
+WasmStringNewWtf8Array	-	the tests of ../wasm
+WasmStringNewWtf16	-	the tests of ../wasm
+WasmStringNewWtf16Array	-	the tests of ../wasm
+WasmStringFromDataSegment	-	the tests of ../wasm
+WasmStringAsWtf16	-	the tests of ../wasm
+WasmStringConst	-	the tests of ../wasm
+WasmStringMeasureUtf8	-	the tests of ../wasm
+WasmStringMeasureWtf8	-	the tests of ../wasm
+WasmStringEncodeWtf8	-	the tests of ../wasm
+WasmStringEncodeWtf8Array	-	the tests of ../wasm
+WasmStringToUtf8Array	-	the tests of ../wasm
+WasmStringEncodeWtf16	-	the tests of ../wasm
+WasmStringEncodeWtf16Array	-	the tests of ../wasm
+ThrowToLowerCaseCalledOnNull	-	no test of this folder names it; V8's own ran it
+ThrowIndexOfCalledOnNull	-	no test of this folder names it; V8's own ran it
+ThrowDataViewTypeError	sweep-typed, sweep-buffer
+ThrowDataViewDetachedError	sweep-typed, sweep-buffer
+ThrowDataViewOutOfBounds	sweep-typed, sweep-buffer
+WasmStringConcat	-	the tests of ../wasm
+WasmStringAdd_NoMapCheck_Shared	-	the tests of ../wasm
+WasmStringEqual	-	the tests of ../wasm
+WasmStringIsUSVSequence	-	the tests of ../wasm
+WasmStringAsWtf8	-	the tests of ../wasm
+WasmStringViewWtf8Advance	-	the tests of ../wasm
+WasmStringViewWtf8Encode	-	the tests of ../wasm
+WasmStringViewWtf8Slice	-	the tests of ../wasm
+WasmStringViewWtf16GetCodeUnit	-	the tests of ../wasm
+WasmStringViewWtf16Encode	-	the tests of ../wasm
+WasmStringViewWtf16Slice	-	the tests of ../wasm
+WasmStringSliceShared	-	the tests of ../wasm
+WasmStringAsIter	-	the tests of ../wasm
+WasmStringCodePointAt	-	the tests of ../wasm
+WasmStringViewIterNext	-	the tests of ../wasm
+WasmStringViewIterAdvance	-	the tests of ../wasm
+WasmStringViewIterRewind	-	the tests of ../wasm
+WasmStringViewIterSlice	-	the tests of ../wasm
+WasmIntToString	-	the tests of ../wasm
+WasmStringToDouble	-	the tests of ../wasm
+WasmStringFromCodePoint	-	the tests of ../wasm
+WasmStringHash	-	the tests of ../wasm
+WasmAnyConvertExtern	-	the tests of ../wasm
+WasmAnyConvertExternShared	-	the tests of ../wasm
+WasmFastApiCallTypeCheckAndUpdateIC	-	the tests of ../wasm
+WasmStringIndexOf	-	the tests of ../wasm
+WasmLiftoffIsEqRefUnshared	-	the tests of ../wasm
+WasmLiftoffIsArrayRefUnshared	-	the tests of ../wasm
+WasmLiftoffIsStructRefUnshared	-	the tests of ../wasm
+WasmLiftoffCastEqRefUnshared	-	the tests of ../wasm
+WasmLiftoffCastArrayRefUnshared	-	the tests of ../wasm
+WasmLiftoffCastStructRefUnshared	-	the tests of ../wasm
+WebAssemblyStringCast	-	the tests of ../wasm
+WebAssemblyStringTest	-	the tests of ../wasm
+WebAssemblyStringFromWtf16Array	-	the tests of ../wasm
+WebAssemblyStringFromWtf16ArrayShared	-	the tests of ../wasm
+WebAssemblyStringFromUtf8Array	-	the tests of ../wasm
+WebAssemblyStringFromUtf8ArrayShared	-	the tests of ../wasm
+WebAssemblyStringIntoUtf8Array	-	the tests of ../wasm
+WebAssemblyStringIntoUtf8ArrayShared	-	the tests of ../wasm
+WebAssemblyStringToUtf8Array	-	the tests of ../wasm
+WebAssemblyStringToUtf8ArrayShared	-	the tests of ../wasm
+WebAssemblyStringToWtf16Array	-	the tests of ../wasm
+WebAssemblyStringToWtf16ArrayShared	-	the tests of ../wasm
+WebAssemblyStringFromCharCode	-	the tests of ../wasm
+WebAssemblyStringFromCharCodeShared	-	the tests of ../wasm
+WebAssemblyStringFromCodePoint	-	the tests of ../wasm
+WebAssemblyStringFromCodePointShared	-	the tests of ../wasm
+WebAssemblyStringCodePointAt	-	the tests of ../wasm
+WebAssemblyStringCharCodeAt	-	the tests of ../wasm
+WebAssemblyStringLength	-	the tests of ../wasm
+WebAssemblyStringMeasureUtf8	-	the tests of ../wasm
+WebAssemblyStringConcat	-	the tests of ../wasm
+WebAssemblyStringSubstring	-	the tests of ../wasm
+WebAssemblyStringEquals	-	the tests of ../wasm
+WebAssemblyStringCompare	-	the tests of ../wasm
+WebAssemblyConfigureAllPrototypes	-	the tests of ../wasm
+LoadJoinElement_GenericElementsAccessor_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Int32Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Float16Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Float32Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Float64Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Uint8ClampedElements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_BigUint64Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_BigInt64Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Uint8Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Int8Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Uint16Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Int16Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadJoinTypedElement_Uint32Elements_0	bytecode, edges, sweep-object, sweep-typed
+GenericBuiltinTest_Smi_0	-	the tests of ../wasm
+CanUseSameAccessor_FastDoubleElements_0	bytecode, edges, sweep-object, sweep-typed
+CanUseSameAccessor_FastSmiElements_0	bytecode, edges, sweep-object, sweep-typed
+CanUseSameAccessor_FastObjectElements_0	bytecode, edges, sweep-object, sweep-typed
+LoadNoHasPropertyCheck_GenericElementsAccessor_0	bytecode, edges, sweep-object, sweep-typed
+Load_GenericElementsAccessor_0	bytecode, edges, sweep-object, sweep-typed
+Store_GenericElementsAccessor_0	bytecode, edges, sweep-object, sweep-typed
+Delete_GenericElementsAccessor_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Int32Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Int32Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Int32Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Float16Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Float16Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Float16Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Float32Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Float32Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Float32Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Float64Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Float64Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Float64Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Uint8ClampedElements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Uint8ClampedElements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Uint8ClampedElements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_BigUint64Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_BigUint64Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_BigUint64Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_BigInt64Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_BigInt64Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_BigInt64Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Uint8Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Uint8Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Uint8Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Int8Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Int8Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Int8Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Uint16Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Uint16Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Uint16Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Int16Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Int16Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Int16Elements_0	bytecode, edges, sweep-object, sweep-typed
+LoadTypedElement_Uint32Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementNumeric_Uint32Elements_0	bytecode, edges, sweep-object, sweep-typed
+StoreTypedElementJSAny_Uint32Elements_0	bytecode, edges, sweep-object, sweep-typed
+CollatorConstructor	sweep-intl, sweep-string
+CollatorInternalCompare	sweep-intl, sweep-string
+CollatorPrototypeCompare	sweep-intl, sweep-string
+CollatorSupportedLocalesOf	sweep-intl, sweep-string
+CollatorPrototypeResolvedOptions	sweep-intl, sweep-string
+DatePrototypeToLocaleDateString	sweep-intl, sweep-string
+DatePrototypeToLocaleString	sweep-intl, sweep-string
+DatePrototypeToLocaleTimeString	sweep-intl, sweep-string
+DateTimeFormatConstructor	sweep-intl, sweep-string
+DateTimeFormatInternalFormat	sweep-intl, sweep-string
+DateTimeFormatPrototypeFormat	sweep-intl, sweep-string
+DateTimeFormatPrototypeFormatRange	sweep-intl, sweep-string
+DateTimeFormatPrototypeFormatRangeToParts	sweep-intl, sweep-string
+DateTimeFormatPrototypeFormatToParts	sweep-intl, sweep-string
+DateTimeFormatPrototypeResolvedOptions	sweep-intl, sweep-string
+DateTimeFormatSupportedLocalesOf	sweep-intl, sweep-string
+DisplayNamesConstructor	sweep-intl, sweep-string
+DisplayNamesPrototypeOf	sweep-intl, sweep-string
+DisplayNamesPrototypeResolvedOptions	sweep-intl, sweep-string
+DisplayNamesSupportedLocalesOf	sweep-intl, sweep-string
+DurationFormatConstructor	sweep-intl, sweep-string
+DurationFormatPrototypeFormat	sweep-intl, sweep-string
+DurationFormatPrototypeFormatToParts	sweep-intl, sweep-string
+DurationFormatPrototypeResolvedOptions	sweep-intl, sweep-string
+DurationFormatSupportedLocalesOf	sweep-intl, sweep-string
+IntlGetCanonicalLocales	sweep-intl, sweep-string
+IntlSupportedValuesOf	sweep-intl, sweep-string
+ListFormatConstructor	sweep-intl, sweep-string
+ListFormatPrototypeFormat	sweep-intl, sweep-string
+ListFormatPrototypeFormatToParts	sweep-intl, sweep-string
+ListFormatPrototypeResolvedOptions	sweep-intl, sweep-string
+ListFormatSupportedLocalesOf	sweep-intl, sweep-string
+LocaleConstructor	sweep-intl, sweep-string
+LocalePrototypeBaseName	sweep-intl, sweep-string
+LocalePrototypeCalendar	sweep-intl, sweep-string
+LocalePrototypeCaseFirst	sweep-intl, sweep-string
+LocalePrototypeCollation	sweep-intl, sweep-string
+LocalePrototypeFirstDayOfWeek	sweep-intl, sweep-string
+LocalePrototypeGetCalendars	sweep-intl, sweep-string
+LocalePrototypeGetCollations	sweep-intl, sweep-string
+LocalePrototypeGetHourCycles	sweep-intl, sweep-string
+LocalePrototypeGetNumberingSystems	sweep-intl, sweep-string
+LocalePrototypeGetTimeZones	sweep-intl, sweep-string
+LocalePrototypeGetTextInfo	sweep-intl, sweep-string
+LocalePrototypeGetWeekInfo	sweep-intl, sweep-string
+LocalePrototypeHourCycle	sweep-intl, sweep-string
+LocalePrototypeLanguage	sweep-intl, sweep-string
+LocalePrototypeMaximize	sweep-intl, sweep-string
+LocalePrototypeMinimize	sweep-intl, sweep-string
+LocalePrototypeNumeric	sweep-intl, sweep-string
+LocalePrototypeNumberingSystem	sweep-intl, sweep-string
+LocalePrototypeRegion	sweep-intl, sweep-string
+LocalePrototypeScript	sweep-intl, sweep-string
+LocalePrototypeToString	sweep-intl, sweep-string
+LocalePrototypeVariants	sweep-intl, sweep-string
+NumberFormatConstructor	sweep-intl, sweep-string
+NumberFormatInternalFormatNumber	sweep-intl, sweep-string
+NumberFormatPrototypeFormatNumber	sweep-intl, sweep-string
+NumberFormatPrototypeFormatRange	sweep-intl, sweep-string
+NumberFormatPrototypeFormatRangeToParts	sweep-intl, sweep-string
+NumberFormatPrototypeFormatToParts	sweep-intl, sweep-string
+NumberFormatPrototypeResolvedOptions	sweep-intl, sweep-string
+NumberFormatSupportedLocalesOf	sweep-intl, sweep-string
+PluralRulesConstructor	sweep-intl, sweep-string
+PluralRulesPrototypeResolvedOptions	sweep-intl, sweep-string
+PluralRulesPrototypeSelect	sweep-intl, sweep-string
+PluralRulesPrototypeSelectRange	sweep-intl, sweep-string
+PluralRulesSupportedLocalesOf	sweep-intl, sweep-string
+RelativeTimeFormatConstructor	sweep-intl, sweep-string
+RelativeTimeFormatPrototypeFormat	sweep-intl, sweep-string
+RelativeTimeFormatPrototypeFormatToParts	sweep-intl, sweep-string
+RelativeTimeFormatPrototypeResolvedOptions	sweep-intl, sweep-string
+RelativeTimeFormatSupportedLocalesOf	sweep-intl, sweep-string
+SegmenterConstructor	sweep-intl, sweep-string
+SegmenterPrototypeResolvedOptions	sweep-intl, sweep-string
+SegmenterPrototypeSegment	sweep-intl, sweep-string
+SegmenterSupportedLocalesOf	sweep-intl, sweep-string
+SegmentIteratorPrototypeNext	sweep-intl, sweep-string
+SegmentsPrototypeContaining	sweep-intl, sweep-string
+SegmentsPrototypeIterator	sweep-intl, sweep-string
+StringPrototypeLocaleCompareIntl	sweep-intl, sweep-string
+StringPrototypeNormalizeIntl	sweep-intl, sweep-string
+StringPrototypeToLocaleLowerCase	sweep-intl, sweep-string
+StringPrototypeToLocaleUpperCase	sweep-intl, sweep-string
+StringPrototypeToLowerCaseIntl	sweep-intl, sweep-string
+StringPrototypeToUpperCaseIntl	sweep-intl, sweep-string
+StringToLowerCaseIntl	sweep-intl, sweep-string
+WasmStringToLowerCaseIntl	-	the tests of ../wasm
+V8BreakIteratorConstructor	sweep-intl, sweep-string
+V8BreakIteratorInternalAdoptText	sweep-intl, sweep-string
+V8BreakIteratorInternalBreakType	sweep-intl, sweep-string
+V8BreakIteratorInternalCurrent	sweep-intl, sweep-string
+V8BreakIteratorInternalFirst	sweep-intl, sweep-string
+V8BreakIteratorInternalNext	sweep-intl, sweep-string
+V8BreakIteratorPrototypeAdoptText	sweep-intl, sweep-string
+V8BreakIteratorPrototypeBreakType	sweep-intl, sweep-string
+V8BreakIteratorPrototypeCurrent	sweep-intl, sweep-string
+V8BreakIteratorPrototypeFirst	sweep-intl, sweep-string
+V8BreakIteratorPrototypeNext	sweep-intl, sweep-string
+V8BreakIteratorPrototypeResolvedOptions	sweep-intl, sweep-string
+V8BreakIteratorSupportedLocalesOf	sweep-intl, sweep-string
+TemporalNowInstant	sweep-temporal
+TemporalNowTimeZoneId	sweep-temporal
+TemporalNowPlainDateTimeISO	sweep-temporal
+TemporalNowZonedDateTimeISO	sweep-temporal
+TemporalNowPlainDateISO	sweep-temporal
+TemporalNowPlainTimeISO	sweep-temporal
+TemporalPlainDateConstructor	sweep-temporal
+TemporalPlainDateFrom	sweep-temporal
+TemporalPlainDateCompare	sweep-temporal
+TemporalPlainDatePrototypeCalendarId	sweep-temporal
+TemporalPlainDatePrototypeEra	sweep-temporal
+TemporalPlainDatePrototypeEraYear	sweep-temporal
+TemporalPlainDatePrototypeYear	sweep-temporal
+TemporalPlainDatePrototypeMonth	sweep-temporal
+TemporalPlainDatePrototypeMonthCode	sweep-temporal
+TemporalPlainDatePrototypeDay	sweep-temporal
+TemporalPlainDatePrototypeDayOfWeek	sweep-temporal
+TemporalPlainDatePrototypeDayOfYear	sweep-temporal
+TemporalPlainDatePrototypeWeekOfYear	sweep-temporal
+TemporalPlainDatePrototypeYearOfWeek	sweep-temporal
+TemporalPlainDatePrototypeDaysInWeek	sweep-temporal
+TemporalPlainDatePrototypeDaysInMonth	sweep-temporal
+TemporalPlainDatePrototypeDaysInYear	sweep-temporal
+TemporalPlainDatePrototypeMonthsInYear	sweep-temporal
+TemporalPlainDatePrototypeInLeapYear	sweep-temporal
+TemporalPlainDatePrototypeToPlainYearMonth	sweep-temporal
+TemporalPlainDatePrototypeToPlainMonthDay	sweep-temporal
+TemporalPlainDatePrototypeAdd	sweep-temporal
+TemporalPlainDatePrototypeSubtract	sweep-temporal
+TemporalPlainDatePrototypeWith	sweep-temporal
+TemporalPlainDatePrototypeWithCalendar	sweep-temporal
+TemporalPlainDatePrototypeUntil	sweep-temporal
+TemporalPlainDatePrototypeSince	sweep-temporal
+TemporalPlainDatePrototypeEquals	sweep-temporal
+TemporalPlainDatePrototypeToPlainDateTime	sweep-temporal
+TemporalPlainDatePrototypeToZonedDateTime	sweep-temporal
+TemporalPlainDatePrototypeToString	sweep-temporal
+TemporalPlainDatePrototypeToLocaleString	sweep-temporal
+TemporalPlainDatePrototypeToJSON	sweep-temporal
+TemporalPlainDatePrototypeValueOf	sweep-temporal
+TemporalPlainTimeConstructor	sweep-temporal
+TemporalPlainTimeFrom	sweep-temporal
+TemporalPlainTimeCompare	sweep-temporal
+TemporalPlainTimePrototypeHour	sweep-temporal
+TemporalPlainTimePrototypeMinute	sweep-temporal
+TemporalPlainTimePrototypeSecond	sweep-temporal
+TemporalPlainTimePrototypeMillisecond	sweep-temporal
+TemporalPlainTimePrototypeMicrosecond	sweep-temporal
+TemporalPlainTimePrototypeNanosecond	sweep-temporal
+TemporalPlainTimePrototypeAdd	sweep-temporal
+TemporalPlainTimePrototypeSubtract	sweep-temporal
+TemporalPlainTimePrototypeWith	sweep-temporal
+TemporalPlainTimePrototypeUntil	sweep-temporal
+TemporalPlainTimePrototypeSince	sweep-temporal
+TemporalPlainTimePrototypeRound	sweep-temporal
+TemporalPlainTimePrototypeEquals	sweep-temporal
+TemporalPlainTimePrototypeToString	sweep-temporal
+TemporalPlainTimePrototypeToLocaleString	sweep-temporal
+TemporalPlainTimePrototypeToJSON	sweep-temporal
+TemporalPlainTimePrototypeValueOf	sweep-temporal
+TemporalPlainDateTimeConstructor	sweep-temporal
+TemporalPlainDateTimeFrom	sweep-temporal
+TemporalPlainDateTimeCompare	sweep-temporal
+TemporalPlainDateTimePrototypeCalendarId	sweep-temporal
+TemporalPlainDateTimePrototypeEra	sweep-temporal
+TemporalPlainDateTimePrototypeEraYear	sweep-temporal
+TemporalPlainDateTimePrototypeYear	sweep-temporal
+TemporalPlainDateTimePrototypeMonth	sweep-temporal
+TemporalPlainDateTimePrototypeMonthCode	sweep-temporal
+TemporalPlainDateTimePrototypeDay	sweep-temporal
+TemporalPlainDateTimePrototypeHour	sweep-temporal
+TemporalPlainDateTimePrototypeMinute	sweep-temporal
+TemporalPlainDateTimePrototypeSecond	sweep-temporal
+TemporalPlainDateTimePrototypeMillisecond	sweep-temporal
+TemporalPlainDateTimePrototypeMicrosecond	sweep-temporal
+TemporalPlainDateTimePrototypeNanosecond	sweep-temporal
+TemporalPlainDateTimePrototypeDayOfWeek	sweep-temporal
+TemporalPlainDateTimePrototypeDayOfYear	sweep-temporal
+TemporalPlainDateTimePrototypeWeekOfYear	sweep-temporal
+TemporalPlainDateTimePrototypeYearOfWeek	sweep-temporal
+TemporalPlainDateTimePrototypeDaysInWeek	sweep-temporal
+TemporalPlainDateTimePrototypeDaysInMonth	sweep-temporal
+TemporalPlainDateTimePrototypeDaysInYear	sweep-temporal
+TemporalPlainDateTimePrototypeMonthsInYear	sweep-temporal
+TemporalPlainDateTimePrototypeInLeapYear	sweep-temporal
+TemporalPlainDateTimePrototypeWith	sweep-temporal
+TemporalPlainDateTimePrototypeWithPlainTime	sweep-temporal
+TemporalPlainDateTimePrototypeWithCalendar	sweep-temporal
+TemporalPlainDateTimePrototypeAdd	sweep-temporal
+TemporalPlainDateTimePrototypeSubtract	sweep-temporal
+TemporalPlainDateTimePrototypeUntil	sweep-temporal
+TemporalPlainDateTimePrototypeSince	sweep-temporal
+TemporalPlainDateTimePrototypeRound	sweep-temporal
+TemporalPlainDateTimePrototypeEquals	sweep-temporal
+TemporalPlainDateTimePrototypeToString	sweep-temporal
+TemporalPlainDateTimePrototypeToJSON	sweep-temporal
+TemporalPlainDateTimePrototypeToLocaleString	sweep-temporal
+TemporalPlainDateTimePrototypeValueOf	sweep-temporal
+TemporalPlainDateTimePrototypeToZonedDateTime	sweep-temporal
+TemporalPlainDateTimePrototypeToPlainDate	sweep-temporal
+TemporalPlainDateTimePrototypeToPlainTime	sweep-temporal
+TemporalZonedDateTimeConstructor	sweep-temporal
+TemporalZonedDateTimeFrom	sweep-temporal
+TemporalZonedDateTimeCompare	sweep-temporal
+TemporalZonedDateTimePrototypeTimeZoneId	sweep-temporal
+TemporalZonedDateTimePrototypeCalendarId	sweep-temporal
+TemporalZonedDateTimePrototypeEra	sweep-temporal
+TemporalZonedDateTimePrototypeEraYear	sweep-temporal
+TemporalZonedDateTimePrototypeYear	sweep-temporal
+TemporalZonedDateTimePrototypeMonth	sweep-temporal
+TemporalZonedDateTimePrototypeMonthCode	sweep-temporal
+TemporalZonedDateTimePrototypeDay	sweep-temporal
+TemporalZonedDateTimePrototypeHour	sweep-temporal
+TemporalZonedDateTimePrototypeMinute	sweep-temporal
+TemporalZonedDateTimePrototypeSecond	sweep-temporal
+TemporalZonedDateTimePrototypeMillisecond	sweep-temporal
+TemporalZonedDateTimePrototypeMicrosecond	sweep-temporal
+TemporalZonedDateTimePrototypeNanosecond	sweep-temporal
+TemporalZonedDateTimePrototypeEpochMilliseconds	sweep-temporal
+TemporalZonedDateTimePrototypeEpochNanoseconds	sweep-temporal
+TemporalZonedDateTimePrototypeDayOfWeek	sweep-temporal
+TemporalZonedDateTimePrototypeDayOfYear	sweep-temporal
+TemporalZonedDateTimePrototypeWeekOfYear	sweep-temporal
+TemporalZonedDateTimePrototypeYearOfWeek	sweep-temporal
+TemporalZonedDateTimePrototypeHoursInDay	sweep-temporal
+TemporalZonedDateTimePrototypeDaysInWeek	sweep-temporal
+TemporalZonedDateTimePrototypeDaysInMonth	sweep-temporal
+TemporalZonedDateTimePrototypeDaysInYear	sweep-temporal
+TemporalZonedDateTimePrototypeMonthsInYear	sweep-temporal
+TemporalZonedDateTimePrototypeInLeapYear	sweep-temporal
+TemporalZonedDateTimePrototypeOffsetNanoseconds	sweep-temporal
+TemporalZonedDateTimePrototypeOffset	sweep-temporal
+TemporalZonedDateTimePrototypeWith	sweep-temporal
+TemporalZonedDateTimePrototypeWithPlainTime	sweep-temporal
+TemporalZonedDateTimePrototypeWithTimeZone	sweep-temporal
+TemporalZonedDateTimePrototypeWithCalendar	sweep-temporal
+TemporalZonedDateTimePrototypeAdd	sweep-temporal
+TemporalZonedDateTimePrototypeSubtract	sweep-temporal
+TemporalZonedDateTimePrototypeUntil	sweep-temporal
+TemporalZonedDateTimePrototypeSince	sweep-temporal
+TemporalZonedDateTimePrototypeRound	sweep-temporal
+TemporalZonedDateTimePrototypeEquals	sweep-temporal
+TemporalZonedDateTimePrototypeToString	sweep-temporal
+TemporalZonedDateTimePrototypeToJSON	sweep-temporal
+TemporalZonedDateTimePrototypeToLocaleString	sweep-temporal
+TemporalZonedDateTimePrototypeValueOf	sweep-temporal
+TemporalZonedDateTimePrototypeStartOfDay	sweep-temporal
+TemporalZonedDateTimePrototypeGetTimeZoneTransition	sweep-temporal
+TemporalZonedDateTimePrototypeToInstant	sweep-temporal
+TemporalZonedDateTimePrototypeToPlainDate	sweep-temporal
+TemporalZonedDateTimePrototypeToPlainTime	sweep-temporal
+TemporalZonedDateTimePrototypeToPlainDateTime	sweep-temporal
+TemporalDurationConstructor	sweep-temporal
+TemporalDurationFrom	sweep-temporal
+TemporalDurationCompare	sweep-temporal
+TemporalDurationPrototypeYears	sweep-temporal
+TemporalDurationPrototypeMonths	sweep-temporal
+TemporalDurationPrototypeWeeks	sweep-temporal
+TemporalDurationPrototypeDays	sweep-temporal
+TemporalDurationPrototypeHours	sweep-temporal
+TemporalDurationPrototypeMinutes	sweep-temporal
+TemporalDurationPrototypeSeconds	sweep-temporal
+TemporalDurationPrototypeMilliseconds	sweep-temporal
+TemporalDurationPrototypeMicroseconds	sweep-temporal
+TemporalDurationPrototypeNanoseconds	sweep-temporal
+TemporalDurationPrototypeSign	sweep-temporal
+TemporalDurationPrototypeBlank	sweep-temporal
+TemporalDurationPrototypeWith	sweep-temporal
+TemporalDurationPrototypeNegated	sweep-temporal
+TemporalDurationPrototypeAbs	sweep-temporal
+TemporalDurationPrototypeAdd	sweep-temporal
+TemporalDurationPrototypeSubtract	sweep-temporal
+TemporalDurationPrototypeRound	sweep-temporal
+TemporalDurationPrototypeTotal	sweep-temporal
+TemporalDurationPrototypeToString	sweep-temporal
+TemporalDurationPrototypeToJSON	sweep-temporal
+TemporalDurationPrototypeToLocaleString	sweep-temporal
+TemporalDurationPrototypeValueOf	sweep-temporal
+TemporalInstantConstructor	sweep-temporal
+TemporalInstantFrom	sweep-temporal
+TemporalInstantFromEpochMilliseconds	sweep-temporal
+TemporalInstantFromEpochNanoseconds	sweep-temporal
+TemporalInstantCompare	sweep-temporal
+TemporalInstantPrototypeEpochMilliseconds	sweep-temporal
+TemporalInstantPrototypeEpochNanoseconds	sweep-temporal
+TemporalInstantPrototypeAdd	sweep-temporal
+TemporalInstantPrototypeSubtract	sweep-temporal
+TemporalInstantPrototypeUntil	sweep-temporal
+TemporalInstantPrototypeSince	sweep-temporal
+TemporalInstantPrototypeRound	sweep-temporal
+TemporalInstantPrototypeEquals	sweep-temporal
+TemporalInstantPrototypeToString	sweep-temporal
+TemporalInstantPrototypeToJSON	sweep-temporal
+TemporalInstantPrototypeToLocaleString	sweep-temporal
+TemporalInstantPrototypeValueOf	sweep-temporal
+TemporalInstantPrototypeToZonedDateTimeISO	sweep-temporal
+TemporalPlainYearMonthConstructor	sweep-temporal
+TemporalPlainYearMonthFrom	sweep-temporal
+TemporalPlainYearMonthCompare	sweep-temporal
+TemporalPlainYearMonthPrototypeCalendarId	sweep-temporal
+TemporalPlainYearMonthPrototypeEra	sweep-temporal
+TemporalPlainYearMonthPrototypeEraYear	sweep-temporal
+TemporalPlainYearMonthPrototypeYear	sweep-temporal
+TemporalPlainYearMonthPrototypeMonth	sweep-temporal
+TemporalPlainYearMonthPrototypeMonthCode	sweep-temporal
+TemporalPlainYearMonthPrototypeDaysInYear	sweep-temporal
+TemporalPlainYearMonthPrototypeDaysInMonth	sweep-temporal
+TemporalPlainYearMonthPrototypeMonthsInYear	sweep-temporal
+TemporalPlainYearMonthPrototypeInLeapYear	sweep-temporal
+TemporalPlainYearMonthPrototypeWith	sweep-temporal
+TemporalPlainYearMonthPrototypeAdd	sweep-temporal
+TemporalPlainYearMonthPrototypeSubtract	sweep-temporal
+TemporalPlainYearMonthPrototypeUntil	sweep-temporal
+TemporalPlainYearMonthPrototypeSince	sweep-temporal
+TemporalPlainYearMonthPrototypeEquals	sweep-temporal
+TemporalPlainYearMonthPrototypeToString	sweep-temporal
+TemporalPlainYearMonthPrototypeToJSON	sweep-temporal
+TemporalPlainYearMonthPrototypeToLocaleString	sweep-temporal
+TemporalPlainYearMonthPrototypeValueOf	sweep-temporal
+TemporalPlainYearMonthPrototypeToPlainDate	sweep-temporal
+TemporalPlainMonthDayConstructor	sweep-temporal
+TemporalPlainMonthDayFrom	sweep-temporal
+TemporalPlainMonthDayPrototypeCalendarId	sweep-temporal
+TemporalPlainMonthDayPrototypeMonthCode	sweep-temporal
+TemporalPlainMonthDayPrototypeDay	sweep-temporal
+TemporalPlainMonthDayPrototypeWith	sweep-temporal
+TemporalPlainMonthDayPrototypeEquals	sweep-temporal
+TemporalPlainMonthDayPrototypeToString	sweep-temporal
+TemporalPlainMonthDayPrototypeToJSON	sweep-temporal
+TemporalPlainMonthDayPrototypeToLocaleString	sweep-temporal
+TemporalPlainMonthDayPrototypeValueOf	sweep-temporal
+TemporalPlainMonthDayPrototypeToPlainDate	sweep-temporal
+DatePrototypeToTemporalInstant	sweep-temporal
+WideHandler	bytecode, sweep-number
+ExtraWideHandler	bytecode, sweep-number
+DebugBreakWideHandler	bytecode, sweep-number
+DebugBreakExtraWideHandler	bytecode, sweep-number
+DebugBreak0Handler	bytecode, sweep-number
+DebugBreak1Handler	bytecode, sweep-number
+DebugBreak2Handler	bytecode, sweep-number
+DebugBreak3Handler	bytecode, sweep-number
+DebugBreak4Handler	bytecode, sweep-number
+DebugBreak5Handler	-	No bytecode that takes a break has this length.
+DebugBreak6Handler	bytecode, sweep-number
+LdarHandler	bytecode, sweep-number
+LdaZeroHandler	bytecode, sweep-number
+LdaSmiHandler	bytecode, sweep-number
+LdaUndefinedHandler	bytecode, sweep-number
+LdaNullHandler	bytecode, sweep-number
+LdaTheHoleHandler	bytecode, sweep-number
+LdaTdzHoleHandler	bytecode, sweep-number
+LdaTrueHandler	bytecode, sweep-number
+LdaFalseHandler	bytecode, sweep-number
+LdaConstantHandler	bytecode, sweep-number
+LdaContextSlotNoCellHandler	bytecode, sweep-number
+LdaContextSlotHandler	bytecode, sweep-number
+LdaImmutableContextSlotHandler	bytecode, sweep-number
+LdaCurrentContextSlotNoCellHandler	bytecode, sweep-number
+LdaCurrentContextSlotHandler	bytecode, sweep-number
+LdaImmutableCurrentContextSlotHandler	bytecode, sweep-number
+StarHandler	bytecode, sweep-number
+MovHandler	bytecode, sweep-number
+PushContextHandler	bytecode, sweep-number
+PopContextHandler	bytecode, sweep-number
+TestReferenceEqualHandler	bytecode, sweep-number
+TestUndetectableHandler	bytecode, sweep-number
+TestNullHandler	bytecode, sweep-number
+TestUndefinedHandler	bytecode, sweep-number
+TestTypeOfHandler	bytecode, sweep-number
+LdaGlobalHandler	bytecode, sweep-number
+LdaGlobalInsideTypeofHandler	bytecode, sweep-number
+StaGlobalHandler	bytecode, sweep-number
+StaContextSlotNoCellHandler	bytecode, sweep-number
+StaCurrentContextSlotNoCellHandler	bytecode, sweep-number
+StaContextSlotHandler	bytecode, sweep-number
+StaCurrentContextSlotHandler	bytecode, sweep-number
+LdaLookupSlotHandler	bytecode, sweep-number
+LdaLookupContextSlotNoCellHandler	bytecode, sweep-number
+LdaLookupContextSlotHandler	bytecode, sweep-number
+LdaLookupGlobalSlotHandler	bytecode, sweep-number
+LdaLookupSlotInsideTypeofHandler	bytecode, sweep-number
+LdaLookupContextSlotNoCellInsideTypeofHandler	bytecode, sweep-number
+LdaLookupContextSlotInsideTypeofHandler	bytecode, sweep-number
+LdaLookupGlobalSlotInsideTypeofHandler	bytecode, sweep-number
+StaLookupSlotHandler	bytecode, sweep-number
+GetNamedPropertyHandler	bytecode, sweep-number
+GetNamedPropertyFromSuperHandler	bytecode, sweep-number
+GetKeyedPropertyHandler	bytecode, sweep-number
+GetEnumeratedKeyedPropertyHandler	bytecode, sweep-number
+GetPrivateFieldHandler	bytecode, sweep-number
+LdaModuleVariableHandler	bytecode, sweep-number
+StaModuleVariableHandler	bytecode, sweep-number
+SetNamedPropertyHandler	bytecode, sweep-number
+DefineNamedOwnPropertyHandler	bytecode, sweep-number
+DefineNamedOwnPropertyInLiteralHandler	bytecode, sweep-number
+SetKeyedPropertyHandler	bytecode, sweep-number
+DefineKeyedOwnPropertyHandler	bytecode, sweep-number
+StaInArrayLiteralHandler	bytecode, sweep-number
+DefineKeyedOwnPropertyInLiteralHandler	bytecode, sweep-number
+SetPrototypePropertiesHandler	bytecode, sweep-number
+SetPrivateFieldHandler	bytecode, sweep-number
+AddHandler	bytecode, sweep-number
+SubHandler	bytecode, sweep-number
+MulHandler	bytecode, sweep-number
+DivHandler	bytecode, sweep-number
+ModHandler	bytecode, sweep-number
+ExpHandler	bytecode, sweep-number
+BitwiseOrHandler	bytecode, sweep-number
+BitwiseXorHandler	bytecode, sweep-number
+BitwiseAndHandler	bytecode, sweep-number
+ShiftLeftHandler	bytecode, sweep-number
+ShiftRightHandler	bytecode, sweep-number
+ShiftRightLogicalHandler	bytecode, sweep-number
+Add_StringConstant_InternalizeHandler	bytecode, sweep-number
+AddSmiHandler	bytecode, sweep-number
+SubSmiHandler	bytecode, sweep-number
+MulSmiHandler	bytecode, sweep-number
+DivSmiHandler	bytecode, sweep-number
+ModSmiHandler	bytecode, sweep-number
+ExpSmiHandler	bytecode, sweep-number
+BitwiseOrSmiHandler	bytecode, sweep-number
+BitwiseXorSmiHandler	bytecode, sweep-number
+BitwiseAndSmiHandler	bytecode, sweep-number
+ShiftLeftSmiHandler	bytecode, sweep-number
+ShiftRightSmiHandler	bytecode, sweep-number
+ShiftRightLogicalSmiHandler	bytecode, sweep-number
+IncHandler	bytecode, sweep-number
+DecHandler	bytecode, sweep-number
+NegateHandler	bytecode, sweep-number
+BitwiseNotHandler	bytecode, sweep-number
+ToBooleanLogicalNotHandler	bytecode, sweep-number
+LogicalNotHandler	bytecode, sweep-number
+TypeOfHandler	bytecode, sweep-number
+DeletePropertyStrictHandler	bytecode, sweep-number
+DeletePropertySloppyHandler	bytecode, sweep-number
+GetSuperConstructorHandler	bytecode, sweep-number
+FindNonDefaultConstructorOrConstructHandler	bytecode, sweep-number
+CallAnyReceiverHandler	calls, depth, end
+CallPropertyHandler	calls, depth, end
+CallProperty0Handler	calls, depth, end
+CallProperty1Handler	calls, depth, end
+CallProperty2Handler	calls, depth, end
+CallUndefinedReceiverHandler	calls, depth, end
+CallUndefinedReceiver0Handler	calls, depth, end
+CallUndefinedReceiver1Handler	calls, depth, end
+CallUndefinedReceiver2Handler	calls, depth, end
+CallWithSpreadHandler	calls, depth, end
+CallRuntimeHandler	calls, depth, end
+CallRuntimeForPairHandler	calls, depth, end
+CallJSRuntimeHandler	calls, depth, end
+InvokeIntrinsicHandler	bytecode, sweep-number
+ConstructHandler	calls, depth, end
+ConstructWithSpreadHandler	calls, depth, end
+ConstructForwardAllArgsHandler	calls, depth, end
+TestEqualHandler	bytecode, sweep-number
+TestEqualStrictHandler	bytecode, sweep-number
+TestLessThanHandler	bytecode, sweep-number
+TestGreaterThanHandler	bytecode, sweep-number
+TestLessThanOrEqualHandler	bytecode, sweep-number
+TestGreaterThanOrEqualHandler	bytecode, sweep-number
+TestInstanceOfHandler	bytecode, sweep-number
+TestInHandler	bytecode, sweep-number
+ToNameHandler	bytecode, sweep-number
+ToNumberHandler	bytecode, sweep-number
+ToNumericHandler	bytecode, sweep-number
+ToObjectHandler	bytecode, sweep-number
+ToStringHandler	bytecode, sweep-number
+ToBooleanHandler	bytecode, sweep-number
+CreateRegExpLiteralHandler	bytecode, sweep-number
+CreateArrayLiteralHandler	bytecode, sweep-number
+CreateArrayFromIterableHandler	bytecode, sweep-number
+CreateEmptyArrayLiteralHandler	bytecode, sweep-number
+CreateObjectLiteralHandler	bytecode, sweep-number
+CreateEmptyObjectLiteralHandler	bytecode, sweep-number
+CloneObjectHandler	bytecode, sweep-number
+GetTemplateObjectHandler	bytecode, sweep-number
+CreateClosureHandler	bytecode, sweep-number
+CreateBlockContextHandler	bytecode, sweep-number
+CreateCatchContextHandler	bytecode, sweep-number
+CreateFunctionContextHandler	bytecode, sweep-number
+CreateFunctionContextWithCellsHandler	bytecode, sweep-number
+CreateEvalContextHandler	bytecode, sweep-number
+CreateWithContextHandler	bytecode, sweep-number
+CreateMappedArgumentsHandler	bytecode, sweep-number
+CreateUnmappedArgumentsHandler	bytecode, sweep-number
+CreateRestParameterHandler	bytecode, sweep-number
+JumpLoopHandler	bytecode, sweep-number
+JumpHandler	bytecode, sweep-number
+JumpConstantHandler	bytecode, sweep-number
+JumpIfNullConstantHandler	bytecode, sweep-number
+JumpIfNotNullConstantHandler	bytecode, sweep-number
+JumpIfUndefinedConstantHandler	bytecode, sweep-number
+JumpIfNotUndefinedConstantHandler	bytecode, sweep-number
+JumpIfUndefinedOrNullConstantHandler	bytecode, sweep-number
+JumpIfTrueConstantHandler	bytecode, sweep-number
+JumpIfFalseConstantHandler	bytecode, sweep-number
+JumpIfJSReceiverConstantHandler	bytecode, sweep-number
+JumpIfForInDoneConstantHandler	bytecode, sweep-number
+JumpIfToBooleanTrueConstantHandler	bytecode, sweep-number
+JumpIfToBooleanFalseConstantHandler	bytecode, sweep-number
+JumpIfToBooleanTrueHandler	bytecode, sweep-number
+JumpIfToBooleanFalseHandler	bytecode, sweep-number
+JumpIfTrueHandler	bytecode, sweep-number
+JumpIfFalseHandler	bytecode, sweep-number
+JumpIfNullHandler	bytecode, sweep-number
+JumpIfNotNullHandler	bytecode, sweep-number
+JumpIfUndefinedHandler	bytecode, sweep-number
+JumpIfNotUndefinedHandler	bytecode, sweep-number
+JumpIfUndefinedOrNullHandler	bytecode, sweep-number
+JumpIfJSReceiverHandler	bytecode, sweep-number
+JumpIfForInDoneHandler	bytecode, sweep-number
+SwitchOnSmiNoFeedbackHandler	bytecode, sweep-number
+ForInEnumerateHandler	bytecode, sweep-number
+ForInPrepareHandler	bytecode, sweep-number
+ForInNextHandler	bytecode, sweep-number
+ForInStepHandler	bytecode, sweep-number
+ForOfNextHandler	bytecode, sweep-number
+SetPendingMessageHandler	bytecode, sweep-number
+ThrowHandler	bytecode, sweep-number
+ReThrowHandler	bytecode, sweep-number
+ReturnHandler	bytecode, sweep-number
+ThrowReferenceErrorIfTdzHoleHandler	bytecode, sweep-number
+ThrowSuperNotCalledIfTdzHoleHandler	bytecode, sweep-number
+ThrowSuperAlreadyCalledIfNotTdzHoleHandler	bytecode, sweep-number
+ThrowIfNotSuperConstructorHandler	bytecode, sweep-number
+SwitchOnGeneratorStateHandler	bytecode, sweep-number
+SuspendGeneratorHandler	bytecode, sweep-number
+ResumeGeneratorHandler	bytecode, sweep-number
+GetIteratorHandler	bytecode, sweep-number
+ArrayDestructureHandler	bytecode, sweep-number
+DebuggerHandler	bytecode, sweep-number
+IncBlockCounterHandler	bytecode, sweep-number
+AbortHandler	bytecode, sweep-number
+ShortStarHandler	bytecode, sweep-number
+IllegalHandler	bytecode, sweep-number
+DebugBreak1WideHandler	bytecode, sweep-number
+DebugBreak2WideHandler	bytecode, sweep-number
+DebugBreak3WideHandler	bytecode, sweep-number
+DebugBreak4WideHandler	bytecode, sweep-number
+DebugBreak5WideHandler	bytecode, sweep-number
+DebugBreak6WideHandler	bytecode, sweep-number
+LdarWideHandler	bytecode, sweep-number
+LdaSmiWideHandler	bytecode, sweep-number
+LdaConstantWideHandler	bytecode, sweep-number
+LdaContextSlotNoCellWideHandler	bytecode, sweep-number
+LdaContextSlotWideHandler	bytecode, sweep-number
+LdaImmutableContextSlotWideHandler	bytecode, sweep-number
+LdaCurrentContextSlotNoCellWideHandler	bytecode, sweep-number
+LdaCurrentContextSlotWideHandler	bytecode, sweep-number
+LdaImmutableCurrentContextSlotWideHandler	bytecode, sweep-number
+StarWideHandler	bytecode, sweep-number
+MovWideHandler	bytecode, sweep-number
+PushContextWideHandler	bytecode, sweep-number
+PopContextWideHandler	bytecode, sweep-number
+TestReferenceEqualWideHandler	bytecode, sweep-number
+LdaGlobalWideHandler	bytecode, sweep-number
+LdaGlobalInsideTypeofWideHandler	bytecode, sweep-number
+StaGlobalWideHandler	bytecode, sweep-number
+StaContextSlotNoCellWideHandler	bytecode, sweep-number
+StaCurrentContextSlotNoCellWideHandler	bytecode, sweep-number
+StaContextSlotWideHandler	bytecode, sweep-number
+StaCurrentContextSlotWideHandler	bytecode, sweep-number
+LdaLookupSlotWideHandler	bytecode, sweep-number
+LdaLookupContextSlotNoCellWideHandler	bytecode, sweep-number
+LdaLookupContextSlotWideHandler	bytecode, sweep-number
+LdaLookupGlobalSlotWideHandler	bytecode, sweep-number
+LdaLookupSlotInsideTypeofWideHandler	bytecode, sweep-number
+LdaLookupContextSlotNoCellInsideTypeofWideHandler	bytecode, sweep-number
+LdaLookupContextSlotInsideTypeofWideHandler	bytecode, sweep-number
+LdaLookupGlobalSlotInsideTypeofWideHandler	bytecode, sweep-number
+StaLookupSlotWideHandler	bytecode, sweep-number
+GetNamedPropertyWideHandler	bytecode, sweep-number
+GetNamedPropertyFromSuperWideHandler	bytecode, sweep-number
+GetKeyedPropertyWideHandler	bytecode, sweep-number
+GetEnumeratedKeyedPropertyWideHandler	bytecode, sweep-number
+GetPrivateFieldWideHandler	bytecode, sweep-number
+LdaModuleVariableWideHandler	bytecode, sweep-number
+StaModuleVariableWideHandler	bytecode, sweep-number
+SetNamedPropertyWideHandler	bytecode, sweep-number
+DefineNamedOwnPropertyWideHandler	bytecode, sweep-number
+DefineNamedOwnPropertyInLiteralWideHandler	bytecode, sweep-number
+SetKeyedPropertyWideHandler	bytecode, sweep-number
+DefineKeyedOwnPropertyWideHandler	bytecode, sweep-number
+StaInArrayLiteralWideHandler	bytecode, sweep-number
+DefineKeyedOwnPropertyInLiteralWideHandler	bytecode, sweep-number
+SetPrototypePropertiesWideHandler	bytecode, sweep-number
+SetPrivateFieldWideHandler	bytecode, sweep-number
+AddWideHandler	bytecode, sweep-number
+SubWideHandler	bytecode, sweep-number
+MulWideHandler	bytecode, sweep-number
+DivWideHandler	bytecode, sweep-number
+ModWideHandler	bytecode, sweep-number
+ExpWideHandler	bytecode, sweep-number
+BitwiseOrWideHandler	bytecode, sweep-number
+BitwiseXorWideHandler	bytecode, sweep-number
+BitwiseAndWideHandler	bytecode, sweep-number
+ShiftLeftWideHandler	bytecode, sweep-number
+ShiftRightWideHandler	bytecode, sweep-number
+ShiftRightLogicalWideHandler	bytecode, sweep-number
+Add_StringConstant_InternalizeWideHandler	bytecode, sweep-number
+AddSmiWideHandler	bytecode, sweep-number
+SubSmiWideHandler	bytecode, sweep-number
+MulSmiWideHandler	bytecode, sweep-number
+DivSmiWideHandler	bytecode, sweep-number
+ModSmiWideHandler	bytecode, sweep-number
+ExpSmiWideHandler	bytecode, sweep-number
+BitwiseOrSmiWideHandler	bytecode, sweep-number
+BitwiseXorSmiWideHandler	bytecode, sweep-number
+BitwiseAndSmiWideHandler	bytecode, sweep-number
+ShiftLeftSmiWideHandler	bytecode, sweep-number
+ShiftRightSmiWideHandler	bytecode, sweep-number
+ShiftRightLogicalSmiWideHandler	bytecode, sweep-number
+TypeOfWideHandler	bytecode, sweep-number
+DeletePropertyStrictWideHandler	bytecode, sweep-number
+DeletePropertySloppyWideHandler	bytecode, sweep-number
+GetSuperConstructorWideHandler	bytecode, sweep-number
+FindNonDefaultConstructorOrConstructWideHandler	bytecode, sweep-number
+CallAnyReceiverWideHandler	calls, depth, end
+CallPropertyWideHandler	calls, depth, end
+CallProperty0WideHandler	calls, depth, end
+CallProperty1WideHandler	calls, depth, end
+CallProperty2WideHandler	calls, depth, end
+CallUndefinedReceiverWideHandler	calls, depth, end
+CallUndefinedReceiver0WideHandler	calls, depth, end
+CallUndefinedReceiver1WideHandler	calls, depth, end
+CallUndefinedReceiver2WideHandler	calls, depth, end
+CallWithSpreadWideHandler	calls, depth, end
+CallRuntimeWideHandler	calls, depth, end
+CallRuntimeForPairWideHandler	calls, depth, end
+CallJSRuntimeWideHandler	calls, depth, end
+InvokeIntrinsicWideHandler	bytecode, sweep-number
+ConstructWideHandler	calls, depth, end
+ConstructWithSpreadWideHandler	calls, depth, end
+ConstructForwardAllArgsWideHandler	calls, depth, end
+TestEqualWideHandler	bytecode, sweep-number
+TestEqualStrictWideHandler	bytecode, sweep-number
+TestLessThanWideHandler	bytecode, sweep-number
+TestGreaterThanWideHandler	bytecode, sweep-number
+TestLessThanOrEqualWideHandler	bytecode, sweep-number
+TestGreaterThanOrEqualWideHandler	bytecode, sweep-number
+TestInstanceOfWideHandler	bytecode, sweep-number
+TestInWideHandler	bytecode, sweep-number
+ToNumberWideHandler	bytecode, sweep-number
+ToNumericWideHandler	bytecode, sweep-number
+ToObjectWideHandler	bytecode, sweep-number
+CreateRegExpLiteralWideHandler	bytecode, sweep-number
+CreateArrayLiteralWideHandler	bytecode, sweep-number
+CreateEmptyArrayLiteralWideHandler	bytecode, sweep-number
+CreateObjectLiteralWideHandler	bytecode, sweep-number
+CloneObjectWideHandler	bytecode, sweep-number
+GetTemplateObjectWideHandler	bytecode, sweep-number
+CreateClosureWideHandler	bytecode, sweep-number
+CreateBlockContextWideHandler	bytecode, sweep-number
+CreateCatchContextWideHandler	bytecode, sweep-number
+CreateFunctionContextWideHandler	bytecode, sweep-number
+CreateFunctionContextWithCellsWideHandler	bytecode, sweep-number
+CreateEvalContextWideHandler	bytecode, sweep-number
+CreateWithContextWideHandler	bytecode, sweep-number
+JumpLoopWideHandler	bytecode, sweep-number
+JumpWideHandler	bytecode, sweep-number
+JumpConstantWideHandler	bytecode, sweep-number
+JumpIfNullConstantWideHandler	bytecode, sweep-number
+JumpIfNotNullConstantWideHandler	bytecode, sweep-number
+JumpIfUndefinedConstantWideHandler	bytecode, sweep-number
+JumpIfNotUndefinedConstantWideHandler	bytecode, sweep-number
+JumpIfUndefinedOrNullConstantWideHandler	bytecode, sweep-number
+JumpIfTrueConstantWideHandler	bytecode, sweep-number
+JumpIfFalseConstantWideHandler	bytecode, sweep-number
+JumpIfJSReceiverConstantWideHandler	bytecode, sweep-number
+JumpIfForInDoneConstantWideHandler	bytecode, sweep-number
+JumpIfToBooleanTrueConstantWideHandler	bytecode, sweep-number
+JumpIfToBooleanFalseConstantWideHandler	bytecode, sweep-number
+JumpIfToBooleanTrueWideHandler	bytecode, sweep-number
+JumpIfToBooleanFalseWideHandler	bytecode, sweep-number
+JumpIfTrueWideHandler	bytecode, sweep-number
+JumpIfFalseWideHandler	bytecode, sweep-number
+JumpIfNullWideHandler	bytecode, sweep-number
+JumpIfNotNullWideHandler	bytecode, sweep-number
+JumpIfUndefinedWideHandler	bytecode, sweep-number
+JumpIfNotUndefinedWideHandler	bytecode, sweep-number
+JumpIfUndefinedOrNullWideHandler	bytecode, sweep-number
+JumpIfJSReceiverWideHandler	bytecode, sweep-number
+JumpIfForInDoneWideHandler	bytecode, sweep-number
+SwitchOnSmiNoFeedbackWideHandler	bytecode, sweep-number
+ForInEnumerateWideHandler	bytecode, sweep-number
+ForInPrepareWideHandler	bytecode, sweep-number
+ForInNextWideHandler	bytecode, sweep-number
+ForInStepWideHandler	bytecode, sweep-number
+ForOfNextWideHandler	bytecode, sweep-number
+ThrowReferenceErrorIfTdzHoleWideHandler	bytecode, sweep-number
+ThrowIfNotSuperConstructorWideHandler	bytecode, sweep-number
+SwitchOnGeneratorStateWideHandler	bytecode, sweep-number
+SuspendGeneratorWideHandler	bytecode, sweep-number
+ResumeGeneratorWideHandler	bytecode, sweep-number
+GetIteratorWideHandler	bytecode, sweep-number
+ArrayDestructureWideHandler	bytecode, sweep-number
+IncBlockCounterWideHandler	bytecode, sweep-number
+DebugBreak1ExtraWideHandler	bytecode, sweep-number
+DebugBreak2ExtraWideHandler	bytecode, sweep-number
+DebugBreak3ExtraWideHandler	bytecode, sweep-number
+DebugBreak4ExtraWideHandler	bytecode, sweep-number
+DebugBreak5ExtraWideHandler	bytecode, sweep-number
+DebugBreak6ExtraWideHandler	bytecode, sweep-number
+LdarExtraWideHandler	bytecode, sweep-number
+LdaSmiExtraWideHandler	bytecode, sweep-number
+LdaConstantExtraWideHandler	bytecode, sweep-number
+LdaContextSlotNoCellExtraWideHandler	bytecode, sweep-number
+LdaContextSlotExtraWideHandler	bytecode, sweep-number
+LdaImmutableContextSlotExtraWideHandler	bytecode, sweep-number
+LdaCurrentContextSlotNoCellExtraWideHandler	bytecode, sweep-number
+LdaCurrentContextSlotExtraWideHandler	bytecode, sweep-number
+LdaImmutableCurrentContextSlotExtraWideHandler	bytecode, sweep-number
+StarExtraWideHandler	bytecode, sweep-number
+MovExtraWideHandler	bytecode, sweep-number
+PushContextExtraWideHandler	bytecode, sweep-number
+PopContextExtraWideHandler	bytecode, sweep-number
+TestReferenceEqualExtraWideHandler	bytecode, sweep-number
+LdaGlobalExtraWideHandler	bytecode, sweep-number
+LdaGlobalInsideTypeofExtraWideHandler	bytecode, sweep-number
+StaGlobalExtraWideHandler	bytecode, sweep-number
+StaContextSlotNoCellExtraWideHandler	bytecode, sweep-number
+StaCurrentContextSlotNoCellExtraWideHandler	bytecode, sweep-number
+StaContextSlotExtraWideHandler	bytecode, sweep-number
+StaCurrentContextSlotExtraWideHandler	bytecode, sweep-number
+LdaLookupSlotExtraWideHandler	bytecode, sweep-number
+LdaLookupContextSlotNoCellExtraWideHandler	bytecode, sweep-number
+LdaLookupContextSlotExtraWideHandler	bytecode, sweep-number
+LdaLookupGlobalSlotExtraWideHandler	bytecode, sweep-number
+LdaLookupSlotInsideTypeofExtraWideHandler	bytecode, sweep-number
+LdaLookupContextSlotNoCellInsideTypeofExtraWideHandler	bytecode, sweep-number
+LdaLookupContextSlotInsideTypeofExtraWideHandler	bytecode, sweep-number
+LdaLookupGlobalSlotInsideTypeofExtraWideHandler	bytecode, sweep-number
+StaLookupSlotExtraWideHandler	bytecode, sweep-number
+GetNamedPropertyExtraWideHandler	bytecode, sweep-number
+GetNamedPropertyFromSuperExtraWideHandler	bytecode, sweep-number
+GetKeyedPropertyExtraWideHandler	bytecode, sweep-number
+GetEnumeratedKeyedPropertyExtraWideHandler	bytecode, sweep-number
+GetPrivateFieldExtraWideHandler	bytecode, sweep-number
+LdaModuleVariableExtraWideHandler	bytecode, sweep-number
+StaModuleVariableExtraWideHandler	bytecode, sweep-number
+SetNamedPropertyExtraWideHandler	bytecode, sweep-number
+DefineNamedOwnPropertyExtraWideHandler	bytecode, sweep-number
+DefineNamedOwnPropertyInLiteralExtraWideHandler	bytecode, sweep-number
+SetKeyedPropertyExtraWideHandler	bytecode, sweep-number
+DefineKeyedOwnPropertyExtraWideHandler	bytecode, sweep-number
+StaInArrayLiteralExtraWideHandler	bytecode, sweep-number
+DefineKeyedOwnPropertyInLiteralExtraWideHandler	bytecode, sweep-number
+SetPrototypePropertiesExtraWideHandler	bytecode, sweep-number
+SetPrivateFieldExtraWideHandler	bytecode, sweep-number
+AddExtraWideHandler	bytecode, sweep-number
+SubExtraWideHandler	bytecode, sweep-number
+MulExtraWideHandler	bytecode, sweep-number
+DivExtraWideHandler	bytecode, sweep-number
+ModExtraWideHandler	bytecode, sweep-number
+ExpExtraWideHandler	bytecode, sweep-number
+BitwiseOrExtraWideHandler	bytecode, sweep-number
+BitwiseXorExtraWideHandler	bytecode, sweep-number
+BitwiseAndExtraWideHandler	bytecode, sweep-number
+ShiftLeftExtraWideHandler	bytecode, sweep-number
+ShiftRightExtraWideHandler	bytecode, sweep-number
+ShiftRightLogicalExtraWideHandler	bytecode, sweep-number
+Add_StringConstant_InternalizeExtraWideHandler	bytecode, sweep-number
+AddSmiExtraWideHandler	bytecode, sweep-number
+SubSmiExtraWideHandler	bytecode, sweep-number
+MulSmiExtraWideHandler	bytecode, sweep-number
+DivSmiExtraWideHandler	bytecode, sweep-number
+ModSmiExtraWideHandler	bytecode, sweep-number
+ExpSmiExtraWideHandler	bytecode, sweep-number
+BitwiseOrSmiExtraWideHandler	bytecode, sweep-number
+BitwiseXorSmiExtraWideHandler	bytecode, sweep-number
+BitwiseAndSmiExtraWideHandler	bytecode, sweep-number
+ShiftLeftSmiExtraWideHandler	bytecode, sweep-number
+ShiftRightSmiExtraWideHandler	bytecode, sweep-number
+ShiftRightLogicalSmiExtraWideHandler	bytecode, sweep-number
+TypeOfExtraWideHandler	bytecode, sweep-number
+DeletePropertyStrictExtraWideHandler	bytecode, sweep-number
+DeletePropertySloppyExtraWideHandler	bytecode, sweep-number
+GetSuperConstructorExtraWideHandler	bytecode, sweep-number
+FindNonDefaultConstructorOrConstructExtraWideHandler	bytecode, sweep-number
+CallAnyReceiverExtraWideHandler	calls, depth, end
+CallPropertyExtraWideHandler	calls, depth, end
+CallProperty0ExtraWideHandler	calls, depth, end
+CallProperty1ExtraWideHandler	calls, depth, end
+CallProperty2ExtraWideHandler	calls, depth, end
+CallUndefinedReceiverExtraWideHandler	calls, depth, end
+CallUndefinedReceiver0ExtraWideHandler	calls, depth, end
+CallUndefinedReceiver1ExtraWideHandler	calls, depth, end
+CallUndefinedReceiver2ExtraWideHandler	calls, depth, end
+CallWithSpreadExtraWideHandler	calls, depth, end
+CallRuntimeExtraWideHandler	calls, depth, end
+CallRuntimeForPairExtraWideHandler	calls, depth, end
+CallJSRuntimeExtraWideHandler	calls, depth, end
+InvokeIntrinsicExtraWideHandler	bytecode, sweep-number
+ConstructExtraWideHandler	calls, depth, end
+ConstructWithSpreadExtraWideHandler	calls, depth, end
+ConstructForwardAllArgsExtraWideHandler	calls, depth, end
+TestEqualExtraWideHandler	bytecode, sweep-number
+TestEqualStrictExtraWideHandler	bytecode, sweep-number
+TestLessThanExtraWideHandler	bytecode, sweep-number
+TestGreaterThanExtraWideHandler	bytecode, sweep-number
+TestLessThanOrEqualExtraWideHandler	bytecode, sweep-number
+TestGreaterThanOrEqualExtraWideHandler	bytecode, sweep-number
+TestInstanceOfExtraWideHandler	bytecode, sweep-number
+TestInExtraWideHandler	bytecode, sweep-number
+ToNumberExtraWideHandler	bytecode, sweep-number
+ToNumericExtraWideHandler	bytecode, sweep-number
+ToObjectExtraWideHandler	bytecode, sweep-number
+CreateRegExpLiteralExtraWideHandler	bytecode, sweep-number
+CreateArrayLiteralExtraWideHandler	bytecode, sweep-number
+CreateEmptyArrayLiteralExtraWideHandler	bytecode, sweep-number
+CreateObjectLiteralExtraWideHandler	bytecode, sweep-number
+CloneObjectExtraWideHandler	bytecode, sweep-number
+GetTemplateObjectExtraWideHandler	bytecode, sweep-number
+CreateClosureExtraWideHandler	bytecode, sweep-number
+CreateBlockContextExtraWideHandler	bytecode, sweep-number
+CreateCatchContextExtraWideHandler	bytecode, sweep-number
+CreateFunctionContextExtraWideHandler	bytecode, sweep-number
+CreateFunctionContextWithCellsExtraWideHandler	bytecode, sweep-number
+CreateEvalContextExtraWideHandler	bytecode, sweep-number
+CreateWithContextExtraWideHandler	bytecode, sweep-number
+JumpLoopExtraWideHandler	bytecode, sweep-number
+JumpExtraWideHandler	bytecode, sweep-number
+JumpConstantExtraWideHandler	bytecode, sweep-number
+JumpIfNullConstantExtraWideHandler	bytecode, sweep-number
+JumpIfNotNullConstantExtraWideHandler	bytecode, sweep-number
+JumpIfUndefinedConstantExtraWideHandler	bytecode, sweep-number
+JumpIfNotUndefinedConstantExtraWideHandler	bytecode, sweep-number
+JumpIfUndefinedOrNullConstantExtraWideHandler	bytecode, sweep-number
+JumpIfTrueConstantExtraWideHandler	bytecode, sweep-number
+JumpIfFalseConstantExtraWideHandler	bytecode, sweep-number
+JumpIfJSReceiverConstantExtraWideHandler	bytecode, sweep-number
+JumpIfForInDoneConstantExtraWideHandler	bytecode, sweep-number
+JumpIfToBooleanTrueConstantExtraWideHandler	bytecode, sweep-number
+JumpIfToBooleanFalseConstantExtraWideHandler	bytecode, sweep-number
+JumpIfToBooleanTrueExtraWideHandler	bytecode, sweep-number
+JumpIfToBooleanFalseExtraWideHandler	bytecode, sweep-number
+JumpIfTrueExtraWideHandler	bytecode, sweep-number
+JumpIfFalseExtraWideHandler	bytecode, sweep-number
+JumpIfNullExtraWideHandler	bytecode, sweep-number
+JumpIfNotNullExtraWideHandler	bytecode, sweep-number
+JumpIfUndefinedExtraWideHandler	bytecode, sweep-number
+JumpIfNotUndefinedExtraWideHandler	bytecode, sweep-number
+JumpIfUndefinedOrNullExtraWideHandler	bytecode, sweep-number
+JumpIfJSReceiverExtraWideHandler	bytecode, sweep-number
+JumpIfForInDoneExtraWideHandler	bytecode, sweep-number
+SwitchOnSmiNoFeedbackExtraWideHandler	bytecode, sweep-number
+ForInEnumerateExtraWideHandler	bytecode, sweep-number
+ForInPrepareExtraWideHandler	bytecode, sweep-number
+ForInNextExtraWideHandler	bytecode, sweep-number
+ForInStepExtraWideHandler	bytecode, sweep-number
+ForOfNextExtraWideHandler	bytecode, sweep-number
+ThrowReferenceErrorIfTdzHoleExtraWideHandler	bytecode, sweep-number
+ThrowIfNotSuperConstructorExtraWideHandler	bytecode, sweep-number
+SwitchOnGeneratorStateExtraWideHandler	bytecode, sweep-number
+SuspendGeneratorExtraWideHandler	bytecode, sweep-number
+ResumeGeneratorExtraWideHandler	bytecode, sweep-number
+GetIteratorExtraWideHandler	bytecode, sweep-number
+ArrayDestructureExtraWideHandler	bytecode, sweep-number
+IncBlockCounterExtraWideHandler	bytecode, sweep-number

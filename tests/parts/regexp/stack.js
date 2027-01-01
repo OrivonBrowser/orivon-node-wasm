@@ -1,0 +1,19 @@
+// Flags: --expose-externalize-string
+// Every subject is asked in seven shapes: one and two bytes wide, cut out of a longer string whose letters just outside would match too, joined, external. A line holds a pattern, a number made of all its answers, and the first few.
+const show = (m) => m ? `${m.index}:${m.map((x) => x === undefined ? '-' : x).join()}${m.indices ? '!' + m.indices.map((x) => x ? x.join('-') : '').join() : ''}` : '0';
+const cut = (s, l, r) => (l + s + r).slice(l.length, l.length + s.length), outer = (s) => { const t = (s + '?').slice(0, -1) + ''; const u = t.slice(0, t.length >> 1) + t.slice(t.length >> 1); try { externalizeString(u); } catch {} return u; };
+const shapes = (s, around) => [s, cut(s, around, around), cut(s, '\u4e2d' + around, around + '\u4e2d'), cut(s, '\u4e2d', around), s.slice(0, s.length >> 1) + s.slice(s.length >> 1), outer(s), cut(outer(around + s + around), '', '').slice(around.length, around.length + s.length)];
+const line = (name, answers) => { let h = 5381; for (const a of answers) { for (let i = 0; i < a.length; i++) h = (Math.imul(h, 33) ^ a.charCodeAt(i)) | 0; h = Math.imul(h, 33) ^ 10; } print(`${name} ${answers.length} ${(h >>> 0).toString(16)} ${JSON.stringify(answers.filter((a) => a !== '0').slice(0, 4).join(' ').slice(0, 100))}`); };
+// Each subject, from each place, with the regexp as it is and sticky.
+const ask = (source, flags, subjects, around = subjects[0].slice(0, 20), places = (s) => [0, 1, 2, s.length >> 1, s.length - 1, s.length]) => { const answers = [];
+  for (const f of [flags.replace(/g/, '') + 'g', flags + 'y']) { const r = new RegExp(source, f); for (const s of subjects) for (const t of shapes(s, around)) for (const at of places(s)) { r.lastIndex = Math.max(at, 0); answers.push(show(r.exec(t))); answers.push('' + r.lastIndex); } }
+  const g = new RegExp(source, flags.includes('g') ? flags : flags + 'g'); for (const s of subjects) for (const t of shapes(s, around)) answers.push((t.match(g) ?? ['none']).join('|'), t.replace(g, '<$&>')); line(`/${source}/${flags}`, answers); };
+// The stack of the ways back: grown in the middle of a match from its first 1 KB, over and over up to its end, which throws; matched again after that; a lookahead that cuts it; positions kept on it.
+const count = (name, f) => { let r; try { r = f(); r = r && r.map ? r.map((x) => x === undefined ? '-' : x.length).join() + '@' + r.index : String(r); } catch (e) { r = e.name; } print(name, r); };
+const sizes = [1, 10, 30, 31, 32, 60, 61, 62, 63, 64, 65, 120, 124, 126, 127, 128, 129, 250, 255, 256, 257, 511, 512, 513, 1000, 1023, 1024, 1025, 4096, 65536, 300000];
+for (const [source, letter] of [['(?:a|b)*c', 'a'], ['(?:a|ab)*?$', 'a'], ['(a|b)*c?', 'a'], ['(?:(a)|(b))*x', 'b'], ['(?=((?:a|b)*))\\1$', 'a'], ['(?:(?=(a|b))\\1)*$', 'b'], ['(?<=^(?:a|b)*)$', 'a'], ['(?:a|b)*(?:a|b)$', 'b'], ['(?!(?:a|b)*c).', 'a'], ['(?:\u4e2d|b)*c', '\u4e2d'], ['(?:a(?:|b))*$', 'a'], ['^(?:(a)|(b)|(c)|(d))*$', 'a']])
+  for (const n of source[0] === '(' && source.includes('*x') ? sizes.slice(0, 26) : sizes) if (!/\?\$$/.test(source) || n < 1024) { const s = letter.repeat(n), r = new RegExp(source), y = new RegExp(source, 'y'); count(`${source} ${n}`, () => y.exec(s)); count(`${source} ${n} end`, () => (y.lastIndex = 0, y.exec(s + 'c'))); count(`${source} ${n} two`, () => (y.lastIndex = 0, y.exec(('\u4e2d' + s).slice(1)))); }
+for (const n of [3e6, 1.2e7, 3e7]) count(`long ${n}`, () => { const s = 'ab'.repeat(n / 2); const r = /(?:(a)|(b))*x/y.exec(s); return r; });
+count('after', () => /(?:a|b)*c/.exec('ababab' + 'a'.repeat(5000) + 'c'));
+// The regexp is asked again in the callback, with a stack that grew before.
+print('ababab'.repeat(300).replace(/(?:a|b)(?=((?:a|b)*))/g, (m, r, at) => at % 97 ? '' : /(?:a|b)*$/.exec(r)[0].length + ','));

@@ -6,6 +6,7 @@
 //                                                          writes THIRD-PARTY-NOTICES, SOURCE.txt and COPYING.AGPL-3.0
 //
 // --src (the tree, $SRC), --release (out/Release), --kit ($KIT) and --built-at (the tree's path as the build files name it)
+// --host-version names the orivon-shim that rewrote the program, where that is not the one deps.json has.
 // default to the environment of scripts/env.sh. Nothing is written while one difference stands, so a new version of a library
 // cannot go out under the old one's notice.
 import { execFileSync, spawn } from 'node:child_process'
@@ -275,7 +276,7 @@ export function renderNotices (found, list, read, { programSha256 }) {
 }
 
 /** The offer of the source: everything a visitor needs to get it, and nothing of the machine that built. */
-export function renderSource ({ programSha256, repository, commit, deps, kit, list }) {
+export function renderSource ({ programSha256, repository, commit, deps, kit, list, hostVersion }) {
   const base = repository.replace(/\/+$/, '')
   return [
     'Source of node.wasm',
@@ -299,8 +300,9 @@ export function renderSource ({ programSha256, repository, commit, deps, kit, li
     '   https://github.com/wasix-org/rust',
     "5. The crates compiled to WebAssembly inside Node's amaro (the rest of amaro is in 2):",
     ...Object.values(list.amaro).map((one) => `   ${one.source}`),
-    "6. The host's tool that rewrites a finished program before it is shipped, orivon-shim, scripts/wasix-runnable.mjs:",
-    `   ${deps.sources.host.source ?? deps.sources.host.url}`,
+    "6. The host's code that rewrites a finished program before it is shipped, of orivon-shim, src/shim/wasix/kernel/programs/prepare.ts",
+    '   and what it imports:',
+    `   ${hostVersion === undefined ? deps.sources.host.url : deps.sources.host.url.replace(/[0-9][^/]*(?=[.]tgz$)/, hostVersion)}`,
     '',
     'Build it with scripts/sources.sh, scripts/configure.sh and scripts/build.sh node; the README of 1 says more.',
     ''
@@ -321,7 +323,7 @@ async function main (argv) {
   for (let at = 0; at < argv.length; at++) {
     const name = argv[at].replace(/^--/, '')
     if (name === 'check') options.check = true
-    else if (['src', 'release', 'kit', 'built-at', 'ninja', 'out', 'repository', 'commit', 'program'].includes(name)) options[name] = argv[++at]
+    else if (['src', 'release', 'kit', 'built-at', 'ninja', 'out', 'repository', 'commit', 'program', 'host-version'].includes(name)) options[name] = argv[++at]
     else throw new Error(`unknown argument ${argv[at]}`)
   }
   const src = resolve(options.src ?? process.env.SRC ?? '')
@@ -357,7 +359,7 @@ async function main (argv) {
   const programSha256 = createHash('sha256').update(readFileSync(program)).digest('hex')
   const deps = JSON.parse(readFileSync(join(REPO, 'deps.json'), 'utf8'))
   writeFileSync(join(out, 'THIRD-PARTY-NOTICES'), renderNotices(found, list, read, { programSha256 }))
-  writeFileSync(join(out, 'SOURCE.txt'), renderSource({ programSha256, repository: options.repository, commit, deps, kit: kitSources(readFileSync(join(kit, 'VERSION'), 'utf8')), list }))
+  writeFileSync(join(out, 'SOURCE.txt'), renderSource({ programSha256, repository: options.repository, commit, deps, kit: kitSources(readFileSync(join(kit, 'VERSION'), 'utf8')), list, hostVersion: options['host-version'] }))
   writeFileSync(join(out, 'COPYING.AGPL-3.0'), readFileSync(join(REPO, 'LICENSE.AGPL-3.0')))
   console.log(`THIRD-PARTY-NOTICES, SOURCE.txt and COPYING.AGPL-3.0 are in ${out}`)
 }

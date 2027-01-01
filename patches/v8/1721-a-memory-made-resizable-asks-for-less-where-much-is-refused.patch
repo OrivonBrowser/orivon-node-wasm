@@ -1,0 +1,34 @@
+diff --git a/deps/v8/src/wasm/wasm-objects.cc b/deps/v8/src/wasm/wasm-objects.cc
+index 14b6e17..ab1431c 100644
+--- a/deps/v8/src/wasm/wasm-objects.cc
++++ b/deps/v8/src/wasm/wasm-objects.cc
+@@ -1318,13 +1318,22 @@ DirectHandle<JSArrayBuffer> WasmMemoryObject::ChangeArrayBufferResizability(
+         pages,
+         std::min(ahead, static_cast<size_t>(memory_object->maximum_pages())));
+     if (backing_store->byte_capacity() < room * wasm::kWasmPageSize) {
+-      std::unique_ptr<BackingStore> larger = backing_store->CopyWasmMemory(
+-          isolate, pages, room,
+-          memory_object->is_memory64() ? WasmMemoryFlag::kWasmMemory64
+-                                       : WasmMemoryFlag::kWasmMemory32);
+-      FreeMemoriesTask::Took(isolate,
+-                             larger ? (room - pages) * wasm::kWasmPageSize : 0,
+-                             !larger);
++      // The tab or the program may have less left than that. {CopyWasmMemory}
++      // then tries down to a quarter of it, and at last takes no more than
++      // the memory has, which could never grow: so half as much is asked for.
++      std::unique_ptr<BackingStore> larger;
++      for (size_t size = room; !larger && size > pages; size /= 2) {
++        larger = backing_store->CopyWasmMemory(
++            isolate, pages, size,
++            memory_object->is_memory64() ? WasmMemoryFlag::kWasmMemory64
++                                         : WasmMemoryFlag::kWasmMemory32);
++        if (larger && larger->byte_capacity() <= pages * wasm::kWasmPageSize) {
++          larger = {};
++        }
++        FreeMemoriesTask::Took(isolate,
++                               larger ? (size - pages) * wasm::kWasmPageSize : 0,
++                               !larger);
++      }
+       if (larger) {
+         const size_t byte_length = larger->byte_length();
+         memory_object->managed_backing_store()->SetManagedObject(

@@ -1,0 +1,24 @@
+diff --git a/tools/v8_gypfiles/features.gypi b/tools/v8_gypfiles/features.gypi
+index 06f3c7c..8550341 100644
+--- a/tools/v8_gypfiles/features.gypi
++++ b/tools/v8_gypfiles/features.gypi
+@@ -195,6 +195,9 @@
+     # Enables various testing features.
+     'v8_enable_test_features%': 0,
+ 
++    # Sets -DV8_ENABLE_DEBUG_CODE: the assertions in generated code (--debug-code).
++    'v8_enable_debug_code%': 0,
++
+     # With post mortem support enabled, metadata is embedded into libv8 that
+     # describes various parameters of the VM for use by debuggers. See
+     # tools/gen-postmortem-metadata.py for details.
+@@ -421,6 +424,9 @@
+       ['v8_enable_trace_feedback_updates==1', {
+         'defines': ['V8_TRACE_FEEDBACK_UPDATES',],
+       }],
++      ['v8_enable_debug_code==1', {
++        'defines': ['V8_ENABLE_DEBUG_CODE',],
++      }],
+       ['v8_enable_test_features==1', {
+         'defines': [
+           'V8_ENABLE_ALLOCATION_TIMEOUT',

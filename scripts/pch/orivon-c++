@@ -28,6 +28,8 @@ fresh () { [ -s $dir/$kind.pch ] && [ "$(tr -d '\\\n' < $dir/$kind.d | sed 's/^[
 [ -s $dir/$kind.pch ] || exec "$real" "$@"
 if "$real" -include-pch $dir/$kind.pch "$@" 2> "$out.err"; then
   # What the precompiled header read, the object depends on too.
-  { printf ' \\\n'; sed '1s/^[^:]*://' $dir/$kind.d; } > "$dep.pch"; sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$dep"; { printf '%s' "$(cat "$dep")"; cat "$dep.pch"; } > "$dep.all"; mv "$dep.all" "$dep"; rm -f "$dep.pch" "$out.err"; exit 0
+  { printf ' \\\n'; sed '1s/^[^:]*://' $dir/$kind.d; } > "$dep.pch"; sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$dep"; { printf '%s' "$(cat "$dep")"; cat "$dep.pch"; } > "$dep.all"; mv "$dep.all" "$dep"; rm -f "$dep.pch" "$out.err"
+  # Without its headers in that file ninja would never make the object again.
+  grep -q "$src" "$dep" && exit 0
 fi
 rm -f "$out.err"; exec "$real" "$@"

@@ -1,0 +1,381 @@
+# node	tests here that make its code	why there is none
+AssertInt32	nodes-more.js	
+AssertRangeInt32	-	Nothing makes the node. MaglevRangeVerificationProcessor is started nowhere.
+AssertRangeFloat64	-	Nothing makes the node. MaglevRangeVerificationProcessor is started nowhere.
+CheckDynamicValue	objects control strings	
+CheckInt32IsSmi	strings control	
+CheckUint32IsSmi	nodes-more.js	
+CheckIntPtrIsSmi	unsafe-conversions	
+CheckFloat64IsSmi	unsafe-conversions	
+CheckHoleyFloat64IsSmi	unsafe-conversions	
+CheckHeapObject	ops-compare-live ops-math-live ops-bits-live	
+CheckInt32Condition	ops-string-catch ops-string-live ops-string-bare	
+CheckCacheIndicesNotCleared	objects control	
+CheckJSDataViewBounds	ops-arrays-bare ops-arrays-live nan-bits	
+CheckTypedArrayBounds	typed nan-bits	
+CheckTypedArrayValid	nodes-more.js	
+CheckMaps	ops-arrays-live ops-arrays-bare ops-compare-live	
+CheckHomomorphicMap	objects lazy-3	
+CheckMapsWithMigrationAndDeopt	objects	
+CheckMapsWithMigration	materialized objects	
+CheckMapsWithAlreadyLoadedMap	ops-compare-live ops-math-live ops-string-live	
+CheckDetectableCallable	ops-arrays-live ops-arrays-bare ops-string-catch	
+CheckJSReceiverOrNullOrUndefined	objects	
+CheckNotHole	objects	
+CheckNotUndefined	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+CheckHoleyFloat64NotHoleOrUndefined	nodes-more.js	
+CheckNumber	ops-unary-bare ops-unary-live ops-arith-bare	
+CheckSmi	ops-string-catch ops-string-live ops-string-bare	
+CheckString	ops-compare-live ops-compare-bare ops-string-live	
+CheckStringOrStringWrapper	nodes-more.js	
+CheckStringOrOddball	objects materialized	
+CheckSymbol	nodes.js	
+CheckValue	ops-compare-live ops-bits-live ops-string-live	
+CheckValueEqualsInt32	contexts	
+CheckFloat64SameValue	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+CheckValueEqualsString	objects contexts lazy-0	
+CheckInstanceType	ops-arrays-live ops-arrays-bare lazy-2	
+Dead	-	Gone before code is made.
+DebugBreak	-	Ends the process.
+MajorGCForCompilerTesting	-	Only for %functions of V8's own tests.
+FunctionEntryStackCheck	ops-compare-live ops-compare-bare ops-unary-live	
+GeneratorStore	lazy-6 control prologue	
+StoreMap	ops-compare-live ops-string-catch ops-unary-live	
+StoreFixedArrayElementWithWriteBarrier	ops-compare-live ops-unary-live ops-bits-live	
+StoreFixedArrayElementNoWriteBarrier	ops-string-catch ops-compare-live ops-unary-live	
+StoreFixedDoubleArrayElement	ops-string-catch ops-unary-live ops-unary-bare	
+StoreFixedDoubleArrayHole	objects	
+StoreFixedHoleyDoubleArrayElement	ops-string-catch ops-string-bare ops-string-live	
+StoreInt32	ops-string-catch ops-compare-live ops-unary-live	
+StoreFloat64	ops-compare-live ops-string-catch ops-unary-live	
+StoreIntTypedArrayElement	typed	
+StoreDoubleTypedArrayElement	nan-bits	
+StoreIntConstantTypedArrayElement	nodes-more.js	
+StoreDoubleConstantTypedArrayElement	nan-bits	
+StoreInt32DataViewElement	nodes.js nodes-more.js	
+StoreDoubleDataViewElement	nodes.js	
+StoreTaggedFieldNoWriteBarrier	ops-compare-live ops-unary-live ops-bits-live	
+StoreTaggedFieldWithWriteBarrier	ops-compare-live ops-unary-live ops-bits-live	
+StoreSmiContextCell	ops-math-bare ops-unary-bare contexts	
+StoreInt32ContextCell	contexts	
+StoreFloat64ContextCell	contexts nan-bits prologue	
+StoreContextSlotWithWriteBarrier	ops-compare-live ops-arrays-live ops-bits-live	
+StoreTrustedPointerFieldWithWriteBarrier	-	For V8's sandbox.
+HandleNoHeapWritesInterrupt	unsafe-conversions ops-arrays-live ops-compare-live	
+ReduceInterruptBudgetForLoop	nodes.js nodes-more.js	
+ReduceInterruptBudgetForReturn	nodes.js nodes-more.js	
+ThrowReferenceErrorIfTdzHole	ops-compare-live ops-arrays-live ops-bits-live	
+ThrowSuperNotCalledIfTdzHole	nodes.js	
+ThrowSuperAlreadyCalledIfNotTdzHole	prologue lazy-8 lazy-3	
+ThrowIfNotCallable	nodes-more.js	
+ThrowIfNotSuperConstructor	nodes.js	
+TransitionElementsKindOrCheckMap	ops-compare-live ops-string-catch ops-bits-live	
+SetContinuationPreservedEmbedderData	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+FulfillPromise	control	
+CheckMaglevType	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+Trap	-	Ends the process.
+ConstantGapMove	ops-compare-live ops-string-live ops-unary-live	
+GapMove	ops-compare-live ops-string-live ops-unary-live	
+TransitionAndStoreArrayElement	-	Made under is_turbolev() alone.
+TurbofanStaticAssert	-	Made under is_turbolev() alone.
+AssertPeeled	-	Made under is_turbolev() alone.
+AssertEscapeAnalysisElided	-	Made under is_turbolev() alone.
+AssumeMap	-	Made under is_turbolev() alone.
+AssumeType	-	Made under is_turbolev() alone.
+Identity	-	Gone before code is made.
+DeadValue	-	Gone before code is made.
+AllocationBlock	ops-compare-live ops-unary-live ops-bits-live	
+ArgumentsElements	lazy-1 prologue nan-bits	
+ArgumentsLength	lazy-1 prologue nan-bits	
+RestLength	prologue lazy-1 lazy-0	
+Call	ops-compare-live ops-bits-live ops-math-live	
+CallBuiltin	ops-string-catch ops-string-live ops-string-bare	
+CallForwardVarargs	nodes.js	
+CallRuntime	ops-compare-live ops-bits-live ops-string-live	
+CallWithArrayLike	lazy-0 lazy-1 prologue	
+CallWithSpread	lazy-8 lazy-7	
+CallKnownApiFunction	ops-compare-live ops-bits-live ops-math-live	
+CallKnownBuiltin	ops-string-live ops-string-catch ops-string-bare	
+CallKnownJSFunction	ops-math-live ops-arrays-live ops-arrays-bare	
+CallSelf	ops-arrays-live ops-string-catch ops-string-live	
+Construct	lazy-5 lazy-3 prologue	
+ConstructForwardVarargs	nodes.js	
+CheckConstructResult	objects materialized prologue	
+CheckDerivedConstructResult	lazy-8 lazy-0	
+ConstructWithSpread	nodes.js	
+ConvertReceiver	nodes.js	
+ConvertHoleToUndefined	ops-string-catch ops-arrays-live ops-arrays-bare	
+CreateArrayLiteral	-	Out of reach here: a literal without FastCloneSupported whose feedback has a boilerplate; the graph builder deoptimises where there is no feedback.
+CreateShallowArrayLiteral	ops-math-live ops-bits-live ops-compare-bare	
+CreateObjectLiteral	nodes-more.js	
+CreateShallowObjectLiteral	materialized objects	
+CreateFunctionContext	nodes.js	
+CreateClosure	materialized contexts lazy-5	
+FastCreateClosure	ops-arrays-bare ops-arrays-live ops-unary-bare	
+CreateRegExpLiteral	nodes-more.js	
+DeleteProperty	lazy-2 lazy-3 control	
+EnsureWritableFastElements	objects lazy-9 lazy-4	
+ExtendPropertiesBackingStore	objects materialized control	
+InlinedAllocation	ops-compare-live ops-string-catch ops-unary-live	
+ForInPrepare	lazy-3 control	
+ForInNext	lazy-3 control	
+GeneratorRestoreRegister	lazy-6 control prologue	
+GetIterator	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+GetSecondReturnedValue	lazy-3 control	
+GetTemplateObject	-	Made where a template is met first by the code; its call has no feedback then, so it deoptimises and the node goes.
+HasInPrototypeChain	lazy-5	
+InitialValue	ops-compare-live ops-unary-live ops-bits-live	
+LoadTaggedField	ops-string-catch ops-compare-live ops-unary-live	
+LoadContextSlotNoCells	ops-compare-live ops-bits-live ops-math-live	
+LoadContextSlot	ops-compare-live ops-arrays-live ops-bits-live	
+LoadFloat64	materialized contexts objects	
+LoadInt32	ops-compare-live ops-bits-live ops-math-live	
+LoadTaggedFieldByFieldIndex	control	
+LoadFixedArrayElement	ops-arrays-live ops-arrays-bare ops-math-live	
+LoadFixedDoubleArrayElement	ops-string-catch ops-compare-bare ops-compare-live	
+LoadHoleyFixedDoubleArrayElement	ops-string-catch unsafe-conversions ops-compare-live	
+LoadInt32DataViewElement	ops-arrays-bare ops-arrays-live	
+LoadUint32DataViewElement	ops-arrays-bare ops-arrays-live	
+LoadDoubleDataViewElement	ops-arrays-bare ops-arrays-live nan-bits	
+LoadTypedArrayLength	ops-arrays-bare ops-arrays-live unsafe-conversions	
+LoadDataViewByteLength	ops-arrays-bare ops-arrays-live nan-bits	
+LoadDataViewDataPointer	ops-arrays-bare ops-arrays-live nan-bits	
+LoadSignedIntTypedArrayElement	ops-arrays-bare ops-arrays-live typed	
+LoadUnsignedIntTypedArrayElement	ops-arrays-bare ops-arrays-live	
+LoadDoubleTypedArrayElement	ops-arrays-bare ops-arrays-live nan-bits	
+LoadSignedIntConstantTypedArrayElement	nodes-more.js	
+LoadUnsignedIntConstantTypedArrayElement	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+LoadDoubleConstantTypedArrayElement	nan-bits	
+LoadEnumCacheLength	objects control	
+LoadGlobal	nodes.js	
+LoadNamedGeneric	lazy-0 lazy-6 lazy-9	
+LoadNamedFromSuperGeneric	nodes.js	
+LoadDictionaryField	objects lazy-6 lazy-8	
+MaybeGrowFastElements	ops-compare-live ops-bits-live ops-math-live	
+MigrateMapIfNeeded	nodes.js	
+SetNamedGeneric	objects lazy-0 lazy-7	
+DefineNamedOwnGeneric	objects	
+StoreInArrayLiteralGeneric	nodes.js nodes-more.js	
+StoreGlobal	nodes.js	
+GetKeyedGeneric	prologue control	
+SetKeyedGeneric	nodes.js nodes-more.js	
+DefineKeyedOwnGeneric	nodes.js nodes-more.js	
+Phi	ops-compare-live ops-string-live ops-string-catch	
+RegisterInput	lazy-6 prologue control	
+CheckedInternalizedString	ops-compare-bare ops-compare-live ops-string-catch	
+TruncateCheckedNumberAsSafeIntToInt32	-	The feedback of additions of safe integers is for 64 bits only (maglev-compilation-info.h).
+TruncateUnsafeNumberAsSafeIntToInt32	-	The feedback of additions of safe integers is for 64 bits only (maglev-compilation-info.h).
+TruncateFloat64AsSafeIntToInt32	-	The feedback of additions of safe integers is for 64 bits only (maglev-compilation-info.h).
+TruncateHoleyFloat64AsSafeIntToInt32	-	The feedback of additions of safe integers is for 64 bits only (maglev-compilation-info.h).
+TruncateCheckedNumberOrOddballToInt32	ops-bits-live ops-bits-bare ops-unary-live	
+TruncateUnsafeNumberOrOddballToInt32	control	
+TruncateFloat64ToInt32	ops-arith-bare ops-arith-live ops-math-bare	
+TruncateHoleyFloat64ToInt32	nodes.js nodes-more.js	
+TruncateUint32ToInt32	nodes.js nodes-more.js	
+Int32ToUint8Clamped	nodes.js nodes-more.js	
+Uint32ToUint8Clamped	nodes.js nodes-more.js	
+Float64ToUint8Clamped	nodes.js nodes-more.js	
+CheckedNumberOrOddballToUint8Clamped	nodes.js	
+Int32CountLeadingZeros	nodes.js	
+TaggedCountLeadingZeros	nodes.js	
+Float64CountLeadingZeros	ops-math-bare ops-math-live lazy-6	
+IntPtrToBoolean	nodes.js	
+CheckedNumberOrOddballToFloat64	ops-math2-bare ops-math2-live ops-arith-bare	
+CheckedNumberOrOddballToHoleyFloat64	ops-string-catch ops-unary-bare ops-unary-live	
+UnsafeNumberOrOddballToFloat64	ops-unary-bare ops-unary-live	
+UnsafeNumberOrOddballToHoleyFloat64	ops-string-catch objects	
+UnsafeHoleyFloat64ToFloat64	ops-string-catch nan-bits objects	
+UnsafeFloat64ToHoleyFloat64	ops-string-catch objects nan-bits	
+Float64ToSilencedFloat64	ops-string-catch ops-unary-live ops-unary-bare	
+HoleyFloat64IsUndefinedOrHole	nodes.js	
+LogicalNot	ops-compare-bare ops-compare-live lazy-4	
+SetPendingMessage	ops-compare-live ops-bits-live ops-math-live	
+StringAt	ops-string-bare ops-string-catch ops-string-live	
+StringEqual	ops-string-bare ops-string-catch ops-string-live	
+StringLength	ops-string-bare ops-string-live ops-string-catch	
+StringConcat	ops-compare-live ops-unary-live ops-bits-live	
+StringIndexOf	ops-string-bare ops-string-catch ops-string-live	
+StringLocaleCompareIntl	nodes.js	
+ConsStringMap	ops-compare-live ops-math-live ops-bits-live	
+UnwrapStringWrapper	nodes-more.js	
+ToBoolean	ops-unary-bare ops-unary-live lazy-4	
+ToBooleanLogicalNot	ops-unary-bare ops-unary-live	
+AllocateElementsArray	ops-arrays-bare ops-arrays-live objects	
+TaggedEqual	ops-compare-bare ops-compare-live unsafe-conversions	
+TaggedNotEqual	nodes-more.js	
+TestInstanceOf	nodes.js	
+TestUndetectable	ops-unary-bare ops-unary-live	
+TestTypeOf	materialized objects contexts	
+ToName	lazy-5 lazy-6	
+ToNumberOrNumeric	ops-math-bare ops-math-live ops-unary-bare	
+ToObject	control objects	
+ToString	ops-string-bare ops-string-catch ops-string-live	
+TransitionElementsKind	ops-math-live ops-compare-live ops-bits-live	
+Int32ToString	strings control	
+Float64ToString	ops-arrays-bare ops-arrays-live ops-arith-bare	
+SmiToString	ops-compare-live ops-unary-live ops-bits-live	
+NumberToString	ops-math-bare materialized	
+UpdateJSArrayLength	objects nan-bits lazy-9	
+VirtualObject	-	Gone before code is made.
+GetContinuationPreservedEmbedderData	control	
+ReturnedValue	-	Gone before code is made.
+StringSlice	ops-string-bare ops-string-catch ops-string-live	
+StringSubstring	ops-string-bare ops-string-catch ops-string-live	
+HeapConstant	ops-math-bare ops-math2-bare ops-string-catch	
+Float64Constant	ops-compare-live ops-unary-live ops-bits-live	
+HoleyFloat64Constant	ops-string-bare ops-string-catch ops-string-live	
+Int32Constant	ops-compare-live ops-unary-live ops-bits-live	
+Uint32Constant	materialized objects	
+IntPtrConstant	nan-bits	
+RootConstant	ops-compare-live ops-unary-live ops-bits-live	
+SmiConstant	ops-string-catch ops-compare-live ops-unary-live	
+TaggedIndexConstant	lazy-5 lazy-6	
+TrustedConstant	-	Gone before code is made.
+ChangeInt32ToFloat64	ops-compare-live ops-unary-live ops-bits-live	
+ChangeInt32ToHoleyFloat64	nodes.js nodes-more.js	
+ChangeIntPtrToFloat64	nodes.js	
+ChangeUint32ToFloat64	ops-bits-bare ops-bits-live ops-compare-bare	
+ChangeUint32ToHoleyFloat64	nodes.js nodes-more.js	
+ChangeFloat64ToHoleyFloat64	nan-bits prologue objects	
+CheckedFloat64ToInt32	contexts objects control	
+CheckedFloat64ToUint32	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+CheckedFloat64ToSmiSizedInt32	ops-arrays-bare ops-compare-live	
+CheckedHoleyFloat64ToSmiSizedInt32	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+CheckedHoleyFloat64ToInt32	unsafe-conversions	
+CheckedHoleyFloat64ToUint32	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+CheckedHoleyFloat64ToFloat64	unsafe-conversions ops-string-bare ops-string-live	
+CheckedInt32ToUint32	ops-arrays-live ops-arrays-bare ops-string-live	
+CheckedIntPtrToInt32	unsafe-conversions	
+CheckedIntPtrToUint32	-	Out of reach: GetUint32ElementIndex, its one maker, is only given tagged values and what GetInt32ElementIndex returned.
+CheckedObjectToIndex	ops-string-live ops-string-bare ops-string-catch	
+CheckedNumberToInt32	ops-arrays-bare ops-arrays-live contexts	
+CheckedNumberToFloat64	ops-compare-live ops-arith-bare ops-arith-live	
+CheckedSmiSizedInt32	ops-string-catch ops-string-live ops-string-bare	
+CheckedSmiTagFloat64	objects	
+CheckedSmiTagHoleyFloat64	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+CheckedSmiTagInt32	ops-compare-live ops-unary-live ops-string-catch	
+CheckedSmiTagIntPtr	nodes.js	
+CheckedSmiTagUint32	nodes-more.js	
+CheckedSmiUntag	ops-compare-live ops-bits-live ops-arith-live	
+CheckedUint32ToInt32	ops-bits-live ops-bits-bare ops-compare-live	
+Float64ToTagged	ops-compare-live ops-unary-live ops-math-live	
+HoleyFloat64ToTagged	ops-string-catch unsafe-conversions ops-arrays-live	
+Int32ToNumber	ops-bits-live ops-bits-bare ops-arith-live	
+IntPtrToNumber	unsafe-conversions	
+Uint32ToNumber	ops-compare-live ops-bits-live ops-unary-live	
+UnsafeFloat64ToInt32	unsafe-conversions	
+UnsafeHoleyFloat64ToInt32	unsafe-conversions	
+UnsafeInt32ToUint32	ops-arrays-live ops-arrays-bare ops-string-live	
+UnsafeNumberToFloat64	ops-math-bare ops-math-live ops-arrays-bare	
+UnsafeSmiTagInt32	ops-string-live ops-string-bare ops-string-catch	
+UnsafeSmiTagFloat64	nodes-more.js	
+UnsafeSmiTagHoleyFloat64	unsafe-conversions	
+UnsafeSmiTagIntPtr	unsafe-conversions	
+UnsafeSmiTagUint32	nodes-more.js	
+UnsafeSmiUntag	ops-string-catch ops-string-live ops-string-bare	
+Int32BitwiseAnd	ops-bits-bare ops-bits-live ops-string-bare	
+Int32BitwiseOr	ops-bits-bare ops-bits-live	
+Int32BitwiseXor	ops-bits-bare ops-bits-live	
+Int32ShiftLeft	ops-bits-bare ops-bits-live	
+Int32ShiftRight	ops-bits-bare ops-bits-live objects	
+Int32ShiftRightLogical	ops-bits-live ops-compare-live ops-unary-live	
+Int32AbsWithOverflow	ops-math-bare ops-math-live	
+Int32Add	unsafe-conversions ops-arith-bare ops-arith-live	
+Int32Subtract	ops-compare-live ops-unary-live ops-bits-live	
+Int32Multiply	ops-math2-bare ops-math2-live lazy-7	
+Int32MultiplyOverflownBits	nodes-more.js	
+Int32Divide	-	Nothing makes the node. MaglevRangeVerificationProcessor is started nowhere.
+Int32Increment	-	No test here makes it yet; V8's own suites did (tests/native/coverage.tsv.gz).
+Int32Decrement	nodes-more.js	
+Int32AddWithOverflow	ops-unary-live ops-unary-bare ops-arith-bare	
+Int32SubtractWithOverflow	ops-arith-live ops-arith-bare	
+Int32MultiplyWithOverflow	ops-arith-bare ops-arith-live ops-unary-live	
+Int32DivideWithOverflow	nodes.js	
+Int32ModulusWithOverflow	ops-arith-bare ops-arith-live ops-bits-bare	
+Int32BitwiseNot	ops-unary-bare ops-unary-live	
+Int32NegateWithOverflow	ops-unary-bare ops-unary-live	
+Int32IncrementWithOverflow	ops-compare-live ops-unary-live ops-bits-live	
+Int32DecrementWithOverflow	ops-unary-live ops-unary-bare strings	
+Int32Compare	ops-compare-bare ops-compare-live lazy-4	
+Int32ToBoolean	nodes.js	
+Float64Abs	nan-bits	
+Float64Add	ops-compare-live ops-unary-live ops-bits-live	
+Float64SpeculateSafeAdd	-	The feedback of additions of safe integers is for 64 bits only (maglev-compilation-info.h).
+Float64Subtract	ops-arith-bare ops-arith-live ops-unary-bare	
+Float64Multiply	ops-compare-live ops-unary-live ops-bits-live	
+Float64Divide	ops-arith-bare ops-arith-live ops-math-bare	
+Float64Exponentiate	ops-arith-bare ops-arith-live	
+Float64Modulus	ops-arith-bare ops-arith-live ops-unary-bare	
+Float64Negate	ops-unary-bare ops-unary-live nan-bits	
+Float64Max	ops-math2-bare ops-math2-live lazy-2	
+Float64Min	ops-math2-bare ops-math2-live lazy-3	
+Float64RoundToFloat32	ops-math-bare ops-math-live lazy-8	
+Float64Round	ops-math-bare ops-math-live lazy-0	
+Float64Compare	ops-compare-live ops-compare-bare ops-unary-bare	
+Float64SameValue	ops-bits-bare ops-math-bare ops-math2-bare	
+Float64ToBoolean	nodes.js	
+Float64Ieee754Unary	ops-math-bare ops-math-live lazy-9	
+Float64Ieee754Binary	ops-math2-bare ops-math2-live lazy-4	
+Float64Sqrt	ops-math-bare ops-math-live lazy-5	
+CheckedSmiIncrement	-	Nothing makes the node. MaglevRangeVerificationProcessor is started nowhere.
+CheckedSmiDecrement	objects	
+GenericAdd	ops-string-bare ops-string-catch ops-string-live	
+GenericSubtract	lazy-4 lazy-7	
+GenericMultiply	lazy-3 lazy-7 lazy-8	
+GenericDivide	lazy-5	
+GenericModulus	nodes.js nodes-more.js	
+GenericExponentiate	nodes.js	
+GenericBitwiseAnd	ops-string-bare ops-string-catch ops-string-live	
+GenericBitwiseOr	ops-compare-bare ops-compare-live lazy-6	
+GenericBitwiseXor	nodes.js nodes-more.js	
+GenericShiftLeft	nodes.js nodes-more.js	
+GenericShiftRight	lazy-9	
+GenericShiftRightLogical	ops-compare-bare ops-compare-live lazy-7	
+GenericBitwiseNot	lazy-0	
+GenericNegate	lazy-8 lazy-9	
+GenericIncrement	nodes.js	
+GenericDecrement	contexts	
+GenericEqual	ops-compare-bare ops-compare-live lazy-5	
+GenericStrictEqual	ops-compare-bare ops-compare-live ops-unary-bare	
+GenericLessThan	lazy-0 lazy-3 strings	
+GenericLessThanOrEqual	nodes.js	
+GenericGreaterThan	nodes.js nodes-more.js	
+GenericGreaterThanOrEqual	lazy-4	
+BigIntBinaryOperation	nodes-more.js	
+BigIntCompare	objects	
+BigIntNegate	nodes.js	
+BuiltinStringFromCharCode	ops-string-bare ops-string-catch ops-string-live	
+BuiltinStringPrototypeCharCodeOrCodePointAt	ops-string-bare ops-string-catch ops-string-live	
+CreateFastArrayElements	-	Made under is_turbolev() alone.
+NewConsString	-	Made under is_turbolev() alone.
+MapPrototypeGet	-	Made under is_turbolev() alone.
+MapPrototypeGetInt32Key	-	Made under is_turbolev() alone.
+SetPrototypeHas	-	Made under is_turbolev() alone.
+WeakMapPrototypeGet	-	Made under is_turbolev() alone.
+ObjectIsArray	-	Made under is_turbolev() alone.
+ProcessWasmArgument	-	Made under is_turbolev() alone.
+Abort	ops-compare-live ops-bits-live ops-string-live	
+Return	ops-compare-live ops-compare-bare ops-unary-live	
+Deopt	ops-compare-live ops-compare-bare ops-string-catch	
+Throw	ops-arrays-bare ops-arrays-live ops-compare-live	
+Switch	lazy-6 lazy-2 lazy-3	
+BranchIfSmi	control materialized	
+BranchIfRootConstant	ops-compare-live ops-compare-bare unsafe-conversions	
+BranchIfToBooleanTrue	ops-unary-live ops-unary-bare ops-arrays-live	
+BranchIfInt32ToBooleanTrue	ops-arrays-live ops-string-catch ops-string-live	
+BranchIfIntPtrToBooleanTrue	nodes.js	
+BranchIfFloat64ToBooleanTrue	nan-bits	
+BranchIfHoleyFloat64ToBooleanTrue	nodes.js	
+BranchIfFloat64IsHole	lazy-0	
+BranchIfFloat64IsUndefinedOrHole	control	
+BranchIfReferenceEqual	ops-compare-live ops-compare-bare ops-math-live	
+BranchIfInt32Compare	ops-compare-live ops-string-catch ops-string-live	
+BranchIfUint32Compare	ops-arrays-live ops-arrays-bare ops-string-live	
+BranchIfFloat64Compare	ops-compare-live ops-compare-bare ops-math-bare	
+BranchIfUndefinedOrNull	lazy-6 lazy-2 nan-bits	
+BranchIfUndetectable	nodes-more.js	
+BranchIfJSReceiver	ops-compare-live ops-bits-live ops-string-live	
+BranchIfTypedArrayBounds	ops-arrays-bare ops-arrays-live	
+Jump	ops-compare-live ops-string-live ops-string-catch	
+CheckpointedJump	ops-compare-live ops-arrays-live ops-bits-live	
+JumpLoop	unsafe-conversions ops-arrays-live ops-compare-live	

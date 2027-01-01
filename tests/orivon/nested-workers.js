@@ -1,0 +1,9 @@
+// The body of a POST to /eval of lab.sh, HOW put in front (`const HOW = 'close'`): 240 Workers, four at a time, each of which makes eight nested ones, and is over while they load. No program of ours.
+// HOW: 'terminate' the page ends it at once; 'close' it closes itself; 'both' it ends its nested ones, closes itself, and the page ends it a second later, as the host does.
+// Ways round it: 'page' as 'both', but it does not close itself; 'later' it closes itself a second after it ended them; 'loaded' it ends each nested one only once that one has said that it runs.
+// What stays is counted from outside, by the threads of the tab: grow.mjs <lab> 1 0 1 empty.
+const url = (text) => URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), late = (ms) => new Promise((r) => setTimeout(r, ms))
+const outer = url(`const u = ${JSON.stringify(url('let x = 0; for (let i = 0; i < 3e6; i++) x += i; postMessage(x)'))}; const all = Array.from({ length: 8 }, () => new Worker(u)); let up = 0; const how = '${HOW}', ends = how !== 'terminate' && how !== 'close'; const over = () => { if (ends && how !== 'loaded') for (const w of all) w.terminate(); postMessage('over'); if (how === 'later') setTimeout(() => self.close(), 1000); else if (how !== 'terminate' && how !== 'page' && how !== 'loaded') self.close() }; for (const w of all) w.onmessage = () => { up++; if (how === 'loaded') w.terminate(); if (up === (how === 'loaded' ? 8 : 3)) { over(); if (how === 'loaded') self.close() } }`)
+let left = 240
+await Promise.all([1, 2, 3, 4].map(async () => { while (left-- > 0) { const w = new Worker(outer); await new Promise((r) => { w.onmessage = r }); if (HOW === 'terminate') w.terminate(); if (HOW !== 'terminate' && HOW !== 'close') setTimeout(() => w.terminate(), HOW === 'later' ? 3000 : 1000) } }))
+await late(15000); return 'made 240'

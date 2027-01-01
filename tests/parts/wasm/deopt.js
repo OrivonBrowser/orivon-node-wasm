@@ -1,0 +1,23 @@
+// Flags: --allow-natives-syntax --expose-gc --wasm-tiering-budget=400 --wasm-sync-tier-up
+// Tiers: default nodirect direct
+// Calls through a table and a reference that the optimizer takes for one callee, and that go to another later: the function goes back to Liftoff in the middle, with 0 to 40 values of every type alive, in locals and on the stack, constants among them, in loops, below other frames it had taken in, with results of every type.
+import('./lib.mjs').then(({ mod, T, get, set, tee, i32, i64, cst, u, s, op, call, hash, said }) => {
+  let x = 99; const rnd = (n) => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) % n; }, KIND = ['i32', 'i64', 'f32', 'f64', 'v128', 'extern'], NUM = ['i32', 'i64', 'f32', 'f64'], lines = [];
+  // Folds a value of any type on the stack into the i64 local h.
+  const fold = (t, h) => [t === 'i32' ? 0xad : t === 'i64' ? [] : t === 'f32' ? [0xbc, 0xad] : t === 'f64' ? 0xbd : t === 'v128' ? [0xfd, 0xd5, 1, i32(0), 0x1c, 1, T.i32, 0xad].slice(0, 0) : [0xd1, 0xad], get(h), i64(31), 0x7e, 0x7c, set(h)];
+  for (let n = 0; n < 160; n++) {
+    const R = Array.from({ length: [1, 1, 2, 3, 0, 5][rnd(6)] }, () => NUM[rnd(4)]), P = Array.from({ length: rnd(5) }, () => NUM[rnd(4)]), byRef = rnd(2), alive = [0, 3, 8, 14, 25, 40][n % 6], L = Array.from({ length: alive }, () => KIND[rnd(6)]), S = Array.from({ length: rnd(8) }, () => KIND[rnd(6)]), loop = rnd(2), nest = rnd(3);
+    // Function types: 0 the callee's, 1 (i32 k, externref) -> i64, the caller's.
+    const types = [{ p: ['i32', ...P], r: R }, { p: ['i32', 'extern'], r: ['i64'] }], H = 2, V = 3, C = V + 1, first = C + 1, val = (t, c) => t === 'i32' ? [get(0), i32(c * 77 + 1), 0x6c] : t === 'i64' ? [get(0), 0xac, i64(BigInt(c) * 0x100000007n + 3n), 0x7e] : t === 'f32' ? [get(0), 0xb2, cst('f32', 0x3f800000 + c), 0x92] : t === 'f64' ? [get(0), 0xb7, cst('f64', 0x3ff0000000000000n + BigInt(c)), 0xa0] : t === 'v128' ? [get(0), i32(c), 0x6a, 0xfd, 0x11, cst('v128', 0x0102030405060708090a0b0c0d0e0f10n * BigInt(c + 1) & ((1n << 128n) - 1n)), 0xfd, ...u(0xae)] : get(1);
+    const mix = (t) => t === 'v128' ? [set(V), get(V), 0xfd, 0x1d, 0, fold('i64', H), get(V), 0xfd, 0x1d, 1, fold('i64', H)] : fold(t, H);
+    const konst = (t, c) => c % 3 === 0 && t !== 'extern' ? cst(t, BigInt(c) * 12345n) : val(t, c), args = [get(0), P.map((t, i) => konst(t, i))], target = [get(0), i32(3), 0x71];
+    const deoptCall = [args, byRef ? [target, 0x25, 0, 0xfb, 22, 0, 0x14, 0] : [target, 0x11, 0, 0], [...R].reverse().map((t) => mix(t))];
+    const core = [L.map((t, i) => [konst(t, i + 5), set(first + i)]), S.map((t, i) => konst(t, i + 50)), loop ? [i32(3), set(C), 3, 0x40, deoptCall, get(C), i32(1), 0x6b, tee(C), 0x0d, 0, 0x0b] : deoptCall, [...S].reverse().map((t) => mix(t)), L.map((t, i) => [get(first + i), mix(t)]), get(H)];
+    const callee = (k) => ({ t: 0, b: [k === 3 ? [get(0), i32(1 << 20), 0x4a, 4, 0x40, 0, 0x0b] : [], R.map((t, i) => { const same = P.map((p, j) => p === t ? get(j + 1) : 0).filter(Boolean); return same.length && i % 2 ? same[k % same.length] : [t === 'i32' ? [get(0), i32(k + i), 0x6a] : t === 'i64' ? [get(0), 0xac, i64(k * 1000 + i), 0x7c] : t === 'f32' ? [get(0), 0xb2, cst('f32', 0x40000000 + k), 0x94] : [get(0), 0xb7, cst('f64', 0x4000000000000000n + BigInt(k)), 0xa2]]; })] });
+    const locals = ['i64', 'v128', 'i32', ...L]; let bytes; bytes = mod({ types, tables: [[T.func, 0, 4]], elems: [[0, 0x41, 0, 0x0b, ...[4, 0, 1, 2, 3]]], funcs: [callee(0), callee(1), callee(2), callee(3), { t: 1, l: locals, b: [core], x: 'inner' }, { t: 1, l: ['i64'], b: [get(0), 0xac, set(2), get(0), get(1), call(4), get(2), 0x7c], x: 'middle' }, { t: 1, b: [get(0), get(1), call(5), get(0), 0xac, 0x7e], x: 'outer' }] });
+    let e; try { e = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports; } catch (y) { print(`${n} ${said(y)}`); continue; }
+    const f = [e.inner, e.middle, e.outer][nest], out = [], go = (k) => { let r; try { r = f(k, 'x'); } catch (y) { r = said(y); } out.push(`${k} ${r}`); };
+    // The low two bits of k choose the callee: many calls of 0, then the others among them, then new optimised code.
+    for (let i = 0; i < 300; i++) f(4 * i, null); for (const w of [0, 1, 4, 5, 2, 8, 3, (1 << 20) + 3, 6, 9]) go(w); for (let i = 0; i < 300; i++) f(4 * i + 1, null); for (const w of [0, 1, 4, 5, 2, 8, 3, (1 << 20) + 3, 6, 9, 0x7ffffffe, -4, -3, -2, -1]) go(w); for (let i = 0; i < 300; i++) f(i & ~1, {}); for (let i = 0; i < 12; i++) go(i * 5);
+    print(`${n} ${P} -> ${R}${byRef ? ' ref' : ''}${loop ? ' loop' : ''} nest ${nest}: ${hash(out.join('\n'))}`); if (globalThis.arguments?.[0] === 'v' && +globalThis.arguments[1] === n) out.forEach((l) => print('   ' + l)); }
+});

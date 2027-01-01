@@ -1,0 +1,1816 @@
+diff --git a/deps/v8/src/execution/frames.cc b/deps/v8/src/execution/frames.cc
+index a7cc88a..ccb1a5e 100644
+--- a/deps/v8/src/execution/frames.cc
++++ b/deps/v8/src/execution/frames.cc
+@@ -39,6 +39,7 @@
+ #include "src/debug/debug-wasm-objects.h"
+ #include "src/wasm/canonical-types.h"
+ #include "src/wasm/stacks.h"
++#include "src/wasm/direct-code.h"
+ #include "src/wasm/wasm-code-manager.h"
+ #include "src/wasm/wasm-engine-globals.h"
+ #include "src/wasm/wasm-linkage.h"
+@@ -1800,13 +1801,18 @@ void WasmFrame::Iterate(RootVisitor* v) const {
+   // (*) Only if compiled by Liftoff and with --wasm-inlining.
+ 
+ #if V8_TARGET_ARCH_WASM
+-  // The values of direct code are the engine's own, and none is a reference.
++  // The numbers of direct code are the engine's own. Its references lie below the
++  // instance, and so do unused slots that hold an integer.
+   if (const wasm::WasmCode* direct = wasm::GetWasmCodeManager()->LookupCode(
+           isolate(), maybe_unauthenticated_pc());
+       direct != nullptr && direct->is_direct()) {
+     const FullObjectSlot instance(
+         &Memory<Address>(fp() + WasmFrameConstants::kWasmInstanceDataOffset));
+     v->VisitRootPointer(Root::kStackRoots, nullptr, instance);
++    v->VisitRootPointers(
++        Root::kStackRoots, nullptr,
++        instance - wasm::DirectCodeRefSlots(direct, maybe_unauthenticated_pc()),
++        instance);
+     return;
+   }
+ #endif
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index a6c08f6..2f33cde 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -60,6 +60,11 @@ constexpr Builtin kImportedBuiltins[] = {
+     Builtin::kWasmStackGuard,
+     Builtin::kWasmMemoryGrow,
+     Builtin::kContinueOnFreshHostStack,
++    Builtin::kWasmAllocateFixedArray,
++    Builtin::kWasmGetOwnProperty,
++    Builtin::kWasmThrow,
++    Builtin::kWasmRethrow,
++    Builtin::kWasmThrowRef,
+ };
+ enum BuiltinImport : uint32_t {
+   kUnreachable,
+@@ -75,6 +80,11 @@ enum BuiltinImport : uint32_t {
+   kStackGuard,
+   kMemoryGrow,
+   kGoOnElsewhere,
++  kAllocateValues,
++  kGetOwnProperty,
++  kThrow,
++  kRethrow,
++  kThrowRef,
+   kCallEntry,
+   kImportedFunctions,
+ };
+@@ -104,6 +114,8 @@ enum Table : uint32_t {
+   kTypedCodeTable,
+   kCodeTable,
+   kDirectTable,
++  // The program's own functions, which are C++'s.
++  kProgramTable,
+   kEntriesTable,
+   kFunctionsTable,
+ };
+@@ -116,7 +128,7 @@ constexpr uint8_t kI32Code = 0x7f, kI64Code = 0x7e, kF32Code = 0x7d,
+ constexpr int32_t kEntryCharge = 512;
+ constexpr int32_t kExitCharge = 512;
+ 
+-// What V8 walks of a frame is four words. What the frame takes on the engine's
++// What V8 walks of a frame is four words and its references. What the frame takes on the engine's
+ // stack is so many times what it takes in memory, which is what lets one
+ // address tell of both. With as many bytes in memory as there, a recursion would
+ // end at a third of its depth elsewhere.
+@@ -156,6 +168,21 @@ bool IsNumeric(const FunctionSig* sig) {
+   return true;
+ }
+ 
++// Something at `offset` from the stack pointer of the isolate's own data.
++constexpr uint32_t kExceptionSlot =
++    static_cast<uint32_t>(IsolateData::GetOffset(IsolateFieldId::kException));
++
++// Where the reference in a frame's slot `index` lies, from the frame pointer:
++// below the frame's type and the instance. {WasmFrame::Iterate} visits them.
++constexpr int32_t RefSlotOffset(uint32_t index) {
++  return -static_cast<int32_t>((3 + index) * kPtr);
++}
++
++// The code object of a direct function ends with the number of its slots. The
++// byte of a place that is on the stack before they are made ready says so.
++constexpr size_t kRefSlotsSize = sizeof(uint32_t);
++constexpr uint8_t kNoRefsHere = 1;
++
+ // The length of the instruction at `pc`, for the most frequent ones without the
+ // decoder's general way, which is a call for each.
+ uint32_t InstructionLength(const uint8_t* pc, const uint8_t* end) {
+@@ -330,6 +357,8 @@ struct DirectFunction {
+   bool has_loop = false;
+   bool outlined_checks = false;
+   bool may_be_large = false;
++  // How many references its frame has room for.
++  uint32_t ref_slots = 0;
+   // How many bytes the numbers take that depend on the size of its frame.
+   int frame_number_length = kLargeFrameNumberLength - 1;
+   int32_t frame_size = 0;
+@@ -352,6 +381,9 @@ struct DirectFunction {
+   uint32_t constructs = 0;
+   // The position in the function of each place that can be on the stack.
+   std::vector<uint32_t> sites;
++  // The one that is on the stack before there is a frame with references.
++  static constexpr uint32_t kNoSite = 0xffffffff;
++  uint32_t site_without_refs = kNoSite;
+   // The declared functions that it ends by a tail call of.
+   std::vector<uint32_t> tail_callees;
+ 
+@@ -429,6 +461,10 @@ class ModuleMaker {
+   uint32_t GrowHelper();
+   uint32_t CheckHelper();
+   uint32_t SecondCheckHelper(bool framed);
++  uint32_t CatchHelper();
++  uint32_t MatchHelper(uint32_t tag_index);
++  uint32_t ThrowHelper(uint32_t tag_index);
++  uint32_t RethrowHelper(BuiltinImport builtin);
+   uint32_t ExitHelper(const FunctionSig* sig, bool on_fresh_stack = false);
+   uint32_t WantsFreshStackHelper();
+   uint32_t BeginAnewHelper(const FunctionSig* sig);
+@@ -499,8 +535,10 @@ class ModuleMaker {
+   std::vector<Function> helpers_;
+   std::map<std::pair<uint32_t, bool>, uint32_t> trap_helpers_;
+   std::optional<uint32_t> guard_helper_, grow_helper_, check_helper_,
+-      frameless_guard_helper_, second_check_helpers_[2];
+-  std::optional<uint32_t> wants_fresh_stack_helper_;
++      frameless_guard_helper_, second_check_helpers_[2], catch_helper_,
++      wants_fresh_stack_helper_;
++  std::map<uint32_t, uint32_t> match_helpers_, throw_helpers_;
++  std::map<BuiltinImport, uint32_t> rethrow_helpers_;
+   std::map<std::pair<uint32_t, bool>, uint32_t> exit_helpers_;
+   std::map<uint32_t, uint32_t> entry_helpers_, begin_anew_helpers_;
+   std::map<std::pair<uint32_t, uint32_t>, uint32_t> indirect_helpers_;
+@@ -524,12 +562,28 @@ uint32_t CodePointerTable() {
+ 
+ // What is known of an operand of the function.
+ struct Value {
+-  enum Kind : uint8_t { kUnknown, kLocal, kConst } kind = kUnknown;
++  enum Kind : uint8_t { kUnknown, kLocal, kConst, kRef } kind = kUnknown;
++  // Of a reference: its slot in the frame. The engine has no operand for it.
+   uint32_t bits = 0;
+-  // Of a local: how often it had been set.
++  // Of a local: how often it had been set. Of a reference: whether its null is
++  // the one of WebAssembly's own types.
+   uint32_t version = 0;
+ };
+ 
++// What a block takes and leaves, in the engine's types: those of its numbers,
++// and for each value whether it is a reference (0 where it is none, else 1, or 2
++// with WebAssembly's own null).
++struct BlockSig {
++  std::string parameter_codes, result_codes;
++  std::vector<uint8_t> parameters, results;
++  void Add(ValueType type, bool is_result) {
++    const std::optional<uint8_t> code = NumericCode(type);
++    if (code) (is_result ? result_codes : parameter_codes).push_back(*code);
++    (is_result ? results : parameters)
++        .push_back(code ? 0 : type.use_wasm_null() ? 2 : 1);
++  }
++};
++
+ // How a function is written.
+ enum class Way {
+   kPlain,
+@@ -560,6 +614,7 @@ class BodyWriter {
+ 
+   // Whether the function can go this way, and what it needs.
+   bool Scan();
++  bool CanMatch(uint32_t tag_index);
+   // The instruction for which it cannot, or what else it is.
+   const char* reason() const {
+     return obstacle_ ? WasmOpcodes::OpcodeName(*obstacle_) : reason_;
+@@ -585,25 +640,35 @@ class BodyWriter {
+   };
+   struct Control {
+     WasmOpcode opcode;
++    uint32_t position;
+     // Of an `if`: what an `else` begins with.
+     State entry;
+     bool entry_is_reachable;
+     // Of a block and an `if`: what holds on every way to its end so far. No way
+     // leads there if there is none.
+     std::optional<State> exit;
+-    // How many operands lie below it, and how many it takes and leaves.
++    // How many operands and references lie below it, and what it takes and
++    // leaves.
+     size_t height;
+-    uint32_t parameters;
+-    uint32_t results;
++    uint32_t ref_height;
++    BlockSig sig;
+     // Whether it was made a block or a loop without results, and the type of the
+     // local that has its result, or 0.
+     bool is_flat = false;
+     uint8_t result_code = 0;
+-    // Of those around it, how many have one block more.
++    // How many blocks more those around it are, and it is itself where the code
++    // is now: a flat condition up to its `else` is one more.
+     uint32_t inner_blocks_around = 0;
+-    // A flat condition up to its `else` is one block more.
+-    bool has_inner_block() const { return is_flat && opcode == kExprIf; }
++    uint32_t inner_blocks = 0;
++    // Of a `try`, while the code is in its body: which control has the handler
++    // that an exception goes to, itself if it is not delegated.
++    bool in_try_body = false;
++    int handler = kNoHandler;
++    // The slot of the exception that was caught.
++    uint32_t exception = 0;
+   };
++  // The caller's.
++  static constexpr int kNoHandler = -1;
+   struct Memarg {
+     uint32_t align;
+     uint64_t offset;
+@@ -624,9 +689,8 @@ class BodyWriter {
+     }
+     return decoder_.read_prefixed_opcode<NoCheck>(pc);
+   }
+-  bool BlockTypeIsNumeric(const uint8_t* pc);
+-
+   uint32_t LocalIndex(uint32_t local) const {
++    if (has_refs_) return local_indices_[local];
+     return local < sig_->parameter_count() ? local : local + 2;
+   }
+ 
+@@ -791,7 +855,7 @@ class BodyWriter {
+   uint32_t DepthHere(uint32_t depth) const {
+     if (controls_.empty()) return depth;
+     const Control& last = controls_.back();
+-    const uint32_t open = last.inner_blocks_around + last.has_inner_block();
++    const uint32_t open = last.inner_blocks_around + last.inner_blocks;
+     if (depth >= controls_.size()) return depth + open;
+     // A table may have thousands of targets, each under thousands of blocks.
+     return depth + open -
+@@ -827,6 +891,7 @@ class BodyWriter {
+     if (values_.size() == Floor()) return {};
+     Value value = values_.back();
+     values_.pop_back();
++    if (value.kind == Value::kRef) ref_height_ = value.bits;
+     if (value.kind == Value::kLocal && value.version != versions_[value.bits]) {
+       return {};
+     }
+@@ -841,16 +906,89 @@ class BodyWriter {
+   }
+   void NeverGoesOn() {
+     values_.resize(Floor());
++    if (!controls_.empty()) ref_height_ = controls_.back().ref_height;
+     reachable_ = false;
+   }
+-  std::pair<uint32_t, uint32_t> BlockArity(const uint8_t* pc) {
+-    if (*pc == kVoidCode) return {0, 0};
+-    if (*pc >= 0x40 && *pc < 0x80) return {0, 1};
+-    const FunctionSig* sig = module_->signature(ModuleTypeIndex{
+-        static_cast<uint32_t>(decoder_.read_i33v<NoCheck>(pc).first)});
+-    return {static_cast<uint32_t>(sig->parameter_count()),
+-            static_cast<uint32_t>(sig->return_count())};
++  // The type of the block whose type is at `pc`, without those of references
++  // that cannot go this way: then nothing.
++  std::optional<BlockSig> ReadBlockSig(const uint8_t* pc);
++  const uint8_t* AfterBlockType(const uint8_t* pc) {
++    WasmDetectedFeatures detected;
++    return pc + BlockTypeImmediate(WasmEnabledFeatures::All(), &detected,
++                                   &decoder_, pc, NoCheck{})
++                    .length;
++  }
++
++  // References. The engine has none of them: each lies in a slot of the frame,
++  // those of locals first and then the operands in their order, where a
++  // collection finds and changes them.
++  void PushRef(uint8_t kind) {
++    Push({Value::kRef, ref_height_++, kind == 2});
++    f_->ref_slots = std::max(f_->ref_slots, ref_height_);
++  }
++  void PushValues(const std::vector<uint8_t>& values) {
++    for (uint8_t kind : values) kind ? PushRef(kind) : Push();
+   }
++  void LoadSlot(uint32_t slot) {
++    out_.Get(stack());
++    FrameAccess(kExprI32LoadMem, RefSlotOffset(slot));
++  }
++  void CopySlot(uint32_t from, uint32_t to) {
++    if (from == to) return;
++    out_.Get(stack());
++    LoadSlot(from);
++    FrameAccess(kExprI32StoreMem, RefSlotOffset(to));
++  }
++  // Of the number on the stack.
++  void StoreSlot(uint32_t slot) {
++    const uint32_t t = Temp(kI32Code);
++    out_.Set(t);
++    out_.Get(stack());
++    out_.Get(t);
++    FrameAccess(kExprI32StoreMem, RefSlotOffset(slot));
++  }
++  void PushNull(bool wasm_null) {
++    out_.GlobalGet(kRoot);
++    out_.Load(IsolateData::root_slot_offset(
++        wasm_null ? RootIndex::kWasmNull : RootIndex::kNullValue));
++  }
++  // From where to where the references go that a branch to `target` takes along,
++  // with `above` more operands on them. In this order none is written over
++  // before it is read.
++  std::vector<std::pair<uint32_t, uint32_t>> MovedRefs(const Control& target,
++                                                       bool to_loop,
++                                                       size_t above) const {
++    const std::vector<uint8_t>& kinds =
++        to_loop ? target.sig.parameters : target.sig.results;
++    std::vector<std::pair<uint32_t, uint32_t>> moved;
++    uint32_t to = target.ref_height;
++    const size_t first = values_.size() - above - kinds.size();
++    for (size_t i = 0; i < kinds.size(); ++i) {
++      if (!kinds[i]) continue;
++      const Value& value = values_[first + i];
++      CHECK_EQ(value.kind, Value::kRef);
++      if (value.bits != to) moved.emplace_back(value.bits, to);
++      ++to;
++    }
++    return moved;
++  }
++
++  // Exceptions. All of V8's travel through the engine as one that says nothing;
++  // which it is, the isolate knows. So an engine's handler looks there, and
++  // throws again what is not its own.
++  void Branch(WasmOpcode opcode, uint32_t depth);
++  void BeginControl(WasmOpcode opcode, const uint8_t* pc);
++  void BeginTry(Control* control);
++  void EndTry(Control* control);
++  // Where the body ended: what follows runs when something was caught.
++  void BeginHandlers(Control* control);
++  void EndTryBody(Control* control);
++  void MoveResults(Control* control);
++  void LeaveHandler(Control* control);
++  void TryTableHandlers(Control* control);
++  void Match(const Control& control, uint32_t tag_index);
++  void Rethrow(BuiltinImport builtin, uint32_t slot);
++  void ThrowEngineException() { out_.Byte(kExprThrow), out_.U32(0); }
+   void ForgetLocal(uint32_t local) {
+     // Of thousands of operands none is looked at.
+     ++versions_[local];
+@@ -866,8 +1004,9 @@ class BodyWriter {
+   void Access(WasmOpcode opcode, uint32_t opcode_length, const uint8_t* pc,
+               uint32_t length, uint32_t size, bool atomic);
+   void Copy(const uint8_t* from, const uint8_t* to) { out_.Append(from, to); }
+-  void Block(WasmOpcode opcode, const uint8_t* pc);
+-  void FlatBlock(Control* control, const uint8_t* pc);
++  void Block(WasmOpcode opcode, const std::string& parameters,
++             const std::string& results);
++  void FlatBlock(Control* control);
+   bool BranchTable(const uint8_t* pc);
+   void Divide(WasmOpcode opcode);
+   void Truncate(WasmOpcode opcode);
+@@ -944,6 +1083,24 @@ class BodyWriter {
+   bool uses_globals_ = false;
+   uint32_t start_local_ = 0, size_local_ = 0, globals_local_ = 0,
+            root_local_ = 0;
++  // The function has references or handlers. Then the code that is never reached
++  // is left out, since there it is not known which operands are references.
++  bool has_refs_ = false;
++  bool has_handlers_ = false;
++  uint32_t dead_depth_ = 0;
++  // With references: the engine's local, or the slot, of each local, and as in
++  // a BlockSig what it is.
++  std::vector<uint32_t> local_indices_;
++  std::vector<uint8_t> local_kinds_;
++  std::vector<uint8_t> slot_kinds_;
++  uint32_t ref_height_ = 0;
++  uint32_t most_slots_expected_ = 0;
++  // What an entry set, which code that threw may have left changed.
++  uint32_t base_local_ = 0;
++  // Of each `try` that ends in a `delegate`, by its place: the depth.
++  std::map<uint32_t, uint32_t> delegates_;
++  // Set while an exception passes all handlers there are.
++  std::optional<uint32_t> escaping_local_;
+   // Where each local is set for the last time, from the start of the function.
+   std::vector<uint32_t> last_set_;
+   // How often each was set so far.
+@@ -963,14 +1120,35 @@ class BodyWriter {
+   std::optional<WasmOpcode> obstacle_;
+ };
+ 
+-bool BodyWriter::BlockTypeIsNumeric(const uint8_t* pc) {
+-  if (*pc == kVoidCode) return true;
+-  if (*pc >= 0x40 && *pc < 0x80) return *pc >= kS128Code;
+-  const uint32_t index =
+-      static_cast<uint32_t>(decoder_.read_i33v<NoCheck>(pc).first);
+-  if (*pc == 0x63 || *pc == 0x64) return false;
+-  return module_->has_signature(ModuleTypeIndex{index}) &&
+-         IsNumeric(module_->signature(ModuleTypeIndex{index}));
++std::optional<BlockSig> BodyWriter::ReadBlockSig(const uint8_t* pc) {
++  BlockSig block;
++  if (*pc == kVoidCode) return block;
++  const auto add = [&](ValueType type, bool is_result) {
++    if (!NumericCode(type) && (!type.is_ref() || type.is_shared())) return false;
++    block.Add(type, is_result);
++    return true;
++  };
++  if ((*pc >= 0x40 && *pc < 0x80)) {
++    WasmDetectedFeatures detected;
++    const ValueType type =
++        value_type_reader::read_value_type<NoCheck>(
++            &decoder_, pc, WasmEnabledFeatures::All(), &detected)
++            .first;
++    // One that names a type of the module says so by an index there.
++    if (!add(type, true)) return std::nullopt;
++    return block;
++  }
++  const ModuleTypeIndex index{
++      static_cast<uint32_t>(decoder_.read_i33v<NoCheck>(pc).first)};
++  if (!module_->has_signature(index)) return std::nullopt;
++  const FunctionSig* sig = module_->signature(index);
++  for (ValueType type : sig->parameters()) {
++    if (!add(type, false)) return std::nullopt;
++  }
++  for (ValueType type : sig->returns()) {
++    if (!add(type, true)) return std::nullopt;
++  }
++  return block;
+ }
+ 
+ // The bytes an access of plain or vector memory instructions takes, or 0.
+@@ -1005,6 +1183,14 @@ uint32_t AccessSize(WasmOpcode opcode) {
+   }
+ }
+ 
++bool BodyWriter::CanMatch(uint32_t tag_index) {
++  const FunctionSig* sig = module_->tags[tag_index].sig;
++  for (ValueType type : sig->parameters()) {
++    if (!NumericCode(type) && (!type.is_ref() || type.is_shared())) return false;
++  }
++  return sig->parameter_count() + 1 <= kV8MaxWasmFunctionReturns;
++}
++
+ bool BodyWriter::Scan() {
+   if (!IsNumeric(sig_)) return false;
+   // With what is passed beside the parameters, the engine's own limit.
+@@ -1013,9 +1199,14 @@ bool BodyWriter::Scan() {
+   Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+   DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
++  uint32_t ref_locals = 0;
+   for (uint32_t i = 0; i < decls.num_locals; ++i) {
+-    if (!NumericCode(decls.local_types[i])) return false;
++    const ValueType type = decls.local_types[i];
++    if (NumericCode(type)) continue;
++    if (!type.is_ref() || type.is_shared()) return false;
++    ++ref_locals;
+   }
++  has_refs_ = ref_locals > 0;
+   last_set_.assign(sig_->parameter_count() + decls.num_locals, 0);
+   const uint32_t large_block =
+       std::min<uint32_t>(2000, v8_flags.wasm_code_max_whole_joins);
+@@ -1033,15 +1224,18 @@ bool BodyWriter::Scan() {
+     auto [opcode, length] = ReadOpcode(pc);
+     obstacle_ = opcode;
+     ++instructions;
+-    if (way_ == Way::kForParts) {
+-      if (opcode == kExprBlock || opcode == kExprLoop || opcode == kExprIf) {
+-        open.push_back(static_cast<uint32_t>(pc - start_));
+-      } else if (opcode == kExprEnd && !open.empty()) {
+-        if (pc - start_ - open.back() >= large_block) {
+-          large_blocks_.push_back(open.back());
+-        }
+-        open.pop_back();
++    if (opcode == kExprBlock || opcode == kExprLoop || opcode == kExprIf ||
++        opcode == kExprTry || opcode == kExprTryTable) {
++      open.push_back(static_cast<uint32_t>(pc - start_));
++    } else if ((opcode == kExprEnd || opcode == kExprDelegate) &&
++               !open.empty()) {
++      if (way_ == Way::kForParts && pc - start_ - open.back() >= large_block) {
++        large_blocks_.push_back(open.back());
++      }
++      if (opcode == kExprDelegate) {
++        delegates_.emplace(open.back(), ReadU32(pc + 1));
+       }
++      open.pop_back();
+     }
+     if (uint32_t size = AccessSize(opcode)) {
+       if (!memory_is_plain(pc + length)) return false;
+@@ -1055,7 +1249,51 @@ bool BodyWriter::Scan() {
+       case kExprBlock:
+       case kExprIf:
+         ++joins;
+-        if (!BlockTypeIsNumeric(pc + 1)) return false;
++        [[fallthrough]];
++      case kExprTry:
++      case kExprTryTable: {
++        const std::optional<BlockSig> block = ReadBlockSig(pc + 1);
++        if (!block) return false;
++        const bool has_ref_parameters =
++            block->parameter_codes.size() != block->parameters.size();
++        has_refs_ |= has_ref_parameters ||
++                     block->result_codes.size() != block->results.size();
++        // The arm that comes first writes over them.
++        if (opcode == kExprIf && has_ref_parameters) return false;
++        if (opcode != kExprTry && opcode != kExprTryTable) break;
++        has_refs_ = has_handlers_ = calls = true;
++        joins += 3, instructions += 2;
++        if (opcode == kExprTry) break;
++        TryTableImmediate imm(&decoder_, AfterBlockType(pc + 1), NoCheck{});
++        TryTableIterator<NoCheck> catches(&decoder_, imm);
++        while (catches.has_next()) {
++          const CatchCase one = catches.next();
++          joins += 2, instructions += 1;
++          if ((one.kind == kCatch || one.kind == kCatchRef) &&
++              !CanMatch(one.maybe_tag.tag_imm.index)) {
++            return false;
++          }
++        }
++        break;
++      }
++      case kExprCatch:
++        joins += 2, instructions += 1;
++        if (!CanMatch(ReadU32(pc + 1))) return false;
++        break;
++      case kExprThrow: {
++        const FunctionSig* sig = module_->tags[ReadU32(pc + 1)].sig;
++        // A reference in it would need a write barrier.
++        if (!IsNumeric(sig) ||
++            sig->parameter_count() + 3 > kV8MaxWasmFunctionParams) {
++          return false;
++        }
++        calls = true;
++        break;
++      }
++      case kExprThrowRef: case kExprRefNull: case kExprRefIsNull:
++        has_refs_ = true;
++        break;
++      case kExprCatchAll: case kExprRethrow: case kExprDelegate:
+         break;
+       case kExprUnreachable: case kExprNop: case kExprElse: case kExprEnd:
+       case kExprBr: case kExprBrIf: case kExprBrTable: case kExprReturn:
+@@ -1067,7 +1305,9 @@ bool BodyWriter::Scan() {
+         last_set_[ReadU32(pc + 1)] = static_cast<uint32_t>(pc - start_);
+         break;
+       case kExprSelectWithType:
+-        if (pc[1] != 1 || pc[2] < kS128Code || pc[2] > kI32Code) return false;
++        if (pc[1] != 1) return false;
++        if (pc[2] >= kS128Code && pc[2] <= kI32Code) break;
++        has_refs_ = true;
+         break;
+       case kExprCallFunction:
+       case kExprReturnCall: {
+@@ -1168,7 +1408,10 @@ bool BodyWriter::Scan() {
+   f_->may_be_large = instructions > v8_flags.wasm_code_max_whole_joins / 3;
+   // The check is a function that needs the frame. And a function that calls
+   // nothing may have so many locals that there is no room for them.
++  calls |= has_refs_;
+   f_->calls = calls;
++  // What the locals need, and a few operands: Write() knows how many.
++  if (has_refs_ && f_->ref_slots == 0) f_->ref_slots = ref_locals + 2;
+   f_->framed = calls || f_->has_loop || f_->outlined_checks ||
+                f_->frame_number_length >= kLargeFrameNumberLength;
+   return true;
+@@ -1190,11 +1433,28 @@ void BodyWriter::Prologue() {
+   out_.Get(stack());
+   out_.Get(instance());
+   FrameAccess(kExprI32StoreMem, -2 * kPtr);
+-  if (f_->has_loop) {
++  if (f_->has_loop || has_handlers_) {
+     root_local_ = locals_->Add(kI32Code);
+     out_.GlobalGet(kRoot);
+     out_.Set(root_local_);
+   }
++  if (has_handlers_) {
++    base_local_ = locals_->Add(kI32Code, 2);
++    out_.GlobalGet(kStackBase);
++    out_.Set(base_local_);
++    out_.GlobalGet(kStackLimit);
++    out_.Set(base_local_ + 1);
++  }
++  // A collection visits every slot, whether it is in use or not.
++  for (uint32_t slot = 0; slot < f_->ref_slots; ++slot) {
++    out_.Get(stack());
++    if (slot < ref_height_) {
++      PushNull(slot_kinds_[slot] == 2);
++    } else {
++      out_.I32(0);
++    }
++    FrameAccess(kExprI32StoreMem, RefSlotOffset(slot));
++  }
+   if (v8_flags.wasm_stack_checks) CheckStack(false);
+ }
+ 
+@@ -1224,6 +1484,7 @@ void BodyWriter::CheckStack(bool in_loop) {
+     out_.Get(instance());
+     FrameConstant(0);
+     CHECK(f_->sites.empty());
++    f_->site_without_refs = 0;
+     PushSiteAddress();
+     out_.Byte(kExprReturnCall);
+     out_.U32(maker_->BeginAnewHelper(sig_));
+@@ -1438,28 +1699,30 @@ void BodyWriter::Access(WasmOpcode opcode, uint32_t opcode_length,
+   if (has_result) Push();
+ }
+ 
+-void BodyWriter::Block(WasmOpcode opcode, const uint8_t* pc) {
++void BodyWriter::Block(WasmOpcode opcode, const std::string& parameters,
++                       const std::string& results) {
+   ++f_->constructs;
+   out_.Byte(opcode);
+-  if (*pc >= 0x40 && *pc < 0x80) {
+-    out_.Byte(*pc);
++  if (parameters.empty() && results.size() <= 1) {
++    out_.Byte(results.empty() ? kVoidCode : static_cast<uint8_t>(results[0]));
+   } else {
+-    const uint32_t index =
+-        static_cast<uint32_t>(decoder_.read_i33v<NoCheck>(pc).first);
+-    out_.S64(maker_->PlainType(module_->signature(ModuleTypeIndex{index})));
++    out_.S64(maker_->TypeIndex(parameters, results));
+   }
+ }
+ 
+ // The control is pushed already. The condition of an `if` is on the stack.
+-void BodyWriter::FlatBlock(Control* control, const uint8_t* pc) {
++void BodyWriter::FlatBlock(Control* control) {
+   control->is_flat = true;
+-  if (control->results) control->result_code = *pc;
++  if (!control->sig.result_codes.empty()) {
++    control->result_code = control->sig.result_codes[0];
++  }
+   const auto begin = [&](WasmOpcode opcode) {
+     ++f_->constructs;
+     out_.Byte(opcode);
+     out_.Byte(kVoidCode);
+   };
+   if (control->opcode != kExprIf) return begin(control->opcode);
++  control->inner_blocks = 1;
+   const uint32_t condition = Temp(kI32Code, kConditionTemp);
+   out_.Set(condition);
+   begin(kExprBlock);
+@@ -1487,6 +1750,18 @@ bool BodyWriter::BranchTable(const uint8_t* pc) {
+   for (uint32_t depth : targets) {
+     if (BranchResult(depth) != result) return false;
+   }
++  if (has_refs_) {
++    // The index is above them.
++    std::optional<std::vector<std::pair<uint32_t, uint32_t>>> moved;
++    for (uint32_t depth : targets) {
++      const Control* target = Target(depth);
++      auto here = target ? MovedRefs(*target, target->opcode == kExprLoop, 1)
++                         : std::vector<std::pair<uint32_t, uint32_t>>{};
++      if (moved && *moved != here) return false;
++      moved = std::move(here);
++    }
++    for (const auto& [from, to] : *moved) CopySlot(from, to);
++  }
+   for (uint32_t depth : targets) PrepareBranch(depth);
+   for (uint32_t depth : targets) JoinBranch(depth);
+   if (result) {
+@@ -1756,20 +2031,331 @@ void BodyWriter::CopyMemory() {
+   Drop(3);
+ }
+ 
++// ---------------------------------------------------------------------------
++// References and exceptions.
++
++void BodyWriter::BeginControl(WasmOpcode opcode, const uint8_t* pc) {
++  BlockSig sig = *ReadBlockSig(pc + 1);
++  Drop(sig.parameters.size());
++  const uint32_t inner_blocks_around =
++      controls_.empty() ? 0
++                        : controls_.back().inner_blocks_around +
++                              controls_.back().inner_blocks;
++  Control& control = controls_.emplace_back();
++  control.inner_blocks_around = inner_blocks_around;
++  control.opcode = opcode;
++  control.position = position_;
++  if (opcode == kExprIf) control.entry = CurrentState();
++  control.entry_is_reachable = reachable_;
++  control.height = values_.size();
++  control.ref_height = ref_height_;
++  control.sig = std::move(sig);
++  if (opcode == kExprLoop && values_.empty() && f_->may_be_large) {
++    // What was made fresh lies before it.
++    f_->cut_points.push_back(static_cast<uint32_t>(out_.size()));
++  }
++  const bool is_flat =
++      way_ == Way::kForParts && values_.empty() &&
++      control.sig.parameters.empty() && control.sig.result_codes.size() <= 1 &&
++      std::binary_search(large_blocks_.begin(), large_blocks_.end(), position_);
++  if (opcode == kExprTry || opcode == kExprTryTable) {
++    control.is_flat = is_flat;
++    if (is_flat && !control.sig.result_codes.empty()) {
++      control.result_code = control.sig.result_codes[0];
++    }
++    return;
++  }
++  if (is_flat) return FlatBlock(&control);
++  PushValues(control.sig.parameters);
++  Block(opcode, control.sig.parameter_codes, control.sig.result_codes);
++}
++
++void BodyWriter::Branch(WasmOpcode opcode, uint32_t depth) {
++  const bool is_conditional = opcode == kExprBrIf;
++  PrepareBranch(depth);
++  JoinBranch(depth);
++  if (const Control* target = Target(depth); has_refs_ && target) {
++    const auto moved =
++        MovedRefs(*target, target->opcode == kExprLoop, is_conditional);
++    if (!moved.empty() && is_conditional) {
++      // Where it is not taken, what lies in those slots is still wanted.
++      const uint32_t condition = Temp(kI32Code, kConditionTemp);
++      out_.Tee(condition);
++      out_.If();
++      for (const auto& [from, to] : moved) CopySlot(from, to);
++      out_.End();
++      out_.Get(condition);
++    } else {
++      for (const auto& [from, to] : moved) CopySlot(from, to);
++    }
++  }
++  if (const uint8_t result = BranchResult(depth)) {
++    if (is_conditional) {
++      const uint32_t condition = Temp(kI32Code, kConditionTemp);
++      out_.Set(condition);
++      out_.Tee(ResultLocal(result));
++      out_.Get(condition);
++    } else {
++      out_.Set(ResultLocal(result));
++    }
++  }
++  out_.Byte(opcode);
++  out_.U32(DepthHere(depth));
++  if (is_conditional) {
++    Pop();
++  } else {
++    NeverGoesOn();
++  }
++}
++
++//   block (results)       the label of the `try`
++//     block               where an exception goes
++//       try_table (catch 0 0)
++//         body
++//       end
++//       br 1
++//     end
++//     handlers
++//   end
++//
++// The body of one that delegates has the same without a handler: its exceptions
++// go to where those of the `try` go that it names.
++void BodyWriter::BeginTry(Control* control) {
++  const std::string results =
++      control->is_flat ? std::string() : control->sig.result_codes;
++  const std::string& parameters = control->sig.parameter_codes;
++  const int own = static_cast<int>(controls_.size()) - 1;
++  control->in_try_body = true;
++  control->handler = own;
++  PushValues(control->sig.parameters);
++  const auto try_table = [&](uint32_t depth) {
++    Block(kExprTryTable, parameters, results);
++    out_.U32(1);
++    out_.Byte(kCatch);
++    out_.U32(0);
++    out_.U32(depth);
++  };
++  if (auto it = delegates_.find(position_); it != delegates_.end()) {
++    // Which `try` around this one has it in its body, from there outwards.
++    int target = own - 1 - static_cast<int>(it->second);
++    while (target >= 0 && !controls_[target].in_try_body) --target;
++    control->handler = target >= 0 ? controls_[target].handler : kNoHandler;
++    if (control->handler != kNoHandler) {
++      // Seen from outside of the block that begins here. The label where
++      // exceptions go is one within the label of the `try` itself.
++      return try_table(control->inner_blocks_around + own - 1 -
++                       control->handler -
++                       controls_[control->handler].inner_blocks_around - 1);
++    }
++  }
++  Block(kExprBlock, parameters, results);
++  Block(kExprBlock, parameters, "");
++  try_table(0);
++  control->inner_blocks = 2;
++}
++
++// What the body or a handler leaves goes to where the results of the `try` are.
++void BodyWriter::MoveResults(Control* control) {
++  if (!reachable_) return;
++  Join(control, CurrentState());
++  for (const auto& [from, to] : MovedRefs(*control, false, 0)) {
++    CopySlot(from, to);
++  }
++}
++
++// Only for a `try` that has the blocks above.
++void BodyWriter::EndTryBody(Control* control) {
++  MoveResults(control);
++  if (reachable_ && control->result_code) {
++    out_.Set(ResultLocal(control->result_code));
++  }
++  out_.End();
++  if (reachable_) {
++    out_.Byte(kExprBr);
++    out_.U32(1);
++  } else {
++    out_.Byte(kExprUnreachable);
++  }
++  out_.End();
++  control->in_try_body = false;
++  control->inner_blocks = 0;
++  NeverGoesOn();
++}
++
++void BodyWriter::BeginHandlers(Control* control) {
++  reachable_ = true;
++  // Any place of the body may have led here.
++  SetState({});
++  if (escaping_local_) {
++    out_.Get(*escaping_local_);
++    out_.If();
++    ThrowEngineException();
++    out_.End();
++  }
++  out_.Get(stack());
++  out_.Get(base_local_);
++  out_.Get(base_local_ + 1);
++  out_.Get(root_local_);
++  PushSiteAddress();
++  out_.Call(maker_->CatchHelper());
++  control->exception = ref_height_++;
++  f_->ref_slots = std::max(f_->ref_slots, ref_height_);
++  StoreSlot(control->exception);
++}
++
++// The code of a handler ends, if there is one.
++void BodyWriter::LeaveHandler(Control* control) {
++  MoveResults(control);
++  if (reachable_ && control->result_code) {
++    out_.Set(ResultLocal(control->result_code));
++  }
++  if (control->inner_blocks) {
++    if (reachable_) {
++      out_.Byte(kExprBr);
++      out_.U32(1);
++    } else {
++      out_.Byte(kExprUnreachable);
++    }
++    out_.End();
++    control->inner_blocks = 0;
++  }
++  values_.resize(Floor());
++  ref_height_ = control->exception + 1;
++  SetState({});
++  reachable_ = true;
++}
++
++// Leaves the block around it if the exception has another tag, else pushes what
++// it has.
++void BodyWriter::Match(const Control& control, uint32_t tag_index) {
++  const FunctionSig* sig = module_->tags[tag_index].sig;
++  Passes(sig);
++  out_.Get(stack());
++  PushSiteAddress();
++  out_.Get(stack());
++  FrameConstant(RefSlotOffset(control.exception));
++  out_.Byte(kExprI32Add);
++  out_.Call(maker_->MatchHelper(tag_index));
++  AfterCall();
++  out_.Byte(kExprI32Eqz);
++  out_.Byte(kExprBrIf);
++  out_.U32(0);
++  BlockSig values;
++  for (ValueType type : sig->parameters()) values.Add(type, true);
++  const size_t first = values_.size();
++  PushValues(values.results);
++  // The references are above the numbers, the last on top.
++  for (size_t i = values.results.size(); i-- > 0;) {
++    if (values.results[i]) StoreSlot(values_[first + i].bits);
++  }
++}
++
++void BodyWriter::Rethrow(BuiltinImport builtin, uint32_t slot) {
++  out_.Get(stack());
++  PushSiteAddress();
++  LoadSlot(slot);
++  out_.Call(maker_->RethrowHelper(builtin));
++  out_.Byte(kExprUnreachable);
++}
++
++void BodyWriter::TryTableHandlers(Control* control) {
++  TryTableImmediate imm(
++      &decoder_, AfterBlockType(start_ + control->position + 1), NoCheck{});
++  TryTableIterator<NoCheck> catches(&decoder_, imm);
++  bool catches_all = false;
++  while (catches.has_next() && !catches_all) {
++    const CatchCase one = catches.next();
++    catches_all = one.kind == kCatchAll || one.kind == kCatchAllRef;
++    if (!catches_all) {
++      Block(kExprBlock, "", "");
++      control->inner_blocks = 1;
++      Match(*control, one.maybe_tag.tag_imm.index);
++    }
++    if (one.kind == kCatchRef || one.kind == kCatchAllRef) {
++      PushRef(2);
++      CopySlot(control->exception, values_.back().bits);
++    }
++    // Seen from outside of the `try_table`.
++    Branch(kExprBr, one.br_imm.depth + 1);
++    if (!catches_all) {
++      out_.End();
++      control->inner_blocks = 0;
++    }
++    ref_height_ = control->exception + 1;
++    SetState({});
++    reachable_ = true;
++  }
++  if (!catches_all) Rethrow(kThrowRef, control->exception);
++  NeverGoesOn();
++}
++
++// What is left to do before the `end` or `delegate` of a `try` closes its block.
++void BodyWriter::EndTry(Control* control) {
++  const int own = static_cast<int>(controls_.size()) - 1;
++  if (control->in_try_body && control->handler == own) {
++    EndTryBody(control);
++    if (control->opcode == kExprTryTable) {
++      BeginHandlers(control);
++      TryTableHandlers(control);
++    } else {
++      // It has no handler at all, so there is nothing to look at.
++      ThrowEngineException();
++    }
++  } else if (control->in_try_body && control->handler == kNoHandler) {
++    EndTryBody(control);
++    if (!escaping_local_) escaping_local_ = locals_->Add(kI32Code);
++    out_.I32(1);
++    out_.Set(*escaping_local_);
++    ThrowEngineException();
++  } else if (control->in_try_body) {
++    // It delegates: one block with what the body leaves.
++    MoveResults(control);
++    control->in_try_body = false;
++  } else if (control->opcode == kExprCatchAll) {
++    MoveResults(control);
++  } else {
++    LeaveHandler(control);
++    Rethrow(kRethrow, control->exception);
++    NeverGoesOn();
++  }
++  reachable_ = control->exit.has_value();
++  if (reachable_) SetState(std::move(*control->exit));
++}
++
+ bool BodyWriter::Write() {
+   Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+   DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
+   locals_.emplace(&f_->code, stack() + 2);
++  if (has_refs_) {
++    for (uint32_t i = 0; i < sig_->parameter_count(); ++i) {
++      local_indices_.push_back(i);
++    }
++    local_kinds_.resize(local_indices_.size());
++    most_slots_expected_ = f_->ref_slots;
++  }
+   for (uint32_t i = 0; i < decls.num_locals;) {
+     uint32_t same = i + 1;
+     while (same < decls.num_locals &&
+            decls.local_types[same] == decls.local_types[i]) {
+       ++same;
+     }
+-    const uint8_t code = *NumericCode(decls.local_types[i]);
+-    if (code == kS128Code) vector_locals_ += same - i;
+-    locals_->Add(code, same - i);
++    const std::optional<uint8_t> code = NumericCode(decls.local_types[i]);
++    if (!code) {
++      const uint8_t kind = decls.local_types[i].use_wasm_null() ? 2 : 1;
++      for (; i < same; ++i) {
++        local_indices_.push_back(ref_height_++);
++        local_kinds_.push_back(kind);
++        slot_kinds_.push_back(kind);
++      }
++      continue;
++    }
++    if (*code == kS128Code) vector_locals_ += same - i;
++    uint32_t local = locals_->Add(*code, same - i);
++    for (; has_refs_ && i < same; ++i) {
++      local_indices_.push_back(local++);
++      local_kinds_.push_back(0);
++    }
+     i = same;
+   }
+   if (uses_memory_) {
+@@ -1787,11 +2373,32 @@ bool BodyWriter::Write() {
+     position_ = static_cast<uint32_t>(pc - start_);
+     has_vectors_ |= WasmOpcodes::ExtractPrefix(opcode) == kSimdPrefix;
+     site_.reset();
++    if (has_refs_ && !reachable_) {
++      const bool ends = opcode == kExprEnd || opcode == kExprDelegate;
++      if (opcode == kExprBlock || opcode == kExprLoop || opcode == kExprIf ||
++          opcode == kExprTry || opcode == kExprTryTable) {
++        ++dead_depth_;
++      } else if (dead_depth_ == 0 &&
++                 (ends || opcode == kExprElse || opcode == kExprCatch ||
++                  opcode == kExprCatchAll)) {
++        goto is_alive;
++      } else if (ends) {
++        --dead_depth_;
++      }
++      pc += length;
++      continue;
++    }
++  is_alive:
+     // Code that is never reached may take operands that nothing left.
+     if (values_.empty() && reachable_ && f_->may_be_large) {
+       f_->cut_points.push_back(static_cast<uint32_t>(out_.size()));
+     }
+     switch (opcode) {
++      case kExprTry:
++      case kExprTryTable:
++        BeginControl(opcode, pc);
++        BeginTry(&controls_.back());
++        break;
+       case kExprBlock:
+       case kExprIf:
+       case kExprLoop: {
+@@ -1804,44 +2411,22 @@ bool BodyWriter::Write() {
+           });
+         }
+         if (opcode == kExprIf) Pop();
+-        const auto [parameters, results] = BlockArity(pc + 1);
+-        Drop(parameters);
+-        const uint32_t inner_blocks_around =
+-            controls_.empty() ? 0
+-                              : controls_.back().inner_blocks_around +
+-                                    controls_.back().has_inner_block();
+-        Control& control = controls_.emplace_back();
+-        control.inner_blocks_around = inner_blocks_around;
+-        control.opcode = opcode;
+-        if (opcode == kExprIf) control.entry = CurrentState();
+-        control.entry_is_reachable = reachable_;
+-        control.height = values_.size();
+-        control.parameters = parameters;
+-        control.results = results;
+-        if (opcode == kExprLoop && values_.empty() && f_->may_be_large) {
+-          // What was made fresh lies before it.
+-          f_->cut_points.push_back(static_cast<uint32_t>(out_.size()));
+-        }
+-        if (way_ == Way::kForParts && values_.empty() && parameters == 0 &&
+-            results <= 1 && (results == 0 || (pc[1] >= 0x40 && pc[1] < 0x80)) &&
+-            std::binary_search(large_blocks_.begin(), large_blocks_.end(),
+-                               position_)) {
+-          FlatBlock(&control, pc + 1);
+-        } else {
+-          for (uint32_t i = 0; i < parameters; ++i) Push();
+-          Block(opcode, pc + 1);
+-        }
++        BeginControl(opcode, pc);
+         if (opcode == kExprLoop && v8_flags.wasm_stack_checks) CheckStack(true);
+         break;
+       }
+       case kExprElse: {
+         Control& control = controls_.back();
++        // Code that is never reached is written too where there are no
++        // references, and may leave something itself.
++        const bool leaves_result =
++            control.result_code && (reachable_ || !has_refs_);
+         if (reachable_) Join(&control, CurrentState());
+         NeverGoesOn();
+         SetState(std::move(control.entry));
+         reachable_ = control.entry_is_reachable;
+         if (control.is_flat) {
+-          if (control.result_code) out_.Set(ResultLocal(control.result_code));
++          if (leaves_result) out_.Set(ResultLocal(control.result_code));
+           out_.Byte(kExprBr);
+           out_.U32(1);
+           out_.End();
+@@ -1849,13 +2434,78 @@ bool BodyWriter::Write() {
+           out_.Byte(opcode);
+         }
+         control.opcode = kExprElse;
+-        for (uint32_t i = 0; i < control.parameters; ++i) Push();
++        control.inner_blocks = 0;
++        PushValues(control.sig.parameters);
++        break;
++      }
++      case kExprCatch:
++      case kExprCatchAll: {
++        Control& control = controls_.back();
++        if (control.in_try_body) {
++          EndTryBody(&control);
++          BeginHandlers(&control);
++        } else {
++          LeaveHandler(&control);
++        }
++        if (opcode == kExprCatch) {
++          Block(kExprBlock, "", "");
++          control.inner_blocks = 1;
++          Match(control, ReadU32(pc + 1));
++        } else {
++          control.opcode = kExprCatchAll;
++        }
++        break;
++      }
++      case kExprThrow: {
++        const uint32_t tag = ReadU32(pc + 1);
++        Passes(module_->tags[tag].sig);
++        out_.Get(stack());
++        PushSiteAddress();
++        out_.Call(maker_->ThrowHelper(tag));
++        out_.Byte(kExprUnreachable);
++        NeverGoesOn();
++        break;
++      }
++      case kExprRethrow:
++        Rethrow(kRethrow, Target(ReadU32(pc + 1))->exception);
++        NeverGoesOn();
++        break;
++      case kExprThrowRef: {
++        const Value exception = Pop();
++        Rethrow(kThrowRef, exception.bits);
++        NeverGoesOn();
+         break;
+       }
++      case kExprRefNull: {
++        WasmDetectedFeatures detected;
++        const HeapType type =
++            value_type_reader::read_heap_type<NoCheck>(
++                &decoder_, pc + 1, WasmEnabledFeatures::All(), &detected)
++                .first;
++        const bool wasm_null = ValueType::RefNull(type).use_wasm_null();
++        PushRef(wasm_null ? 2 : 1);
++        PushNull(wasm_null);
++        StoreSlot(values_.back().bits);
++        break;
++      }
++      case kExprRefIsNull: {
++        const Value value = Pop();
++        LoadSlot(value.bits);
++        PushNull(value.version);
++        out_.Byte(kExprI32Eq);
++        Push();
++        break;
++      }
++      case kExprDelegate:
+       case kExprEnd:
+         if (!controls_.empty()) {
+           Control& control = controls_.back();
+-          if (control.opcode != kExprLoop) {
++          const bool leaves_result =
++            control.result_code && (reachable_ || !has_refs_);
++          if (control.opcode == kExprTry || control.opcode == kExprTryTable ||
++              control.opcode == kExprCatchAll) {
++            EndTry(&control);
++          } else if (control.opcode != kExprLoop) {
+             if (reachable_) Join(&control, CurrentState());
+             // Without an `else` one way leads past it.
+             if (control.opcode == kExprIf && control.entry_is_reachable) {
+@@ -1865,11 +2515,17 @@ bool BodyWriter::Write() {
+             if (reachable_) SetState(std::move(*control.exit));
+           }
+           values_.resize(Floor());
+-          for (uint32_t i = 0; i < control.results; ++i) Push();
+-          if (control.result_code) out_.Set(ResultLocal(control.result_code));
+-          if (control.has_inner_block()) out_.End();
++          ref_height_ = control.ref_height;
++          PushValues(control.sig.results);
++          if (leaves_result) out_.Set(ResultLocal(control.result_code));
++          if (control.inner_blocks) out_.End();
+           out_.End();
+-          if (control.result_code) out_.Get(ResultLocal(control.result_code));
++          // The code after it that is left out took what it leaves.
++          if (has_refs_ && !reachable_) {
++            out_.Byte(kExprUnreachable);
++          } else if (control.result_code) {
++            out_.Get(ResultLocal(control.result_code));
++          }
+           // Pushed above the operands below, which are its floor no more.
+           controls_.pop_back();
+         } else {
+@@ -1878,30 +2534,17 @@ bool BodyWriter::Write() {
+         break;
+       case kExprBr:
+       case kExprBrIf: {
+-        const uint32_t depth = ReadU32(pc + 1);
+-        PrepareBranch(depth);
+-        JoinBranch(depth);
+-        if (const uint8_t result = BranchResult(depth)) {
+-          if (opcode == kExprBrIf) {
+-            const uint32_t condition = Temp(kI32Code, kConditionTemp);
+-            out_.Set(condition);
+-            out_.Tee(ResultLocal(result));
+-            out_.Get(condition);
+-          } else {
+-            out_.Set(ResultLocal(result));
+-          }
+-        }
+-        out_.Byte(opcode);
+-        out_.U32(DepthHere(depth));
+-        if (opcode == kExprBrIf) {
+-          Pop();
+-        } else {
+-          NeverGoesOn();
+-        }
++        Branch(opcode, ReadU32(pc + 1));
+         break;
+       }
+       case kExprBrTable:
+         if (!BranchTable(pc)) {
++          if (way_ != Way::kForParts) {
++            // References that go to several slots.
++            reason_ = "its branch table";
++            f_->eligible = false;
++            return true;
++          }
+           gave_up_ = true;
+           return false;
+         }
+@@ -1918,17 +2561,31 @@ bool BodyWriter::Write() {
+       case kExprNop:
+         break;
+       case kExprDrop:
+-        Pop();
+-        out_.Byte(opcode);
++        if (Pop().kind != Value::kRef) out_.Byte(opcode);
+         break;
+       case kExprSelect:
+-      case kExprSelectWithType:
+-        Drop(3);
++      case kExprSelectWithType: {
++        Pop();
++        const Value second = Pop();
++        if (second.kind == Value::kRef) {
++          out_.Byte(kExprI32Eqz);
++          out_.If();
++          CopySlot(second.bits, second.bits - 1);
++          out_.End();
++          break;
++        }
++        Pop();
+         Push();
+         Copy(pc, pc + length);
+         break;
++      }
+       case kExprLocalGet: {
+         const uint32_t local = ReadU32(pc + 1);
++        if (has_refs_ && local_kinds_[local]) {
++          PushRef(local_kinds_[local]);
++          CopySlot(LocalIndex(local), values_.back().bits);
++          break;
++        }
+         out_.Get(LocalIndex(local));
+         Push({Value::kLocal, local, versions_[local]});
+         break;
+@@ -1937,6 +2594,11 @@ bool BodyWriter::Write() {
+       case kExprLocalTee: {
+         const uint32_t local = ReadU32(pc + 1);
+         const Value value = Pop();
++        if (value.kind == Value::kRef) {
++          CopySlot(value.bits, LocalIndex(local));
++          if (opcode == kExprLocalTee) PushRef(local_kinds_[local]);
++          break;
++        }
+         const bool same = value.kind == Value::kLocal && value.bits == local;
+         if (!same) ForgetLocal(local);
+         if (opcode == kExprLocalSet) {
+@@ -2038,6 +2700,8 @@ bool BodyWriter::Write() {
+     f_->eligible = false;
+     return true;
+   }
++  // The frame had fewer slots made ready than it turned out to need.
++  if (f_->ref_slots > most_slots_expected_) return false;
+   return FinishFrame();
+ }
+ 
+@@ -2070,8 +2734,10 @@ bool BodyWriter::FinishFrame() {
+       shared +
+       std::min(code_size, kV8MaxWasmFunctionSize) /
+           abi::kHostCodeSizePerFrameByte);
+-  const int32_t size = static_cast<int32_t>(
+-      RoundUp<16>((on_host_stack + kHostPerFrameByte - 1) / kHostPerFrameByte));
++  // The four words, and the references.
++  const uint32_t in_memory = kPtr * (4 + f_->ref_slots);
++  const int32_t size = static_cast<int32_t>(RoundUp<16>(std::max(
++      (on_host_stack + kHostPerFrameByte - 1) / kHostPerFrameByte, in_memory)));
+   const int length = f_->frame_number_length;
+   // The last byte of a number that is not below 0 has its sixth bit clear.
+   if (size >= 1 << (7 * length - 1)) {
+@@ -2274,6 +2940,7 @@ void ModuleMaker::LargeFrameGate(uint32_t func_index) {
+   const uint32_t limit = locals.Add(kI32Code);
+   locals.Finish();
+   const uint32_t site = static_cast<uint32_t>(f.sites.size());
++  f.site_without_refs = site;
+   // Where the function begins, as V8 says it.
+   f.sites.push_back(0);
+   std::vector<DirectFunction::AddressPatch> addresses;
+@@ -2540,6 +3207,374 @@ uint32_t ModuleMaker::BeginAnewHelper(const FunctionSig* sig) {
+   return it->second = AddHelper(std::move(f));
+ }
+ 
++// (S, base, limit, root, address) -> the exception
++//
++// The engine caught something for the frame at S, whose entry had set those
++// three. Throws it again if WebAssembly may not catch it.
++uint32_t ModuleMaker::CatchHelper() {
++  if (catch_helper_) return *catch_helper_;
++  Function f;
++  f.type = TypeIndex(std::string(5, kI32Code), std::string(1, kI32Code));
++  constexpr uint32_t kStack = 0, kBase = 1, kRootValue = 3, kAddress = 4;
++  Locals locals(&f, 5);
++  const uint32_t exception = locals.Add(kI32Code);
++  locals.Finish();
++  Bytes& out = f.body;
++  RestorePerEntry(&out, kBase);
++  out.Get(kBase);
++  out.Get(kStack);
++  out.I32(kHostPerFrameByteLog2);
++  out.Byte(kExprI32Shl);
++  out.Byte(kExprI32Sub);
++  out.I32(kExitCharge);
++  out.Byte(kExprI32Add);
++  out.GlobalSet(kHostUsed);
++  out.Get(kStack);
++  out.I32(-base::OS::ActivationFrameAlignment());
++  out.Byte(kExprI32And);
++  out.GlobalSet(kStackPointer);
++  out.Get(kAddress);
++  out.GlobalSet(kPublishedPc);
++  // As before any call of C++, whose caller is the frame that catches.
++  out.Get(kRootValue);
++  out.Get(kAddress);
++  out.Store(IsolateData::fast_c_call_caller_pc_offset());
++  out.Get(kRootValue);
++  out.Get(kStack);
++  out.Load(0);
++  out.Store(IsolateData::fast_c_call_caller_fp_offset());
++  out.Get(kRootValue);
++  out.I32(static_cast<int32_t>(Isolate::isolate_root_bias()));
++  out.Byte(kExprI32Sub);
++  out.I32(static_cast<int32_t>(
++      ExternalReference::wasm_exception_is_catchable().address()));
++  out.Byte(kExprCallIndirect);
++  out.U32(abi::I32CallTypeIndex(1));
++  out.U32(kProgramTable);
++  out.Get(kRootValue);
++  out.I32(0);
++  out.Store(IsolateData::fast_c_call_caller_fp_offset());
++  out.Byte(kExprI32Eqz);
++  out.If();
++  out.Byte(kExprThrow);
++  out.U32(0);
++  out.End();
++  out.Get(kRootValue);
++  out.Load(kExceptionSlot);
++  out.Set(exception);
++  out.Get(kRootValue);
++  out.Get(kRootValue);
++  out.Load(IsolateData::root_slot_offset(RootIndex::kTheHoleValue));
++  out.Store(kExceptionSlot);
++  out.Get(exception);
++  out.End();
++  return *(catch_helper_ = AddHelper(std::move(f)));
++}
++
++namespace {
++
++// Pushes the instance of the frame whose S is in the local `stack`.
++void InstanceOfFrame(Bytes* out, uint32_t stack) {
++  out->Get(stack);
++  out->Load(0);
++  out->I32(2 * kPtr);
++  out->Byte(kExprI32Sub);
++  out->Load(0);
++}
++
++// Pushes the tag of the module, from the frame's instance.
++void LoadTag(Bytes* out, uint32_t stack, uint32_t tag_index) {
++  InstanceOfFrame(out, stack);
++  out->Load(InstanceOffset(WasmTrustedInstanceData::kProtectedTagsTableOffset));
++  out->Load(TrustedFixedArray::OffsetOfElementAt(tag_index) - kHeapObjectTag);
++}
++
++int RegisterOf(Builtin builtin, int parameter) {
++  return Builtins::CallInterfaceDescriptorFor(builtin)
++      .GetRegisterParameter(parameter)
++      .code();
++}
++
++// An exception holds its numbers in halves of 32 bits' words, the higher first.
++void PushHalf(Bytes* out, uint32_t values, uint32_t index) {
++  out->Get(values);
++  out->Load(FixedArray::OffsetOfElementAt(index) - kHeapObjectTag);
++  out->I32(kSmiTagSize + kSmiShiftSize);
++  out->Byte(kExprI32ShrS);
++}
++void PushWord(Bytes* out, uint32_t values, uint32_t* index) {
++  PushHalf(out, values, (*index)++);
++  out->I32(16);
++  out->Byte(kExprI32Shl);
++  PushHalf(out, values, (*index)++);
++  out->Byte(kExprI32Ior);
++}
++void PushLongWord(Bytes* out, uint32_t values, uint32_t* index) {
++  PushWord(out, values, index);
++  out->Byte(kExprI64UConvertI32);
++  out->Byte(kExprI64Const);
++  out->Byte(32);
++  out->Byte(kExprI64Shl);
++  PushWord(out, values, index);
++  out->Byte(kExprI64UConvertI32);
++  out->Byte(kExprI64Ior);
++}
++
++}  // namespace
++
++// (S, address, where the exception is) -> its numbers, its references, and
++// whether it has the tag
++uint32_t ModuleMaker::MatchHelper(uint32_t tag_index) {
++  auto [it, is_new] = match_helpers_.emplace(tag_index, 0);
++  if (!is_new) return it->second;
++  const FunctionSig* sig = module_->tags[tag_index].sig;
++  std::string results, refs;
++  for (ValueType type : sig->parameters()) {
++    if (const std::optional<uint8_t> code = NumericCode(type)) {
++      results.push_back(*code);
++    } else {
++      refs.push_back(kI32Code);
++    }
++  }
++  results += refs + std::string(1, kI32Code);
++  Function f;
++  f.type = TypeIndex(std::string(3, kI32Code), results);
++  constexpr uint32_t kStack = 0, kAddress = 1, kSlot = 2;
++  Locals locals(&f, 3);
++  Bytes& out = f.body;
++  const uint32_t saved = SavePerEntry(&out, &locals);
++  const uint32_t symbol = locals.Add(kI32Code), found = locals.Add(kI32Code);
++  locals.Finish();
++  out.Get(kStack);
++  out.Get(kAddress);
++  out.Store(kPtr);
++  const auto get_property = [&](RootIndex name) {
++    out.Get(kSlot);
++    out.Load(0);
++    out.Set(found);
++    out.GlobalGet(kRoot);
++    out.Load(IsolateData::root_slot_offset(name));
++    out.Set(symbol);
++    EmitCallBuiltin(&f, kGetOwnProperty, kStack,
++                    {{RegisterOf(Builtin::kWasmGetOwnProperty, 0), found},
++                     {RegisterOf(Builtin::kWasmGetOwnProperty, 1), symbol}});
++    out.Set(found);
++    RestorePerEntry(&out, saved);
++  };
++  get_property(RootIndex::kwasm_exception_tag_symbol);
++  out.Get(found);
++  LoadTag(&out, kStack, tag_index);
++  out.Byte(kExprI32Eq);
++  out.If();
++  get_property(RootIndex::kwasm_exception_values_symbol);
++  uint32_t index = 0;
++  std::vector<uint32_t> ref_indices;
++  for (ValueType type : sig->parameters()) {
++    const std::optional<uint8_t> code = NumericCode(type);
++    if (!code) {
++      ref_indices.push_back(index++);
++      continue;
++    }
++    switch (*code) {
++      case kI32Code:
++        PushWord(&out, found, &index);
++        break;
++      case kF32Code:
++        PushWord(&out, found, &index);
++        out.Byte(kExprF32ReinterpretI32);
++        break;
++      case kI64Code:
++        PushLongWord(&out, found, &index);
++        break;
++      case kF64Code:
++        PushLongWord(&out, found, &index);
++        out.Byte(kExprF64ReinterpretI64);
++        break;
++      case kS128Code:
++        PushWord(&out, found, &index);
++        out.Byte(kSimdPrefix), out.Byte(kExprI32x4Splat & 0xff);
++        for (uint8_t lane = 1; lane < 4; ++lane) {
++          PushWord(&out, found, &index);
++          out.Byte(kSimdPrefix), out.Byte(kExprI32x4ReplaceLane & 0xff);
++          out.Byte(lane);
++        }
++        break;
++      default:
++        UNREACHABLE();
++    }
++  }
++  DCHECK_EQ(index, WasmExceptionPackage::GetEncodedSize(
++                       module_, &module_->tags[tag_index]));
++  for (uint32_t ref : ref_indices) {
++    out.Get(found);
++    out.Load(FixedArray::OffsetOfElementAt(ref) - kHeapObjectTag);
++  }
++  out.I32(1);
++  out.Byte(kExprReturn);
++  out.End();
++  if (sig->parameter_count() == 1 && sig->GetParam(0) == kWasmExternRef) {
++    // Whatever JavaScript threw has the tag WebAssembly.JSTag.
++    out.Get(found);
++    out.GlobalGet(kRoot);
++    out.Load(IsolateData::root_slot_offset(RootIndex::kUndefinedValue));
++    out.Byte(kExprI32Eq);
++    out.If();
++    LoadTag(&out, kStack, tag_index);
++    InstanceOfFrame(&out, kStack);
++    out.Load(InstanceOffset(WasmTrustedInstanceData::kNativeContextOffset));
++    out.Load(NativeContext::SlotOffset(Context::WASM_JS_TAG_INDEX));
++    out.Load(offsetof(WasmTagObject, tag_) - kHeapObjectTag);
++    out.Byte(kExprI32Eq);
++    out.If();
++    out.Get(kSlot);
++    out.Load(0);
++    out.I32(1);
++    out.Byte(kExprReturn);
++    out.End();
++    out.End();
++  }
++  for (char code : results) {
++    switch (static_cast<uint8_t>(code)) {
++      case kI32Code:
++        out.I32(0);
++        break;
++      case kI64Code:
++        out.Byte(kExprI64Const), out.Byte(0);
++        break;
++      case kF32Code:
++        out.I32(0), out.Byte(kExprF32ReinterpretI32);
++        break;
++      case kF64Code:
++        out.I32(0), out.Byte(kExprF64SConvertI32);
++        break;
++      case kS128Code:
++        out.I32(0);
++        out.Byte(kSimdPrefix), out.Byte(kExprI32x4Splat & 0xff);
++        break;
++    }
++  }
++  out.End();
++  return it->second = AddHelper(std::move(f));
++}
++
++// (what the exception holds..., S, address)
++uint32_t ModuleMaker::ThrowHelper(uint32_t tag_index) {
++  auto [it, is_new] = throw_helpers_.emplace(tag_index, 0);
++  if (!is_new) return it->second;
++  const WasmTag& tag = module_->tags[tag_index];
++  const FunctionSig* sig = tag.sig;
++  Function f;
++  f.type = TypeIndex(
++      Codes(sig->parameters()) + std::string(2, static_cast<char>(kI32Code)), "");
++  const uint32_t stack = static_cast<uint32_t>(sig->parameter_count());
++  const uint32_t address = stack + 1;
++  Locals locals(&f, stack + 2);
++  Bytes& out = f.body;
++  const uint32_t saved = SavePerEntry(&out, &locals);
++  const uint32_t values = locals.Add(kI32Code), word = locals.Add(kI32Code),
++                 instance = locals.Add(kI32Code);
++  out.Get(stack);
++  out.Get(address);
++  out.Store(kPtr);
++  out.I32(static_cast<int32_t>(WasmExceptionPackage::GetEncodedSize(module_, &tag)));
++  out.Set(values);
++  EmitCallBuiltin(&f, kAllocateValues, stack,
++                  {{RegisterOf(Builtin::kWasmAllocateFixedArray, 0), values}});
++  out.Set(values);
++  RestorePerEntry(&out, saved);
++  // The array is new and what is written are small integers.
++  uint32_t index = 0;
++  const auto store_word = [&] {
++    out.Set(word);
++    for (int shift : {16, 0}) {
++      out.Get(values);
++      out.Get(word);
++      if (shift) {
++        out.I32(shift);
++        out.Byte(kExprI32ShrU);
++      } else {
++        out.I32(0xffff);
++        out.Byte(kExprI32And);
++      }
++      out.I32(kSmiTagSize + kSmiShiftSize);
++      out.Byte(kExprI32Shl);
++      out.Store(FixedArray::OffsetOfElementAt(index++) - kHeapObjectTag);
++    }
++  };
++  const auto store_long_word = [&](auto push) {
++    push();
++    out.Byte(kExprI64Const);
++    out.Byte(32);
++    out.Byte(kExprI64ShrU);
++    out.Byte(kExprI32ConvertI64);
++    store_word();
++    push();
++    out.Byte(kExprI32ConvertI64);
++    store_word();
++  };
++  for (uint32_t i = 0; i < sig->parameter_count(); ++i) {
++    switch (*NumericCode(sig->GetParam(i))) {
++      case kI32Code:
++        out.Get(i);
++        store_word();
++        break;
++      case kF32Code:
++        out.Get(i);
++        out.Byte(kExprI32ReinterpretF32);
++        store_word();
++        break;
++      case kI64Code:
++        store_long_word([&] { out.Get(i); });
++        break;
++      case kF64Code:
++        store_long_word([&] {
++          out.Get(i);
++          out.Byte(kExprI64ReinterpretF64);
++        });
++        break;
++      case kS128Code:
++        for (uint8_t lane = 0; lane < 4; ++lane) {
++          out.Get(i);
++          out.Byte(kSimdPrefix), out.Byte(kExprI32x4ExtractLane & 0xff);
++          out.Byte(lane);
++          store_word();
++        }
++        break;
++      default:
++        UNREACHABLE();
++    }
++  }
++  LoadTag(&out, stack, tag_index);
++  out.Set(word);
++  InstanceOfFrame(&out, stack);
++  out.Set(instance);
++  EmitCallBuiltin(&f, kThrow, stack,
++                  {{RegisterOf(Builtin::kWasmThrow, 0), word},
++                   {RegisterOf(Builtin::kWasmThrow, 1), values},
++                   {RegisterOf(Builtin::kWasmThrow, 2), instance}});
++  out.Byte(kExprUnreachable);
++  out.End();
++  locals.Finish();
++  return it->second = AddHelper(std::move(f));
++}
++
++// (S, address, exception)
++uint32_t ModuleMaker::RethrowHelper(BuiltinImport builtin) {
++  auto [it, is_new] = rethrow_helpers_.emplace(builtin, 0);
++  if (!is_new) return it->second;
++  Function f;
++  f.type = TypeIndex(std::string(3, kI32Code), "");
++  f.locals.U32(0);
++  f.body.Get(0);
++  f.body.Get(1);
++  f.body.Store(kPtr);
++  EmitCallBuiltin(&f, builtin, 0,
++                  {{RegisterOf(kImportedBuiltins[builtin], 0), 2}});
++  f.body.Byte(kExprUnreachable);
++  f.body.End();
++  return it->second = AddHelper(std::move(f));
++}
++
+ // (parameters..., S, implicit argument, entry) -> results
+ //
+ // Calls what lies at `entry`, in V8's convention. `on_fresh_stack`: it is a
+@@ -3112,7 +4147,7 @@ CodeDispatch::DirectModule ModuleMaker::Build(
+   }
+   {
+     Bytes section;
+-    section.U32(kImportedFunctions + kImportedGlobals + 3 + 1);
++    section.U32(kImportedFunctions + kImportedGlobals + 4 + 1 + 1);
+     for (uint32_t i = 0; i < kImportedFunctions; ++i) {
+       section.Name(CodeHost::kNumberedModule);
+       section.Name(std::to_string(i));
+@@ -3143,8 +4178,9 @@ CodeDispatch::DirectModule ModuleMaker::Build(
+     abi_global(abi::kFPReturn1GlobalIndex);
+     abi_global(abi::kHostStackUsedGlobalIndex);
+     global("v8_wasm_install_list", kI32Code);
+-    const auto table = [&](const std::string& name, bool typed) {
+-      section.Name(CodeHost::kNamedModule);
++    const auto table = [&](const std::string& name, bool typed,
++                           const char* from = CodeHost::kNamedModule) {
++      section.Name(from);
+       section.Name(name);
+       section.Byte(kExternalTable);
+       if (typed) {
+@@ -3159,12 +4195,18 @@ CodeDispatch::DirectModule ModuleMaker::Build(
+     table("v8_wasm_typed_code_table", true);
+     table("v8_wasm_generated_code_table", false);
+     table(CodeHost::kDirectTable, false);
++    table(CodeHost::kFunctionTableName, false, CodeHost::kNumberedModule);
+     section.Name(CodeHost::kNumberedModule);
+     section.Name(CodeHost::kMemoryName);
+     section.Byte(kExternalMemory);
+     section.Byte(kSharedWithMaximum);
+     section.U32(0);
+     section.U32(CodeHost::MaximumMemoryPages());
++    section.Name(CodeHost::kNamedModule);
++    section.Name(CodeDispatch::EmbeddedSymbol(abi::kExceptionTagEmbeddedName));
++    section.Byte(kExternalTag);
++    section.U32(kExceptionAttribute);
++    section.U32(abi::kExceptionTagTypeIndex);
+     out.Section(kImportSectionCode, section);
+   }
+ 
+@@ -3421,8 +4463,10 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+         }
+         if (writer.gave_up()) return false;
+         const int length = functions_[i].frame_number_length;
++        const uint32_t ref_slots = functions_[i].ref_slots;
+         functions_[i] = {};
+         functions_[i].frame_number_length = length;
++        functions_[i].ref_slots = ref_slots;
+       }
+     };
+     write(Way::kPlain);
+@@ -3537,7 +4581,8 @@ bool ModuleMaker::Run() {
+     }
+     codes.push_back({func_index,
+                      abi::kCodeHeaderSize +
+-                         static_cast<uint32_t>(f.sites.size()) + 1,
++                         static_cast<uint32_t>(f.sites.size() + kRefSlotsSize) +
++                         1,
+                      positions.ToSourcePositionTableVector()});
+   }
+   std::vector<std::unique_ptr<WasmCode>> added =
+@@ -3548,6 +4593,16 @@ bool ModuleMaker::Run() {
+   for (size_t i = 0; i < direct.size(); ++i) {
+     DirectFunction& f = functions_[direct[i] - imported];
+     starts.push_back(added[i]->instruction_start());
++    if (f.ref_slots) {
++      uint8_t* const bytes = reinterpret_cast<uint8_t*>(starts[i]);
++      base::WriteUnalignedValue(
++          // It may have been given more bytes than it asked for.
++          starts[i] + added[i]->instructions_size() - kRefSlotsSize,
++          f.ref_slots);
++      if (f.site_without_refs != DirectFunction::kNoSite) {
++        bytes[abi::kCodeHeaderSize + f.site_without_refs] = kNoRefsHere;
++      }
++    }
+     registered.push_back(
+         {starts[i], codes[i].size, f.size()});
+   }
+@@ -3581,6 +4636,14 @@ bool ModuleMaker::Run() {
+ 
+ }  // namespace
+ 
++int DirectCodeRefSlots(const WasmCode* code, Address pc) {
++  DCHECK(code->is_direct());
++  // A return address is looked up as the place before it.
++  if (*reinterpret_cast<const uint8_t*>(pc - 1) == kNoRefsHere) return 0;
++  return static_cast<int>(base::ReadUnalignedValue<uint32_t>(
++      code->instruction_start() + code->instructions_size() - kRefSlotsSize));
++}
++
+ bool WantsDirectCode(const NativeModule* native_module) {
+   if (!v8_flags.wasm_direct) return false;
+   if (v8_flags.wasm_direct_eager) return true;
+diff --git a/deps/v8/src/wasm/direct-code.h b/deps/v8/src/wasm/direct-code.h
+index c5d6daf..39ed6c3 100644
+--- a/deps/v8/src/wasm/direct-code.h
++++ b/deps/v8/src/wasm/direct-code.h
+@@ -6,7 +6,7 @@
+ //
+ // Liftoff and TurboFan write code for a processor, which here is WebAssembly
+ // again: values lie in V8's frames, and a function of a module becomes twelve
+-// times larger. A function whose types are numbers and vectors alone needs none
++// times larger. A function that computes with numbers and vectors alone needs none
+ // of that: its locals and operands can stay the engine's own, since a collection
+ // has nothing to look for in them. So its body is copied, and rewritten where
+ // V8 differs from the engine: the memory lies in a memory, globals and tables
+@@ -26,6 +26,13 @@
+ //
+ // Another function writes its frame only as it traps.
+ //
++// References are no values of the engine. A function that has some, to handle
++// exceptions, keeps each in a slot of its frame, below the instance, where a
++// collection visits all of them:
++//
++//   [S + size - 12]  the first slot, the next below it: those of locals, then
++//                    operands by their order on the stack
++//
+ // The engine's stack is reckoned from the stack in memory. A frame there is as
+ // large as the engine's is reckoned to be, so the function's check of one is the
+ // check of both (CodeHost::kDirectStackBase).
+@@ -37,9 +44,12 @@
+ #error This header should only be included if WebAssembly is enabled.
+ #endif  // !V8_ENABLE_WEBASSEMBLY
+ 
++#include "src/common/globals.h"
++
+ namespace v8::internal::wasm {
+ 
+ class NativeModule;
++class WasmCode;
+ 
+ // Whether the functions of `native_module` go this way, as soon as one of them is
+ // called.
+@@ -49,6 +59,10 @@ bool WantsDirectCode(const NativeModule* native_module);
+ // have it, once. False where this was done before or none can.
+ bool CompileDirectCode(NativeModule* native_module);
+ 
++// How many references the frame of the direct function {code} holds that stands
++// at {pc}. They lie below its instance.
++int DirectCodeRefSlots(const WasmCode* code, Address pc);
++
+ }  // namespace v8::internal::wasm
+ 
+ #endif  // V8_WASM_DIRECT_CODE_H_

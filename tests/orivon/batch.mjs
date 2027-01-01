@@ -1,0 +1,12 @@
+// A list that list.mjs wrote, in the tab that lab.sh holds open: batch.mjs <list.json> <results.tsv> [--jobs 2]. The table is that of the browser's e2e-node-compilers.test.ts, a line for each run, written every few seconds; what is wrong is printed. Exit 1 when something is.
+import { readFileSync, writeFileSync } from 'node:fs'; import { request } from 'node:http';
+const [list, results, , jobs = '2'] = process.argv.slice(2), { port } = JSON.parse(readFileSync(process.env.LAB_INFO, 'utf8')), { files, runs } = JSON.parse(readFileSync(list, 'utf8'));
+const ask = (code) => new Promise((resolve, reject) => { const r = request({ host: '127.0.0.1', port, path: '/eval', method: 'POST' }, (a) => { let text = ''; a.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => a.statusCode === 200 && text.trim() !== 'gone' ? resolve(text.trim()) : reject(new Error(text.trim().split('\n')[0]))); }); r.on('error', reject); r.end(code); });
+let next = 0, done = []; const table = () => writeFileSync(results, done.map((r) => [r.part, r.test, r.tier, r.right ? 'right' : 'wrong', (r.why ?? '').replace(/[\t\n]/g, ' '), r.ms].join('\t')).sort().join('\n') + '\n');
+await ask(`return await lab.put(${JSON.stringify(files)})`);
+// Some at a time, so that a tab that died takes no more than those with it: they are run again one by one.
+const some = async (part, at) => { let said; await ask(`globalThis.all = lab.run(${JSON.stringify(part)}, ${at}); return 1`); for (;;) { await new Promise((r) => setTimeout(r, 1500)); said = JSON.parse(await ask('return globalThis.all === undefined ? "gone" : JSON.stringify(lab.now())')); if (said.left === 0 && said.rows.length === part.length) return said.rows; } };
+while (next < runs.length) { const part = runs.slice(next, next += 12); let rows; try { rows = await some(part, +jobs); } catch (error) { console.log(`the tab was lost in ${part.map((r) => r.test).join(', ')}: ${error.message.slice(0, 200)}`); rows = [];
+    for (const one of part) { try { rows.push(...await some([one], 1)); } catch (e) { rows.push({ ...one, right: false, ms: 0, why: `the tab died: ${e.message.slice(0, 200)}` }); } } }
+  for (const r of rows) if (!r.right) console.log(`WRONG ${r.part}/${r.test} ${r.tier}: ${r.why}`); done.push(...rows); table(); }
+const wrong = done.filter((r) => !r.right).length; console.log(`orivon: ${done.length} runs, ${done.length - wrong} right, ${wrong} wrong`); process.exit(wrong ? 1 : 0);

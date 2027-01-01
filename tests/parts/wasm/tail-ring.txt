@@ -1,0 +1,64 @@
+ /  /  / extern number: undefined
+ /  /  / extern table: undefined
+ /  /  / extern mixed: undefined
+ /  / extern / extern number: undefined
+ /  / extern / extern table: undefined
+ /  / extern / extern mixed: undefined
+ / i32 / i32 / extern number: undefined
+ / i32 / i32 / extern table: undefined
+ / i32 / i32 / extern mixed: undefined
+ / i32,i64,f64 / i64,f64,f32 / f64,f32,extern number: undefined
+ / i32,i64,f64 / i64,f64,f32 / f64,f32,extern table: undefined
+ / i32,i64,f64 / i64,f64,f32 / f64,f32,extern mixed: undefined
+ /  /  /  /  /  / extern number: undefined
+ /  /  /  /  /  / extern table: undefined
+ /  /  /  /  /  / extern mixed: undefined
+ / extern / v128 / f64 /  number: undefined
+ / extern / v128 / f64 /  table: undefined
+ / extern / v128 / f64 /  mixed: undefined
+ /  / i32 number: undefined
+ /  / i32 table: undefined
+ /  / i32 mixed: undefined
+i32 /  /  / extern number: 1
+i32 /  /  / extern table: 1
+i32 /  /  / extern mixed: 1
+i32 /  / extern / extern number: 1
+i32 /  / extern / extern table: 1
+i32 /  / extern / extern mixed: 1
+i32 / i32 / i32 / extern number: 1
+i32 / i32 / i32 / extern table: 1
+i32 / i32 / i32 / extern mixed: 1
+i32 / i32,i64,f64 / i64,f64,f32 / f64,f32,extern number: 1
+i32 / i32,i64,f64 / i64,f64,f32 / f64,f32,extern table: 1
+i32 / i32,i64,f64 / i64,f64,f32 / f64,f32,extern mixed: 1
+i32 /  /  /  /  /  / extern number: 1
+i32 /  /  /  /  /  / extern table: 1
+i32 /  /  /  /  /  / extern mixed: 1
+i32 / extern / v128 / f64 /  number: 1
+i32 / extern / v128 / f64 /  table: 1
+i32 / extern / v128 / f64 /  mixed: 1
+i32 /  / i32 number: 1
+i32 /  / i32 table: 1
+i32 /  / i32 mixed: 1
+i64,f64,i32,i32 /  /  / extern number: 1,5e-324,1,1
+i64,f64,i32,i32 /  /  / extern table: 1,5e-324,1,1
+i64,f64,i32,i32 /  /  / extern mixed: 1,5e-324,1,1
+i64,f64,i32,i32 /  / extern / extern number: 1,5e-324,1,1
+i64,f64,i32,i32 /  / extern / extern table: 1,5e-324,1,1
+i64,f64,i32,i32 /  / extern / extern mixed: 1,5e-324,1,1
+i64,f64,i32,i32 / i32 / i32 / extern number: 1,5e-324,1,1
+i64,f64,i32,i32 / i32 / i32 / extern table: 1,5e-324,1,1
+i64,f64,i32,i32 / i32 / i32 / extern mixed: 1,5e-324,1,1
+i64,f64,i32,i32 / i32,i64,f64 / i64,f64,f32 / f64,f32,extern number: 1,5e-324,1,1
+i64,f64,i32,i32 / i32,i64,f64 / i64,f64,f32 / f64,f32,extern table: 1,5e-324,1,1
+i64,f64,i32,i32 / i32,i64,f64 / i64,f64,f32 / f64,f32,extern mixed: 1,5e-324,1,1
+i64,f64,i32,i32 /  /  /  /  /  / extern number: 1,5e-324,1,1
+i64,f64,i32,i32 /  /  /  /  /  / extern table: 1,5e-324,1,1
+i64,f64,i32,i32 /  /  /  /  /  / extern mixed: 1,5e-324,1,1
+i64,f64,i32,i32 / extern / v128 / f64 /  number: 1,5e-324,1,1
+i64,f64,i32,i32 / extern / v128 / f64 /  table: 1,5e-324,1,1
+i64,f64,i32,i32 / extern / v128 / f64 /  mixed: 1,5e-324,1,1
+i64,f64,i32,i32 /  / i32 number: 1,5e-324,1,1
+i64,f64,i32,i32 /  / i32 table: 1,5e-324,1,1
+i64,f64,i32,i32 /  / i32 mixed: 1,5e-324,1,1
+two instances 1 2

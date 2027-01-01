@@ -1,0 +1,40 @@
+unreachable RuntimeError: unreachable|    at w:wasm-function[1]:0x115|    at w:wasm-function[20]:0x1ec
+divzero RuntimeError: divide by zero|    at w:wasm-function[2]:0x121|    at w:wasm-function[21]:0x1f7
+divover RuntimeError: divide result unrepresentable|    at w:wasm-function[3]:0x12d|    at w:wasm-function[22]:0x202
+remu RuntimeError: remainder by zero|    at w:wasm-function[4]:0x136|    at w:wasm-function[23]:0x20d
+rem64 RuntimeError: remainder by zero|    at w:wasm-function[5]:0x141|    at w:wasm-function[24]:0x218
+div64 RuntimeError: divide by zero|    at w:wasm-function[6]:0x14d|    at w:wasm-function[25]:0x223
+trunc RuntimeError: float unrepresentable in integer range|    at w:wasm-function[7]:0x15b|    at w:wasm-function[26]:0x22e
+trunc64 RuntimeError: float unrepresentable in integer range|    at w:wasm-function[8]:0x16c|    at w:wasm-function[27]:0x239
+load RuntimeError: memory access out of bounds|    at w:wasm-function[9]:0x173|    at w:wasm-function[28]:0x244
+load8 RuntimeError: memory access out of bounds|    at w:wasm-function[10]:0x17b|    at w:wasm-function[29]:0x24f
+load64 RuntimeError: memory access out of bounds|    at w:wasm-function[11]:0x185|    at w:wasm-function[30]:0x25a
+store RuntimeError: memory access out of bounds|    at w:wasm-function[12]:0x190|    at w:wasm-function[31]:0x265
+fill RuntimeError: memory access out of bounds|    at w:wasm-function[13]:0x19f|    at w:wasm-function[32]:0x270
+copy RuntimeError: memory access out of bounds|    at w:wasm-function[14]:0x1ae|    at w:wasm-function[33]:0x27b
+vload RuntimeError: memory access out of bounds|    at w:wasm-function[15]:0x1b9|    at w:wasm-function[34]:0x286
+vlane RuntimeError: memory access out of bounds|    at w:wasm-function[16]:0x1c5|    at w:wasm-function[35]:0x291
+atomic RuntimeError: memory access out of bounds|    at w:wasm-function[17]:0x1d1|    at w:wasm-function[36]:0x29c
+indirect RuntimeError: null function|    at w:wasm-function[18]:0x1dc|    at w:wasm-function[37]:0x2a7
+import Error: thrown|    at w:wasm-function[19]:0x1e4|    at w:wasm-function[38]:0x2b2
+Error: from import|    at w:wasm-function[19]:0x1e4|    at w:wasm-function[38]:0x2b2
+unreachable RuntimeError: unreachable|    at w:wasm-function[1]:0x115|    at w:wasm-function[20]:0x1ec
+divzero RuntimeError: divide by zero|    at w:wasm-function[2]:0x121|    at w:wasm-function[21]:0x1f7
+divover RuntimeError: divide result unrepresentable|    at w:wasm-function[3]:0x12d|    at w:wasm-function[22]:0x202
+remu RuntimeError: remainder by zero|    at w:wasm-function[4]:0x136|    at w:wasm-function[23]:0x20d
+rem64 RuntimeError: remainder by zero|    at w:wasm-function[5]:0x141|    at w:wasm-function[24]:0x218
+div64 RuntimeError: divide by zero|    at w:wasm-function[6]:0x14d|    at w:wasm-function[25]:0x223
+trunc RuntimeError: float unrepresentable in integer range|    at w:wasm-function[7]:0x15b|    at w:wasm-function[26]:0x22e
+trunc64 RuntimeError: float unrepresentable in integer range|    at w:wasm-function[8]:0x16c|    at w:wasm-function[27]:0x239
+load RuntimeError: memory access out of bounds|    at w:wasm-function[9]:0x173|    at w:wasm-function[28]:0x244
+load8 RuntimeError: memory access out of bounds|    at w:wasm-function[10]:0x17b|    at w:wasm-function[29]:0x24f
+load64 RuntimeError: memory access out of bounds|    at w:wasm-function[11]:0x185|    at w:wasm-function[30]:0x25a
+store RuntimeError: memory access out of bounds|    at w:wasm-function[12]:0x190|    at w:wasm-function[31]:0x265
+fill RuntimeError: memory access out of bounds|    at w:wasm-function[13]:0x19f|    at w:wasm-function[32]:0x270
+copy RuntimeError: memory access out of bounds|    at w:wasm-function[14]:0x1ae|    at w:wasm-function[33]:0x27b
+vload RuntimeError: memory access out of bounds|    at w:wasm-function[15]:0x1b9|    at w:wasm-function[34]:0x286
+vlane RuntimeError: memory access out of bounds|    at w:wasm-function[16]:0x1c5|    at w:wasm-function[35]:0x291
+atomic RuntimeError: memory access out of bounds|    at w:wasm-function[17]:0x1d1|    at w:wasm-function[36]:0x29c
+indirect RuntimeError: null function|    at w:wasm-function[18]:0x1dc|    at w:wasm-function[37]:0x2a7
+import Error: thrown|    at w:wasm-function[19]:0x1e4|    at w:wasm-function[38]:0x2b2
+Error: from import|    at w:wasm-function[19]:0x1e4|    at w:wasm-function[38]:0x2b2

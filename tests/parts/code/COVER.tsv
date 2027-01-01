@@ -1,0 +1,30 @@
+# what	the test that asks what it computes, or why there is none
+PushCondition: 8 comparisons of words, with a sign and without, as branch, value, loop end	conditions.js
+CompareFp, Compare on i64, SetMaglevFlag and PushMaglevFlagCondition	conditions.js
+Overflow of add, sub, mul, neg, inc, dec, shifts seen by a branch	conditions.js
+Switch: chunks of 64 of a table, at 62 to 65, 127, 129, 191, 193, 449, 3,000 cases	sizes.js
+OpenDispatchChunk, bind, JumpToDispatchSegment: segments over 64, 192, 448, 960 and more	sizes.js (yields, try, switch in Sparkplug), tests/fuzz make-jscontrol.mjs
+TryAnalyzeBlockGraph and BeginBlockBody: loops in one another, labels, blocks	sizes.js (loops), make-jscontrol.mjs
+EmitDispatchScaffold: graphs that blocks cannot say	make-jscontrol.mjs (machines of states)
+Splitter, DispatchSplitter: 3,000 joins, 500 to a part, 5,000 calls	sizes.js on both sides of each; make-jscontrol.mjs with sides maglevcut, turbofancut, turbolevcut, sparkplugcut (parts of 3)
+RecordCutPoint in straight code of 512 KB, functions of 4 to 8 MB	tests/compilers/flat-code.js, large-parts.js
+CompactLocals, SpillNonParamRegistersForDeopt	on-stack.js, make-jscontrol.mjs; many-registers.js of tests/compilers
+Constant pool: objects and numbers read after a collection that compacts	on-stack.js
+Handlers: Sparkplug's segment, Maglev's, Turbofan's, after a deoptimisation	on-stack.js modes 8 and 9; sizes.js (try, deep try)
+Resume in the middle: generators in every tier	sizes.js (yields), on-stack.js body 4
+CallJSEntry, CallDirect, CallLeanEntry: callee known, replaced, thrown out, gone	churn.js
+CallGeneric	tests/fuzz make-jscalls.mjs
+Registry: numbers given back and out again, pins of copied callees	churn.js
+Registry with four threads, a thread that waits, one that is ended	churn-threads.js
+AttachSlab, Lookup, DropModule, DirectModuleOf, Remake	churn-wasm.js (tiers liftoff, wasmturbo, direct, nodirect), churn-threads.js
+JumpTableAssembler: lazy slots, slots written again after FlushLiftoffCode and a tier up	churn-wasm.js
+Installers at any depth of the stack	by hand: 30,000 functions that call each other, each installed at its first call, tab and host
+Code and objects above 2 GB	by hand: tests/fuzz with 2.4 GB held first
+40,000 functions alive at once	by hand, tab: right
+TryLoadOptimizedOsrCode, FinishBaselineDispatch after OSR	side osr of tests/fuzz
+C functions called from Maglev with a stack of any alignment	by hand: 22 functions of Math at 16 alignments, bits equal to native
+Assembler encodings, disassembler	V8's cctest of 0900; not asked again here
+Assert, AssertSmi, AssertHostStackUsedRestored (--debug-code)	none: the flag is read-only in every program we have, the build with checks too
+code_install answers -ENOMEM or -EINVAL	none: V8 ends the process with a message (CheckInstalled), by reading alone
+kMaxCodeIds, 10,000,000 numbers	none: hours of making functions
+Trap, DebugBreak, Jump(ExternalReference)	none: never run in right code

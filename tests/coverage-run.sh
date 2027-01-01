@@ -1,6 +1,8 @@
 #!/bin/bash
 # coverage-run.sh <new folder on the disk of the programs> [<step>...]: runs on a build with NW_COUNT=1 everything that coverage.sh is asked about; each step cut in parts, so that a long one can be watched and gone on with.
 #   . scripts/env.sh; NW_PROGRAMS=<folder with the counting d8 and icudt.dat> tests/coverage-run.sh /count; tests/coverage.sh $W/root/count
+# NW_ENGINE=tab: every program in a page of the Electron that CHROME names (the suites by run.py --engine tab, the rest by tab-engine/one.sh over the same disk).
+# The step makers runs every maker of fuzz/, NW_FUZZ programs each, against this computer's d8.
 # A part that has its .done file is not run again. Steps: small mjsunit (mjsunit:<variant> for one) wasm own embedder fuzz test262 (all). JOBS programs run at once.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); . "$here/../scripts/env.sh"
@@ -11,10 +13,13 @@ part () { # part <name> <command>...
   "$@" > "$log/$n.log" 2>&1 < /dev/null; local rc=$?; python3 "$here/coverage-join.py" "$ROOT$count" > /dev/null; echo "$n rc $rc $((SECONDS - t)) s: $(tail -1 "$log/$n.log" | cut -c1-200)" | tee -a "$log/parts"; touch "$log/$n.done"; }
 suite () { # suite <name of the step> <suite> <variants> <parts> [flags]
   local name=$1 s=$2 v=$3 of=$4; shift 4; local k
-  for one in ${v//,/ }; do for k in $(seq "$of"); do part "$name-$s-$one-$k" "$here/run.sh" "$s" "$k" "$of" --warm --jobs "$JOBS" --variants "$one" --results "$log/$name-$s-$one-$k.tsv" "$@"; done; done; }
+  for one in ${v//,/ }; do for k in $(seq "$of"); do part "$name-$s-$one-$k" "$here/run.sh" "$s" "$k" "$of" --warm --jobs "$JOBS" --variants "$one" --results "$log/$name-$s-$one-$k.tsv" ${NW_ENGINE:+--engine "$NW_ENGINE"} "$@"; done; done; }
 d8_file () { # The program on this computer's own files, for what V8's runner does not start.
   printf '#!/bin/bash\nexec %q --experimental-wasm-exnref --max-old-space-size=4096 %q --unmarked --dir / --cwd "$PWD" --env NODE_ICU_DATA=%q --env NW_COUNT_DIR=%q %q "$@"\n' \
-    "$NW_ROOT/bin/node24" "$NW_HOST/scripts/wasix-run.mjs" "$PROGRAMS/icudt.dat" "$ROOT$count" "$PROGRAMS/d8" > "$log/d8"; chmod +x "$log/d8"; }
+    "$NW_ROOT/bin/node24" "$NW_HOST/scripts/wasix-run.mjs" "$PROGRAMS/icudt.dat" "$ROOT$count" "$PROGRAMS/d8" > "$log/d8"
+  [ "${NW_ENGINE:-}" != tab ] || { "$here/engine.sh" wasm --files > /dev/null && NW_PROGRAMS=$PROGRAMS "$here/engine.sh" wasm d8 > /dev/null || exit 1
+    printf '#!/bin/bash\nNW_DISK=%q NW_TAB_ENV=%q exec bash %q d8 "$@"\n' "$ROOT" "--env NW_COUNT_DIR=$count" "$here/tab-engine/one.sh" > "$log/d8"; }
+  chmod +x "$log/d8"; }
 fuzz () { # fuzz <maker> <programs> <sides> <programs in a part> <the side they are compared with>
   local at; for at in $(seq 0 "$4" $(($2 - 1))); do part "fuzz-$1-$at" env NW_D8="$log/d8" NW_NATIVE_D8="$NW_ROOT/native/out/Release/d8" "$NW_ROOT/bin/node24" "$here/fuzz/run.mjs" --maker "$1" --from "$at" --count "$4" --batch $(($4 / JOBS)) --jobs "$JOBS" --a "$5" --b "$3"; done; }
 for step in $steps; do case $step in
@@ -35,7 +40,17 @@ for step in $steps; do case $step in
   fuzz) d8_file; fuzz js 3000 sparkplug,maglev,turbofan,turbolev,osr,default 100 jitless
     # Not with jitless, which has no WebAssembly.
     if [ -x "$NW_ROOT/native/out/Release/d8" ]; then fuzz wasm 3000 liftoff,wasmturbo,wasmtier,direct 100 native:liftoff; else fuzz wasm 3000 wasmturbo,wasmtier,direct 100 liftoff; fi ;;
+  # Every maker: what it is compared with stands first, then the sides.
+  makers) d8_file; n=${NW_FUZZ:-500}
+    for m in js jslong jscalls jsinterrupt jswords jsbigint jsedge jsexact jsodd jswide jsrare jsshallow; do fuzz $m "$n" sparkplug,maglev,turbofan,turbolev,default 250 native:jitless; done
+    fuzz regexp "$n" regexpint,regexpjit,regexpbig,regexptier 250 native:regexpint
+    for m in wasm wasm64 wasmshared wasmjspi wasmplain wasmhost; do fuzz $m "$n" liftoff,wasmturbo,wasmtier,direct 250 native:liftoff; done
+    fuzz wasmlink "$n" liftoff,wasmturbo,wasmtier,directfirst 250 native:liftoff
+    fuzz wasmfx "$n" liftofffx,wasmturbofx,directfx 250 native:liftofffx
+    fuzz worker "$n" default,maglev,turbolev 250 native:ignition ;;
   # Many tests in each program, a realm for each: an hour, not a day. What is red so, and what cannot run so, has a program of its own.
   test262) part test262-many python3 "$here/batch262.py" 1 1 --jobs "$JOBS" --results "$log/test262.tsv" --rest "$log/test262-rest.tsv"; part test262-rest "$here/run.sh" test262 1 1 --warm --jobs "$JOBS" --only "@$log/test262-rest.tsv" ;;
+  # One suite alone: <suite>/<variants>/<parts>.
+  */*/*) IFS=/ read -r s v of <<< "$step"; suite one "$s" "$v" "$of" ;;
   *) echo "no step $step"; exit 2 ;;
 esac; done

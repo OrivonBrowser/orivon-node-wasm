@@ -18,3 +18,10 @@ Take a release, never Node's main branch.
 9. **What ships**: `scripts/ship.mjs` on `node`; `scripts/addon-files.sh <program folder>` puts Node's headers and the names for add-ons where the plugin's `program/` is made; `tests/addons/packages.sh` and `tests/npm/run.sh`.
 10. **The notices**: `node scripts/notices.mjs --check --release <out/Release>` names what the new tree compiles that `packaging/licences.json` does not.
 11. **The page**: `plugin/test/`, on a real Orivon as well as headless.
+
+## At each new engine
+
+The charges of the engine's stack also go with the engine's own compilers: how much of a frame they take for a value that is used twice, or over a call (`1550`, `1551`). So at each new Electron in Orivon, without a new Node:
+
+1. Measure the frames again with `tests/stack/frames/`, as [its README](../tests/stack/frames/README.md) says. None may be charged less than it takes: a program would then end the tab in place of throwing its `RangeError`.
+2. Run `tests/parts/stacks/large-frames-*.js` and `tests/compilers/` in the tab, with the sandbox as a visitor has it.

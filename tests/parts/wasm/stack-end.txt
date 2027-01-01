@@ -1,0 +1,19 @@
+1000,i32: right
+500,f64: right
+999,extern: right
+300,i64: right
+40,f32: right
+3,i32: right
+without end: RangeError: Maximum call stack size exceeded | right
+waiting 0,1,2,3,4,5: right
+frames: 25 | 29
+Worker
+1000,i32: right
+500,f64: right
+999,extern: right
+300,i64: right
+40,f32: right
+3,i32: right
+without end: RangeError: Maximum call stack size exceeded | right
+waiting 0,1,2,3,4,5: right
+frames: 25 | 29

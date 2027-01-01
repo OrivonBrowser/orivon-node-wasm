@@ -1,0 +1,14 @@
+fact(4): 3182959388 of 92
+(b.p=d,b.q): 1475224378 of 92
+b<d: 1986670066 of 92
+Object.keys(px).length: 1611494098 of 92
+(()=>{let t="";for(const k in px)t+=k;return t})(): 581218814 of 92
+obj.v*d: 633664414 of 92
+delete ({k:1})[obj.s]: 3847629456 of 92
+Math.min(obj.v,d): 201996166 of 92
+isNaN(obj.v): 2289074320 of 92
+smis.forEach((x)=>{hit(x);o.d+=x}): 3875624260 of 92
+[3,1,2].findLastIndex((x)=>hit(x)===1): 1678487008 of 92
+new (class extends C{z=hit(8)})(1).z: 3585377512 of 92
+smis[hit(1)]+smis[hit(2)]: 5980980 of 92
+hit(holey[0]): 1511189944 of 92

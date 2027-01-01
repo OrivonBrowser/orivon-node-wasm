@@ -1,0 +1,65 @@
+diff --git a/deps/v8/src/wasm/baseline/liftoff-assembler.h b/deps/v8/src/wasm/baseline/liftoff-assembler.h
+index 7fdf608..3ebc7da 100644
+--- a/deps/v8/src/wasm/baseline/liftoff-assembler.h
++++ b/deps/v8/src/wasm/baseline/liftoff-assembler.h
+@@ -1638,6 +1638,12 @@ class LiftoffAssembler : public MacroAssembler {
+   inline void emit_inc_i32_at(Address address);
+ 
+   inline void StackCheck(Label* ool_code);
++#if V8_TARGET_ARCH_WASM
++  // Whether the engine's stack has room is asked before the frame is made
++  // (CodeEntry), and again here where the frame may be larger than what that
++  // leaves.
++  inline void StackCheck(Label* ool_code, bool has_large_frame);
++#endif
+ 
+   inline void AssertUnreachable(AbortReason reason);
+ 
+diff --git a/deps/v8/src/wasm/baseline/liftoff-compiler.cc b/deps/v8/src/wasm/baseline/liftoff-compiler.cc
+index 856d4a2..9620326 100644
+--- a/deps/v8/src/wasm/baseline/liftoff-compiler.cc
++++ b/deps/v8/src/wasm/baseline/liftoff-compiler.cc
+@@ -1182,7 +1182,16 @@ class LiftoffCompiler {
+         spilled_regs, safepoint_info,
+         RegisterOOLDebugSideTableEntry(decoder,
+                                        DebugSideTableBuilder::kAssumeSpilling));
++#if V8_TARGET_ARCH_WASM
++    // The frame of the engine grows with the code and with the parameters, and
++    // not at all within the function.
++    constexpr uint32_t kSmallFunction = 2 * KB;
++    __ StackCheck(&ool->label,
++                  position == 0 &&
++                      decoder->end() - decoder->start() > kSmallFunction);
++#else
+     __ StackCheck(&ool->label);
++#endif
+     __ bind(&ool->continuation);
+   }
+ 
+diff --git a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+index 7eccb3c..2e6e90a 100644
+--- a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
++++ b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+@@ -2799,13 +2799,19 @@ void LiftoffAssembler::emit_inc_i32_at(Address address) {
+ }
+ 
+ void LiftoffAssembler::StackCheck(Label* ool_code) {
++  StackCheck(ool_code, true);
++}
++
++void LiftoffAssembler::StackCheck(Label* ool_code, bool has_large_frame) {
+   PushRegisterLocal(kStackPointerRegister);
+   LoadWord(liftoff::kScratchGp, kRootRegister, IsolateData::jslimit_offset());
+   PushRegisterLocal(liftoff::kScratchGp);
+   emit_op(kWasmPointerOps.less_equal_unsigned);
+-  PushHostStackAvailable();
+-  emit_op(WasmByte::kI32Eqz);
+-  emit_op(WasmByte::kI32Or);
++  if (has_large_frame) {
++    PushHostStackAvailable();
++    emit_op(WasmByte::kI32Eqz);
++    emit_op(WasmByte::kI32Or);
++  }
+   BranchIfUnlikely(ool_code);
+ }
+ 

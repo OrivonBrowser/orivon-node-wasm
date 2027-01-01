@@ -1,0 +1,18 @@
+diff --git a/deps/uv/src/unix/fs.c b/deps/uv/src/unix/fs.c
+index 868dc71..c7f9564 100644
+--- a/deps/uv/src/unix/fs.c
++++ b/deps/uv/src/unix/fs.c
+@@ -728,7 +728,13 @@ static int uv__fs_statfs(uv_fs_t* req) {
+ static ssize_t uv__fs_pathmax_size(const char* path) {
+   ssize_t pathmax;
+ 
++#if defined(__wasm__)
++  /* Here pathconf() looks the file up first, a turn to the host that only
++   * repeats what the call that follows says anyway. */
++  pathmax = -1;
++#else
+   pathmax = pathconf(path, _PC_PATH_MAX);
++#endif
+ 
+   if (pathmax == -1)
+     pathmax = UV__PATH_MAX;

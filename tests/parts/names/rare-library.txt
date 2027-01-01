@@ -1,0 +1,143 @@
+Warning: unknown flag --js-base-64.
+Try --help for options
+Warning: unknown flag --js-explicit-resource-management.
+Try --help for options
+captures a,b,c,d,e,f,g,h,i,i,xx,yy
+input other0other0
+b64   
+from /
+set 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+b64 ACVKb5S53g== ACVKb5S53g 00254a6f94b9de
+from 0,37,74,111,148,185,222/0,37,74,111,148,185,222
+set 12,7,0,37,74,111,148,185,222,0,0,0,0,0,0,0,0,0,0,0,0,0,14,7,0,37,74,111,148,185,222,0,0,0,0,0,0,0,0,0,0,0,0,0
+b64 ACVKb5S53gMoTXKXvOE= ACVKb5S53gMoTXKXvOE 00254a6f94b9de03284d7297bce1
+from 0,37,74,111,148,185,222,3,40,77,114,151,188,225/0,37,74,111,148,185,222,3,40,77,114,151,188,225
+set 20,14,0,37,74,111,148,185,222,3,40,77,114,151,188,225,0,0,0,0,0,0,28,14,0,37,74,111,148,185,222,3,40,77,114,151,188,225,0,0,0,0,0,0
+b64 ACVKb5S53gMoTXKXvOEGK1B1mr/k ACVKb5S53gMoTXKXvOEGK1B1mr_k 00254a6f94b9de03284d7297bce1062b50759abfe4
+from 0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191,228/0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191,228
+set 24,18,0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,0,0,40,20,0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191
+b64 ACVKb5S53gMoTXKXvOEGK1B1mr/kCS5TeJ3C5w== ACVKb5S53gMoTXKXvOEGK1B1mr_kCS5TeJ3C5w 00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e7
+from 0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191,228,9,46,83,120,157,194,231/0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191,228,9,46,83,120,157,194,231
+set 24,18,0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,0,0,40,20,0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191
+b64 ACVKb5S53gMoTXKXvOEGK1B1mr/kCS5TeJ3C5wwxVnugxeo= ACVKb5S53gMoTXKXvOEGK1B1mr_kCS5TeJ3C5wwxVnugxeo 00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea
+from 0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191,228,9,46,83,120,157,194,231,12,49,86,123,160,197,234/0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191,228,9,46,83,120,157,194,231,12,49,86,123,160,197,234
+set 24,18,0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,0,0,40,20,0,37,74,111,148,185,222,3,40,77,114,151,188,225,6,43,80,117,154,191
+badb64 throws SyntaxError
+badhex throws SyntaxError
+slice 2,3,4,5
+immutable true,true,false,6,1,2,3,4,5,6
+proto throws TypeError
+tag [object z]Iterator
+empty ,0,
+poison throws TypeError
+poison2 throws TypeError
+typedbase throws TypeError
+lower throws TypeError
+indexof throws TypeError
+dv1 throws RangeError
+dv2 throws TypeError
+dv3 throws TypeError
+boolvalue true,false
+arr 0,0
+keyedhas true,true,true;true,true,true;true,false,true;true,true,true;true,true,true;true,false,true;
+copy {"1":2,"b":19}
+console.debug: d
+console.info: i
+console.warn: w
+console.assert: false yes
+console throws Error
+callsite ,,eval,eval at meth F:31:33),1,1,,false,true,eval (eval at meth F:31:33), <anonymous>:1:1);Object,meth,meth,,31,17,,false,false,Object.meth F:31:33)
+captures a,b,c,d,e,f,g,h,i,i,xx,yy
+input other1other1
+b64   
+from /
+set 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+b64 ASZLcJW63w== ASZLcJW63w 01264b7095badf
+from 1,38,75,112,149,186,223/1,38,75,112,149,186,223
+set 12,7,1,38,75,112,149,186,223,0,0,0,0,0,0,0,0,0,0,0,0,0,14,7,1,38,75,112,149,186,223,0,0,0,0,0,0,0,0,0,0,0,0,0
+b64 ASZLcJW63wQpTnOYveI= ASZLcJW63wQpTnOYveI 01264b7095badf04294e7398bde2
+from 1,38,75,112,149,186,223,4,41,78,115,152,189,226/1,38,75,112,149,186,223,4,41,78,115,152,189,226
+set 20,14,1,38,75,112,149,186,223,4,41,78,115,152,189,226,0,0,0,0,0,0,28,14,1,38,75,112,149,186,223,4,41,78,115,152,189,226,0,0,0,0,0,0
+b64 ASZLcJW63wQpTnOYveIHLFF2m8Dl ASZLcJW63wQpTnOYveIHLFF2m8Dl 01264b7095badf04294e7398bde2072c51769bc0e5
+from 1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192,229/1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192,229
+set 24,18,1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,0,0,40,20,1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192
+b64 ASZLcJW63wQpTnOYveIHLFF2m8DlCi9UeZ7D6A== ASZLcJW63wQpTnOYveIHLFF2m8DlCi9UeZ7D6A 01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e8
+from 1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192,229,10,47,84,121,158,195,232/1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192,229,10,47,84,121,158,195,232
+set 24,18,1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,0,0,40,20,1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192
+b64 ASZLcJW63wQpTnOYveIHLFF2m8DlCi9UeZ7D6A0yV3yhxus= ASZLcJW63wQpTnOYveIHLFF2m8DlCi9UeZ7D6A0yV3yhxus 01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb
+from 1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192,229,10,47,84,121,158,195,232,13,50,87,124,161,198,235/1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192,229,10,47,84,121,158,195,232,13,50,87,124,161,198,235
+set 24,18,1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,0,0,40,20,1,38,75,112,149,186,223,4,41,78,115,152,189,226,7,44,81,118,155,192
+badb64 throws SyntaxError
+badhex throws SyntaxError
+slice 2,3,4,5
+immutable true,true,false,6,1,2,3,4,5,6
+proto throws TypeError
+tag [object z]Iterator
+empty ,0,
+poison throws TypeError
+poison2 throws TypeError
+typedbase throws TypeError
+lower throws TypeError
+indexof throws TypeError
+dv1 throws RangeError
+dv2 throws TypeError
+dv3 throws TypeError
+boolvalue true,true
+arr 0,0
+keyedhas true,true,true;true,true,true;true,false,true;true,true,true;true,true,true;true,false,true;
+copy {"1":2,"b":19}
+console.debug: d
+console.info: i
+console.warn: w
+console.assert: false yes
+console throws Error
+callsite ,,eval,eval at meth F:31:33),1,1,,false,true,eval (eval at meth F:31:33), <anonymous>:1:1);Object,meth,meth,,31,17,,false,false,Object.meth F:31:33)
+captures a,b,c,d,e,f,g,h,i,i,xx,yy
+input other2other2
+b64   
+from /
+set 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+b64 AidMcZa74A== AidMcZa74A 02274c7196bbe0
+from 2,39,76,113,150,187,224/2,39,76,113,150,187,224
+set 12,7,2,39,76,113,150,187,224,0,0,0,0,0,0,0,0,0,0,0,0,0,14,7,2,39,76,113,150,187,224,0,0,0,0,0,0,0,0,0,0,0,0,0
+b64 AidMcZa74AUqT3SZvuM= AidMcZa74AUqT3SZvuM 02274c7196bbe0052a4f7499bee3
+from 2,39,76,113,150,187,224,5,42,79,116,153,190,227/2,39,76,113,150,187,224,5,42,79,116,153,190,227
+set 20,14,2,39,76,113,150,187,224,5,42,79,116,153,190,227,0,0,0,0,0,0,28,14,2,39,76,113,150,187,224,5,42,79,116,153,190,227,0,0,0,0,0,0
+b64 AidMcZa74AUqT3SZvuMILVJ3nMHm AidMcZa74AUqT3SZvuMILVJ3nMHm 02274c7196bbe0052a4f7499bee3082d52779cc1e6
+from 2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193,230/2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193,230
+set 24,18,2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,0,0,40,20,2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193
+b64 AidMcZa74AUqT3SZvuMILVJ3nMHmCzBVep/E6Q== AidMcZa74AUqT3SZvuMILVJ3nMHmCzBVep_E6Q 02274c7196bbe0052a4f7499bee3082d52779cc1e60b30557a9fc4e9
+from 2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193,230,11,48,85,122,159,196,233/2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193,230,11,48,85,122,159,196,233
+set 24,18,2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,0,0,40,20,2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193
+b64 AidMcZa74AUqT3SZvuMILVJ3nMHmCzBVep/E6Q4zWH2ix+w= AidMcZa74AUqT3SZvuMILVJ3nMHmCzBVep_E6Q4zWH2ix-w 02274c7196bbe0052a4f7499bee3082d52779cc1e60b30557a9fc4e90e33587da2c7ec
+from 2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193,230,11,48,85,122,159,196,233,14,51,88,125,162,199,236/2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193,230,11,48,85,122,159,196,233,14,51,88,125,162,199,236
+set 24,18,2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,0,0,40,20,2,39,76,113,150,187,224,5,42,79,116,153,190,227,8,45,82,119,156,193
+badb64 throws SyntaxError
+badhex throws SyntaxError
+slice 2,3,4,5
+immutable true,true,false,6,1,2,3,4,5,6
+proto throws TypeError
+tag [object z]Iterator
+empty ,0,
+poison throws TypeError
+poison2 throws TypeError
+typedbase throws TypeError
+lower throws TypeError
+indexof throws TypeError
+dv1 throws RangeError
+dv2 throws TypeError
+dv3 throws TypeError
+boolvalue true,true
+arr 0,0
+keyedhas true,true,true;true,true,true;true,false,true;true,true,true;true,true,true;true,false,true;
+copy {"1":2,"b":19}
+console.debug: d
+console.info: i
+console.warn: w
+console.assert: false yes
+console throws Error
+callsite ,,eval,eval at meth F:31:33),1,1,,false,true,eval (eval at meth F:31:33), <anonymous>:1:1);Object,meth,meth,,31,17,,false,false,Object.meth F:31:33)
+dispose undefined 1 undefined
+delegated throw TypeError
+agf 3,4
+all p

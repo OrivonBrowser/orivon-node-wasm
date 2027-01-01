@@ -84,7 +84,7 @@ def main():
 
     disk = engine('--files') if wasm else tempfile.gettempdir()
     tests = v8.tests(o, os.environ['SRC'], engine, share, run.environment)
-    d8 = os.path.join(run.OUT, 'engine', 'wasm', 'd8') if wasm else engine('d8')
+    d8 = os.environ.get('NW_BATCH_D8') or (os.path.join(run.OUT, 'engine', 'wasm', 'd8') if wasm else engine('d8'))  # NW_BATCH_D8: a tab's.
     groups, names = collections.defaultdict(list), set()
     for test in tests:
         if test.name in names:

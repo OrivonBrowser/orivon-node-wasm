@@ -1,0 +1,7 @@
+// node --max-old-space-size=<MB> alive.js <contexts alive> <turns> <dropped a turn>: contexts that stay, then turns of a busy server that make some and drop them. How many full collections, and their time.
+const vm = require('vm'); const [N, turns, drop] = process.argv.slice(2).map(Number); const keep = []; let t = 0, junk; const t0 = Date.now(); let t1;
+const { PerformanceObserver, constants: c } = require('perf_hooks'); const n = { a: [0, 0], b: [0, 0] }; let ph = 'a';
+new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.detail.kind === c.NODE_PERFORMANCE_GC_MAJOR) { n[ph][0]++; n[ph][1] += e.duration; } }).observe({ entryTypes: ['gc'] });
+(function step () { if (keep.length < N) { for (let i = 0; i < 200; i++) keep.push(vm.createContext({ i })); setImmediate(step); return; } if (!t1) { t1 = Date.now(); console.log('alive', keep.length, 'heap', process.memoryUsage().heapUsed / 1048576 | 0, 'rss', process.memoryUsage().rss / 1048576 | 0, 'ms', t1 - t0); setImmediate(() => { ph = 'b'; }); }
+  for (let i = 0; i < drop; i++) vm.createContext({}); for (let i = 0; i < 20; i++) junk = Array.from({ length: 5000 }, (_, k) => ({ k }));
+  if (++t < turns) setImmediate(step); else setImmediate(() => { console.log('grow full', n.a[0], 'ms', n.a[1] | 0, '| turns', turns, 'ms', Date.now() - t1, 'full', n.b[0], 'ms', n.b[1] | 0, 'heap', process.memoryUsage().heapUsed / 1048576 | 0, keep.length); }); })();

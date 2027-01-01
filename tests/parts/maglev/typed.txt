@@ -1,0 +1,220 @@
+Int8Array load: 3067995945 of 48
+Int8Array load constant: 3067995945 of 48
+Int8Array store: 4275648993 of 2016
+Int8Array store constant: 4275648993 of 2016
+Int8Array get: 3657850019 of 126
+Int8Array get constant: 3657850019 of 126
+Int8Array loop: 1255597379 of 126
+Int8Array loop constant: 1255597379 of 126
+Int8Array length: [4,4,0,8.5]|[4,4,0,8.5]|[0,1,1,0]
+Int8Array length constant: [4,4,0,8.5]|[4,4,0,8.5]|[0,1,1,0]
+Int8Array twice: 1534023167 of 126
+Int8Array twice constant: 1534023167 of 126
+Int8Array swap: 2402708503 of 126
+Int8Array swap constant: 2402708503 of 126
+Int8Array buffers: 1063558600 of 240
+Uint8Array load: 3067995945 of 48
+Uint8Array load constant: 3067995945 of 48
+Uint8Array store: 2310224853 of 2016
+Uint8Array store constant: 2310224853 of 2016
+Uint8Array get: 4076259661 of 126
+Uint8Array get constant: 4076259661 of 126
+Uint8Array loop: 4136999663 of 126
+Uint8Array loop constant: 4136999663 of 126
+Uint8Array length: [4,4,0,8.5]|[4,4,0,8.5]|[0,1,1,0]
+Uint8Array length constant: [4,4,0,8.5]|[4,4,0,8.5]|[0,1,1,0]
+Uint8Array twice: 1534023167 of 126
+Uint8Array twice constant: 1534023167 of 126
+Uint8Array swap: 2402708503 of 126
+Uint8Array swap constant: 2402708503 of 126
+Uint8Array buffers: 1063558600 of 240
+Uint8ClampedArray load: 3067995945 of 48
+Uint8ClampedArray load constant: 3067995945 of 48
+Uint8ClampedArray store: 2972717327 of 2016
+Uint8ClampedArray store constant: 2972717327 of 2016
+Uint8ClampedArray get: 2969279943 of 126
+Uint8ClampedArray get constant: 2969279943 of 126
+Uint8ClampedArray loop: 2617566259 of 126
+Uint8ClampedArray loop constant: 2617566259 of 126
+Uint8ClampedArray length: [4,4,0,8.5]|[4,4,0,8.5]|[0,1,1,0]
+Uint8ClampedArray length constant: [4,4,0,8.5]|[4,4,0,8.5]|[0,1,1,0]
+Uint8ClampedArray twice: 1534023167 of 126
+Uint8ClampedArray twice constant: 1534023167 of 126
+Uint8ClampedArray swap: 2402708503 of 126
+Uint8ClampedArray swap constant: 2402708503 of 126
+Uint8ClampedArray buffers: 1063558600 of 240
+Int16Array load: 3067995945 of 48
+Int16Array load constant: 3067995945 of 48
+Int16Array store: 1619376231 of 2016
+Int16Array store constant: 1619376231 of 2016
+Int16Array get: 341199985 of 126
+Int16Array get constant: 341199985 of 126
+Int16Array loop: 615039685 of 126
+Int16Array loop constant: 615039685 of 126
+Int16Array length: [4,8,0,8.5]|[4,8,0,8.5]|[0,1,1,0]
+Int16Array length constant: [4,8,0,8.5]|[4,8,0,8.5]|[0,1,1,0]
+Int16Array twice: 1534023167 of 126
+Int16Array twice constant: 1534023167 of 126
+Int16Array swap: 2402708503 of 126
+Int16Array swap constant: 2402708503 of 126
+Int16Array buffers: 1063558600 of 240
+Uint16Array load: 3067995945 of 48
+Uint16Array load constant: 3067995945 of 48
+Uint16Array store: 3272338824 of 2016
+Uint16Array store constant: 3272338824 of 2016
+Uint16Array get: 3706058048 of 126
+Uint16Array get constant: 3706058048 of 126
+Uint16Array loop: 236010061 of 126
+Uint16Array loop constant: 236010061 of 126
+Uint16Array length: [4,8,0,8.5]|[4,8,0,8.5]|[0,1,1,0]
+Uint16Array length constant: [4,8,0,8.5]|[4,8,0,8.5]|[0,1,1,0]
+Uint16Array twice: 1534023167 of 126
+Uint16Array twice constant: 1534023167 of 126
+Uint16Array swap: 2402708503 of 126
+Uint16Array swap constant: 2402708503 of 126
+Uint16Array buffers: 1063558600 of 240
+Int32Array load: 3067995945 of 48
+Int32Array load constant: 3067995945 of 48
+Int32Array store: 576032165 of 2016
+Int32Array store constant: 576032165 of 2016
+Int32Array get: 3353075305 of 126
+Int32Array get constant: 3353075305 of 126
+Int32Array loop: 3780424621 of 126
+Int32Array loop constant: 3780424621 of 126
+Int32Array length: [4,16,0,8.5]|[4,16,0,8.5]|[0,1,1,0]
+Int32Array length constant: [4,16,0,8.5]|[4,16,0,8.5]|[0,1,1,0]
+Int32Array twice: 1534023167 of 126
+Int32Array twice constant: 1534023167 of 126
+Int32Array swap: 2402708503 of 126
+Int32Array swap constant: 2402708503 of 126
+Int32Array buffers: 1063558600 of 240
+Uint32Array load: 3067995945 of 48
+Uint32Array load constant: 3067995945 of 48
+Uint32Array store: 3269760273 of 2016
+Uint32Array store constant: 3269760273 of 2016
+Uint32Array get: 1643006063 of 126
+Uint32Array get constant: 1643006063 of 126
+Uint32Array loop: 2599831691 of 126
+Uint32Array loop constant: 2599831691 of 126
+Uint32Array length: [4,16,0,8.5]|[4,16,0,8.5]|[0,1,1,0]
+Uint32Array length constant: [4,16,0,8.5]|[4,16,0,8.5]|[0,1,1,0]
+Uint32Array twice: 1534023167 of 126
+Uint32Array twice constant: 1534023167 of 126
+Uint32Array swap: 2402708503 of 126
+Uint32Array swap constant: 2402708503 of 126
+Uint32Array buffers: 1063558600 of 240
+Float16Array load: 3067995945 of 48
+Float16Array load constant: 3067995945 of 48
+Float16Array store: 1010725143 of 2016
+Float16Array store constant: 1010725143 of 2016
+Float16Array get: 98206401 of 126
+Float16Array get constant: 98206401 of 126
+Float16Array loop: 3099786203 of 126
+Float16Array loop constant: 3099786203 of 126
+Float16Array length: [4,8,0,8.5]|[4,8,0,8.5]|[0,1,1,0]
+Float16Array length constant: [4,8,0,8.5]|[4,8,0,8.5]|[0,1,1,0]
+Float16Array twice: 1534023167 of 126
+Float16Array twice constant: 1534023167 of 126
+Float16Array swap: 2402708503 of 126
+Float16Array swap constant: 2402708503 of 126
+Float16Array buffers: 1063558600 of 240
+Float32Array load: 3067995945 of 48
+Float32Array load constant: 3067995945 of 48
+Float32Array store: 2625737290 of 2016
+Float32Array store constant: 2625737290 of 2016
+Float32Array get: 4084150590 of 126
+Float32Array get constant: 4084150590 of 126
+Float32Array loop: 1940163301 of 126
+Float32Array loop constant: 1940163301 of 126
+Float32Array length: [4,16,0,8.5]|[4,16,0,8.5]|[0,1,1,0]
+Float32Array length constant: [4,16,0,8.5]|[4,16,0,8.5]|[0,1,1,0]
+Float32Array twice: 1534023167 of 126
+Float32Array twice constant: 1534023167 of 126
+Float32Array swap: 2402708503 of 126
+Float32Array swap constant: 2402708503 of 126
+Float32Array buffers: 1063558600 of 240
+Float64Array load: 3067995945 of 48
+Float64Array load constant: 3067995945 of 48
+Float64Array store: 469608116 of 2016
+Float64Array store constant: 469608116 of 2016
+Float64Array get: 4095231656 of 126
+Float64Array get constant: 4095231656 of 126
+Float64Array loop: 406936151 of 126
+Float64Array loop constant: 406936151 of 126
+Float64Array length: [4,32,0,8.5]|[4,32,0,8.5]|[0,1,1,0]
+Float64Array length constant: [4,32,0,8.5]|[4,32,0,8.5]|[0,1,1,0]
+Float64Array twice: 1534023167 of 126
+Float64Array twice constant: 1534023167 of 126
+Float64Array swap: 2402708503 of 126
+Float64Array swap constant: 2402708503 of 126
+Float64Array buffers: 1063558600 of 240
+BigInt64Array load: 1336118053 of 48
+BigInt64Array load constant: 1336118053 of 48
+BigInt64Array store: 4159149113 of 432
+BigInt64Array store constant: 4159149113 of 432
+BigInt64Array get: 1983234390 of 27
+BigInt64Array get constant: 1983234390 of 27
+BigInt64Array loop: 531327973 of 27
+BigInt64Array loop constant: 531327973 of 27
+BigInt64Array length: [4,32,0,8.5]|[4,32,0,8.5]|[0n,1n,1n,0n]
+BigInt64Array length constant: [4,32,0,8.5]|[4,32,0,8.5]|[0n,1n,1n,0n]
+BigInt64Array twice: 2978717019 of 27
+BigInt64Array twice constant: 2978717019 of 27
+BigInt64Array swap: 3137577819 of 27
+BigInt64Array swap constant: 3137577819 of 27
+BigInt64Array buffers: 1165990884 of 240
+BigUint64Array load: 1336118053 of 48
+BigUint64Array load constant: 1336118053 of 48
+BigUint64Array store: 1970671864 of 432
+BigUint64Array store constant: 1970671864 of 432
+BigUint64Array get: 3513838857 of 27
+BigUint64Array get constant: 3513838857 of 27
+BigUint64Array loop: 3652378339 of 27
+BigUint64Array loop constant: 3652378339 of 27
+BigUint64Array length: [4,32,0,8.5]|[4,32,0,8.5]|[0n,1n,1n,0n]
+BigUint64Array length constant: [4,32,0,8.5]|[4,32,0,8.5]|[0n,1n,1n,0n]
+BigUint64Array twice: 2978717019 of 27
+BigUint64Array twice constant: 2978717019 of 27
+BigUint64Array swap: 3137577819 of 27
+BigUint64Array swap constant: 3137577819 of 27
+BigUint64Array buffers: 1165990884 of 240
+DataView Int8 true: 1727277816 of 279
+DataView Int8 false: 1727277816 of 279
+DataView Int8 : 1727277816 of 279
+DataView Int8 e: 1727277816 of 279
+DataView Uint8 true: 850568758 of 279
+DataView Uint8 false: 850568758 of 279
+DataView Uint8 : 850568758 of 279
+DataView Uint8 e: 850568758 of 279
+DataView Int16 true: 3648850733 of 279
+DataView Int16 false: 4115313030 of 279
+DataView Int16 : 4115313030 of 279
+DataView Int16 e: 3066234271 of 279
+DataView Uint16 true: 504385356 of 279
+DataView Uint16 false: 1596116629 of 279
+DataView Uint16 : 1596116629 of 279
+DataView Uint16 e: 3968212228 of 279
+DataView Int32 true: 2920993421 of 279
+DataView Int32 false: 1514531960 of 279
+DataView Int32 : 1514531960 of 279
+DataView Int32 e: 1369591753 of 279
+DataView Uint32 true: 2915323804 of 279
+DataView Uint32 false: 795373669 of 279
+DataView Uint32 : 795373669 of 279
+DataView Uint32 e: 2986032148 of 279
+DataView Float32 true: 1847023981 of 279
+DataView Float32 false: 4187567306 of 279
+DataView Float32 : 4187567306 of 279
+DataView Float32 e: 1009060804 of 279
+DataView Float64 true: 130738423 of 279
+DataView Float64 false: 4010842438 of 279
+DataView Float64 : 4010842438 of 279
+DataView Float64 e: 3968113535 of 279
+DataView BigInt64 true: 3848470166 of 147
+DataView BigInt64 false: 4122897679 of 147
+DataView BigInt64 : 4122897679 of 147
+DataView BigInt64 e: 1294266835 of 147
+DataView BigUint64 true: 299995250 of 147
+DataView BigUint64 false: 2537775881 of 147
+DataView BigUint64 : 2537775881 of 147
+DataView BigUint64 e: 2587230412 of 147

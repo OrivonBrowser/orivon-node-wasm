@@ -1,0 +1,10 @@
+groups right
+groupsMore right
+sequences right
+modifiers right
+arrays right
+objects right
+both right
+noPrototype right
+phis right
+end

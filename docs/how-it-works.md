@@ -25,7 +25,7 @@ expression compiler all emit WebAssembly; the port is `0001`, moved to this V8 b
 A made function sits in two tables at one number: an untyped one, the only kind a C++ compiler can declare, and a typed one that made code calls through without a type check. The typed ones come from a module given to `code_keep`
 (`code-host-wasm.h`, `0100`). Each thread is an instance with tables of its own, and a new entry holds an installer, so a thread compiles what another made when it first calls it.
 
-A host without these calls takes no code: V8 then turns `--jitless` on by itself (`0100`). The released orivon-shim 0.12.1 is such a host.
+A host without these calls takes no code: V8 then turns `--jitless` on by itself (`0100`). orivon-shim has them from 0.15.0 on; 0.16.3 is what this program is proven with.
 
 ### Deoptimisation
 
@@ -36,20 +36,21 @@ A function resumed after a call gets its floating point results from globals (`0
 ### Stack depth
 
 WebAssembly's own stack overflow cannot be caught, and it ends the thread. So V8 counts it: every made frame and every builtin adds a charge to a global and takes it away as it returns, and the usual `RangeError` is thrown at the limit
-(`builtin-abi-wasm.h`: 944 KB, of which 128 KB are kept back). The charges are fitted to what the engine was measured to take (`0550`). C++ that recurses over the program's input (the parser, `JSON`, regular expressions) has a limit that follows the
+(`builtin-abi-wasm.h`: 944 KB, of which 128 KB are kept back). The charges are fitted to what the engine was measured to take (`0550`). The engine also keeps each value that a function computes twice, over calls: the slots of a frame share the sums that make their addresses (`1550`), and what is kept of other values is counted (`1551`). C++ that recurses over the program's input (the parser, `JSON`, regular expressions) has a limit that follows the
 same count (`0502`). A call of JavaScript that finds 384 KB in use goes on, on another stack of the engine, and its result or exception comes back (`0940`); where the C++ recursion goes round (parser, visitors of the tree, `JSON`, regular expressions, the serializer) it asks for a fresh stack too
 (`deps/v8/src/codegen/wasm/fresh-stack-wasm.h`, `0941`).
 
 A function too large for the engine to optimise would end the tab, so it goes to the engine in parts that call each other (`1140`). One that cannot be cut small enough stays in the tier below (`0553`).
 
-WebAssembly that a program itself loads goes to the engine nearly as it came: the functions of a module of 4 KB and more that hold numbers and vectors alone are copied into one engine module, with V8's checks, traps and count of the stack written in (`1080`). What holds references, exceptions
+WebAssembly that a program itself loads goes to the engine nearly as it came: the functions of a module of 4 KB and more that compute with numbers and vectors alone are copied into one engine module, with V8's checks, traps and count of the stack written in (`1080`), and with their exceptions (`1651`). What works with references
 or continuations is compiled by V8 as on any processor, in parts where it is large (`1001`), and not optimised above 128 KB (`1002`).
 
 ### Garbage collection without a scan of locals
 
 A collector must find every pointer. It cannot look into the engine's frames or a function's WebAssembly locals. V8 does not need to: it already puts what is live across a call into its own frame, which here is in linear memory and is walked as usual
 (`0001`; the stack slots of fast API calls are cleared so that a collection reads no rubbish there, `0783`). The C++ heap (`cppgc`) is different: it scans the stack of a C++ program, whose pointers may be in locals only. A collection that begins with
-callers on the stack therefore frees nothing from it, and one that begins from a task of its own does ([limits.md](limits.md)).
+callers on the stack therefore frees nothing from it, and one that begins from a task of its own does ([limits.md](limits.md)). The first kind marks last what it keeps for its callers alone, and where that is much, asks for one of the second kind
+(`1680`); `--trace-gc-verbose` says how much it was.
 
 ### Promises that WebAssembly waits for
 
@@ -76,8 +77,8 @@ pays only the size of that table. [addons.md](addons.md) has the rest.
 | `orivon_32v1` | `code_slots`, `code_fill`, `code_install`, `code_keep`, `syscall` for Linux calls that WASIX lacks, `intl` |
 
 `syscall(1000000)` answers bits for what the host has; the program asks before it uses a call. Every call waits for another thread of the browser, some 5 to 40 microseconds, which is most of the cost of small reads and writes:
-a profile of an HTTP server spends more than half of its time there. The host may move instructions inside a module it was given (it rewrites atomics so that they follow memory another thread grew). V8 never asks the engine where it is: a return address and a
-safepoint are offsets in its own copy of the code, and the code finds its segment by a number it is given.
+a profile of an HTTP server spends more than half of its time there. The host may move instructions inside a module it was given (it rewrites atomics so that they follow memory another thread grew). V8 never asks the engine where it is, so nothing breaks:
+a return address and a safepoint are offsets in its own copy of the code, and the code finds its segment by a number it is given.
 
 ## Threads and processes
 
@@ -105,4 +106,4 @@ V8's builtins are not made at run time. `mksnapshot`, itself a WebAssembly progr
 is the same on every host (`0100`). Node's own start-up snapshot is built the same way, by `node_mksnapshot` run on the host.
 
 The whole build runs this way: the build's own tools are compiled to WebAssembly and run through `run-tool` (`scripts/configure.sh`), so nothing has to be compiled for the building computer. The host rewrites a program before it can start it, which
-takes several seconds for one this size; what a site ships is rewritten already (`wasix-runnable.mjs` in the scripts of orivon-shim).
+takes several seconds for one this size; what a site ships is rewritten already (`scripts/ship.mjs` does it with the code of orivon-shim).

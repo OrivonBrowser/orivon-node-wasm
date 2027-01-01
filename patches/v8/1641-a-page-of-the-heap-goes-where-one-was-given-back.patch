@@ -1,0 +1,162 @@
+diff --git a/deps/v8/src/base/platform/platform-posix.cc b/deps/v8/src/base/platform/platform-posix.cc
+index 6c2923b..a3d8a8d 100644
+--- a/deps/v8/src/base/platform/platform-posix.cc
++++ b/deps/v8/src/base/platform/platform-posix.cc
+@@ -37,6 +37,7 @@
+ 
+ #include <cmath>
+ #include <cstdlib>
++#include <limits>
+ #include <optional>
+ 
+ #include "src/base/lazy-instance.h"
+@@ -485,6 +486,96 @@ void* OS::GetRandomMmapAddr() {
+ #endif  // V8_HOST_ARCH_WASM
+ }
+ 
++#if V8_HOST_ARCH_WASM
++namespace {
++
++// Where the program gave memory back, a bit for each 64 KB. {OS::Allocate} asks
++// for more than it needs to find an aligned place in it, so a hole of just the
++// right size and alignment, which is what a page of the heap leaves, never
++// serves it: everywhere else the address space is large enough for that, here
++// the holes add up to the whole 4 GB. These places are asked for by address
++// first, the lowest one first. A bit is a guess: what else maps memory may have
++// taken the place, and then the C library refuses it.
++class GivenBack {
++ public:
++  static constexpr size_t kUnit = 64 * 1024;
++
++  void Add(void* address, size_t size) {
++    MutexGuard guard(&mutex_);
++    Set(reinterpret_cast<uintptr_t>(address), size, true);
++  }
++
++  // Everything below the end of the memory may be free: asked once there is no
++  // other room.
++  void AddAll() {
++    MutexGuard guard(&mutex_);
++    Set(kUnit, (__builtin_wasm_memory_size(0) - 1) * kUnit, true);
++  }
++
++  // At most {tries} places are asked for.
++  void* Allocate(size_t size, size_t alignment, int prot, int flags,
++                 int tries) {
++    uintptr_t from = alignment;
++    while (tries-- > 0) {
++      {
++        MutexGuard guard(&mutex_);
++        from = Find(from, size, alignment);
++        if (from == 0) return nullptr;
++        // A larger place may be taken in one part only.
++        if (size <= alignment) Set(from, size, false);
++      }
++      void* wanted = reinterpret_cast<void*>(from);
++      void* result = mmap(wanted, size, prot, flags | MAP_FIXED_NOREPLACE,
++                          -1, kMmapFdOffset);
++      if (result == wanted) {
++        MutexGuard guard(&mutex_);
++        Set(from, size, false);
++        return result;
++      }
++      if (result != MAP_FAILED) CHECK_EQ(0, munmap(result, size));
++      from += alignment;
++      if (from == 0) return nullptr;
++    }
++    return nullptr;
++  }
++
++ private:
++  static constexpr size_t kUnits = 64 * 1024;
++
++  bool Has(size_t unit) const { return (free_[unit / 64] >> (unit % 64)) & 1; }
++
++  void Set(uintptr_t address, size_t size, bool free) {
++    for (size_t i = address / kUnit, end = i + size / kUnit; i < end; i++) {
++      const uint64_t bit = uint64_t{1} << (i % 64);
++      free_[i / 64] = free ? free_[i / 64] | bit : free_[i / 64] & ~bit;
++    }
++  }
++
++  uintptr_t Find(uintptr_t from, size_t size, size_t alignment) const {
++    const size_t units = size / kUnit;
++    const size_t step = alignment / kUnit;
++    for (size_t at = from / kUnit; at + units < kUnits;) {
++      if (at % 64 == 0 && free_[at / 64] == 0) {
++        at = RoundUp(at + 64, step);
++        continue;
++      }
++      size_t end = at;
++      while (end < at + units && Has(end)) end++;
++      if (end == at + units) return at * kUnit;
++      at = RoundUp(end + 1, step);
++    }
++    return 0;
++  }
++
++  Mutex mutex_;
++  uint64_t free_[kUnits / 64] = {};
++};
++
++DEFINE_LAZY_LEAKY_OBJECT_GETTER(GivenBack, GetGivenBack)
++
++}  // namespace
++#endif  // V8_HOST_ARCH_WASM
++
+ // TODO(bbudge) Move Cygwin and Fuchsia stuff into platform-specific files.
+ #if !V8_OS_CYGWIN && !V8_OS_FUCHSIA
+ #if !V8_OS_ZOS
+@@ -496,11 +587,31 @@ void* OS::Allocate(void* hint, size_t size, size_t alignment,
+   DCHECK_EQ(0, size % page_size);
+   DCHECK_EQ(0, alignment % page_size);
+   hint = AlignedAddress(hint, alignment);
++  PageType page_type = PageType::kPrivate;
++#if V8_HOST_ARCH_WASM
++  const bool in_holes =
++      alignment > page_size && hint == nullptr && !handle.has_value();
++  const int prot = GetProtectionFromMemoryPermission(access);
++  const int flags = GetFlagsForMemoryPermission(
++      access, page_type, std::nullopt, false);
++  if (in_holes) {
++    constexpr int kTries = 8;
++    void* place =
++        GetGivenBack()->Allocate(size, alignment, prot, flags, kTries);
++    if (place != nullptr) return place;
++  }
++#endif  // V8_HOST_ARCH_WASM
+   // Add the maximum misalignment so we are guaranteed an aligned base address.
+   size_t request_size = size + (alignment - page_size);
+   request_size = RoundUp(request_size, OS::AllocatePageSize());
+-  PageType page_type = PageType::kPrivate;
+   void* result = base::Allocate(hint, request_size, access, page_type, handle);
++#if V8_HOST_ARCH_WASM
++  if (result == nullptr && in_holes) {
++    GetGivenBack()->AddAll();
++    return GetGivenBack()->Allocate(size, alignment, prot, flags,
++                                    std::numeric_limits<int>::max());
++  }
++#endif  // V8_HOST_ARCH_WASM
+   if (result == nullptr) return nullptr;
+ 
+   // Unmap memory allocated before the aligned base address.
+@@ -547,6 +658,9 @@ void OS::Free(void* address, size_t size) {
+   DCHECK_EQ(0, reinterpret_cast<uintptr_t>(address) % AllocatePageSize());
+   DCHECK_EQ(0, size % AllocatePageSize());
+   CHECK_EQ(0, munmap(address, size));
++#if V8_HOST_ARCH_WASM
++  GetGivenBack()->Add(address, size);
++#endif
+ }
+ 
+ // Darwin specific implementation in platform-darwin.cc.
+@@ -574,6 +688,9 @@ void OS::Release(void* address, size_t size) {
+   DCHECK_EQ(0, reinterpret_cast<uintptr_t>(address) % CommitPageSize());
+   DCHECK_EQ(0, size % CommitPageSize());
+   CHECK_EQ(0, munmap(address, size));
++#if V8_HOST_ARCH_WASM
++  GetGivenBack()->Add(address, size);
++#endif
+ }
+ 
+ // static

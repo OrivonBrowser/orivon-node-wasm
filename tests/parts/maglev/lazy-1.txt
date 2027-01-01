@@ -1,0 +1,14 @@
+rest(1,i,d): 3966861744 of 92
+b.p: 3951696104 of 92
++b: 1763032606 of 92
+"a" in px: 973878788 of 92
+(()=>{let t=0;for(const x of it)t+=x;return t})(): 2703114192 of 92
+obj.f.apply(null,arguments): 2402823524 of 92
+obj[obj.s]: 2168522716 of 92
+Math.abs(obj.v): 1633080032 of 92
+Number(obj.n): 3197118252 of 92
+smis.reduce((x,y)=>hit(x)+y*d,0.5): 1343587712 of 92
+objs.map((x)=>hit(x)).length: 4135062680 of 92
+Reflect.apply(va,null,[1,2,3]): 1235932668 of 92
+new B(hit(i),hit(d)).x: 3432910206 of 92
+/k/.test(obj.s): 3847629456 of 92

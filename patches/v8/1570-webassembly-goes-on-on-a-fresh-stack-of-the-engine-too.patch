@@ -1,0 +1,945 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 3c61012..55d68a5 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -3061,6 +3061,10 @@ constexpr int FreshStackCallOffset(int field) {
+   return field * kSystemPointerSize;
+ }
+ 
++// The place of the root register, which every call finds for itself, holds what
++// is called if that is a function of WebAssembly, and 0 for one of JavaScript.
++constexpr int kFreshStackCallWasmTarget = kRootRegister.code();
++
+ // Makes the call that Isolate::fresh_stack_call() holds. Its frames begin where
+ // they would have: the stack pointer and the place it returns to are those of
+ // the caller. Leaves in memory how it ended.
+@@ -3075,16 +3079,23 @@ void MakeFreshStackCall(MacroAssembler* masm) {
+     if (reg == kRootRegister) continue;
+     __ LoadWord(reg, w15, FreshStackCallOffset(code));
+   }
+-  __ LoadWord(w15, kJSFunctionRegister,
+-              offsetof(JSFunction, dispatch_handle_) - kHeapObjectTag);
+-  __ LoadEntrypointFromJSDispatchTable(kJavaScriptCallCodeStartRegister, w15);
+   __ Block(WasmValType::kVoid);
+   __ Block(WasmValType::kVoid);
+   __ TryTable(WasmValType::kVoid, Assembler::CatchKind::kCatch,
+               wasm_builtin_abi::kExceptionTagIndex, 0);
++  __ LoadWord(w15, w15, FreshStackCallOffset(kFreshStackCallWasmTarget));
++  __ PushRegisterLocal(w15);
++  __ If(WasmValType::kVoid);
++  __ CallEntryFast(w15);
++  __ PopResultToRegister(kReturnRegister0);
++  __ Else();
++  __ LoadWord(w15, kJSFunctionRegister,
++              offsetof(JSFunction, dispatch_handle_) - kHeapObjectTag);
++  __ LoadEntrypointFromJSDispatchTable(kJavaScriptCallCodeStartRegister, w15);
+   __ CallEntryFast(kJavaScriptCallCodeStartRegister, /*js_call=*/true);
+   __ PopResultToRegister(kReturnRegister0);
+   __ End();
++  __ End();
+   LoadFreshStackCall(masm, w15);
+   __ StoreWord(w15, FreshStackCallOffset(Isolate::kFreshStackCallResult),
+                kReturnRegister0);
+@@ -3119,15 +3130,21 @@ void EndFreshStackCall(MacroAssembler* masm) {
+ 
+ }  // namespace
+ 
+-// In place of a function of JavaScript, with its registers and its arguments,
+-// where less of the engine's stack is left than IsolateData's
++// In place of a function of JavaScript or of WebAssembly, with its registers and
++// its arguments, where less of the engine's stack is left than IsolateData's
+ // host_stack_switch_limit wants. It has no frame in memory, so nothing that
+ // walks the stack sees it. FreshHostStackStart makes the call.
+ void Builtins::Generate_ContinueOnFreshHostStack(MacroAssembler* masm) {
++  const Register wasm_target = kFreshStackWasmTargetRegister;
+   LoadIsolateField(masm, w14, IsolateFieldId::kHostStackSwitchLimit);
+   TestCondition(masm, w14, WasmByte::kI32GeU,
+                 static_cast<int32_t>(wasm_builtin_abi::kHostStackLimit));
+   __ If(WasmValType::kVoid);
++  __ PushRegisterLocal(wasm_target);
++  __ If(WasmValType::kVoid);
++  __ LoadTaggedField(kContextRegister, kWasmImplicitArgRegister,
++                     WasmTrustedInstanceData::kNativeContextOffset);
++  __ End();
+   __ EnterFrame(StackFrame::INTERNAL);
+   CallRuntime(masm, Runtime::kThrowStackOverflow, 0);
+   __ Trap();
+@@ -3135,7 +3152,9 @@ void Builtins::Generate_ContinueOnFreshHostStack(MacroAssembler* masm) {
+ 
+   LoadFreshStackCall(masm, w15);
+   for (int code = 0; code < V8_WASM_UNIFORM_GP_PARAMETER_COUNT; ++code) {
+-    __ StoreWord(w15, FreshStackCallOffset(code), Register::from_code(code));
++    const Register reg = Register::from_code(code);
++    __ StoreWord(w15, FreshStackCallOffset(code),
++                 code == kFreshStackCallWasmTarget ? wasm_target : reg);
+   }
+   __ GlobalGet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
+   __ PopResultToRegister(w14);
+@@ -3167,6 +3186,7 @@ void Builtins::Generate_ContinueOnFreshHostStack(MacroAssembler* masm) {
+   // There is no other stack to be had here: the call has the rest of this one.
+   __ Move(w14, static_cast<int32_t>(wasm_builtin_abi::kHostStackLimit));
+   StoreIsolateField(masm, IsolateFieldId::kHostStackSwitchLimit, w14);
++  __ RestoreHostStackUsed();
+   MakeFreshStackCall(masm);
+   __ RestoreHostStackUsed();
+   __ Move(w14, static_cast<int32_t>(wasm_builtin_abi::kHostStackSwitchLimit));
+@@ -3174,16 +3194,12 @@ void Builtins::Generate_ContinueOnFreshHostStack(MacroAssembler* masm) {
+   EndFreshStackCall(masm);
+ }
+ 
+-// Called by v8_wasm_run_fresh_stack with the isolate's root. Returns where the
+-// number of the host's stack to go to is.
++// Called by v8_wasm_run_fresh_stack with the isolate's root.
+ void Builtins::Generate_FreshHostStackStart(MacroAssembler* masm) {
+   __ Move(kRootRegister, w0);
+   __ I32Const(wasm_builtin_abi::kHostEntrySize);
+   __ GlobalSet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+   MakeFreshStackCall(masm);
+-  __ IndirectLoadExternalReference(w15,
+-                                   ExternalReference::wasm_leave_fresh_stack());
+-  CallCFunction(masm, w15, 0, MachineType::Pointer());
+   __ Ret();
+ }
+ 
+diff --git a/deps/v8/src/codegen/external-reference.cc b/deps/v8/src/codegen/external-reference.cc
+index 41af1b9..65eccaf 100644
+--- a/deps/v8/src/codegen/external-reference.cc
++++ b/deps/v8/src/codegen/external-reference.cc
+@@ -719,7 +719,6 @@ FUNCTION_REFERENCE(wasm_switch_host_stack, v8_wasm_switch_host_stack)
+ FUNCTION_REFERENCE(wasm_try_switch_host_stack, v8_wasm_try_switch_host_stack)
+ FUNCTION_REFERENCE(wasm_enter_fresh_stack, v8_wasm_enter_fresh_stack)
+ FUNCTION_REFERENCE(wasm_refuse_fresh_stack, v8_wasm_refuse_fresh_stack)
+-FUNCTION_REFERENCE(wasm_leave_fresh_stack, v8_wasm_leave_fresh_stack)
+ FUNCTION_REFERENCE(maglev_find_exception_handler_function,
+                    MaglevFindExceptionHandler)
+ FUNCTION_REFERENCE(maglev_deoptimize_on_exception_function,
+diff --git a/deps/v8/src/codegen/external-reference.h b/deps/v8/src/codegen/external-reference.h
+index 3b8d90d..f3c8d22 100644
+--- a/deps/v8/src/codegen/external-reference.h
++++ b/deps/v8/src/codegen/external-reference.h
+@@ -110,7 +110,6 @@ enum class IsolateFieldId : uint8_t;
+   V(wasm_try_switch_host_stack, "v8_wasm_try_switch_host_stack")             \
+   V(wasm_enter_fresh_stack, "v8_wasm_enter_fresh_stack")                     \
+   V(wasm_refuse_fresh_stack, "v8_wasm_refuse_fresh_stack")                   \
+-  V(wasm_leave_fresh_stack, "v8_wasm_leave_fresh_stack")                     \
+   V(maglev_find_exception_handler_function, "MaglevFindExceptionHandler")    \
+   V(maglev_deoptimize_on_exception_function, "MaglevDeoptimizeOnException")
+ #else
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index 63aaaf9..cb6013d 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -8,6 +8,7 @@
+ #include <cerrno>
+ #include <initializer_list>
+ #include <string_view>
++#include <unordered_map>
+ #include <vector>
+ 
+ #include <wasix/context.h>
+@@ -393,7 +394,6 @@ thread_local uint64_t current_host_stack = HostStack::kFirst;
+ struct FreshStack {
+   uint64_t id = HostStack::kFirst;
+   uint64_t caller = HostStack::kFirst;
+-  FreshStack* below = nullptr;
+   // What it runs, where that is C++ (FreshHostStack) and no function of
+   // JavaScript.
+   void (*function)(void*) = nullptr;
+@@ -409,7 +409,6 @@ struct FreshStack {
+ // recursion to the end of a stack of 1 MB takes some 30, of 4 MB, which a Worker
+ // of Node.js has, some 100.
+ constexpr size_t kFreshStacksKept = 128;
+-thread_local FreshStack* running_fresh_stack = nullptr;
+ #if __clang__
+ #pragma clang diagnostic push
+ #pragma clang diagnostic ignored "-Wexit-time-destructors"
+@@ -425,10 +424,37 @@ struct IdleFreshStacks : std::vector<FreshStack*> {
+   }
+ };
+ thread_local IdleFreshStacks idle_fresh_stacks;
++// Those in use, by their numbers. A WebAssembly stack that waits may have gone
++// on, on some of them, which wait with it.
++thread_local std::unordered_map<uint64_t, FreshStack*> fresh_stacks_in_use;
+ #if __clang__
+ #pragma clang diagnostic pop
+ #endif
+ thread_local Address fresh_stack_start = kNullAddress;
++
++FreshStack* FindFreshStack(uint64_t id) {
++  if (fresh_stacks_in_use.empty()) return nullptr;
++  auto it = fresh_stacks_in_use.find(id);
++  return it == fresh_stacks_in_use.end() ? nullptr : it->second;
++}
++
++// The call on it has ended. Returns where the number of the stack that made it
++// is.
++const uint64_t* LeaveFreshStack(FreshStack* stack) {
++  // Where an exception ends WebAssembly stacks, V8 is at the one that catches it
++  // before the engine's frames of the others are gone.
++  if (HostStack::Current() == stack->id) HostStack::SetCurrent(stack->caller);
++  fresh_stacks_in_use.erase(stack->id);
++  if (idle_fresh_stacks.size() >= kFreshStacksKept) {
++    // Not this one: it still runs.
++    FreshStack* oldest = idle_fresh_stacks.front();
++    idle_fresh_stacks.erase(idle_fresh_stacks.begin());
++    HostStack::Destroy(oldest->id);
++    delete oldest;
++  }
++  idle_fresh_stacks.push_back(stack);
++  return &stack->caller;
++}
+ }  // namespace
+ 
+ // static
+@@ -456,7 +482,7 @@ uintptr_t FreshHostStack::Limit() {
+ bool FreshHostStack::CallImpl(void (*function)(void*), void* argument) {
+   const uint64_t* id = v8_wasm_enter_fresh_stack();
+   if (id == nullptr) return false;
+-  FreshStack* stack = running_fresh_stack;
++  FreshStack* stack = FindFreshStack(*id);
+   stack->function = function;
+   stack->argument = argument;
+   stack->stack_pointer = v8_wasm_get_stack_pointer();
+@@ -501,10 +527,24 @@ uint64_t HostStack::Create(Address low, Address high) {
+ // static
+ void HostStack::Destroy(uint64_t id) {
+   DCHECK_NE(id, kFirst);
++  // With those it went on, on, the last first.
++  while (FreshStack* fresh = FindFreshStack(id)) {
++    CHECK_NE(id, current_host_stack);
++    wasix_context_destroy(id);
++    fresh_stacks_in_use.erase(id);
++    id = fresh->caller;
++    delete fresh;
++  }
+   CHECK_NE(id, current_host_stack);
+   wasix_context_destroy(id);
+ }
+ 
++// static
++uint64_t HostStack::FirstOf(uint64_t id) {
++  while (FreshStack* fresh = FindFreshStack(id)) id = fresh->caller;
++  return id;
++}
++
+ // static
+ uint64_t HostStack::Current() { return current_host_stack; }
+ 
+@@ -530,42 +570,28 @@ const uint64_t* v8_wasm_enter_fresh_stack() {
+     orivon_context_own_stack(stack->id, low, low + sizeof(stack->memory));
+   }
+   stack->caller = HostStack::Current();
+-  stack->below = running_fresh_stack;
+-  running_fresh_stack = stack;
++  fresh_stacks_in_use.emplace(stack->id, stack);
+   HostStack::SetCurrent(stack->id);
+   return &stack->id;
+ }
+ 
+-void v8_wasm_refuse_fresh_stack() { v8_wasm_leave_fresh_stack(); }
+-
+-const uint64_t* v8_wasm_leave_fresh_stack() {
++void v8_wasm_refuse_fresh_stack() {
+   using namespace v8::internal;  // NOLINT(build/namespaces)
+-  FreshStack* stack = running_fresh_stack;
+-  CHECK_NOT_NULL(stack);
+-  CHECK_EQ(stack->id, HostStack::Current());
+-  running_fresh_stack = stack->below;
+-  HostStack::SetCurrent(stack->caller);
+-  if (idle_fresh_stacks.size() >= kFreshStacksKept) {
+-    // Not this one: it still runs.
+-    FreshStack* oldest = idle_fresh_stacks.front();
+-    idle_fresh_stacks.erase(idle_fresh_stacks.begin());
+-    HostStack::Destroy(oldest->id);
+-    delete oldest;
+-  }
+-  idle_fresh_stacks.push_back(stack);
+-  return &stack->caller;
++  LeaveFreshStack(FindFreshStack(HostStack::Current()));
+ }
+ 
+ // What v8_wasm_fresh_stack_main runs, once for each use of a stack.
+ extern "C" const uint64_t* v8_wasm_run_fresh_stack() {
+   using v8::internal::Address;
+-  v8::internal::FreshStack* stack = v8::internal::running_fresh_stack;
++  // It is this one until the call ends, whatever goes on meanwhile.
++  v8::internal::FreshStack* const stack =
++      v8::internal::FindFreshStack(v8::internal::HostStack::Current());
+   if (stack->function != nullptr) {
+     void (*function)(void*) = stack->function;
+     stack->function = nullptr;
+     v8_wasm_set_host_stack_used(v8::internal::wasm_builtin_abi::kHostEntrySize);
+     v8_wasm_call_at(function, stack->argument, stack->stack_pointer);
+-    return v8_wasm_leave_fresh_stack();
++    return LeaveFreshStack(stack);
+   }
+   v8::internal::Isolate* isolate = v8::internal::Isolate::Current();
+   using StackStart = v8::internal::GeneratedCode<Address(Address)>;
+@@ -573,8 +599,8 @@ extern "C" const uint64_t* v8_wasm_run_fresh_stack() {
+       isolate, isolate->builtins()
+                    ->code(v8::internal::Builtin::kFreshHostStackStart)
+                    ->instruction_start());
+-  return reinterpret_cast<const uint64_t*>(
+-      start.Call(isolate->isolate_data()->isolate_root()));
++  start.Call(isolate->isolate_data()->isolate_root());
++  return LeaveFreshStack(stack);
+ }
+ 
+ const uint64_t* v8_wasm_run_stack() {
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.h b/deps/v8/src/codegen/wasm/code-host-wasm.h
+index 306ad4d..4652743 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.h
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.h
+@@ -92,6 +92,9 @@ class V8_EXPORT_PRIVATE HostStack : public AllStatic {
+   static uint64_t Current();
+   // Called before v8_wasm_switch_host_stack goes to `id`.
+   static void SetCurrent(uint64_t id);
++  // The stack that was made for what now runs on `id`: another one where a call
++  // went on, on a fresh stack.
++  static uint64_t FirstOf(uint64_t id);
+ };
+ 
+ // Calls of JavaScript may go as deep as V8's own stack in memory lets them, but
+@@ -101,8 +104,8 @@ class V8_EXPORT_PRIVATE HostStack : public AllStatic {
+ // or its exception comes back to this one: Builtin::kContinueOnFreshHostStack.
+ // Nothing in memory tells of it: V8's frames lie below each other as always.
+ //
+-// The stacks of a thread are used last in, first out: code of WebAssembly that
+-// waits for a promise has no JavaScript below it, so it holds none of these.
++// A function of WebAssembly goes on in the same way. One that waits for a promise
++// waits with all the stacks that its WebAssembly stack went on, on.
+ 
+ }  // namespace internal
+ }  // namespace v8
+@@ -123,8 +126,6 @@ int v8_wasm_try_switch_host_stack(const uint64_t* id);
+ const uint64_t* v8_wasm_enter_fresh_stack();
+ // The host refused that switch.
+ void v8_wasm_refuse_fresh_stack();
+-// The call has ended: where the number of the stack that made it is.
+-const uint64_t* v8_wasm_leave_fresh_stack();
+ }
+ 
+ #endif  // V8_CODEGEN_WASM_CODE_HOST_WASM_H_
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index aa0b5cd..b5a9460 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -567,6 +567,7 @@ void MacroAssembler::ContinueOnFreshHostStackIfFull(bool may_resume) {
+           PushAddress(kStackPointerRegister, -kPCOnStackSize));
+     GlobalSet(wasm_builtin_abi::kPublishedCallerPcGlobalIndex);
+     LoadRoot(kJavaScriptCallNewTargetRegister, RootIndex::kUndefinedValue);
++    Move(kFreshStackWasmTargetRegister, 0);
+     PushUniformBuiltinArgs();
+     TailCallBuiltin(Builtin::kContinueOnFreshHostStack);
+     End();
+@@ -584,11 +585,32 @@ void MacroAssembler::ContinueOnFreshHostStackIfFull(bool may_resume) {
+   }
+   RecordBranchHint(false);
+   If();
++  Move(kFreshStackWasmTargetRegister, 0);
+   PushUniformBuiltinArgs();
+   TailCallBuiltin(Builtin::kContinueOnFreshHostStack);
+   End();
+ }
+ 
++void MacroAssembler::ContinueWasmOnFreshHostStackIfFull() {
++  GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  MemOp(WasmByte::kI32Load, 2,
++        PushAddress(kRootRegister, IsolateData::GetOffset(
++                                       IsolateFieldId::kHostStackSwitchLimit)));
++  emit_op(WasmByte::kI32GtU);
++  RecordBranchHint(false);
++  If();
++  LocalGet(CodeEntryParameter());
++  PopResultToRegister(kFreshStackWasmTargetRegister);
++  PushUniformBuiltinArgs();
++  // Not by its number, which the code of a module could not keep.
++  MemOp(WasmByte::kI32Load, 2,
++        PushAddress(kRootRegister, IsolateData::BuiltinEntrySlotOffset(
++                                       Builtin::kContinueOnFreshHostStack)));
++  ReturnCallIndirect(wasm_builtin_abi::kBuiltinTypeIndex,
++                     wasm_builtin_abi::kFunctionTableIndex);
++  End();
++}
++
+ uint32_t MacroAssembler::BuiltinHostFrameCharge(uint32_t cost) {
+   CHECK(Builtins::IsBuiltinId(builtin()));
+   // Only a builtin written with this assembler enters a frame that another one
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+index e1bf752..59fd569 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.h
+@@ -153,6 +153,8 @@ class V8_EXPORT_PRIVATE MacroAssembler : public MacroAssemblerBase {
+   // call goes on, on another stack of the engine, when this one is nearly full.
+   // Changes w15. {may_resume}: the code may also be entered in its middle.
+   void ContinueOnFreshHostStackIfFull(bool may_resume = false);
++  // The same at the start of a function of WebAssembly.
++  void ContinueWasmOnFreshHostStackIfFull();
+   static uint32_t LargestBuiltinHostFrameCost(Builtin* builtin);
+   void PushHostStackAvailable();
+ 
+diff --git a/deps/v8/src/codegen/wasm/register-wasm.h b/deps/v8/src/codegen/wasm/register-wasm.h
+index a3fae1c..ad3d8ad 100644
+--- a/deps/v8/src/codegen/wasm/register-wasm.h
++++ b/deps/v8/src/codegen/wasm/register-wasm.h
+@@ -190,6 +190,9 @@ constexpr Register kRuntimeCallArgCountRegister = w0;
+ constexpr Register kRuntimeCallArgvRegister = w10;
+ constexpr Register kWasmImplicitArgRegister = w4;
+ constexpr Register kWasmCompileLazyFuncIndexRegister = w8;
++// Of Builtin::kContinueOnFreshHostStack: the function of WebAssembly that is to
++// go on, or 0 for one of JavaScript. Neither has a parameter there.
++constexpr Register kFreshStackWasmTargetRegister = w6;
+ 
+ constexpr Register kFramePointerRegister = w11;
+ constexpr Register kStackPointerRegister = w12;
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 54249fc..22a6305 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -297,6 +297,26 @@ void EmitFloatCompare(MacroAssembler* masm, FlagsCondition condition,
+   }
+ }
+ 
++// A function of WebAssembly need not look at the engine's stack a second time
++// once its frame is made, unless that may be larger than what the first look
++// leaves (ContinueWasmOnFreshHostStackIfFull).
++bool HasSmallHostFrame(const InstructionSequence* code) {
++  constexpr int kFewRegisters = 4096;
++  static_assert(kFewRegisters * wasm_builtin_abi::kHostSimd128LocalSlotSize <
++                (wasm_builtin_abi::kHostStackLimit -
++                 wasm_builtin_abi::kHostStackSwitchLimit) /
++                    2);
++  return code->VirtualRegisterCount() < kFewRegisters;
++}
++
++// One that calls nothing has no check at all.
++bool ChecksStack(const InstructionSequence* code) {
++  for (const Instruction* instr : code->instructions()) {
++    if (instr->arch_opcode() == kArchStackPointerGreaterThan) return true;
++  }
++  return false;
++}
++
+ void PushConditionValue(CodeGenerator* gen, Instruction* instr,
+                         FlagsCondition condition, bool needs_bool = false) {
+   MacroAssembler* masm = gen->masm();
+@@ -386,7 +406,9 @@ void PushConditionValue(CodeGenerator* gen, Instruction* instr,
+       // Loop back-edge stack checks (kJSIterationBody) cannot grow the host
+       // Wasm stack without calling another function (which checks on entry),
+       // so skip the imported mutable global read inside hot loops.
+-      if (kind != StackCheckKind::kJSIterationBody) {
++      if (kind != StackCheckKind::kJSIterationBody &&
++          !(kind == StackCheckKind::kWasm &&
++            HasSmallHostFrame(gen->instructions()))) {
+         masm->PushHostStackAvailable();
+         masm->emit_op(WasmByte::kI32And);
+       }
+@@ -1560,6 +1582,10 @@ void CodeGenerator::AssembleBlockEntry(const InstructionBlock* block) {
+     if (info()->code_kind() == CodeKind::TURBOFAN_JS && !info()->is_osr()) {
+       __ ContinueOnFreshHostStackIfFull();
+     }
++    if (info()->code_kind() == CodeKind::WASM_FUNCTION &&
++        ChecksStack(instructions())) {
++      __ ContinueWasmOnFreshHostStackIfFull();
++    }
+     if (info()->IsOptimizing()) {
+       __ BeginRestartFrameCatch();
+       __ BeginDeoptStubs();
+diff --git a/deps/v8/src/execution/isolate.cc b/deps/v8/src/execution/isolate.cc
+index 73994a0..bcb0bca 100644
+--- a/deps/v8/src/execution/isolate.cc
++++ b/deps/v8/src/execution/isolate.cc
+@@ -8431,6 +8431,15 @@ bool StackLimitCheck::WasmHasOverflowed(uintptr_t gap) const {
+     // case. Check whether the wasm SP overflowed the wasm stack limit instead.
+     sp = fp + ExitFrameConstants::kCallerSPDisplacement;
+     limit = reinterpret_cast<uintptr_t>(active_stack->jslimit());
++#if V8_TARGET_ARCH_WASM
++    // Of the central stack that is what its thread was given, and generated code
++    // compares with what the embedder asked for, which may be higher. A function
++    // that begins anew once this has said that there is room would do so for
++    // ever.
++    if (active_stack == isolate_->wasm_stacks()[0].get()) {
++      limit = std::max(limit, stack_guard->real_jslimit());
++    }
++#endif
+   } else {
+ #ifdef USE_SIMULATOR
+     // The simulator uses a separate JS stack.
+diff --git a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+index 6ffcf9b..7eccb3c 100644
+--- a/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
++++ b/deps/v8/src/wasm/baseline/wasm/liftoff-assembler-wasm-inl.h
+@@ -745,6 +745,7 @@ void LiftoffAssembler::CodeEntry() {
+   PushStateLocal();
+   emit_op(WasmByte::kI32Eqz);
+   If();
++  ContinueWasmOnFreshHostStackIfFull();
+ }
+ 
+ int LiftoffAssembler::PrepareStackFrame() {
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index db629f2..bbe379e 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -59,6 +59,7 @@ constexpr Builtin kImportedBuiltins[] = {
+     Builtin::kThrowWasmTrapTableOutOfBounds,
+     Builtin::kWasmStackGuard,
+     Builtin::kWasmMemoryGrow,
++    Builtin::kContinueOnFreshHostStack,
+ };
+ enum BuiltinImport : uint32_t {
+   kUnreachable,
+@@ -73,6 +74,7 @@ enum BuiltinImport : uint32_t {
+   kTableOutOfBounds,
+   kStackGuard,
+   kMemoryGrow,
++  kGoOnElsewhere,
+   kCallEntry,
+   kImportedFunctions,
+ };
+@@ -89,8 +91,9 @@ enum GlobalImport : uint32_t {
+   kInstallList,
+   kImportedGlobals,
+   // The module's own, which an entry from V8's convention sets. The engine's
+-  // stack in use is the base less the address of a frame, and a frame below the
+-  // limit is one too many. The root is what kRootRegister holds elsewhere.
++  // stack in use is the base less kHostPerFrameByte times the address of a
++  // frame, and a frame below the limit is one too many for this stack. The root
++  // is what kRootRegister holds elsewhere.
+   kStackBase = kImportedGlobals,
+   kStackLimit,
+   kRoot,
+@@ -113,6 +116,18 @@ constexpr uint8_t kI32Code = 0x7f, kI64Code = 0x7e, kF32Code = 0x7d,
+ constexpr int32_t kEntryCharge = 512;
+ constexpr int32_t kExitCharge = 512;
+ 
++// What V8 walks of a frame is four words. What the frame takes on the engine's
++// stack is so many times what it takes in memory, which is what lets one
++// address tell of both. With as many bytes in memory as there, a recursion would
++// end at a third of its depth elsewhere.
++constexpr int kHostPerFrameByteLog2 = 2;
++constexpr int32_t kHostPerFrameByte = 1 << kHostPerFrameByteLog2;
++
++// A function that finds the engine's stack nearly full goes on, on another one
++// (Builtin::kContinueOnFreshHostStack), if its caller has more than this in use.
++// With less, its frame is so large that another stack has no more room.
++constexpr int32_t kWorthAnotherStack = 128 * KB;
++
+ // A frame of so many bytes or more has its room looked for before the function
+ // begins (LargeFrameGate). A smaller one is made and then looked at, for which
+ // there is room below either limit. The number of bytes takes this many in the
+@@ -414,7 +429,9 @@ class ModuleMaker {
+   uint32_t GrowHelper();
+   uint32_t CheckHelper();
+   uint32_t SecondCheckHelper(bool framed);
+-  uint32_t ExitHelper(const FunctionSig* sig);
++  uint32_t ExitHelper(const FunctionSig* sig, bool on_fresh_stack = false);
++  uint32_t WantsFreshStackHelper();
++  uint32_t BeginAnewHelper(const FunctionSig* sig);
+   uint32_t IndirectHelper(const FunctionSig* sig, uint32_t table_index,
+                           CanonicalTypeIndex canonical_index);
+ 
+@@ -449,7 +466,8 @@ class ModuleMaker {
+   }
+   uint32_t EntryHelper(const FunctionSig* sig);
+   void CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+-              uint32_t stack, uint32_t implicit, uint32_t entry);
++              uint32_t stack, uint32_t implicit, uint32_t entry,
++              bool on_fresh_stack);
+   void EmitCallBuiltin(Function* f, BuiltinImport import, uint32_t stack,
+                        const std::map<int, uint32_t>& registers,
+                        std::optional<uint32_t> more_used = {});
+@@ -482,13 +500,20 @@ class ModuleMaker {
+   std::map<std::pair<uint32_t, bool>, uint32_t> trap_helpers_;
+   std::optional<uint32_t> guard_helper_, grow_helper_, check_helper_,
+       frameless_guard_helper_, second_check_helpers_[2];
+-  std::map<uint32_t, uint32_t> exit_helpers_, entry_helpers_;
++  std::optional<uint32_t> wants_fresh_stack_helper_;
++  std::map<std::pair<uint32_t, bool>, uint32_t> exit_helpers_;
++  std::map<uint32_t, uint32_t> entry_helpers_, begin_anew_helpers_;
+   std::map<std::pair<uint32_t, uint32_t>, uint32_t> indirect_helpers_;
+ };
+ 
+ // Offsets in V8's objects, from the tagged pointer.
+ constexpr uint32_t InstanceOffset(int offset) { return offset - kHeapObjectTag; }
+ 
++uint32_t HostStackSwitchLimitOffset() {
++  return static_cast<uint32_t>(
++      IsolateData::GetOffset(IsolateFieldId::kHostStackSwitchLimit));
++}
++
+ uint32_t CodePointerTable() {
+   return static_cast<uint32_t>(
+       ExternalReference::wasm_code_pointer_table().address());
+@@ -983,7 +1008,8 @@ uint32_t AccessSize(WasmOpcode opcode) {
+ bool BodyWriter::Scan() {
+   if (!IsNumeric(sig_)) return false;
+   // With what is passed beside the parameters, the engine's own limit.
+-  if (sig_->parameter_count() + 3 > kV8MaxWasmFunctionParams) return false;
++  // BeginAnewHelper has the most: four more.
++  if (sig_->parameter_count() + 4 > kV8MaxWasmFunctionParams) return false;
+   Zone zone(maker_->allocator(), "locals of direct code");
+   BodyLocalDecls decls;
+   DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_, &zone);
+@@ -1188,6 +1214,22 @@ void BodyWriter::CheckStack(bool in_loop) {
+     out_.Byte(kExprI32Ior);
+   }
+   out_.If();
++  if (!in_loop && f_->frame_number_length < kLargeFrameNumberLength) {
++    // Nothing has changed yet, so the function begins anew. That this is no call
++    // keeps the way past it short.
++    for (uint32_t i = 0; i < sig_->parameter_count(); ++i) out_.Get(i);
++    out_.Get(stack());
++    FrameConstant(0);
++    out_.Byte(kExprI32Add);
++    out_.Get(instance());
++    FrameConstant(0);
++    CHECK(f_->sites.empty());
++    PushSiteAddress();
++    out_.Byte(kExprReturnCall);
++    out_.U32(maker_->BeginAnewHelper(sig_));
++    out_.End();
++    return;
++  }
+   out_.Get(stack());
+   PushSiteAddress();
+   out_.Call(maker_->GuardHelper());
+@@ -2016,7 +2058,7 @@ bool BodyWriter::FinishFrame() {
+       f_->framed && (f_->calls || code_size > abi::kHostStackGap / 8)
+           ? BytesOfSharedValues(base::VectorOf(out_.raw()))
+           : 0;
+-  const int32_t size = static_cast<int32_t>(RoundUp<16>(static_cast<uint32_t>(
++  const uint32_t on_host_stack = static_cast<uint32_t>(
+       abi::kHostFrameFixedSize +
+       passes * abi::kHostLocalSlotSize * locals_->next() +
+       (abi::kHostSimd128LocalSlotSize - abi::kHostLocalSlotSize) *
+@@ -2026,7 +2068,9 @@ bool BodyWriter::FinishFrame() {
+           (most_operands_ + most_passed_) +
+       shared +
+       std::min(code_size, kV8MaxWasmFunctionSize) /
+-          abi::kHostCodeSizePerFrameByte)));
++          abi::kHostCodeSizePerFrameByte);
++  const int32_t size = static_cast<int32_t>(
++      RoundUp<16>((on_host_stack + kHostPerFrameByte - 1) / kHostPerFrameByte));
+   const int length = f_->frame_number_length;
+   // The last byte of a number that is not below 0 has its sixth bit clear.
+   if (size >= 1 << (7 * length - 1)) {
+@@ -2055,13 +2099,15 @@ void ModuleMaker::EmitCallBuiltin(Function* f, BuiltinImport import,
+   Bytes& out = f->body;
+   out.GlobalGet(kStackBase);
+   out.Get(stack);
+-  out.Byte(kExprI32Sub);
+-  out.I32(kExitCharge);
+-  out.Byte(kExprI32Add);
+   if (more_used) {
+     out.Get(*more_used);
+-    out.Byte(kExprI32Add);
++    out.Byte(kExprI32Sub);
+   }
++  out.I32(kHostPerFrameByteLog2);
++  out.Byte(kExprI32Shl);
++  out.Byte(kExprI32Sub);
++  out.I32(kExitCharge);
++  out.Byte(kExprI32Add);
+   out.GlobalSet(kHostUsed);
+   // Below the return address and the frame pointer: a builtin that ends in a
+   // call pushes what it passes on where its own frame was, and the function's
+@@ -2226,7 +2272,15 @@ void ModuleMaker::LargeFrameGate(uint32_t func_index) {
+   Locals locals(&gate, stack + 2);
+   const uint32_t limit = locals.Add(kI32Code);
+   locals.Finish();
++  const uint32_t site = static_cast<uint32_t>(f.sites.size());
++  // Where the function begins, as V8 says it.
++  f.sites.push_back(0);
++  std::vector<DirectFunction::AddressPatch> addresses;
+   Bytes& out = gate.body;
++  const auto push_address = [&] {
++    addresses.push_back({DirectFunction::kNoHelper,
++                         static_cast<uint32_t>(out.PaddedI32()), site});
++  };
+   // The higher of the two limits. V8's is above all of the stack while an
+   // interrupt waits.
+   out.GlobalGet(kRoot);
+@@ -2249,14 +2303,25 @@ void ModuleMaker::LargeFrameGate(uint32_t func_index) {
+   out.Byte(kExprI32LtU);
+   out.Byte(kExprI32Ior);
+   out.If();
++  // The frame may be larger than what there is below the stack: then its place
++  // is above all limits here, and the guard throws.
++  out.Get(stack);
++  out.I32(f.frame_size);
++  out.Byte(kExprI32Sub);
++  out.Get(stack);
++  out.Call(WantsFreshStackHelper());
++  out.If();
++  for (uint32_t i = 0; i <= instance; ++i) out.Get(i);
++  push_address();
++  out.I32(static_cast<int32_t>(abi::kCodeHeaderSize + site + 1));
++  out.Byte(kExprI32Sub);
++  out.Byte(kExprReturnCall);
++  out.U32(ExitHelper(sig, true));
++  out.End();
+   out.Get(stack);
+   out.Get(instance);
+   out.I32(f.frame_size);
+-  const DirectFunction::AddressPatch address{
+-      DirectFunction::kNoHelper, static_cast<uint32_t>(out.PaddedI32()),
+-      static_cast<uint32_t>(f.sites.size())};
+-  // Where the function begins, as V8 says it.
+-  f.sites.push_back(0);
++  push_address();
+   out.Call(FramelessGuardHelper());
+   out.Set(instance);
+   out.End();
+@@ -2270,7 +2335,8 @@ void ModuleMaker::LargeFrameGate(uint32_t func_index) {
+   for (DirectFunction::AddressPatch& patch : f.address_patches) {
+     if (patch.helper == DirectFunction::kNoHelper) patch.helper = own;
+   }
+-  f.address_patches.push_back(address);
++  f.address_patches.insert(f.address_patches.end(), addresses.begin(),
++                           addresses.end());
+ }
+ 
+ // (pages, S, address) -> pages before, or -1
+@@ -2377,12 +2443,110 @@ uint32_t ModuleMaker::SecondCheckHelper(bool framed) {
+   return *(helper = AddHelper(std::move(f)));
+ }
+ 
++// (S, S of the caller) -> whether the function is to go on, on another stack
++//
++// S is below one of the limits: V8's own, which another stack of the engine does
++// not mend, or this one's.
++uint32_t ModuleMaker::WantsFreshStackHelper() {
++  if (wants_fresh_stack_helper_) return *wants_fresh_stack_helper_;
++  Function f;
++  f.type = TypeIndex(std::string(2, kI32Code), std::string(1, kI32Code));
++  f.locals.U32(0);
++  Bytes& out = f.body;
++  out.Get(0);
++  out.GlobalGet(kStackLimit);
++  out.Byte(kExprI32LtU);
++  out.Get(0);
++  out.GlobalGet(kRoot);
++  out.Load(IsolateData::real_jslimit_offset());
++  out.Byte(kExprI32GtU);
++  out.Byte(kExprI32And);
++  out.GlobalGet(kStackBase);
++  out.Get(1);
++  out.I32(kHostPerFrameByteLog2);
++  out.Byte(kExprI32Shl);
++  out.Byte(kExprI32Sub);
++  out.I32(kWorthAnotherStack);
++  out.Byte(kExprI32GtU);
++  out.Byte(kExprI32And);
++  // There are others.
++  out.GlobalGet(kRoot);
++  out.Load(HostStackSwitchLimitOffset());
++  out.I32(abi::kHostStackLimit);
++  out.Byte(kExprI32LtU);
++  out.Byte(kExprI32And);
++  out.End();
++  return *(wants_fresh_stack_helper_ = AddHelper(std::move(f)));
++}
++
++// (parameters..., S of the caller, instance, size of the frame, address)
++// -> results
++//
++// In place of a function that has found one of the limits at its start, `address`
++// being its first site: answers what waits and makes the call again, here or on
++// another stack.
++uint32_t ModuleMaker::BeginAnewHelper(const FunctionSig* sig) {
++  const uint32_t direct_type = DirectType(sig);
++  auto [it, is_new] = begin_anew_helpers_.emplace(direct_type, 0);
++  if (!is_new) return it->second;
++  Function f;
++  f.type = DirectType(sig, 2);
++  const uint32_t count = static_cast<uint32_t>(sig->parameter_count());
++  const uint32_t stack = count, instance = count + 1, size = count + 2,
++                 address = count + 3;
++  f.locals.U32(0);
++  Bytes& out = f.body;
++  const auto push_entry = [&] {
++    out.Get(address);
++    out.I32(static_cast<int32_t>(abi::kCodeHeaderSize) + 1);
++    out.Byte(kExprI32Sub);
++  };
++  out.Get(stack);
++  out.Get(size);
++  out.Byte(kExprI32Sub);
++  out.Get(stack);
++  out.Call(WantsFreshStackHelper());
++  out.If();
++  for (uint32_t i = 0; i <= instance; ++i) out.Get(i);
++  push_entry();
++  out.Byte(kExprReturnCall);
++  out.U32(ExitHelper(sig, true));
++  out.End();
++  out.Get(stack);
++  out.Get(instance);
++  // Without another stack, one that is below this one's limit has no room, though
++  // what is in use before its frame is made may still be allowed. If the guard
++  // did not throw, the function would begin anew for ever: no gap is as large as
++  // this one.
++  out.I32(Smi::kMaxValue);
++  out.Get(size);
++  out.Get(stack);
++  out.Get(size);
++  out.Byte(kExprI32Sub);
++  out.GlobalGet(kStackLimit);
++  out.Byte(kExprI32LtU);
++  out.Byte(kExprSelect);
++  out.Get(address);
++  out.Call(FramelessGuardHelper());
++  out.Set(instance);
++  for (uint32_t i = 0; i <= instance; ++i) out.Get(i);
++  push_entry();
++  out.Load(abi::kCodeIdOffset);
++  out.Byte(kExprReturnCallIndirect);
++  out.U32(direct_type);
++  out.U32(kDirectTable);
++  out.End();
++  return it->second = AddHelper(std::move(f));
++}
++
+ // (parameters..., S, implicit argument, entry) -> results
+ //
+-// Calls what lies at `entry`, in V8's convention.
+-uint32_t ModuleMaker::ExitHelper(const FunctionSig* sig) {
++// Calls what lies at `entry`, in V8's convention. `on_fresh_stack`: it is a
++// function of this module, which is to go on, on another stack of the engine.
++uint32_t ModuleMaker::ExitHelper(const FunctionSig* sig, bool on_fresh_stack) {
+   const uint32_t direct_type = DirectType(sig);
+-  auto [it, is_new] = exit_helpers_.emplace(direct_type, 0);
++  auto [it, is_new] =
++      exit_helpers_.emplace(std::pair{direct_type, on_fresh_stack}, 0);
+   if (!is_new) return it->second;
+   Function f;
+   f.type = DirectType(sig, 1);
+@@ -2390,7 +2554,7 @@ uint32_t ModuleMaker::ExitHelper(const FunctionSig* sig) {
+   const uint32_t stack = count, implicit = count + 1, entry = count + 2;
+   Locals locals(&f, count + 3);
+   Bytes& out = f.body;
+-  CallV8(&out, &locals, sig, stack, implicit, entry);
++  CallV8(&out, &locals, sig, stack, implicit, entry, on_fresh_stack);
+   out.End();
+   locals.Finish();
+   return it->second = AddHelper(std::move(f));
+@@ -2419,7 +2583,8 @@ struct Place {
+ }  // namespace
+ 
+ void ModuleMaker::CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+-                         uint32_t stack, uint32_t implicit, uint32_t entry) {
++                         uint32_t stack, uint32_t implicit, uint32_t entry,
++                         bool on_fresh_stack) {
+   const compiler::CallDescriptor* descriptor = Descriptor(sig);
+   const int parameter_slots = static_cast<int>(descriptor->ParameterSlotCount());
+   const int return_slots = static_cast<int>(descriptor->ReturnSlotCount());
+@@ -2461,9 +2626,26 @@ void ModuleMaker::CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+   }
+   out->Get(saved);
+   out->Get(sp);
++  out->I32(kHostPerFrameByteLog2);
++  out->Byte(kExprI32Shl);
+   out->Byte(kExprI32Sub);
+   out->I32(kExitCharge + ChargeOf(sig));
+   out->Byte(kExprI32Add);
++  if (on_fresh_stack) {
++    // The entry asks how much is in use, and the caller of the function may be
++    // below the limit still.
++    const uint32_t used = result, least = locals->Add(kI32Code);
++    out->Tee(used);
++    out->Get(saved + 2);
++    out->Load(HostStackSwitchLimitOffset());
++    out->I32(1);
++    out->Byte(kExprI32Add);
++    out->Tee(least);
++    out->Get(used);
++    out->Get(least);
++    out->Byte(kExprI32GtU);
++    out->Byte(kExprSelect);
++  }
+   out->GlobalSet(kHostUsed);
+   out->Get(sp);
+   out->GlobalSet(kStackPointer);
+@@ -2664,7 +2846,23 @@ uint32_t ModuleMaker::EntryHelper(const FunctionSig* sig) {
+   constexpr uint32_t kTarget = V8_WASM_UNIFORM_GP_PARAMETER_COUNT;
+   Locals locals(&f, kTarget + 1);
+   const uint32_t sp = locals.Add(kI32Code), used = locals.Add(kI32Code);
++  const uint32_t limit = locals.Add(kI32Code), taken = locals.Add(kI32Code);
+   Bytes& out = f.body;
++  out.GlobalGet(kHostUsed);
++  out.Get(kRootRegister.code());
++  out.Load(HostStackSwitchLimitOffset());
++  out.Tee(limit);
++  out.Byte(kExprI32GtU);
++  out.If();
++  for (int code = 0; code < V8_WASM_UNIFORM_GP_PARAMETER_COUNT; ++code) {
++    // This function is found again by where its code lies.
++    out.Get(code == kFreshStackWasmTargetRegister.code()
++                ? V8_WASM_STACK_POINTER_PARAMETER
++                : code);
++  }
++  out.Byte(kExprReturnCall);
++  out.U32(kGoOnElsewhere);
++  out.End();
+   out.GlobalGet(kStackPointer);
+   out.I32(2 * kPtr);
+   out.Byte(kExprI32Sub);
+@@ -2678,17 +2876,32 @@ uint32_t ModuleMaker::EntryHelper(const FunctionSig* sig) {
+   out.Tee(used);
+   out.I32(kEntryCharge + ChargeOf(sig));
+   out.Byte(kExprI32Add);
++  out.Tee(taken);
+   out.Get(sp);
++  out.I32(kHostPerFrameByteLog2);
++  out.Byte(kExprI32Shl);
+   out.Byte(kExprI32Add);
+   out.GlobalSet(kStackBase);
+-  // Below this address the engine's stack is full.
+-  out.GlobalGet(kStackBase);
+-  out.I32(abi::kHostStackLimit);
++  // Below the limit less of the engine's stack is left than a function may find
++  // that is to begin on it.
++  out.Get(limit);
++  out.Get(taken);
++  out.Byte(kExprI32Sub);
++  out.I32(kHostPerFrameByteLog2);
++  out.Byte(kExprI32ShrS);
++  out.Set(limit);
++  // The stack may begin so near address 0 that all of it is above the limit.
++  out.Get(sp);
++  out.Get(limit);
+   out.Byte(kExprI32Sub);
+   out.I32(0);
+-  out.GlobalGet(kStackBase);
+-  out.I32(abi::kHostStackLimit);
++  out.Get(limit);
++  out.I32(0);
++  out.Byte(kExprI32LtS);
++  out.Get(sp);
++  out.Get(limit);
+   out.Byte(kExprI32GtU);
++  out.Byte(kExprI32Ior);
+   out.Byte(kExprSelect);
+   out.GlobalSet(kStackLimit);
+   out.Get(kRootRegister.code());
+diff --git a/deps/v8/src/wasm/stacks.cc b/deps/v8/src/wasm/stacks.cc
+index 9062471..7a5425a 100644
+--- a/deps/v8/src/wasm/stacks.cc
++++ b/deps/v8/src/wasm/stacks.cc
+@@ -122,9 +122,12 @@ void StackMemory::SwitchHostStacks(StackMemory* from, StackMemory* to) {
+                      to->host_thread_ == ThreadId::Current().ToInteger(),
+                  "A WebAssembly call was suspended in one thread and goes on in "
+                  "another");
+-  // Not always the one it was made with: JavaScript that it called may have gone
+-  // on, on another one (v8_wasm_enter_fresh_stack), and called an export there.
+-  from->host_stack_ = HostStack::Current();
++  // Not always the one it was made with: a call may have gone on, on another one
++  // (v8_wasm_enter_fresh_stack), and waits there. What an exception ends there
++  // leaves the stack with its own one, for its next use.
++  from->host_stack_ = from->jmpbuf_.state == JumpBuffer::Retired
++                          ? HostStack::FirstOf(HostStack::Current())
++                          : HostStack::Current();
+   HostStack::SetCurrent(to->host_stack_);
+ }
+ #endif

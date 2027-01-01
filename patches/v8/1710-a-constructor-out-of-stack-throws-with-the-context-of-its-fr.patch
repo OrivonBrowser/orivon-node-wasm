@@ -1,0 +1,15 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 55d68a5..1c7e31a 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -630,6 +630,10 @@ void ConstructStubGenericAfterReceiver(MacroAssembler* masm) {
+               ConstructFrameConstants::kConstructorOffset);
+   __ LoadWord(kJavaScriptCallArgCountRegister, kFramePointerRegister,
+               ConstructFrameConstants::kLengthOffset);
++  // The check may throw, and the context may have moved in a collection as the
++  // receiver was made: no call gives registers back.
++  __ LoadWord(kContextRegister, kFramePointerRegister,
++              ConstructFrameConstants::kContextOffset);
+   StackOverflowCheck(masm, kJavaScriptCallArgCountRegister, true);
+   __ AddImm(w5, kFramePointerRegister,
+             StandardFrameConstants::kCallerSPOffset + kSystemPointerSize);

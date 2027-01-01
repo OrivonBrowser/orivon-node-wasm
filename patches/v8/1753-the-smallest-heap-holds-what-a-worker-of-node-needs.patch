@@ -1,0 +1,21 @@
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index 2ad2c5a..22e0014 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -393,7 +393,15 @@ size_t Heap::MinYoungGenerationSize() {
+ size_t Heap::MinOldGenerationSize() {
+   size_t paged_space_count =
+       LAST_GROWABLE_PAGED_SPACE - FIRST_GROWABLE_PAGED_SPACE + 1;
+-  return paged_space_count * NormalPage::kPageSize;
++  const size_t size = paged_space_count * NormalPage::kPageSize;
++#if V8_TARGET_ARCH_WASM
++  // Elsewhere what an empty context of an embedder with a library of its own has
++  // in its heap fits into that many pages, since they hold no code. Here a Worker
++  // of Node.js needs between 2 and 3 MB before its first line runs.
++  return std::max<size_t>(size, 3 * MB);
++#else
++  return size;
++#endif
+ }
+ 
+ size_t Heap::MaxOldGenerationSize() {

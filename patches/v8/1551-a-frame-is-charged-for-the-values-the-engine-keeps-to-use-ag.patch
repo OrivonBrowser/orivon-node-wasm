@@ -1,0 +1,436 @@
+diff --git a/deps/v8/src/codegen/wasm/assembler-wasm.cc b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+index 4ec34cb..e43310a 100644
+--- a/deps/v8/src/codegen/wasm/assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/assembler-wasm.cc
+@@ -121,6 +121,8 @@ struct HostFrameShape {
+   uint32_t simd128_locals = 0;
+   uint32_t max_operand_depth = 0;
+   bool uses_simd128 = false;
++  // Behind the declaration of the locals.
++  const uint8_t* instructions = nullptr;
+ };
+ 
+ uint32_t ReadU32V(const uint8_t** pc, const uint8_t* end) {
+@@ -152,6 +154,7 @@ HostFrameShape LocalsOf(base::Vector<const uint8_t> body) {
+       shape.scalar_locals += count;
+     }
+   }
++  shape.instructions = pc;
+   return shape;
+ }
+ 
+@@ -604,6 +607,10 @@ void Assembler::PatchHostFrameCharges() {
+   shape.max_operand_depth = max_operand_depth_;
+   shape.uses_simd128 = uses_simd128_;
+   uint32_t charge = HostFrameCharge(shape, FunctionParameterCount());
++  if (!options().generating_embedded_builtin) {
++    charge += BytesOfSharedValues(
++        {shape.instructions, static_cast<size_t>(pc_ - shape.instructions)});
++  }
+   if (options().generating_embedded_builtin) {
+     charge = BuiltinHostFrameCharge(charge);
+   } else {
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.cc b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+index 20dfa09..9f71eb0 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.cc
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.cc
+@@ -10,6 +10,7 @@
+ #include <optional>
+ #include <set>
+ 
++#include "src/base/bits.h"
+ #include "src/base/logging.h"
+ #include "src/wasm/function-body-decoder.h"
+ #include "src/wasm/leb-helper.h"
+@@ -1390,6 +1391,319 @@ bool SplitForEngine(const SplitInput& input, SplitFunction* result) {
+          Splitter(input, result).Run();
+ }
+ 
++namespace {
++
++// Numbers the values of some code, equal ones the same, as the engine's value
++// numbering does. Where control flow meets it takes a local for what it was
++// given last, which finds more values equal than there are, never fewer that
++// matter.
++class SharedValues {
++ public:
++  explicit SharedValues(base::Vector<const uint8_t> code)
++      : pc_(code.begin()),
++        end_(code.end()),
++        table_(base::bits::RoundUpToPowerOfTwo64(
++            std::max<size_t>(code.size() / 32, 32))) {}
++
++  uint32_t Run() {
++    while (pc_ < end_) {
++      const uint32_t length = Length();
++      Visit(length);
++      pc_ += length;
++    }
++    // Of each value between its first and its last computation.
++    std::vector<int32_t> changes(computations_ + 1);
++    for (const Entry& entry : table_) {
++      if (entry.last == entry.first) continue;
++      changes[entry.first] += entry.size;
++      changes[entry.last] -= entry.size;
++    }
++    int32_t now = 0, most = 0;
++    for (int32_t change : changes) most = std::max(most, now += change);
++    return static_cast<uint32_t>(most);
++  }
++
++ private:
++  // A constant has this bit: the engine makes it anew wherever it is wanted.
++  static constexpr uint64_t kConstant = uint64_t{1} << 63;
++  static constexpr uint32_t kSlot = 8, kSimd128Slot = 16;
++
++  struct Entry {
++    uint64_t value = 0;
++    uint32_t first = 0;
++    uint32_t last = 0;
++    uint32_t size = 0;
++  };
++
++  // Most instructions are one of these.
++  uint32_t Length() const {
++    const uint8_t opcode = *pc_;
++    if (opcode >= wasm::kExprI32Eqz && opcode <= wasm::kExprI64SExtendI32) {
++      return 1;
++    }
++    if ((opcode >= wasm::kExprLocalGet && opcode <= wasm::kExprGlobalSet) ||
++        opcode == wasm::kExprI32Const || opcode == wasm::kExprI64Const) {
++      const uint8_t* at = pc_ + 1;
++      while ((*at++ & 0x80) != 0) {
++      }
++      return static_cast<uint32_t>(at - pc_);
++    }
++    return wasm::OpcodeLength(pc_, end_);
++  }
++
++  static uint64_t Mix(uint64_t a, uint64_t b) {
++    uint64_t h = (a ^ (b + 0x9e3779b97f4a7c15u + (a << 6) + (a >> 2))) *
++                 0xbf58476d1ce4e5b9u;
++    return h ^ (h >> 29);
++  }
++
++  uint64_t Fresh() { return Mix(0x51, ++fresh_) & ~kConstant; }
++  void Push(uint64_t value) { stack_.push_back(value); }
++  void PushFresh() { Push(Fresh()); }
++  uint64_t Pop() {
++    if (stack_.empty()) return Fresh();
++    const uint64_t value = stack_.back();
++    stack_.pop_back();
++    return value;
++  }
++  void Drop(int count) {
++    while (count-- > 0) Pop();
++  }
++  uint64_t& Local(uint32_t index) {
++    if (index >= locals_.size()) locals_.resize(index + 1);
++    if (locals_[index] == 0) locals_[index] = Fresh();
++    return locals_[index];
++  }
++
++  // An operation whose result depends on its operands and `key` alone. A vector
++  // is kept though it is made of constants.
++  void Compute(uint64_t key, int operands, uint32_t size,
++               bool may_be_constant = true) {
++    bool constant = may_be_constant && operands > 0 && size == kSlot;
++    uint64_t value = Mix(0x77, key);
++    for (int i = 0; i < operands; ++i) {
++      const uint64_t operand = Pop();
++      constant &= (operand & kConstant) != 0;
++      value = Mix(value, operand);
++    }
++    if (constant) return Push(value | kConstant);
++    value = (value & ~kConstant) | 1;
++    Push(value);
++    if (count_ * 2 >= table_.size()) Grow();
++    Entry& entry = Find(value);
++    if (entry.value == 0) {
++      entry = {value, computations_, computations_, size};
++      ++count_;
++    } else {
++      entry.last = computations_;
++    }
++    ++computations_;
++  }
++
++  Entry& Find(uint64_t value) {
++    size_t at = (value >> 8) & (table_.size() - 1);
++    while (table_[at].value != 0 && table_[at].value != value) {
++      at = (at + 1) & (table_.size() - 1);
++    }
++    return table_[at];
++  }
++
++  void Grow() {
++    std::vector<Entry> old(table_.size() * 4);
++    old.swap(table_);
++    for (const Entry& entry : old) {
++      if (entry.value != 0) Find(entry.value) = entry;
++    }
++  }
++
++  uint64_t Bytes(const uint8_t* from, const uint8_t* to) const {
++    uint64_t hash = 0x33;
++    for (; from < to; ++from) hash = Mix(hash, *from);
++    return hash;
++  }
++
++  void Visit(uint32_t length) {
++    const uint8_t opcode = *pc_;
++    const uint8_t* at = pc_ + 1;
++    switch (opcode) {
++      case wasm::kExprNop:
++      case wasm::kExprBlock:
++      case wasm::kExprLoop:
++      case wasm::kExprTryTable:
++      case wasm::kExprRefAsNonNull:
++        return;
++      case wasm::kExprLocalGet:
++        return Push(Local(ReadU32V(&at)));
++      case wasm::kExprLocalSet: {
++        const uint64_t value = Pop();
++        Local(ReadU32V(&at)) = value;
++        return;
++      }
++      case wasm::kExprLocalTee: {
++        const uint64_t value = Pop();
++        Local(ReadU32V(&at)) = value;
++        return Push(value);
++      }
++      case wasm::kExprI32Const:
++      case wasm::kExprI64Const: {
++        int64_t value = 0;
++        int shift = 0;
++        uint8_t byte;
++        do {
++          byte = *at++;
++          value |= static_cast<int64_t>(static_cast<uint64_t>(byte & 0x7f)
++                                        << shift);
++          shift += 7;
++        } while ((byte & 0x80) != 0);
++        if (shift < 64 && (byte & 0x40) != 0) {
++          value |= static_cast<int64_t>(~uint64_t{0} << shift);
++        }
++        return Push(Mix(opcode, static_cast<uint64_t>(value)) | kConstant);
++      }
++      case wasm::kExprF32Const:
++      case wasm::kExprF64Const:
++        return Push(Mix(opcode, Bytes(at, pc_ + length)) | kConstant);
++      case wasm::kExprGlobalGet:
++        return Compute(Mix(opcode, Bytes(at, pc_ + length)) + writes_, 0,
++                       kSlot);
++      case wasm::kExprMemorySize:
++      case wasm::kExprRefNull:
++      case wasm::kExprRefFunc:
++        return PushFresh();
++      case wasm::kExprMemoryGrow:
++        ++writes_;
++        [[fallthrough]];
++      case wasm::kExprTableGet:
++        Pop();
++        return PushFresh();
++      case wasm::kExprGlobalSet:
++        ++writes_;
++        [[fallthrough]];
++      case wasm::kExprDrop:
++      case wasm::kExprIf:
++      case wasm::kExprBrIf:
++        Pop();
++        return;
++      case wasm::kExprTableSet:
++        return Drop(2);
++      case wasm::kExprSelect:
++      case wasm::kExprSelectWithType:
++        return Compute(wasm::kExprSelect, 3, kSlot);
++      case wasm::kSimdPrefix:
++        return VisitSimd(length);
++      case wasm::kNumericPrefix: {
++        const uint32_t index = ReadU32V(&at);
++        if (index < 8) return Compute(0xfc00 | index, 1, kSlot);
++        break;
++      }
++      default:
++        if (opcode >= wasm::kExprI32LoadMem &&
++            opcode <= wasm::kExprI64LoadMem32U) {
++          return Load(length, kSlot);
++        }
++        if (opcode >= wasm::kExprI32StoreMem &&
++            opcode <= wasm::kExprI64StoreMem32) {
++          ++writes_;
++          return Drop(2);
++        }
++        if (opcode >= wasm::kExprI32Eqz &&
++            opcode <= wasm::kExprI64SExtendI32) {
++          const wasm::FunctionSig* sig =
++              wasm::WasmOpcodes::Signature(static_cast<WasmOpcode>(opcode));
++          return Compute(opcode, static_cast<int>(sig->parameter_count()),
++                         kSlot);
++        }
++        break;
++    }
++    // Calls, and where control flow meets or leaves. What waits below on the
++    // stack is an operand, which is counted as such.
++    stack_.clear();
++    switch (opcode) {
++      case wasm::kExprElse:
++      case wasm::kExprEnd:
++      case wasm::kExprBr:
++      case wasm::kExprBrTable:
++        return;
++      default:
++        ++writes_;
++    }
++  }
++
++  // The engine reads an address once until something is written, whatever that
++  // is and wherever.
++  void Load(uint32_t length, uint32_t size) {
++    Compute(Bytes(pc_, pc_ + length) + writes_, 1, size, false);
++  }
++
++  void VisitSimd(uint32_t length) {
++    const uint8_t* at = pc_ + 1;
++    const uint32_t index = ReadU32V(&at);
++    const auto opcode = static_cast<WasmOpcode>(
++        index > 0xff ? (wasm::kSimdPrefix << 12) | index
++                     : (wasm::kSimdPrefix << 8) | index);
++    switch (opcode) {
++      case wasm::kExprS128LoadMem:
++      case wasm::kExprS128Load8x8S:
++      case wasm::kExprS128Load8x8U:
++      case wasm::kExprS128Load16x4S:
++      case wasm::kExprS128Load16x4U:
++      case wasm::kExprS128Load32x2S:
++      case wasm::kExprS128Load32x2U:
++      case wasm::kExprS128Load8Splat:
++      case wasm::kExprS128Load16Splat:
++      case wasm::kExprS128Load32Splat:
++      case wasm::kExprS128Load64Splat:
++      case wasm::kExprS128Load32Zero:
++      case wasm::kExprS128Load64Zero:
++        return Load(length, kSimd128Slot);
++      case wasm::kExprS128Load8Lane:
++      case wasm::kExprS128Load16Lane:
++      case wasm::kExprS128Load32Lane:
++      case wasm::kExprS128Load64Lane:
++        Drop(2);
++        return PushFresh();
++      case wasm::kExprS128StoreMem:
++      case wasm::kExprS128Store8Lane:
++      case wasm::kExprS128Store16Lane:
++      case wasm::kExprS128Store32Lane:
++      case wasm::kExprS128Store64Lane:
++        ++writes_;
++        return Drop(2);
++      default:
++        break;
++    }
++    const uint64_t key = Bytes(pc_, pc_ + length);
++    if (opcode == wasm::kExprS128Const) return Compute(key, 0, kSimd128Slot);
++    if (opcode == wasm::kExprI8x16Shuffle) return Compute(key, 2, kSimd128Slot);
++    if (const wasm::FunctionSig* sig = wasm::WasmOpcodes::Signature(opcode)) {
++      return Compute(key, static_cast<int>(sig->parameter_count()),
++                     kSimd128Slot);
++    }
++    // Those with a lane: 21 to 34, of which these replace one.
++    const bool replaces = index == 23 || index == 26 || index == 28 ||
++                          index == 30 || index == 32 || index == 34;
++    Compute(key, replaces ? 2 : 1, kSimd128Slot);
++  }
++
++  const uint8_t* pc_;
++  const uint8_t* const end_;
++  std::vector<uint64_t> stack_;
++  std::vector<uint64_t> locals_;
++  // Open addressing; its size is a power of two.
++  std::vector<Entry> table_;
++  size_t count_ = 0;
++  uint32_t computations_ = 0;
++  uint64_t fresh_ = 0;
++  // What may have changed memory or globals so far.
++  uint64_t writes_ = 0;
++};
++
++}  // namespace
++
++uint32_t BytesOfSharedValues(base::Vector<const uint8_t> code) {
++  return SharedValues(code).Run();
++}
++
+ uint32_t CountJoins(base::Vector<const uint8_t> body) {
+   const uint8_t* pc = body.begin();
+   for (uint32_t groups = ReadU32V(&pc); groups > 0; --groups) {
+diff --git a/deps/v8/src/codegen/wasm/function-split-wasm.h b/deps/v8/src/codegen/wasm/function-split-wasm.h
+index 61844f3..086549d 100644
+--- a/deps/v8/src/codegen/wasm/function-split-wasm.h
++++ b/deps/v8/src/codegen/wasm/function-split-wasm.h
+@@ -70,6 +70,13 @@ bool SplitForEngine(const SplitInput& input, SplitFunction* result);
+ // that only calls has none. 5,000 calls take 620 MB, and 33,000 end the process.
+ inline constexpr uint32_t kMaxPartCalls = 5000;
+ 
++// What the engine's optimizing compiler keeps in its frame beside the locals and
++// the operands of `code`, instructions without the declaration of locals: a value
++// that is computed twice from the same operands is computed once and kept, over
++// calls too, and one that is loaded twice until the next store or call. The most
++// bytes of such values at a time.
++uint32_t BytesOfSharedValues(base::Vector<const uint8_t> code);
++
+ // The calls of a function body.
+ uint32_t CountCalls(base::Vector<const uint8_t> body);
+ 
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 47d0078..db629f2 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -311,6 +311,7 @@ struct DirectFunction {
+   bool eligible = false;
+   // What the scan found out.
+   bool framed = false;
++  bool calls = false;
+   bool has_loop = false;
+   bool outlined_checks = false;
+   bool may_be_large = false;
+@@ -656,7 +657,10 @@ class BodyWriter {
+   }
+   void FrameNumber(int32_t more) {
+     frame_numbers_.emplace_back(static_cast<uint32_t>(out_.size()), more);
+-    for (int i = 0; i < f_->frame_number_length; ++i) out_.Byte(0);
++    // Until it is known: a number of that length.
++    for (int i = f_->frame_number_length; i > 0; --i) {
++      out_.Byte(i > 1 ? 0x80 : 0);
++    }
+   }
+   bool FinishFrame();
+ 
+@@ -1138,6 +1142,7 @@ bool BodyWriter::Scan() {
+   f_->may_be_large = instructions > v8_flags.wasm_code_max_whole_joins / 3;
+   // The check is a function that needs the frame. And a function that calls
+   // nothing may have so many locals that there is no room for them.
++  f_->calls = calls;
+   f_->framed = calls || f_->has_loop || f_->outlined_checks ||
+                f_->frame_number_length >= kLargeFrameNumberLength;
+   return true;
+@@ -2004,6 +2009,13 @@ bool BodyWriter::FinishFrame() {
+               locals_->next() < kV8MaxWasmFunctionParams
+           ? 3
+           : 1;
++  // To count them takes a tenth of the time that the function does. One that
++  // calls nothing is on the stack once, for which there is room below the limit
++  // unless it is large.
++  const uint32_t shared =
++      f_->framed && (f_->calls || code_size > abi::kHostStackGap / 8)
++          ? BytesOfSharedValues(base::VectorOf(out_.raw()))
++          : 0;
+   const int32_t size = static_cast<int32_t>(RoundUp<16>(static_cast<uint32_t>(
+       abi::kHostFrameFixedSize +
+       passes * abi::kHostLocalSlotSize * locals_->next() +
+@@ -2012,6 +2024,7 @@ bool BodyWriter::FinishFrame() {
+       (has_vectors_ ? abi::kHostSimd128LocalSlotSize
+                     : abi::kHostLocalSlotSize) *
+           (most_operands_ + most_passed_) +
++      shared +
+       std::min(code_size, kV8MaxWasmFunctionSize) /
+           abi::kHostCodeSizePerFrameByte)));
+   const int length = f_->frame_number_length;

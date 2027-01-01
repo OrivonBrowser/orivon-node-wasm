@@ -1,0 +1,500 @@
+f0 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + (31); return s; } => 106:6a714ed3
+f1 function f(a, b) { return (-8) - b; } => 91:e80481b2
+f2 function f(a, b) { const r = (31) * b; return [r, a, b]; } => 185:503059ea
+f3 function f(a, b) { const r = (-3) / b; return [r, a, b]; } => 211:fd73d2f1
+f4 function f(a, b) { return 1 / (a % (-8)); } => 130:6f3ec47a
+f5 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a & (2); return s; } => 91:480ddccf
+f6 function f(a, b) { return (a | (0x7fffffff)) ? a : 77; } => 163:fae4d352
+f7 function f(a, b) { return a ^ (10); } => 98:c32c8a4b
+f8 function f(a, b) { return Object.is((0.5) << b, -0); } => 185:95d60956
+f9 function f(a, b) { return Object.is(a >> b, -0); } => 163:67a71166
+f10 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a >>> (9007199254740991); return s; } => 133:46fe7583
+f11 function f(a, b) { const r = (0x3fffffff) < b; return [r, a, b]; } => 106:acc3cc55
+f12 function f(a, b) { const r = a <= (0.5); return r === r ? r : 'n'; } => 163:804a3524
+f13 function f(a, b) { return a > (0x80000000); } => 163:6142e079
+f14 function f(a, b) { return (a >= (31)) ? a : 77; } => 163:ea0a4ef2
+f15 function f(a, b) { return Object.is(a == (-3), -0); } => 163:67a71166
+f16 function f(a, b) { if (a === (4294967296)) return a; return b; } => 163:ac9b23f4
+f17 function f(a, b) { if ((-1) != b) return a; return b; } => 91:a679412c
+f18 function f(a, b) { return Object.is(-(-0x80000000), -0); } => 98:9d6a00b5
+f19 function f(a, b) { return Object.is(~(0), -0); } => 119:7886a46
+f20 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += +a; return s; } => 106:2fe1d745
+f21 function f(a, b) { if (!a) return a; return b; } => 91:1b64c9ad
+f22 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + (3) + 1; return s; } => 185:588be90b
+f23 function f(a, b) { return Object.is((0x3fffffff) * b - (0x3fffffff), -0); } => 119:7886a46
+f24 function f(a, b) { return (((0x3fffffff) + b) - b) ? a : 77; } => 163:ff773e13
+f25 function f(a, b) { return '' + (a++ + b); } => 163:645af7ef
+f26 function f(a, b) { const r = --a * (0xffffffff); return r === r ? r : 'n'; } => 119:98acbe86
+f27 function f(a, b) { return 1 / (Math.min(a, (0))); } => 163:74ee1667
+f28 function f(a, b) { return '' + (Math.max(a, b)); } => 119:7cdf2d59
+f29 function f(a, b) { if (Math.floor((2) / b)) return a; return b; } => 119:3da2d42d
+f30 function f(a, b) { return Math.trunc(a / b); } => 163:ae1e48f6
+f31 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (Math.round((0x3fffffff))) + s; if (s > 5) s = s - 1; } return s; } => 211:28141a80
+f32 function f(a, b) { return '' + (Math.ceil(a / 2)); } => 185:53d22b5f
+f33 function f(a, b) { const r = a + b | 0; return r === r ? r : 'n'; } => 130:36ef6d34
+f34 function f(a, b) { return (31) - b >>> 0; } => 163:9badf461
+f35 function f(a, b) { return 1 / (a * b | 0); } => 106:81bc8cc1
+f36 function f(a, b) { const r = a / (0x7fffffff) | 0; return r === r ? r : 'n'; } => 106:ba9aa521
+f37 function f(a, b) { const r = a % b | 0; return r === r ? r : 'n'; } => 106:dbad9d1
+f38 function f(a, b) { return 1 / (a / b >>> 0); } => 163:c08141d2
+f39 function f(a, b) { return 1 / (Math.max(a, 0) + b); } => 91:6c441bf
+f40 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.imul(a, (0x3fffffff)); return s; } => 91:f8439813
+f41 function f(a, b) { return (Math.floor((-1)) & 7) ? a : 77; } => 163:e92c6687
+f42 function f(a, b) { if ((-0x80000000) + b) return a; return b; } => 119:e940ca56
+f43 function f(a, b) { return ((4294967296) - b) ? a : 77; } => 163:1c84cd18
+f44 function f(a, b) { return (a * b) ? a : 77; } => 106:c7cc6bb3
+f45 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((0) / b) + s; if (s > 5) s = s - 1; } return s; } => 106:bfbbeaf5
+f46 function f(a, b) { if ((0xffffffff) % b) return a; return b; } => 146:9e8ac3c2
+f47 function f(a, b) { if (a & (-3)) return a; return b; } => 106:f7ee9d73
+f48 function f(a, b) { return (a | (9007199254740991)) ? a : 77; } => 106:58e94d33
+f49 function f(a, b) { return 1 / (a ^ b); } => 163:7d503bf6
+f50 function f(a, b) { return '' + (a << b); } => 130:6164bc9a
+f51 function f(a, b) { return a >> b; } => 98:ad7e00f3
+f52 function f(a, b) { return '' + (a >>> (10)); } => 163:2c2f7635
+f53 function f(a, b) { const r = a < (0x7fffffff); return [r, a, b]; } => 119:bc5c24e7
+f54 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a <= b; return s; } => 163:5e2b7417
+f55 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a > (31); return s; } => 91:866f331c
+f56 function f(a, b) { return (a >= (2)) ? a : 77; } => 163:c86eb69a
+f57 function f(a, b) { return ((3) == b) ? a : 77; } => 106:496d4289
+f58 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a === (2); return s; } => 163:38fa894f
+f59 function f(a, b) { return ((-8) != b) ? a : 77; } => 130:6db59243
+f60 function f(a, b) { if (-a) return a; return b; } => 163:4fa32a19
+f61 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += ~(0.5); return s; } => 130:e9e85a4d
+f62 function f(a, b) { return +a; } => 91:4f5bd92e
+f63 function f(a, b) { if (!a) return a; return b; } => 106:8147f063
+f64 function f(a, b) { return 1 / (a + b + 1); } => 91:60163efa
+f65 function f(a, b) { const r = a * b - a; return [r, a, b]; } => 185:fd520d73
+f66 function f(a, b) { return 1 / ((a + b) - b); } => 163:da7f5376
+f67 function f(a, b) { const r = a++ + b; return [r, a, b]; } => 163:e9156812
+f68 function f(a, b) { return (--a * (0xffffffff)) ? a : 77; } => 106:7c410d7
+f69 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.min(a, b); return s; } => 163:cb2b5b57
+f70 function f(a, b) { if (Math.max(a, (0))) return a; return b; } => 106:1fe8add7
+f71 function f(a, b) { return Math.floor((-8) / b); } => 163:a98dfb32
+f72 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.trunc((-0x80000000) / b); return s; } => 163:abe5a2bd
+f73 function f(a, b) { return '' + (Math.round(a)); } => 163:6ac65917
+f74 function f(a, b) { return '' + (Math.ceil(a / 2)); } => 91:e400322d
+f75 function f(a, b) { return (a + (0) | 0) ? a : 77; } => 163:4bc98742
+f76 function f(a, b) { if ((4) - b >>> 0) return a; return b; } => 163:16c829a4
+f77 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a * b | 0) + s; if (s > 5) s = s - 1; } return s; } => 163:e4af8f5d
+f78 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a / b | 0; return s; } => 185:c0c0bcb1
+f79 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a % b | 0; return s; } => 163:72f965cb
+f80 function f(a, b) { const r = a / b >>> 0; return r === r ? r : 'n'; } => 106:bd635943
+f81 function f(a, b) { return '' + (Math.max(a, 0) + (-3)); } => 211:7d71c0a3
+f82 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.imul(a, b); return s; } => 119:14482106
+f83 function f(a, b) { return '' + (Math.floor((3)) & 7); } => 185:cced07de
+f84 function f(a, b) { const r = a + (3); return [r, a, b]; } => 163:81cd702f
+f85 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (0) - b; return s; } => 106:6b17dc79
+f86 function f(a, b) { return (a * b) ? a : 77; } => 211:258e9b9f
+f87 function f(a, b) { return (31) / b; } => 106:5f2ad4b7
+f88 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a % b) + s; if (s > 5) s = s - 1; } return s; } => 163:f4a3a1cb
+f89 function f(a, b) { const r = a & (0x7fffffff); return [r, a, b]; } => 163:43b7d866
+f90 function f(a, b) { const r = (-1) | b; return r === r ? r : 'n'; } => 163:e48b897f
+f91 function f(a, b) { if ((0x3fffffff) ^ b) return a; return b; } => 91:db3f0c16
+f92 function f(a, b) { const r = a << (0x3fffffff); return [r, a, b]; } => 91:c5a025ab
+f93 function f(a, b) { return 1 / (a >> (4294967296)); } => 133:55dd714c
+f94 function f(a, b) { return 1 / ((-0x80000000) >>> b); } => 211:1ee33a41
+f95 function f(a, b) { return Object.is(a < b, -0); } => 91:3f7429a6
+f96 function f(a, b) { return '' + (a <= b); } => 163:b9dc90a4
+f97 function f(a, b) { return (a > (0.5)) ? a : 77; } => 91:7f68abce
+f98 function f(a, b) { if ((10) >= b) return a; return b; } => 106:6baa1306
+f99 function f(a, b) { return a == (0xffffffff); } => 133:1ce68b5d
+f100 function f(a, b) { const r = a === b; return r === r ? r : 'n'; } => 163:9c540844
+f101 function f(a, b) { return '' + ((4) != b); } => 163:937d24cd
+f102 function f(a, b) { return 1 / (-a); } => 106:1b7ef045
+f103 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += ~a; return s; } => 163:66e5d5f1
+f104 function f(a, b) { const r = +(9007199254740991); return r === r ? r : 'n'; } => 163:ee520523
+f105 function f(a, b) { const r = !(0x80000000); return r === r ? r : 'n'; } => 185:95d60956
+f106 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + (0x80000000) + 1; return s; } => 163:322274bb
+f107 function f(a, b) { const r = (-1) * b - (-1); return r === r ? r : 'n'; } => 163:d0f8ba1e
+f108 function f(a, b) { return ((0x80000000) + b) - b; } => 163:867d27e2
+f109 function f(a, b) { return 1 / (a++ + (2)); } => 130:948de4b7
+f110 function f(a, b) { return --a * (0x3fffffff); } => 106:c36a27cd
+f111 function f(a, b) { const r = Math.min(a, (1)); return r === r ? r : 'n'; } => 91:9c8f4871
+f112 function f(a, b) { return '' + (Math.max(a, b)); } => 163:2ab7ba9d
+f113 function f(a, b) { return Object.is(Math.floor(a / b), -0); } => 163:d474fa90
+f114 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (Math.trunc((0x7fffffff) / b)) + s; if (s > 5) s = s - 1; } return s; } => 163:2c682692
+f115 function f(a, b) { const r = Math.round(a); return [r, a, b]; } => 163:565c4dc8
+f116 function f(a, b) { const r = Math.ceil(a / 2); return [r, a, b]; } => 163:6ee720ce
+f117 function f(a, b) { return Object.is(a + (-1) | 0, -0); } => 119:7886a46
+f118 function f(a, b) { return '' + (a - (10) >>> 0); } => 130:f3efcbd9
+f119 function f(a, b) { return Object.is(a * (1) | 0, -0); } => 163:67a71166
+f120 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a / (0) | 0; return s; } => 106:9e4eb8f5
+f121 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a % b | 0) + s; if (s > 5) s = s - 1; } return s; } => 163:de370837
+f122 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a / b >>> 0) + s; if (s > 5) s = s - 1; } return s; } => 106:5c6cab4f
+f123 function f(a, b) { const r = Math.max(a, 0) + (1); return [r, a, b]; } => 91:bb500151
+f124 function f(a, b) { return (Math.imul(a, (-3))) ? a : 77; } => 163:60469494
+f125 function f(a, b) { return 1 / (Math.floor((0x7fffffff)) & 7); } => 211:fcaaae27
+f126 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + (4); return s; } => 163:ce6804b4
+f127 function f(a, b) { const r = a - b; return [r, a, b]; } => 119:e1dd6eb8
+f128 function f(a, b) { if (a * (0.5)) return a; return b; } => 211:e3038bc9
+f129 function f(a, b) { return Object.is((10) / b, -0); } => 91:3f7429a6
+f130 function f(a, b) { return 1 / (a % (0x80000000)); } => 91:24f19f06
+f131 function f(a, b) { return '' + (a & b); } => 163:f8c4bd9
+f132 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (2) | b; return s; } => 130:8dc36233
+f133 function f(a, b) { const r = (1) ^ b; return r === r ? r : 'n'; } => 91:79825e9b
+f134 function f(a, b) { return Object.is(a << (9007199254740991), -0); } => 163:67a71166
+f135 function f(a, b) { return 1 / (a >> (3)); } => 163:116718ac
+f136 function f(a, b) { if (a >>> b) return a; return b; } => 163:1f97a6c0
+f137 function f(a, b) { return 1 / ((3) < b); } => 163:145477ac
+f138 function f(a, b) { if ((1) <= b) return a; return b; } => 163:ed6fe027
+f139 function f(a, b) { const r = a > (1); return [r, a, b]; } => 106:f308b691
+f140 function f(a, b) { return 1 / (a >= (10)); } => 211:e2d9a021
+f141 function f(a, b) { const r = (-8) == b; return [r, a, b]; } => 163:b4e6c1ee
+f142 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (1) === b; return s; } => 211:77ecc068
+f143 function f(a, b) { return 1 / ((0x3fffffff) != b); } => 130:5457e0d9
+f144 function f(a, b) { return -a; } => 98:b2547f54
+f145 function f(a, b) { const r = ~(0); return [r, a, b]; } => 163:c6d86f2b
+f146 function f(a, b) { return 1 / (+(0x7fffffff)); } => 106:801aaaad
+f147 function f(a, b) { return !a; } => 185:5d860f7f
+f148 function f(a, b) { if (a + (-0x80000000) + 1) return a; return b; } => 163:8ddd000f
+f149 function f(a, b) { return a * b - a; } => 106:78e96f9c
+f150 function f(a, b) { return '' + (((0x80000000) + b) - b); } => 163:a89d25cc
+f151 function f(a, b) { return '' + (a++ + (-8)); } => 163:34a3a720
+f152 function f(a, b) { return 1 / (--a * b); } => 163:ec338954
+f153 function f(a, b) { return (Math.min((0.5), b)) ? a : 77; } => 163:a99a1f1a
+f154 function f(a, b) { return Object.is(Math.max((10), b), -0); } => 119:7886a46
+f155 function f(a, b) { if (Math.floor(a / b)) return a; return b; } => 163:7506b257
+f156 function f(a, b) { return Math.trunc(a / b); } => 211:243e38b4
+f157 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (Math.round(a)) + s; if (s > 5) s = s - 1; } return s; } => 119:3e82929b
+f158 function f(a, b) { const r = Math.ceil((3) / 2); return r === r ? r : 'n'; } => 106:cddc01e5
+f159 function f(a, b) { return ((0xffffffff) + b | 0) ? a : 77; } => 163:6ba138a
+f160 function f(a, b) { return a - (0x3fffffff) >>> 0; } => 163:2addb9dd
+f161 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a * b | 0) + s; if (s > 5) s = s - 1; } return s; } => 163:503c6797
+f162 function f(a, b) { return 1 / (a / (-1) | 0); } => 91:3968338b
+f163 function f(a, b) { const r = (3) % b | 0; return r === r ? r : 'n'; } => 163:935da25f
+f164 function f(a, b) { return Object.is(a / b >>> 0, -0); } => 211:7f939e6
+f165 function f(a, b) { if (Math.max(a, 0) + b) return a; return b; } => 163:54beb469
+f166 function f(a, b) { return Object.is(Math.imul((-3), b), -0); } => 211:7f939e6
+f167 function f(a, b) { return Object.is(Math.floor(a) & 7, -0); } => 185:95d60956
+f168 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + (-8); return s; } => 163:880fc86d
+f169 function f(a, b) { const r = a - b; return r === r ? r : 'n'; } => 211:ab330b45
+f170 function f(a, b) { if (a * (10)) return a; return b; } => 163:4df62e5b
+f171 function f(a, b) { return ((9007199254740991) / b) ? a : 77; } => 119:d4af8bd4
+f172 function f(a, b) { const r = (-1) % b; return [r, a, b]; } => 106:dc7ea6e3
+f173 function f(a, b) { return a & (0x80000000); } => 211:6b42a6f
+f174 function f(a, b) { const r = a | b; return [r, a, b]; } => 119:7194659b
+f175 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a ^ b) + s; if (s > 5) s = s - 1; } return s; } => 211:6ea41ec0
+f176 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (4) << b; return s; } => 163:687b6b7
+f177 function f(a, b) { if (a >> (0x80000000)) return a; return b; } => 106:f7ee9d73
+f178 function f(a, b) { return Object.is(a >>> (0), -0); } => 163:67a71166
+f179 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a < b) + s; if (s > 5) s = s - 1; } return s; } => 163:e7613acf
+f180 function f(a, b) { return '' + ((10) <= b); } => 130:48eabfe9
+f181 function f(a, b) { const r = a > (0x80000000); return r === r ? r : 'n'; } => 163:95492827
+f182 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a >= (0xffffffff)) + s; if (s > 5) s = s - 1; } return s; } => 211:ee8355cf
+f183 function f(a, b) { const r = (0x3fffffff) == b; return r === r ? r : 'n'; } => 130:13d973b5
+f184 function f(a, b) { return '' + ((0.5) === b); } => 130:7217d736
+f185 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((-8) != b) + s; if (s > 5) s = s - 1; } return s; } => 211:39309aeb
+f186 function f(a, b) { const r = -a; return r === r ? r : 'n'; } => 211:1b15e81c
+f187 function f(a, b) { const r = ~a; return [r, a, b]; } => 119:343e4371
+f188 function f(a, b) { return '' + (+a); } => 211:13854a7
+f189 function f(a, b) { if (!a) return a; return b; } => 163:e48f99d9
+f190 function f(a, b) { const r = a + (0.5) + 1; return [r, a, b]; } => 91:322dbba6
+f191 function f(a, b) { return a * b - a; } => 91:ed663b93
+f192 function f(a, b) { return Object.is((a + b) - b, -0); } => 163:67a71166
+f193 function f(a, b) { return a++ + b; } => 163:6487ac1e
+f194 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (--a * b) + s; if (s > 5) s = s - 1; } return s; } => 211:f6cd9676
+f195 function f(a, b) { return Object.is(Math.min((31), b), -0); } => 163:50b307a6
+f196 function f(a, b) { return '' + (Math.max((-3), b)); } => 163:1f43b0db
+f197 function f(a, b) { const r = Math.floor((1) / b); return [r, a, b]; } => 163:318f47b2
+f198 function f(a, b) { if (Math.trunc((-1) / b)) return a; return b; } => 91:4b4fd34d
+f199 function f(a, b) { return Math.round((-3)); } => 163:24e7ed9
+f200 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.ceil((0x3fffffff) / 2); return s; } => 185:abafee96
+f201 function f(a, b) { if (a + (0) | 0) return a; return b; } => 163:ed313bb9
+f202 function f(a, b) { if (a - b >>> 0) return a; return b; } => 91:72d788d2
+f203 function f(a, b) { return '' + (a * (0xffffffff) | 0); } => 163:3c9e9c4d
+f204 function f(a, b) { if ((-3) / b | 0) return a; return b; } => 163:ff569a6b
+f205 function f(a, b) { return '' + ((-3) % b | 0); } => 211:3327cc79
+f206 function f(a, b) { return ((4) / b >>> 0) ? a : 77; } => 106:4120bfe7
+f207 function f(a, b) { if (Math.max(a, 0) + (-1)) return a; return b; } => 211:b72b24c8
+f208 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.imul(a, b); return s; } => 106:c3bf397e
+f209 function f(a, b) { if (Math.floor(a) & 7) return a; return b; } => 163:40f2c215
+f210 function f(a, b) { const r = (-0x80000000) + b; return r === r ? r : 'n'; } => 106:75b005c5
+f211 function f(a, b) { return Object.is(a - (4294967296), -0); } => 211:7f939e6
+f212 function f(a, b) { const r = a * (0); return r === r ? r : 'n'; } => 211:e9ba7ed
+f213 function f(a, b) { const r = (0) / b; return [r, a, b]; } => 163:34bcc2eb
+f214 function f(a, b) { return Object.is(a % (-8), -0); } => 163:dfcfa941
+f215 function f(a, b) { return 1 / (a & (-1)); } => 163:ef8a49f4
+f216 function f(a, b) { return Object.is((4294967296) | b, -0); } => 163:67a71166
+f217 function f(a, b) { return '' + (a ^ b); } => 163:27e5daf3
+f218 function f(a, b) { return Object.is(a << b, -0); } => 211:7f939e6
+f219 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a >> b) + s; if (s > 5) s = s - 1; } return s; } => 185:b5ef2be3
+f220 function f(a, b) { return (0) >>> b; } => 163:38fa894f
+f221 function f(a, b) { const r = (10) < b; return [r, a, b]; } => 98:cf598af9
+f222 function f(a, b) { return 1 / ((-3) <= b); } => 211:b120acc9
+f223 function f(a, b) { if (a > b) return a; return b; } => 163:c0b07ba8
+f224 function f(a, b) { if (a >= (4)) return a; return b; } => 98:cfb03a8f
+f225 function f(a, b) { return a == (0x7fffffff); } => 119:8d47568d
+f226 function f(a, b) { const r = a === (31); return r === r ? r : 'n'; } => 163:67a71166
+f227 function f(a, b) { return 1 / (a != b); } => 163:f8f8604c
+f228 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (-a) + s; if (s > 5) s = s - 1; } return s; } => 106:4172b825
+f229 function f(a, b) { return ~a; } => 163:e3d900da
+f230 function f(a, b) { if (+a) return a; return b; } => 163:5cd0315b
+f231 function f(a, b) { return (!(0x3fffffff)) ? a : 77; } => 163:eee331b7
+f232 function f(a, b) { return a + b + 1; } => 185:f1d54a7f
+f233 function f(a, b) { return (4) * b - (4); } => 106:fbccb47b
+f234 function f(a, b) { return '' + ((a + (-0x80000000)) - (-0x80000000)); } => 106:142557ad
+f235 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a++ + b) + s; if (s > 5) s = s - 1; } return s; } => 185:5c94287
+f236 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (--a * b) + s; if (s > 5) s = s - 1; } return s; } => 185:cacf2370
+f237 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.min(a, b); return s; } => 163:6941d67d
+f238 function f(a, b) { return Math.max(a, b); } => 163:2dd03eed
+f239 function f(a, b) { return '' + (Math.floor(a / b)); } => 163:8b329f3f
+f240 function f(a, b) { if (Math.trunc((0xffffffff) / b)) return a; return b; } => 211:ba9c6b2d
+f241 function f(a, b) { return Object.is(Math.round(a), -0); } => 163:33c35941
+f242 function f(a, b) { return 1 / (Math.ceil((9007199254740991) / 2)); } => 163:71d5b65b
+f243 function f(a, b) { return '' + (a + (4294967296) | 0); } => 211:6c919cbf
+f244 function f(a, b) { return Object.is((0x3fffffff) - b >>> 0, -0); } => 163:67a71166
+f245 function f(a, b) { const r = (0x3fffffff) * b | 0; return r === r ? r : 'n'; } => 211:b5c8c8c
+f246 function f(a, b) { return Object.is(a / b | 0, -0); } => 185:95d60956
+f247 function f(a, b) { return a % (0x80000000) | 0; } => 211:5db63ef9
+f248 function f(a, b) { return '' + ((-1) / b >>> 0); } => 119:a50380b5
+f249 function f(a, b) { return 1 / (Math.max(a, 0) + b); } => 163:40bb0048
+f250 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.imul((4294967296), b); return s; } => 185:304ef1ff
+f251 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.floor(a) & 7; return s; } => 163:e2c477b4
+f252 function f(a, b) { if (a + (4)) return a; return b; } => 211:2c078212
+f253 function f(a, b) { return (0x80000000) - b; } => 185:863653d8
+f254 function f(a, b) { if ((-3) * b) return a; return b; } => 106:94d90ca8
+f255 function f(a, b) { return Object.is(a / (0), -0); } => 130:13d973b5
+f256 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a % (0xffffffff); return s; } => 211:834b92ee
+f257 function f(a, b) { return '' + (a & (4294967296)); } => 91:592f4e27
+f258 function f(a, b) { return (a | b) ? a : 77; } => 163:548edff3
+f259 function f(a, b) { if ((9007199254740991) ^ b) return a; return b; } => 185:288acb61
+f260 function f(a, b) { if ((0x7fffffff) << b) return a; return b; } => 163:e92c6687
+f261 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a >> b) + s; if (s > 5) s = s - 1; } return s; } => 163:a2227537
+f262 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((0xffffffff) >>> b) + s; if (s > 5) s = s - 1; } return s; } => 211:a6c92f6e
+f263 function f(a, b) { const r = a < b; return r === r ? r : 'n'; } => 163:5d6f0e9f
+f264 function f(a, b) { const r = a <= (31); return [r, a, b]; } => 106:37725a67
+f265 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((0xffffffff) > b) + s; if (s > 5) s = s - 1; } return s; } => 163:412f99b
+f266 function f(a, b) { const r = a >= (-3); return [r, a, b]; } => 163:7a0a628b
+f267 function f(a, b) { return a == b; } => 119:89a78b19
+f268 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((31) === b) + s; if (s > 5) s = s - 1; } return s; } => 163:38fa894f
+f269 function f(a, b) { return '' + (a != b); } => 163:b7312b63
+f270 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += -a; return s; } => 163:7b28e70b
+f271 function f(a, b) { return 1 / (~a); } => 163:5e9029d3
+f272 function f(a, b) { if (+(0)) return a; return b; } => 163:13ffb472
+f273 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (!a) + s; if (s > 5) s = s - 1; } return s; } => 163:e3d1bb2b
+f274 function f(a, b) { const r = (0) + b + 1; return r === r ? r : 'n'; } => 163:1d452a61
+f275 function f(a, b) { if (a * (0.5) - a) return a; return b; } => 163:d3be7028
+f276 function f(a, b) { return (((0x3fffffff) + b) - b) ? a : 77; } => 130:28aacc3e
+f277 function f(a, b) { const r = a++ + b; return r === r ? r : 'n'; } => 163:8ec1bf34
+f278 function f(a, b) { return 1 / (--a * b); } => 163:ec338954
+f279 function f(a, b) { return (Math.min(a, (4294967296))) ? a : 77; } => 106:dda8323d
+f280 function f(a, b) { const r = Math.max(a, b); return r === r ? r : 'n'; } => 163:70854c86
+f281 function f(a, b) { return 1 / (Math.floor((10) / b)); } => 130:3c7db20b
+f282 function f(a, b) { return Object.is(Math.trunc(a / (0.5)), -0); } => 106:d950d1f3
+f283 function f(a, b) { return (Math.round((31))) ? a : 77; } => 130:39e81d9b
+f284 function f(a, b) { const r = Math.ceil(a / 2); return [r, a, b]; } => 146:900d356c
+f285 function f(a, b) { if ((-0x80000000) + b | 0) return a; return b; } => 163:46a9c984
+f286 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a - b >>> 0) + s; if (s > 5) s = s - 1; } return s; } => 119:2272128
+f287 function f(a, b) { return (a * (0x3fffffff) | 0) ? a : 77; } => 163:f8574b49
+f288 function f(a, b) { return '' + ((-1) / b | 0); } => 211:d35fa322
+f289 function f(a, b) { const r = a % (0.5) | 0; return [r, a, b]; } => 163:ec9418f1
+f290 function f(a, b) { return (a / b >>> 0) ? a : 77; } => 119:b07975da
+f291 function f(a, b) { return Math.max(a, 0) + b; } => 91:e05fa1f2
+f292 function f(a, b) { return 1 / (Math.imul(a, b)); } => 130:b580f540
+f293 function f(a, b) { return '' + (Math.floor((1)) & 7); } => 211:6c3b26f8
+f294 function f(a, b) { return a + b; } => 185:1781bba7
+f295 function f(a, b) { const r = (-8) - b; return r === r ? r : 'n'; } => 163:763a68d1
+f296 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a * (2)) + s; if (s > 5) s = s - 1; } return s; } => 211:4de11983
+f297 function f(a, b) { const r = a / (31); return r === r ? r : 'n'; } => 119:e1dca1fc
+f298 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a % (-8); return s; } => 185:aa1520a9
+f299 function f(a, b) { const r = a & b; return [r, a, b]; } => 185:c6f49c47
+f300 function f(a, b) { return a | b; } => 163:97cda551
+f301 function f(a, b) { return a ^ b; } => 163:c3b98632
+f302 function f(a, b) { return ((31) << b) ? a : 77; } => 106:58e94d33
+f303 function f(a, b) { return ((-0x80000000) >> b) ? a : 77; } => 211:90645517
+f304 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((4) >>> b) + s; if (s > 5) s = s - 1; } return s; } => 98:31b0625
+f305 function f(a, b) { return ((4) < b) ? a : 77; } => 130:6f26c2b4
+f306 function f(a, b) { const r = (4294967296) <= b; return [r, a, b]; } => 163:b498d01e
+f307 function f(a, b) { const r = a > b; return r === r ? r : 'n'; } => 185:f9655afd
+f308 function f(a, b) { return 1 / ((0) >= b); } => 130:a96c5365
+f309 function f(a, b) { return (a == b) ? a : 77; } => 91:38433690
+f310 function f(a, b) { return (a === b) ? a : 77; } => 119:a8f81339
+f311 function f(a, b) { return 1 / ((10) != b); } => 211:56eb4956
+f312 function f(a, b) { if (-a) return a; return b; } => 185:62cdc287
+f313 function f(a, b) { return ~(31); } => 119:1c6513e9
+f314 function f(a, b) { const r = +a; return r === r ? r : 'n'; } => 185:811f818c
+f315 function f(a, b) { const r = !a; return r === r ? r : 'n'; } => 163:8c567c0f
+f316 function f(a, b) { const r = a + b + 1; return [r, a, b]; } => 211:1ac8c6fc
+f317 function f(a, b) { return '' + ((-8) * b - (-8)); } => 91:dac34467
+f318 function f(a, b) { const r = ((3) + b) - b; return [r, a, b]; } => 163:f2047687
+f319 function f(a, b) { const r = a++ + b; return r === r ? r : 'n'; } => 163:8ec1bf34
+f320 function f(a, b) { return (--a * b) ? a : 77; } => 163:c0206614
+f321 function f(a, b) { return (Math.min(a, (-1))) ? a : 77; } => 211:16cdf231
+f322 function f(a, b) { return Object.is(Math.max((0xffffffff), b), -0); } => 163:67a71166
+f323 function f(a, b) { return 1 / (Math.floor((0x3fffffff) / b)); } => 106:b341e563
+f324 function f(a, b) { return Math.trunc((-8) / b); } => 163:5b644f2f
+f325 function f(a, b) { return Math.round(a); } => 98:9b39fb
+f326 function f(a, b) { const r = Math.ceil((31) / 2); return r === r ? r : 'n'; } => 91:a14341be
+f327 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + b | 0; return s; } => 106:fb479cf5
+f328 function f(a, b) { return 1 / (a - (3) >>> 0); } => 163:e5dd8a9d
+f329 function f(a, b) { return Object.is(a * b | 0, -0); } => 91:3f7429a6
+f330 function f(a, b) { return 1 / ((1) / b | 0); } => 163:a530753e
+f331 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a % (-1) | 0; return s; } => 163:38fa894f
+f332 function f(a, b) { return a / b >>> 0; } => 163:3a031fbc
+f333 function f(a, b) { return 1 / (Math.max((0xffffffff), 0) + b); } => 211:c176bf3c
+f334 function f(a, b) { const r = Math.imul(a, b); return [r, a, b]; } => 211:c6fe8054
+f335 function f(a, b) { return '' + (Math.floor(a) & 7); } => 91:736d35db
+f336 function f(a, b) { return 1 / (a + b); } => 130:7a475e05
+f337 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a - (0x80000000); return s; } => 211:4594e9b0
+f338 function f(a, b) { return ((0x7fffffff) * b) ? a : 77; } => 163:d6519d79
+f339 function f(a, b) { return 1 / (a / (0)); } => 146:bb944f4
+f340 function f(a, b) { return 1 / (a % b); } => 163:56b74014
+f341 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a & b; return s; } => 163:2c86fb71
+f342 function f(a, b) { if (a | b) return a; return b; } => 163:f179a597
+f343 function f(a, b) { return 1 / ((4) ^ b); } => 106:18ec4895
+f344 function f(a, b) { const r = (-1) << b; return r === r ? r : 'n'; } => 130:22c76281
+f345 function f(a, b) { if (a >> b) return a; return b; } => 163:1f97a6c0
+f346 function f(a, b) { return ((4294967296) >>> b) ? a : 77; } => 211:326ee857
+f347 function f(a, b) { const r = a < b; return r === r ? r : 'n'; } => 211:31628696
+f348 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a <= (2); return s; } => 133:e6560838
+f349 function f(a, b) { const r = a > (31); return [r, a, b]; } => 211:5ff3c6bd
+f350 function f(a, b) { const r = (0xffffffff) >= b; return [r, a, b]; } => 163:b980c76b
+f351 function f(a, b) { return 1 / ((0.5) == b); } => 211:e69b152d
+f352 function f(a, b) { return (a === b) ? a : 77; } => 91:4bab9342
+f353 function f(a, b) { return Object.is(a != b, -0); } => 133:95946176
+f354 function f(a, b) { if (-a) return a; return b; } => 163:4df62e5b
+f355 function f(a, b) { const r = ~a; return [r, a, b]; } => 163:1c80edd0
+f356 function f(a, b) { const r = +a; return r === r ? r : 'n'; } => 211:7cc4e293
+f357 function f(a, b) { const r = !a; return [r, a, b]; } => 211:3308380f
+f358 function f(a, b) { return ((3) + b + 1) ? a : 77; } => 91:ba6212ef
+f359 function f(a, b) { if ((10) * b - (10)) return a; return b; } => 163:e2b4a730
+f360 function f(a, b) { const r = (a + (0)) - (0); return [r, a, b]; } => 211:9d9f273f
+f361 function f(a, b) { return 1 / (a++ + (0)); } => 91:e4f9eee7
+f362 function f(a, b) { return Object.is(--a * b, -0); } => 106:4a012939
+f363 function f(a, b) { return Object.is(Math.min(a, (31)), -0); } => 163:89c0c674
+f364 function f(a, b) { const r = Math.max(a, (-1)); return [r, a, b]; } => 163:bc6a8689
+f365 function f(a, b) { return 1 / (Math.floor(a / b)); } => 106:f40a31a7
+f366 function f(a, b) { return Object.is(Math.trunc(a / b), -0); } => 146:89c4465e
+f367 function f(a, b) { return Math.round(a); } => 91:1580ca06
+f368 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (Math.ceil(a / 2)) + s; if (s > 5) s = s - 1; } return s; } => 98:4c50dca7
+f369 function f(a, b) { if (a + b | 0) return a; return b; } => 163:dec8a878
+f370 function f(a, b) { const r = (0.5) - b >>> 0; return [r, a, b]; } => 163:3593642e
+f371 function f(a, b) { return 1 / (a * (0x7fffffff) | 0); } => 130:397ac31f
+f372 function f(a, b) { return Object.is(a / (31) | 0, -0); } => 163:67a71166
+f373 function f(a, b) { return 1 / (a % (2) | 0); } => 211:6df03209
+f374 function f(a, b) { return Object.is((4294967296) / b >>> 0, -0); } => 163:67a71166
+f375 function f(a, b) { const r = Math.max(a, 0) + b; return [r, a, b]; } => 163:5430d6c5
+f376 function f(a, b) { return '' + (Math.imul(a, b)); } => 91:b6b7415a
+f377 function f(a, b) { const r = Math.floor((31)) & 7; return [r, a, b]; } => 163:e0b14352
+f378 function f(a, b) { return 1 / (a + (-3)); } => 119:f5c11af5
+f379 function f(a, b) { return (4) - b; } => 211:1b94177e
+f380 function f(a, b) { const r = (4) * b; return r === r ? r : 'n'; } => 163:87cb21a0
+f381 function f(a, b) { return 1 / (a / b); } => 211:f8afdfff
+f382 function f(a, b) { return 1 / ((2) % b); } => 163:aa137d0b
+f383 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a & b) + s; if (s > 5) s = s - 1; } return s; } => 211:9dbc6319
+f384 function f(a, b) { if ((10) | b) return a; return b; } => 163:fae4d352
+f385 function f(a, b) { if ((-1) ^ b) return a; return b; } => 163:2f6c8e5d
+f386 function f(a, b) { const r = (0) << b; return [r, a, b]; } => 185:fca618b5
+f387 function f(a, b) { return a >> (9007199254740991); } => 185:18ee02fb
+f388 function f(a, b) { const r = (9007199254740991) >>> b; return r === r ? r : 'n'; } => 146:4d2aa9e9
+f389 function f(a, b) { return ((9007199254740991) < b) ? a : 77; } => 106:6ce756e0
+f390 function f(a, b) { if ((-0x80000000) <= b) return a; return b; } => 163:428b633e
+f391 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a > b) + s; if (s > 5) s = s - 1; } return s; } => 91:f7ade47f
+f392 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a >= b; return s; } => 163:cbd275bb
+f393 function f(a, b) { return ((-3) == b) ? a : 77; } => 211:326ee857
+f394 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a === (1)) + s; if (s > 5) s = s - 1; } return s; } => 163:b7404efb
+f395 function f(a, b) { return '' + ((0.5) != b); } => 106:6d18d081
+f396 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += -a; return s; } => 163:208740a
+f397 function f(a, b) { return 1 / (~a); } => 163:2d6ce671
+f398 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (+a) + s; if (s > 5) s = s - 1; } return s; } => 133:368537a2
+f399 function f(a, b) { return '' + (!(0x3fffffff)); } => 163:856b7868
+f400 function f(a, b) { if (a + b + 1) return a; return b; } => 185:fefe54ab
+f401 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a * (2) - a; return s; } => 163:bfd76d17
+f402 function f(a, b) { return ((3) + b) - b; } => 133:ec66cc66
+f403 function f(a, b) { return '' + (a++ + b); } => 146:42703f5c
+f404 function f(a, b) { const r = --a * b; return r === r ? r : 'n'; } => 106:9664f56e
+f405 function f(a, b) { const r = Math.min(a, (0x80000000)); return [r, a, b]; } => 146:4f3b1057
+f406 function f(a, b) { return (Math.max(a, (0.5))) ? a : 77; } => 106:cdc3103d
+f407 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (Math.floor(a / (-0x80000000))) + s; if (s > 5) s = s - 1; } return s; } => 163:d4e118e4
+f408 function f(a, b) { if (Math.trunc((0x3fffffff) / b)) return a; return b; } => 211:a27634f2
+f409 function f(a, b) { return Object.is(Math.round(a), -0); } => 119:a1823b54
+f410 function f(a, b) { return 1 / (Math.ceil((-0x80000000) / 2)); } => 185:59f96971
+f411 function f(a, b) { const r = a + b | 0; return r === r ? r : 'n'; } => 211:8b20461e
+f412 function f(a, b) { return (3) - b >>> 0; } => 106:6ac48c45
+f413 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a * b | 0; return s; } => 211:88e9209b
+f414 function f(a, b) { return a / b | 0; } => 106:d17ebd68
+f415 function f(a, b) { if (a % b | 0) return a; return b; } => 163:3bb225d1
+f416 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a / (0x7fffffff) >>> 0; return s; } => 163:12113d55
+f417 function f(a, b) { const r = Math.max(a, 0) + (0xffffffff); return r === r ? r : 'n'; } => 163:8f63be36
+f418 function f(a, b) { const r = Math.imul(a, b); return r === r ? r : 'n'; } => 163:cf04fb7e
+f419 function f(a, b) { return Object.is(Math.floor((0x80000000)) & 7, -0); } => 163:67a71166
+f420 function f(a, b) { return 1 / (a + (0)); } => 163:b42d538b
+f421 function f(a, b) { const r = a - b; return [r, a, b]; } => 163:c902e1c6
+f422 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a * b) + s; if (s > 5) s = s - 1; } return s; } => 106:82bb1c3
+f423 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a / (4)) + s; if (s > 5) s = s - 1; } return s; } => 163:17246da2
+f424 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a % b; return s; } => 163:ea71e5
+f425 function f(a, b) { return 1 / (a & (0)); } => 185:310e01e9
+f426 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((-3) | b) + s; if (s > 5) s = s - 1; } return s; } => 163:2e0f9a0f
+f427 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (a ^ (0x7fffffff)) + s; if (s > 5) s = s - 1; } return s; } => 163:8514fe26
+f428 function f(a, b) { const r = a << b; return r === r ? r : 'n'; } => 130:29152274
+f429 function f(a, b) { const r = a >> b; return r === r ? r : 'n'; } => 130:53b02062
+f430 function f(a, b) { const r = a >>> b; return [r, a, b]; } => 106:184e9e08
+f431 function f(a, b) { const r = a < b; return r === r ? r : 'n'; } => 163:1f7904d0
+f432 function f(a, b) { return '' + (a <= b); } => 211:3070d795
+f433 function f(a, b) { return (-0x80000000) > b; } => 163:6510f89b
+f434 function f(a, b) { const r = a >= (-1); return [r, a, b]; } => 163:fbfc343b
+f435 function f(a, b) { if (a == (31)) return a; return b; } => 133:19602e19
+f436 function f(a, b) { return ((0x3fffffff) === b) ? a : 77; } => 106:496d4289
+f437 function f(a, b) { return '' + (a != b); } => 163:f73a41c
+f438 function f(a, b) { return Object.is(-a, -0); } => 91:c03dd2d1
+f439 function f(a, b) { const r = ~a; return [r, a, b]; } => 211:356dd067
+f440 function f(a, b) { return +a; } => 106:4720d4d
+f441 function f(a, b) { if (!a) return a; return b; } => 106:8147f063
+f442 function f(a, b) { const r = a + b + 1; return [r, a, b]; } => 211:1ac8c6fc
+f443 function f(a, b) { if (a * b - a) return a; return b; } => 163:d65ca0b5
+f444 function f(a, b) { const r = ((0) + b) - b; return r === r ? r : 'n'; } => 106:1213cdd5
+f445 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a++ + b; return s; } => 91:78252ec8
+f446 function f(a, b) { return '' + (--a * b); } => 119:a42b5f7a
+f447 function f(a, b) { return Object.is(Math.min(a, (-0x80000000)), -0); } => 91:3f7429a6
+f448 function f(a, b) { return '' + (Math.max(a, (0))); } => 163:1a2ec6d
+f449 function f(a, b) { return Math.floor(a / (-8)); } => 106:cdfb8d61
+f450 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += Math.trunc(a / b); return s; } => 106:da21c5d8
+f451 function f(a, b) { const r = Math.round((-1)); return [r, a, b]; } => 106:ac398fd3
+f452 function f(a, b) { return Object.is(Math.ceil(a / 2), -0); } => 119:f81e784e
+f453 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((3) + b | 0) + s; if (s > 5) s = s - 1; } return s; } => 106:fdfc15f5
+f454 function f(a, b) { const r = a - (0.5) >>> 0; return [r, a, b]; } => 211:462e852
+f455 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((0x7fffffff) * b | 0) + s; if (s > 5) s = s - 1; } return s; } => 119:53be5593
+f456 function f(a, b) { if (a / b | 0) return a; return b; } => 163:8818137f
+f457 function f(a, b) { return '' + ((-8) % b | 0); } => 163:5f00cb54
+f458 function f(a, b) { return Object.is((0x3fffffff) / b >>> 0, -0); } => 91:3f7429a6
+f459 function f(a, b) { if (Math.max(a, 0) + (9007199254740991)) return a; return b; } => 163:8ddd000f
+f460 function f(a, b) { return '' + (Math.imul(a, (0xffffffff))); } => 130:a1a6d538
+f461 function f(a, b) { return Math.floor((0xffffffff)) & 7; } => 163:81d8bcb0
+f462 function f(a, b) { const r = a + (0xffffffff); return r === r ? r : 'n'; } => 163:82fa4a58
+f463 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (31) - b; return s; } => 91:d605dcb5
+f464 function f(a, b) { return a * (0x80000000); } => 211:c1aaa853
+f465 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = ((0x3fffffff) / b) + s; if (s > 5) s = s - 1; } return s; } => 211:a308f603
+f466 function f(a, b) { return Object.is(a % b, -0); } => 146:2e0e68f6
+f467 function f(a, b) { if (a & (0x3fffffff)) return a; return b; } => 163:3da87a99
+f468 function f(a, b) { return a | (0x80000000); } => 91:ad29de0c
+f469 function f(a, b) { return a ^ b; } => 163:c3b98632
+f470 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a << (0x7fffffff); return s; } => 98:eb6a05f0
+f471 function f(a, b) { return 1 / ((2) >> b); } => 163:8a60f643
+f472 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a >>> b; return s; } => 211:82be7d90
+f473 function f(a, b) { const r = a < (-8); return r === r ? r : 'n'; } => 211:a9b221ab
+f474 function f(a, b) { const r = a <= (2); return r === r ? r : 'n'; } => 211:6f13bb73
+f475 function f(a, b) { return '' + (a > (4294967296)); } => 163:14bbca08
+f476 function f(a, b) { return a >= b; } => 163:2fd0b436
+f477 function f(a, b) { if (a == b) return a; return b; } => 119:1aeaf755
+f478 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (1) === b; return s; } => 91:111d64bc
+f479 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += (0x3fffffff) != b; return s; } => 106:b782c731
+f480 function f(a, b) { return 1 / (-a); } => 163:7b68d7e
+f481 function f(a, b) { const r = ~(0x7fffffff); return r === r ? r : 'n'; } => 211:ea76ca59
+f482 function f(a, b) { return +a; } => 185:621ff7ed
+f483 function f(a, b) { return Object.is(!a, -0); } => 211:7f939e6
+f484 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a + (-3) + 1; return s; } => 163:62d63110
+f485 function f(a, b) { return a * (0) - a; } => 130:aa51ca47
+f486 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (((-8) + b) - b) + s; if (s > 5) s = s - 1; } return s; } => 163:c47e448b
+f487 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a++ + b; return s; } => 211:8e19afc6
+f488 function f(a, b) { let s = 0; for (let k = 0; k < 4; k++) { s = (--a * b) + s; if (s > 5) s = s - 1; } return s; } => 163:aba464e3
+f489 function f(a, b) { return Object.is(Math.min((0x7fffffff), b), -0); } => 130:16807085
+f490 function f(a, b) { const r = Math.max(a, (31)); return r === r ? r : 'n'; } => 211:6230fa10
+f491 function f(a, b) { return 1 / (Math.floor((0) / b)); } => 106:e974409d
+f492 function f(a, b) { const r = Math.trunc((31) / b); return [r, a, b]; } => 163:2b5469f5
+f493 function f(a, b) { const r = Math.round(a); return r === r ? r : 'n'; } => 91:da4e30ce
+f494 function f(a, b) { return '' + (Math.ceil((0x3fffffff) / 2)); } => 211:ea13d72c
+f495 function f(a, b) { return (a + b | 0) ? a : 77; } => 98:69ba67e0
+f496 function f(a, b) { return Object.is(a - b >>> 0, -0); } => 211:7f939e6
+f497 function f(a, b) { let s = 0; for (let k = 0; k < 3; k++) s += a * (3) | 0; return s; } => 130:610671ea
+f498 function f(a, b) { return (a / (10) | 0) ? a : 77; } => 119:bf947617
+f499 function f(a, b) { if ((31) % b | 0) return a; return b; } => 163:1c386681

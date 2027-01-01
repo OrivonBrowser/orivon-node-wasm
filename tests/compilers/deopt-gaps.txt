@@ -1,0 +1,7 @@
+add calls between 100 100 100
+sum calls between 49 50 50
+load calls between 32 33 33
+prop calls between 48 50 50
+loop calls between 4 5 5
+arms calls between 34 44 44
+inner calls between 12 12 12

@@ -1,0 +1,133 @@
+diff --git a/deps/v8/src/wasm/wasm-objects.cc b/deps/v8/src/wasm/wasm-objects.cc
+index b151acf..1129b2e 100644
+--- a/deps/v8/src/wasm/wasm-objects.cc
++++ b/deps/v8/src/wasm/wasm-objects.cc
+@@ -21,6 +21,8 @@
+ #include "src/compiler/wasm-compiler.h"
+ #include "src/debug/debug.h"
+ #include "src/execution/futex-emulation.h"
++#include "src/heap/heap.h"
++#include "src/init/v8.h"
+ #include "src/logging/counters.h"
+ #include "src/objects/heap-object-field-inl.h"
+ #include "src/objects/heap-object-set-map-inl.h"
+@@ -30,6 +32,7 @@
+ #include "src/objects/oddball.h"
+ #include "src/objects/shared-function-info.h"
+ #include "src/roots/roots-inl.h"
++#include "src/tasks/cancelable-task.h"
+ #include "src/utils/utils.h"
+ #include "src/wasm/canonical-types.h"
+ #include "src/wasm/code-space-access.h"
+@@ -113,6 +116,58 @@ void CopyEntry(Tagged<ProtectedWeakFixedArray> dst, int dst_index,
+ using WasmFunction = wasm::WasmFunction;
+ using WasmModule = wasm::WasmModule;
+ 
++#if V8_HOST_ARCH_WASM
++namespace {
++// The C++ heap holds the memories and the modules, and a collection that begins
++// with callers on the stack frees nothing from it, since their locals cannot be
++// looked at. So a program that makes some and drops them, however often its
++// event loop turns, would come to the end of the 4 GB. After every 512 MB of
++// them, and when one is refused, a collection is asked for that begins with no
++// caller.
++class FreeMemoriesTask final : public CancelableTask {
++ public:
++  explicit FreeMemoriesTask(Isolate* isolate)
++      : CancelableTask(isolate), isolate_(isolate) {}
++  ~FreeMemoriesTask() final { is_posted = false; }
++
++  static void Took(Isolate* isolate, size_t bytes, bool was_refused = false) {
++    constexpr size_t kWorthCollecting = size_t{512} * MB;
++    taken += bytes;
++    if (is_posted || (taken < kWorthCollecting && !was_refused)) return;
++    const std::shared_ptr<v8::TaskRunner> runner =
++        V8::GetCurrentPlatform()->GetForegroundTaskRunner(
++            reinterpret_cast<v8::Isolate*>(isolate));
++    is_posted = true;
++    auto task = std::make_unique<FreeMemoriesTask>(isolate);
++    if (runner->NonNestableTasksEnabled()) {
++      runner->PostNonNestableTask(std::move(task));
++    } else {
++      runner->PostTask(std::move(task));
++    }
++  }
++
++ private:
++  void RunInternal() final {
++    taken = 0;
++    Heap* const heap = isolate_->heap();
++    EmbedderStackStateScope stack_scope(
++        heap, EmbedderStackStateOrigin::kImplicitThroughTask,
++        StackState::kNoHeapPointers);
++    heap->PreciseCollectAllGarbage(
++        GCFlag::kNoFlags, GarbageCollectionReason::kExternalMemoryPressure,
++        kGCCallbackFlagSynchronousPhantomCallbackProcessing);
++  }
++
++  // A thread has one isolate at a time here.
++  static thread_local size_t taken;
++  static thread_local bool is_posted;
++  Isolate* const isolate_;
++};
++thread_local size_t FreeMemoriesTask::taken = 0;
++thread_local bool FreeMemoriesTask::is_posted = false;
++}  // namespace
++#endif
++
+ // static
+ DirectHandle<WasmModuleObject> WasmModuleObject::New(
+     Isolate* isolate, DirectHandle<Script> script) {
+@@ -123,6 +178,10 @@ DirectHandle<WasmModuleObject> WasmModuleObject::New(
+       Cast<CppGCManaged<wasm::NativeModule>>(
+           script->wasm_managed_native_module()));
+   module_object->set_script(*script);
++#if V8_HOST_ARCH_WASM
++  FreeMemoriesTask::Took(isolate,
++                         module_object->native_module()->wire_bytes().size());
++#endif
+   return module_object;
+ }
+ 
+@@ -845,6 +904,7 @@ int PagesToReserveAhead(int spared = 0) {
+       kAllPages - spared - static_cast<int>(__builtin_wasm_memory_size(0));
+   return std::clamp(left / 4, 0, kGBPages);
+ }
++
+ }  // namespace
+ #endif
+ 
+@@ -909,6 +969,11 @@ MaybeDirectHandle<WasmMemoryObject> WasmMemoryObject::New(
+                                            ? WasmMemoryFlag::kWasmMemory32
+                                            : WasmMemoryFlag::kWasmMemory64,
+                                        shared);
++#if V8_HOST_ARCH_WASM
++  FreeMemoriesTask::Took(isolate,
++                         backing_store ? backing_store->byte_capacity() : 0,
++                         !backing_store);
++#endif
+ 
+   if (!backing_store) return {};
+ 
+@@ -1170,6 +1235,11 @@ int32_t WasmMemoryObject::Grow(Isolate* isolate,
+                                     memory_object->is_memory64()
+                                         ? WasmMemoryFlag::kWasmMemory64
+                                         : WasmMemoryFlag::kWasmMemory32);
++#if V8_HOST_ARCH_WASM
++  // The old one is given back at once.
++  FreeMemoriesTask::Took(isolate, pages * wasm::kWasmPageSize,
++                         !new_backing_store);
++#endif
+   if (!new_backing_store) {
+     // Crash on out-of-memory if the correctness fuzzer is running.
+     if (v8_flags.correctness_fuzzer_suppressions) {
+@@ -1252,6 +1322,9 @@ DirectHandle<JSArrayBuffer> WasmMemoryObject::ChangeArrayBufferResizability(
+           isolate, pages, room,
+           memory_object->is_memory64() ? WasmMemoryFlag::kWasmMemory64
+                                        : WasmMemoryFlag::kWasmMemory32);
++      FreeMemoriesTask::Took(isolate,
++                             larger ? (room - pages) * wasm::kWasmPageSize : 0,
++                             !larger);
+       if (larger) {
+         const size_t byte_length = larger->byte_length();
+         memory_object->managed_backing_store()->SetManagedObject(

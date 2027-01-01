@@ -1,0 +1,53 @@
+wait 6 6 ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out
+async 4 true,false,false,true ok,not-equal,timed-out,timed-out | true,false,false,true ok,not-equal,timed-out,timed-out | true,false,false,true ok,not-equal,timed-out,timed-out | true,false,false,true ok,not-equal,timed-out,timed-out
+pingpong done 4000
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+wait 6 6 ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out | ok,ok,timed-out,timed-out,timed-out
+async 4 true,false,false,true ok,not-equal,timed-out,timed-out | true,false,false,true ok,not-equal,timed-out,timed-out | true,false,false,true ok,not-equal,timed-out,timed-out | true,false,false,true ok,not-equal,timed-out,timed-out
+pingpong done 4000
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+ended while it waits 0
+buffer 0 undefined 0,false,0,0 back 0 0 true
+again 0,false,0,0 back 0
+buffer 0 4000000 0,true,4000000,0 back 0 0 true
+again 0,false,0,0 back 0
+buffer 1 undefined 1,false,1,3 back 1 0 true
+again 0,false,0,0 back 0
+buffer 1 4000000 1,true,4000000,3 back 1 0 true
+again 0,false,0,0 back 0
+buffer 7 undefined 7,false,7,21 back 7 0 true
+again 0,false,0,0 back 0
+buffer 7 4000000 7,true,4000000,21 back 7 0 true
+again 0,false,0,0 back 0
+buffer 64 undefined 64,false,64,192 back 64 0 true
+again 0,false,0,0 back 0
+buffer 64 4000000 64,true,4000000,192 back 64 0 true
+again 0,false,0,0 back 0
+buffer 65536 undefined 65536,false,65536,196608 back 65536 0 true
+again 0,false,0,0 back 0
+buffer 65536 4000000 65536,true,4000000,196608 back 65536 0 true
+again 0,false,0,0 back 0
+buffer 3000000 undefined 3000000,false,3000000,9000000 back 3000000 0 true
+again 0,false,0,0 back 0
+buffer 3000000 4000000 3000000,true,4000000,9000000 back 3000000 0 true
+again 0,false,0,0 back 0
+shared SharedArrayBuffer,16 1
+growable SharedArrayBuffer,8 1
+grown SharedArrayBuffer,64 2
+shared handed over Error Transfer array elements must be an ArrayBuffer
+memory Memory,65536 1
+memory Memory,131072 2
+its own memory Error ArrayBuffer is not detachable and could not be transferred

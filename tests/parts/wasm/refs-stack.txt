@@ -1,0 +1,37 @@
+ call 2015 true
+ call_indirect 2017 true
+ call_ref 2019 true
+3000 locals call 3030 true
+3000 locals call_indirect 3033 true
+3000 locals call_ref 3036 true
+40000 locals call 3039 true
+40000 locals call_indirect 3042 true
+40000 locals call_ref 3045 true
+ call 2017 true
+ call_indirect 2019 true
+ call_ref 2021 true
+3000 locals call 3033 true
+3000 locals call_indirect 3036 true
+3000 locals call_ref 3039 true
+40000 locals call 3042 true
+40000 locals call_indirect 3045 true
+40000 locals call_ref 3048 true
+ call 2019 true
+ call_indirect 2021 true
+ call_ref 2023 true
+3000 locals call 3036 true
+3000 locals call_indirect 3039 true
+3000 locals call_ref 3042 true
+40000 locals call 3045 true
+40000 locals call_indirect 3048 true
+40000 locals call_ref 3051 true
+walk 500500 12502500
+RangeError
+2001000
+RangeError
+2003001
+RangeError
+2005003
+RangeError
+2007006
+4501536 4501536 4501536

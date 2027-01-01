@@ -1,0 +1,40 @@
+diff --git a/deps/v8/src/logging/log.cc b/deps/v8/src/logging/log.cc
+index c3dbfeb..f69ae46 100644
+--- a/deps/v8/src/logging/log.cc
++++ b/deps/v8/src/logging/log.cc
+@@ -2016,9 +2016,24 @@ void V8FileLogger::TickEvent(TickSample* sample, bool overflow) {
+                   v8::tracing::TracingCategoryObserver::ENABLED_BY_NATIVE)) {
+     RuntimeCallTimerEvent();
+   }
++  void* pc = reinterpret_cast<void*>(sample->pc);
++  unsigned first = 0;
++#if V8_HOST_ARCH_WASM
++  // A sample is taken by an interrupt: its pc is a function of the program's
++  // own, as are the entries above the code that was interrupted. All of the
++  // program's own functions lie below 64 KB and count as one library, so the
++  // first entry of made code is taken for where the thread was.
++  if (!sample->has_external_callback) {
++    for (unsigned i = 0; i < sample->frames_count; ++i) {
++      if (reinterpret_cast<uintptr_t>(sample->stack[i]) < 0x10000) continue;
++      pc = reinterpret_cast<void*>(sample->stack[i]);
++      first = i + 1;
++      break;
++    }
++  }
++#endif
+   MSG_BUILDER();
+-  msg << Event::kTick << kNext << reinterpret_cast<void*>(sample->pc) << kNext
+-      << Time();
++  msg << Event::kTick << kNext << pc << kNext << Time();
+   if (sample->has_external_callback) {
+     msg << kNext << 1 << kNext
+         << reinterpret_cast<void*>(sample->external_callback_entry);
+@@ -2027,7 +2042,7 @@ void V8FileLogger::TickEvent(TickSample* sample, bool overflow) {
+   }
+   msg << kNext << static_cast<int>(sample->state);
+   if (overflow) msg << kNext << "overflow";
+-  for (unsigned i = 0; i < sample->frames_count; ++i) {
++  for (unsigned i = first; i < sample->frames_count; ++i) {
+     msg << kNext << reinterpret_cast<void*>(sample->stack[i]);
+   }
+   msg.WriteToLogFile();

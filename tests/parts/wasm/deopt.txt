@@ -1,0 +1,160 @@
+0 f32,i64 -> i64,f64,i32,f64,f32 loop nest 2: 25546de8
+1  -> i64,f32,f32 ref nest 1: 480f38b6
+2 f64,i32,f32 ->  ref loop nest 2: b5ba8947
+3 i64,f64,f32 -> f32,f64,i32 ref nest 2: a4af1001
+4 f64,f32,f32 -> i32 nest 2: d26b78c0
+5 f32,i32,f64 -> f32,i64 nest 0: ae3de666
+6 f32,i64 -> i64,f64,i32 ref nest 1: 4353b13f
+7 f32 -> i32,i32 ref loop nest 2: ef707cd7
+8  -> f32,i64,i32 nest 1: d6156d4c
+9 i32,i64,i32 -> f32,i32,i32 loop nest 1: 6797cdde
+10 i32,f32,f32,i64 -> f32 loop nest 1: fe52d7e1
+11 f64,f32 -> f64,f32,i64,f32,i32 nest 2: a0c9fcc2
+12 i64,i32 -> i32,f32 loop nest 0: cec5aebb
+13  -> f64,i64 ref nest 1: 137978b8
+14 f64,f32,f32,f32 -> f32,i32 ref loop nest 1: e26faa3b
+15 i64,i64 -> i32,i64 nest 2: a309b8de
+16 i32,f32,f32,f64 -> i32,f32,i32,i32,f64 ref nest 1: 82f16ea6
+17 f64,f32 ->  ref loop nest 0: b89a7583
+18 i64,i64 ->  loop nest 2: 7d816371
+19 f32,i32,i32,i32 -> i64 loop nest 0: e86f60cd
+20 f64,f64,f64,i32 ->  ref nest 2: a415ecbc
+21  -> i64,i32 ref loop nest 1: ea883d80
+22 i32,f64,i32,i32 -> i32,f32,i32,i32,f32 nest 0: 2a93b705
+23 f32 -> i64,f32,f32,i32,i32 ref nest 0: 54b8499c
+24 f64,f32,i32 ->  ref nest 1: da24a017
+25 f64,f32,f32,f32 ->  loop nest 0: 5a298a3e
+26  ->  nest 2: f7e88883
+27 i64,i64,i64 -> i32 nest 2: 758e314b
+28 i64,i64,i64,i32 -> f64 loop nest 1: cf0fe49f
+29 i64,f64,f32 -> f64,i32,f32 nest 2: a8c870d2
+30 f64,i32 -> i32 loop nest 0: f01373df
+31 i32 -> f32 ref loop nest 0: 96145646
+32 f32,f64,i32 -> i32 nest 0: 8e562542
+33 f64,i32,i64,f64 -> i64,f32,i64 ref loop nest 2: 666adfae
+34  -> i64,i64 loop nest 2: b1b37efe
+35  -> f32,i32,i32,i64,i32 ref loop nest 2: 5917e0ce
+36 f64,i64,i32,f64 -> i64 loop nest 2: acf9b77a
+37  -> i64 ref nest 0: e47712d0
+38 i32 -> f64,f64,i64,i32,i64 nest 1: cfabcd9d
+39 i32,f32,f64,i64 -> i32,f32,f64,f64,f64 nest 0: 371f2fd6
+40 i64 -> i32 loop nest 1: 0eb6d1c9
+41 i64 -> i32 loop nest 1: e385626f
+42 f32,i32,f64 -> f64 ref nest 2: 862f5dbc
+43 f32,f32,i64 ->  ref nest 0: e6696128
+44 i32,f32,i64 -> i64 nest 0: dc496652
+45 f64,i32 -> i64 ref nest 1: a280431c
+46  -> f32,i32 loop nest 1: 8a077e73
+47 f64,i32 -> f64,f64 ref loop nest 1: c0b4a70a
+48 i64,f64,f64,i64 ->  nest 2: 7180201b
+49 i32 ->  ref nest 2: c04f15e9
+50 f64 -> i32 nest 2: 43289418
+51 i64 -> f64 ref loop nest 0: dbc2d956
+52 f64,i64,f64,i64 -> i32,f64,f64 ref loop nest 1: 3074cce1
+53  -> f64,f64,f64,f64,i32 ref loop nest 0: 8de8f977
+54  -> i32 ref loop nest 0: e86d1d81
+55 f32,f32,i32,i64 ->  loop nest 1: 80dc6865
+56 f64,i64 -> f64,f32 nest 2: ba91bf47
+57 i32,f32,i64 -> f64 loop nest 1: ef2d316d
+58 i32,f64,i64,i32 -> i32,i32 loop nest 2: b4af1049
+59 i64,f64,i32 ->  ref loop nest 0: 239df1ea
+60  -> i32,i64,i64,i64,f32 ref nest 0: 88915fe4
+61 i64,f32,f32 -> f32,f32,f32,f64,i64 ref loop nest 0: 456f4a8a
+62 f32,f32,i32 -> f64 nest 1: 20d938d8
+63  -> i32 loop nest 1: 05b62cdf
+64 i32,f64,i64 -> f64 ref nest 0: def5ce92
+65 i64,f32 ->  ref nest 1: 3489feaa
+66  -> i64 loop nest 1: 9719dcee
+67 f64,i32 -> i64,f32,f64 ref nest 0: 3f0dd942
+68 f32 -> f64,f32,i64,i64,i32 nest 0: a5d6f592
+69 f32,i64 -> f32 ref loop nest 0: 821c39a3
+70  -> i32,i64,f32,f64,i64 ref loop nest 0: 891a286b
+71 i32 -> i64,f32 loop nest 1: df11737b
+72 f32,f64 -> f32 ref nest 0: 6f5e6c8f
+73 i32,i32,i32 -> f32 ref loop nest 1: c33ae4b4
+74 f32,f32 -> i32,i64,f32 loop nest 0: 6d27346c
+75  -> f64,f32 loop nest 2: ac50d2bf
+76 f64,i64,f64,i32 ->  loop nest 0: 1ae2c191
+77 i32,i32,i32 -> f64,i64,i64 ref nest 0: 3f727346
+78 i64,f64,i64,f32 -> i32,i64,i32,i32,i32 loop nest 0: bccc51f5
+79 i32,f32 ->  nest 2: 030c41bf
+80 f64 ->  ref loop nest 2: 53092fc8
+81 i64 -> i64,i64,f64,i32,f64 loop nest 0: 489f7110
+82 i64,i64,i32,f32 -> f32,f32,f64 loop nest 1: 3af8d61f
+83 i64 ->  ref loop nest 2: dbe55815
+84 i32,f32,f32,i64 -> f64 loop nest 2: fa4e9a75
+85  -> i64,i64,f32,f64,f64 loop nest 1: ab072be9
+86 f32,i32,f32 -> f64,f32,f64 ref nest 2: 0da13ae9
+87 i32,i32,f64 -> i64,f64,f64,i64,f32 ref nest 1: 9fe30e5e
+88 f64,f64,i32,i32 -> i64,i64,i32 loop nest 1: fa03061d
+89  -> f64,f32,i32,f32,f64 ref nest 1: 4d91525b
+90  -> i32 loop nest 1: 6bd6dbbf
+91  ->  loop nest 1: 02056abe
+92  -> i64,i64,i32,f32,i64 ref loop nest 1: ee3dec47
+93 i32,i64,i32 -> i32,f64,i64,i64,f64 nest 2: 61aaffa9
+94 i64 -> f32,f64 ref nest 2: 6d7c826d
+95 i32,i64,f32,f32 -> f32,f64 loop nest 2: 88c54978
+96  -> f64,f32 nest 0: f30f2dab
+97 i64,f32 -> f32 ref nest 1: 96ab225a
+98 f64,f32 -> i32,i64 ref nest 2: fa12f2b1
+99 i64,f32,i64,i64 -> f64,f64,f32 ref loop nest 1: 6d1e9e10
+100  -> i64,i64,f32 nest 0: cf40fab0
+101 i32,f64,i64 -> f64 ref loop nest 2: cdc39e1c
+102 f32,f64,f32 -> f64 nest 2: 862f5dbc
+103  -> f64 loop nest 2: 70ed4494
+104 i64,f32,f32 -> f32,f64,i64,i64,f64 loop nest 1: 4be3073d
+105  -> f64 ref loop nest 1: 9269bb05
+106 i64,i32 ->  nest 0: aa8c1288
+107 f32,f64,f64,f32 ->  loop nest 2: 7736a7f5
+108 i64,f32,f64 -> i32,f64 loop nest 2: b84582c5
+109 f32 -> i64 ref loop nest 0: 7be45b42
+110 f32 -> f64,i64,f64,f32,f32 ref loop nest 2: 2caa7688
+111 i64,i32 -> f32,i32,f64 ref nest 1: 4aba0777
+112 f32,f64 -> i64 ref loop nest 2: 82f4c3d8
+113  -> f32,i64 loop nest 2: 02a322ec
+114 f64,i32,f32,i64 -> i32 loop nest 0: 979860ee
+115 i32 -> f32,i32 ref loop nest 2: 81e43d40
+116 f64,i32,i64,i64 -> i64,i32 ref loop nest 1: 006b34c1
+117 f64 -> f32,f32,f32 ref loop nest 2: 8d1d3288
+118 f64,i32,f32 ->  ref loop nest 2: c9e728a3
+119 i64,i64 -> i32 loop nest 1: adf3b3e1
+120 i32,f64 ->  ref nest 2: 73c19fe6
+121 f64,i32,f64 ->  nest 1: 59669047
+122 i32 ->  nest 1: 2a791eba
+123 i32 -> f32,f64,f32,f32,f64 ref nest 1: 3a85de66
+124 f32,i64 ->  ref loop nest 1: be38ad34
+125 i32,i64 -> f64 nest 2: 7c2d4417
+126 f32 -> i64 ref nest 1: b02f649a
+127 f64,i32,f64 -> i64,i64,f32,f32,f64 nest 0: f61ebc35
+128 f32 ->  ref loop nest 2: 8f009852
+129  -> i32,i64,i64,f64,f32 nest 1: d442b26f
+130 f64,i64,i64 -> f32,f32 ref loop nest 0: 36266dfd
+131 f64,i64 -> f32,f64,i32,f64,i64 nest 1: 409fbe96
+132 f32 -> i64,i32,f64,i32,f64 nest 0: eee09011
+133 f32,f32,i64,f64 -> f32,f64 nest 2: 62e8109d
+134 f32,i64,f64 ->  loop nest 0: d6fa1782
+135 f64,f32,i32 -> f32,i64,i32 loop nest 2: f5e6d989
+136 i32,f32 -> f32 loop nest 2: df844226
+137 i32,f32,i64 -> f64,f32,f64 nest 0: 3add0099
+138 i64,i64,f32,f32 -> f64,f64,i64,f32,f64 nest 0: 5a5f6e49
+139 i64,i32,f32 -> i32,f64,i32,i32,f32 ref loop nest 2: 823537b1
+140  -> f64 nest 1: 47409a4d
+141  -> f64,i64,f64,f64,i64 loop nest 1: 2a9a5658
+142 f32,f32 ->  ref nest 0: 249b66b3
+143 f32,i64,f64 -> i64,i64,f64 ref loop nest 2: 0d0c793e
+144 f32 ->  ref loop nest 0: 0646b3cd
+145 f32,f32 -> i64,f32,f32 nest 2: 7cd3c787
+146 i64,f64 -> f64,i32,f64 loop nest 2: 2c7268b4
+147 f64 -> i32,f64,i64 ref nest 1: b8632b0b
+148  -> f64,i32,i32,f64,f32 ref loop nest 0: 4461515d
+149  -> i64 ref nest 0: e29fc6bd
+150  -> f32 ref loop nest 0: 518c01e2
+151 f32,f32,f64,f32 -> f64,i64,i64,i64,i64 ref nest 1: bf08ad64
+152 i32,i32,i32,f64 -> i64,i32,i32 nest 0: 7120a7af
+153 f64,i64 -> f64,i64,f64 ref nest 1: 68836621
+154 f32,i32 -> i64,i64,f32 ref loop nest 0: 41bec631
+155 f32,i32,f32 -> i64,f64,f64 ref loop nest 0: cd6c7c35
+156  -> f64,i32,i32 loop nest 1: 5c8aed9e
+157 i32 -> i64,f64,f32 loop nest 2: a4c12950
+158 i32,f32 -> f64 loop nest 1: c0e6bfcb
+159  -> f64 ref nest 2: f21d4428

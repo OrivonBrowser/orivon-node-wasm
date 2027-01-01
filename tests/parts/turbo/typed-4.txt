@@ -1,0 +1,500 @@
+t0 function f(i, j) { const a = 32, b = A.F32[j]; o.F64[0] = a + b; return o.F64[0]; } => 504:c200e676
+t1 function f(i, j) { const a = A.U8[i], b = A.F32[j]; return (a - b) + 1; } => 504:849f78c1
+t2 function f(i, j) { const a = A.U16[i], b = 1; o.F32[0] = a * b; return o.F32[0]; } => 504:1674d013
+t3 function f(i, j) { const a = A.I16[i], b = 2 ** 53; o.U16[0] = a / b; return o.U16[0]; } => 504:476a8005
+t4 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return !(a % b); } => 504:81c72d3b
+t5 function f(i, j) { const a = A.I16[i], b = A.I32[j]; o.U32[0] = Math.min(a, b); return o.U32[0]; } => 504:8cd756fc
+t6 function f(i, j) { const a = A.U16[i], b = A.I16[j]; return (a | b) | 0; } => 504:bed34c4e
+t7 function f(i, j) { const a = A.F32[i], b = NaN; o.U8[0] = a ^ b; return o.U8[0]; } => 504:74910029
+t8 function f(i, j) { const a = A.U32[i], b = A.I8[j]; return Math.fround(Math.fround(a) < Math.fround(b)); } => 504:1ddcec69
+t9 function f(i, j) { const a = A.U32[i], b = 0xffffffff; o.F64[0] = Math.max(a, b); return o.F64[0]; } => 504:ecf7d92d
+t10 function f(i, j) { const a = A.U32[i], b = A.U16[j]; return !(a >>> b); } => 504:e466e581
+t11 function f(i, j) { const a = A.I32[i], b = A.U8[j]; return TD[Math.imul(a, b)]; } => 504:1d7a1c89
+t12 function f(i, j) { const a = A.I8[i], b = -0; return (Math.min(a, b)) + 1; } => 504:1b11df49
+t13 function f(i, j) { const a = A.U8[i], b = A.I8[j]; return Math.max(a, b); } => 504:3d3084dc
+t14 function f(i, j) { const a = A.I32[i], b = 7; o.C8[0] = (a * b) + a; return o.C8[0]; } => 504:b87ecf8f
+t15 function f(i, j) { const a = A.U16[i], b = A.F32[j]; o.F64[0] = (a - b) - b; return o.F64[0]; } => 504:dd43815b
+t16 function f(i, j) { const a = A.I8[i], b = A.U8[j]; o.I16[0] = (a >>> 0) + (b >>> 0); return o.I16[0]; } => 504:56aa9298
+t17 function f(i, j) { const a = A.I8[i], b = 0x100000000; return ((a | 0) + (b | 0)) ? i : -5; } => 504:79cbc29d
+t18 function f(i, j) { const a = A.F32[i], b = 65535; o.C8[0] = Math.fround(a) + Math.fround(b); return o.C8[0]; } => 504:1fb9a781
+t19 function f(i, j) { const a = A.U32[i], b = 0xffffffff; o.C8[0] = (a | 0) - (b | 0); return o.C8[0]; } => 504:2f41203b
+t20 function f(i, j) { const a = A.U32[i], b = 255; o.I32[0] = (a | 0) / (b | 0); return o.I32[0]; } => 504:72988669
+t21 function f(i, j) { const a = A.F64[i], b = 65536; return !((a >>> 0) + (b >>> 0)); } => 504:12cb0a85
+t22 function f(i, j) { const a = 0xffffffff, b = A.I16[j]; return ((a >>> 0) / (b >>> 0)) ? i : -5; } => 504:480ea757
+t23 function f(i, j) { const a = 8, b = A.U8[j]; return Math.fround((a >>> 0) % (b >>> 0)); } => 504:e741614e
+t24 function f(i, j) { const a = A.U32[i], b = 1; o.U16[0] = a < b; return o.U16[0]; } => 504:547cf23d
+t25 function f(i, j) { const a = -0x80000000, b = A.U32[j]; o.I8[0] = a <= b; return o.I8[0]; } => 504:a12ded5
+t26 function f(i, j) { const a = 0x100000000, b = A.F64[j]; o.F32[0] = a != b; return o.F32[0]; } => 504:8a32bd4
+t27 function f(i, j) { const a = A.U32[i], b = A.U8[j]; o.U16[0] = a >= b; return o.U16[0]; } => 504:a0edc0a8
+t28 function f(i, j) { const a = A.U16[i], b = A.U8[j]; o.F64[0] = a == b; return o.F64[0]; } => 504:c78941b8
+t29 function f(i, j) { const a = A.F32[i], b = -1.5; return Math.fround(a != b); } => 504:122ec669
+t30 function f(i, j) { const a = 256, b = A.U8[j]; o.F64[0] = !(a < b); return o.F64[0]; } => 504:a12ded5
+t31 function f(i, j) { const a = A.I32[i], b = A.F64[j]; o.U16[0] = !(a <= b); return o.U16[0]; } => 504:76de76d
+t32 function f(i, j) { const a = -7, b = A.I32[j]; return (((a << b) | (a >>> (32 - b)))) === 0; } => 504:12cb0a85
+t33 function f(i, j) { const a = A.I32[i], b = 0x80000000; return (-a) | 0; } => 504:ca431f15
+t34 function f(i, j) { const a = 0x7fffffff, b = A.I8[j]; return T[(~a) & 63]; } => 504:476a8005
+t35 function f(i, j) { const a = A.I16[i], b = -0x40000000; o.F64[0] = -a * b; return o.F64[0]; } => 504:80ff8683
+t36 function f(i, j) { const a = A.I32[i], b = A.U8[j]; return ((a << 24) >> 24) ? i : -5; } => 504:79cbc29d
+t37 function f(i, j) { const a = A.F32[i], b = A.U8[j]; return (-a * b) | 0; } => 504:4657d07c
+t38 function f(i, j) { const a = A.U32[i], b = A.I8[j]; o.U32[0] = (a >>> b) & 255; return o.U32[0]; } => 504:87d187e3
+t39 function f(i, j) { const a = A.I16[i], b = A.I8[j]; return ~a; } => 504:c29cc771
+t40 function f(i, j) { const a = A.I8[i], b = A.I16[j]; o.I8[0] = -a; return o.I8[0]; } => 504:e197016d
+t41 function f(i, j) { const a = A.U16[i], b = 2 ** 53; return !(((a | 0) + (b | 0) | 0) < 0); } => 504:cb55b305
+t42 function f(i, j) { const a = A.I16[i], b = 7; o.U16[0] = Math.clz32(a); return o.U16[0]; } => 504:68302675
+t43 function f(i, j) { const a = Infinity, b = A.U8[j]; return [(a >> 8) & 0xff00, a, b]; } => 504:1270e24e
+t44 function f(i, j) { const a = -0x7fffffff, b = A.U8[j]; o.U8[0] = ((a << b) | (a >>> (32 - b))); return o.U8[0]; } => 504:25be8d78
+t45 function f(i, j) { const a = A.I8[i], b = A.U8[j]; return (((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)) ? i : -5; } => 504:79cbc29d
+t46 function f(i, j) { const a = A.F32[i], b = 0.5; return Math.fround(Math.fround(a) + Math.fround(b)); } => 504:7c23063
+t47 function f(i, j) { const a = A.U32[i], b = 1000000007; o.U8[0] = Math.fround(a * b); return o.U8[0]; } => 504:476a8005
+t48 function f(i, j) { const a = A.F64[i], b = 0xffffffff; o.F64[0] = a << b; return o.F64[0]; } => 504:59f49e85
+t49 function f(i, j) { const a = Infinity, b = A.U16[j]; o.F64[0] = (a | 0) / (b | 0); return o.F64[0]; } => 504:c7237d0d
+t50 function f(i, j) { const a = A.F32[i], b = A.F32[j]; return T[Math.abs(a | 0)]; } => 504:89a5017
+t51 function f(i, j) { const a = A.I32[i], b = 1000000007; return TD[a ^ b]; } => 504:82f86e95
+t52 function f(i, j) { const a = A.I8[i], b = -0; return [Math.max(a, b), a, b]; } => 504:e4421e27
+t53 function f(i, j) { const a = A.I32[i], b = A.U16[j]; return (a + b) >>> 0; } => 504:c051a6b5
+t54 function f(i, j) { const a = A.U32[i], b = A.F32[j]; return (a | b) ? i : -5; } => 504:462a1bdc
+t55 function f(i, j) { const a = 8, b = A.F64[j]; return ((a >>> 0) + (b >>> 0)) >>> 0; } => 504:b43658ad
+t56 function f(i, j) { const a = A.I8[i], b = A.U16[j]; o.I32[0] = a / b; return o.I32[0]; } => 504:aa8e1aad
+t57 function f(i, j) { const a = A.F64[i], b = 65535; return (Math.imul(a, b)) ? 0.5 : a; } => 504:c25fd7f
+t58 function f(i, j) { const a = A.U32[i], b = 0x7fffffff; return (a & b) + 1; } => 504:643d3d7b
+t59 function f(i, j) { const a = A.F64[i], b = A.I16[j]; return (a | b) ? i : -5; } => 504:dc2f753e
+t60 function f(i, j) { const a = A.U16[i], b = A.I16[j]; return (a ^ b) >>> 0; } => 504:d911a432
+t61 function f(i, j) { const a = A.I16[i], b = -7; o.F32[0] = (a | 0) % (b | 0); return o.F32[0]; } => 504:8b281c21
+t62 function f(i, j) { const a = A.U16[i], b = -1; if (a >> b) return 1; return 2; } => 504:d5084c45
+t63 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return T[a >>> b]; } => 504:9d695daf
+t64 function f(i, j) { const a = A.F32[i], b = 6700417; return (Math.imul(a, b)) ? 0.5 : a; } => 504:ee422dc5
+t65 function f(i, j) { const a = A.I16[i], b = 0xffffffff; o.U8[0] = Math.min(a, b); return o.U8[0]; } => 504:b3d4096d
+t66 function f(i, j) { const a = A.U32[i], b = A.I16[j]; return (Math.max(a, b)) ? 0.5 : a; } => 504:19b715fa
+t67 function f(i, j) { const a = A.F64[i], b = 0x7fffffff; return Math.fround((a * b) + a); } => 504:72972c4b
+t68 function f(i, j) { const a = A.I8[i], b = 1; o.U8[0] = Math.abs(a) - b; return o.U8[0]; } => 504:c9ad3dff
+t69 function f(i, j) { const a = A.U8[i], b = A.U8[j]; o.F64[0] = (a >>> 0) + (b >>> 0); return o.F64[0]; } => 504:d6574606
+t70 function f(i, j) { const a = A.U8[i], b = A.I32[j]; return TD[(a << 24) >> 24]; } => 504:901e6d47
+t71 function f(i, j) { const a = -1.5, b = A.I16[j]; o.U8[0] = ((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff); return o.U8[0]; } => 504:fd8bf035
+t72 function f(i, j) { const a = A.U32[i], b = A.F32[j]; o.I16[0] = (a | 0) - (b | 0); return o.I16[0]; } => 504:edf75f0d
+t73 function f(i, j) { const a = A.F32[i], b = 16; o.U32[0] = (a | 0) / (b | 0); return o.U32[0]; } => 504:120a68d
+t74 function f(i, j) { const a = A.U8[i], b = -3; return ((a | 0) % (b | 0)) ? i : -5; } => 504:ee59f8e3
+t75 function f(i, j) { const a = A.I8[i], b = A.U16[j]; return !((a >>> 0) / (b >>> 0)); } => 504:ceb69a85
+t76 function f(i, j) { const a = 8, b = A.I8[j]; o.I32[0] = (a >>> 0) % (b >>> 0); return o.I32[0]; } => 504:df379de9
+t77 function f(i, j) { const a = 0, b = A.U32[j]; o.U8[0] = a < b; return o.U8[0]; } => 504:d271b7c9
+t78 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return !(a <= b); } => 504:30142e51
+t79 function f(i, j) { const a = A.U8[i], b = 1000000007; o.U16[0] = a > b; return o.U16[0]; } => 504:476a8005
+t80 function f(i, j) { const a = A.I32[i], b = 10; return ((a >>> b) & 255) ? 0.5 : a; } => 504:6f92ec63
+t81 function f(i, j) { const a = A.I16[i], b = A.I8[j]; o.C8[0] = a == b; return o.C8[0]; } => 504:141355f5
+t82 function f(i, j) { const a = A.U8[i], b = A.U8[j]; return (a != b) ? 0.5 : a; } => 504:86b4dfad
+t83 function f(i, j) { const a = A.U8[i], b = A.U16[j]; o.I16[0] = !(a < b); return o.I16[0]; } => 504:5367ee00
+t84 function f(i, j) { const a = 33, b = A.I8[j]; o.U16[0] = !(a <= b); return o.U16[0]; } => 504:f9a417b8
+t85 function f(i, j) { const a = A.I32[i], b = A.U16[j]; return T[(a - (b | 0)) & 63]; } => 504:446a791d
+t86 function f(i, j) { const a = A.I16[i], b = A.I16[j]; o.F32[0] = -a; return o.F32[0]; } => 504:671b90b9
+t87 function f(i, j) { const a = -1.5, b = A.U8[j]; return (~a) | 0; } => 504:476a8005
+t88 function f(i, j) { const a = A.I32[i], b = 0xffffffff; return T[((a | 0) + (b | 0) | 0) < 0]; } => 504:82f86e95
+t89 function f(i, j) { const a = 255, b = A.I32[j]; return ((a << 24) >> 24) | 0; } => 504:b1365835
+t90 function f(i, j) { const a = A.I32[i], b = A.U8[j]; return (a * b) + 1; } => 504:1d94ca98
+t91 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return ((a >>> b) & 255) === 0; } => 504:aae66cf3
+t92 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return [a % b, a, b]; } => 504:c5e43055
+t93 function f(i, j) { const a = A.F32[i], b = 1; o.U32[0] = (a & b) !== 0; return o.U32[0]; } => 504:a0e7d3cd
+t94 function f(i, j) { const a = A.U8[i], b = -10; return (~a) + 1; } => 504:ff548e6d
+t95 function f(i, j) { const a = A.U32[i], b = 7; return (Math.clz32(a)) ? 0.5 : a; } => 504:82e220d5
+t96 function f(i, j) { const a = A.U16[i], b = 10; return (a * b) === 0; } => 504:ce2ba145
+t97 function f(i, j) { const a = A.F32[i], b = 0.5; return (((a << b) | (a >>> (32 - b)))) >>> 0; } => 504:da45b22b
+t98 function f(i, j) { const a = A.I16[i], b = 8; o.I16[0] = ((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff); return o.I16[0]; } => 504:2888927
+t99 function f(i, j) { const a = -1, b = A.U16[j]; return T[Math.fround(a) + Math.fround(b)]; } => 504:e6a3a1e4
+t100 function f(i, j) { const a = 255, b = A.I32[j]; return ((a << 24) >> 24) === 0; } => 504:12cb0a85
+t101 function f(i, j) { const a = A.U16[i], b = NaN; return (Math.fround(Math.fround(a) / Math.fround(b))) ? 0.5 : a; } => 504:1674d013
+t102 function f(i, j) { const a = A.I32[i], b = A.U32[j]; return TD[Math.fround(a) < Math.fround(b)]; } => 504:82f86e95
+t103 function f(i, j) { const a = A.U32[i], b = 65536; return Math.fround(Math.abs(a | 0)); } => 504:99342131
+t104 function f(i, j) { const a = A.I32[i], b = 10; o.I8[0] = Math.abs(a) - b; return o.I8[0]; } => 504:55dbdcc5
+t105 function f(i, j) { const a = A.U16[i], b = A.I16[j]; o.F32[0] = Math.sign(a) * b; return o.F32[0]; } => 504:75841498
+t106 function f(i, j) { const a = A.I16[i], b = 2; return [a + b, a, b]; } => 504:58e577e5
+t107 function f(i, j) { const a = A.I32[i], b = 31; return TD[a - b]; } => 504:ea337fbb
+t108 function f(i, j) { const a = A.I16[i], b = A.F32[j]; o.U32[0] = a * b; return o.U32[0]; } => 504:562b1f29
+t109 function f(i, j) { const a = A.U16[i], b = 1; o.U16[0] = a / b; return o.U16[0]; } => 504:1674d013
+t110 function f(i, j) { const a = A.U32[i], b = 2 ** 53; o.F32[0] = a % b; return o.F32[0]; } => 504:c1528cd1
+t111 function f(i, j) { const a = A.U16[i], b = 7; return !(a - b); } => 504:5649285
+t112 function f(i, j) { const a = A.U16[i], b = 256; return ((a >>> 0) / (b >>> 0)) ? 0.5 : a; } => 504:e06d4b5
+t113 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return !(a ^ b); } => 504:f0556939
+t114 function f(i, j) { const a = A.U16[i], b = -0; o.F64[0] = a << b; return o.F64[0]; } => 504:1674d013
+t115 function f(i, j) { const a = -3, b = A.F64[j]; return (a >> b) === 0; } => 504:12cb0a85
+t116 function f(i, j) { const a = A.I16[i], b = A.U8[j]; return (a >>> b) === 0; } => 504:53c8134b
+t117 function f(i, j) { const a = A.F64[i], b = 32; o.F32[0] = Math.imul(a, b); return o.F32[0]; } => 504:566880e3
+t118 function f(i, j) { const a = A.U32[i], b = 33; o.U8[0] = Math.min(a, b); return o.U8[0]; } => 504:a9f05ef3
+t119 function f(i, j) { const a = 0xffffffff, b = A.I16[j]; o.F32[0] = Math.abs(a) - b; return o.F32[0]; } => 504:7c155e99
+t120 function f(i, j) { const a = A.U8[i], b = 8; o.F32[0] = (a >>> 0) % (b >>> 0); return o.F32[0]; } => 504:e021d04d
+t121 function f(i, j) { const a = A.U8[i], b = A.F32[j]; o.F64[0] = ((a | 0) + (b | 0) | 0) < 0; return o.F64[0]; } => 504:bb0c80dd
+t122 function f(i, j) { const a = 1, b = A.F32[j]; o.I16[0] = (a >>> 0) + (b >>> 0); return o.I16[0]; } => 504:7e97901b
+t123 function f(i, j) { const a = A.F64[i], b = 0x100000000; return ((a | 0) + (b | 0)) | 0; } => 504:37518053
+t124 function f(i, j) { const a = A.U8[i], b = A.U8[j]; return ((a | 0) * (b | 0)) === 0; } => 504:5f7d1813
+t125 function f(i, j) { const a = A.F64[i], b = A.I32[j]; o.C8[0] = (a | 0) - (b | 0); return o.C8[0]; } => 504:e1b23715
+t126 function f(i, j) { const a = A.I16[i], b = 0; return ((a | 0) / (b | 0)) ? 0.5 : a; } => 504:e06d4b5
+t127 function f(i, j) { const a = A.F32[i], b = -7; o.I16[0] = (a | 0) % (b | 0); return o.I16[0]; } => 504:ac5dd153
+t128 function f(i, j) { const a = A.F64[i], b = A.I16[j]; o.U32[0] = Math.fround(a * b); return o.U32[0]; } => 504:bd934bcf
+t129 function f(i, j) { const a = A.U32[i], b = A.I8[j]; o.I32[0] = (a >>> 0) % (b >>> 0); return o.I32[0]; } => 504:4dca2a7b
+t130 function f(i, j) { const a = A.I8[i], b = A.I8[j]; return ((a | 0) * (b | 0)) ? i : -5; } => 504:cbfd04ab
+t131 function f(i, j) { const a = A.I8[i], b = 0x80000000; return a <= b; } => 504:cb55b305
+t132 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return (a + b) | 0; } => 504:df981e86
+t133 function f(i, j) { const a = 0x80000000, b = A.I32[j]; o.I32[0] = a >= b; return o.I32[0]; } => 504:a12ded5
+t134 function f(i, j) { const a = A.U16[i], b = A.I16[j]; if (a == b) return 1; return 2; } => 504:8ae2275e
+t135 function f(i, j) { const a = A.U8[i], b = A.F32[j]; o.I32[0] = a != b; return o.I32[0]; } => 504:7a3e64f0
+t136 function f(i, j) { const a = A.I16[i], b = A.U8[j]; return TD[!(a < b)]; } => 504:82f86e95
+t137 function f(i, j) { const a = -1, b = A.I16[j]; return (a + b) ? i : -5; } => 504:3a134bea
+t138 function f(i, j) { const a = A.I16[i], b = A.U16[j]; o.F64[0] = a - (b | 0); return o.F64[0]; } => 504:bb33b8d2
+t139 function f(i, j) { const a = A.U8[i], b = -0x7fffffff; o.I8[0] = -a; return o.I8[0]; } => 504:e197016d
+t140 function f(i, j) { const a = 641, b = A.U32[j]; return [~a, a, b]; } => 504:ee21921c
+t141 function f(i, j) { const a = A.I32[i], b = -10; o.U32[0] = a * b; return o.U32[0]; } => 504:eb8f7b3d
+t142 function f(i, j) { const a = A.I8[i], b = A.U32[j]; return T[((a << 24) >> 24) & 63]; } => 504:be12a931
+t143 function f(i, j) { const a = A.I8[i], b = 31; return ((a << 16) >> 16) >>> 0; } => 504:1a7714c5
+t144 function f(i, j) { const a = A.U16[i], b = A.F64[j]; o.I32[0] = (a >>> b) & 255; return o.I32[0]; } => 504:fa2c1506
+t145 function f(i, j) { const a = A.I16[i], b = A.I8[j]; return ((a >>> 0) % (b >>> 0)) >>> 0; } => 504:b0605d19
+t146 function f(i, j) { const a = A.U16[i], b = A.I8[j]; return [(a & b) !== 0, a, b]; } => 504:f7b008d0
+t147 function f(i, j) { const a = A.I8[i], b = A.F32[j]; return T[((a | 0) + (b | 0) | 0) < 0]; } => 504:82f86e95
+t148 function f(i, j) { const a = A.I8[i], b = 10; if (Math.clz32(a)) return 1; return 2; } => 504:4dacfc1d
+t149 function f(i, j) { const a = A.U8[i], b = 16; o.C8[0] = (a >> 8) & 0xff00; return o.C8[0]; } => 504:476a8005
+t150 function f(i, j) { const a = A.U8[i], b = 33; return T[((a << b) | (a >>> (32 - b)))]; } => 504:694e2ce5
+t151 function f(i, j) { const a = A.U16[i], b = A.F32[j]; return ((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff); } => 504:5f6d3c83
+t152 function f(i, j) { const a = A.F64[i], b = -1.5; o.I32[0] = (a * b) + a; return o.I32[0]; } => 504:38ece69f
+t153 function f(i, j) { const a = -0x7fffffff, b = A.U32[j]; o.I32[0] = Math.fround(a * b); return o.I32[0]; } => 504:fca31489
+t154 function f(i, j) { const a = A.F32[i], b = 6700417; return (Math.fround(Math.fround(a) / Math.fround(b))) ? 0.5 : a; } => 504:2b7283cf
+t155 function f(i, j) { const a = A.U8[i], b = A.F32[j]; return (Math.fround(a) < Math.fround(b)) ? 0.5 : a; } => 504:5cf34bc1
+t156 function f(i, j) { const a = A.I8[i], b = A.I16[j]; o.I16[0] = Math.abs(a | 0); return o.I16[0]; } => 504:aec15969
+t157 function f(i, j) { const a = A.F64[i], b = A.F64[j]; o.F64[0] = Math.abs(a) - b; return o.F64[0]; } => 504:23925fe9
+t158 function f(i, j) { const a = 0.5, b = A.I16[j]; return !(Math.sign(a) * b); } => 504:26fb00b3
+t159 function f(i, j) { const a = A.I8[i], b = A.I8[j]; o.U32[0] = a + b; return o.U32[0]; } => 504:517f4a22
+t160 function f(i, j) { const a = A.I32[i], b = 256; o.C8[0] = a << b; return o.C8[0]; } => 504:815dda21
+t161 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return (a * b) ? i : -5; } => 504:c77b2125
+t162 function f(i, j) { const a = A.I16[i], b = 32; return (a << b) | 0; } => 504:754ef577
+t163 function f(i, j) { const a = A.F32[i], b = A.U8[j]; return (a % b) | 0; } => 504:c0525357
+t164 function f(i, j) { const a = A.U16[i], b = A.F32[j]; o.U8[0] = a & b; return o.U8[0]; } => 504:b70f30b2
+t165 function f(i, j) { const a = A.F32[i], b = 0x40000000; return Math.fround(a | b); } => 504:6f9a4df9
+t166 function f(i, j) { const a = A.I32[i], b = -7; return TD[a ^ b]; } => 504:e011f369
+t167 function f(i, j) { const a = A.F64[i], b = A.U32[j]; o.I8[0] = a << b; return o.I8[0]; } => 504:69063cb5
+t168 function f(i, j) { const a = A.I32[i], b = A.I16[j]; o.I8[0] = a >> b; return o.I8[0]; } => 504:497d935b
+t169 function f(i, j) { const a = A.U32[i], b = 2; return (!(a < b)) + 1; } => 504:454fbc6d
+t170 function f(i, j) { const a = A.F32[i], b = 8; o.F32[0] = Math.imul(a, b); return o.F32[0]; } => 504:21a13509
+t171 function f(i, j) { const a = A.F64[i], b = 0x7fffffff; return [Math.min(a, b), a, b]; } => 504:f17963ad
+t172 function f(i, j) { const a = 0.5, b = A.F32[j]; o.I16[0] = Math.max(a, b); return o.I16[0]; } => 504:df60bd02
+t173 function f(i, j) { const a = A.U8[i], b = 256; return TD[(a * b) + a]; } => 504:fb68ce69
+t174 function f(i, j) { const a = -0x7fffffff, b = A.U32[j]; return !((a - b) - b); } => 504:12cb0a85
+t175 function f(i, j) { const a = A.F64[i], b = 2 ** 53; return ((a >>> 0) + (b >>> 0)) >>> 0; } => 504:e47a0883
+t176 function f(i, j) { const a = A.F32[i], b = -0x7fffffff; return T[(a | 0) + (b | 0)]; } => 504:82f86e95
+t177 function f(i, j) { const a = 10, b = A.F64[j]; return (a | b) === 0; } => 504:12cb0a85
+t178 function f(i, j) { const a = A.F32[i], b = A.U8[j]; o.I32[0] = (a | 0) - (b | 0); return o.I32[0]; } => 504:b7f35885
+t179 function f(i, j) { const a = 0xffffffff, b = A.I8[j]; o.C8[0] = (a | 0) / (b | 0); return o.C8[0]; } => 504:f7fb1438
+t180 function f(i, j) { const a = A.I8[i], b = A.U8[j]; return T[-a]; } => 504:40c2c433
+t181 function f(i, j) { const a = A.F32[i], b = A.U8[j]; if ((a >>> 0) / (b >>> 0)) return 1; return 2; } => 504:7842e53d
+t182 function f(i, j) { const a = A.F32[i], b = A.I16[j]; o.I32[0] = (a >>> 0) % (b >>> 0); return o.I32[0]; } => 504:4b6db761
+t183 function f(i, j) { const a = A.U8[i], b = 2; return (Math.min(a, b)) + 1; } => 504:c36f27e9
+t184 function f(i, j) { const a = A.U32[i], b = 0.5; return T[(a & b) !== 0]; } => 504:82f86e95
+t185 function f(i, j) { const a = A.F64[i], b = NaN; return (a > b) ? i : -5; } => 504:fc08c375
+t186 function f(i, j) { const a = A.U8[i], b = A.F64[j]; return (!(a < b)) ? i : -5; } => 504:6a1a9952
+t187 function f(i, j) { const a = A.U16[i], b = 2 ** 53; o.I16[0] = a == b; return o.I16[0]; } => 504:476a8005
+t188 function f(i, j) { const a = A.F32[i], b = A.F32[j]; o.C8[0] = a != b; return o.C8[0]; } => 504:d3af80a1
+t189 function f(i, j) { const a = 1, b = A.U16[j]; o.I32[0] = !(a < b); return o.I32[0]; } => 504:9f29480
+t190 function f(i, j) { const a = A.I16[i], b = A.U16[j]; o.U16[0] = !(a <= b); return o.U16[0]; } => 504:74d5d5b5
+t191 function f(i, j) { const a = A.U16[i], b = A.U32[j]; o.U8[0] = a - (b | 0); return o.U8[0]; } => 504:bbf6629f
+t192 function f(i, j) { const a = A.F64[i], b = -1.5; return TD[-a]; } => 504:90c07431
+t193 function f(i, j) { const a = A.I8[i], b = A.U8[j]; return (~a) | 0; } => 504:29d4adbd
+t194 function f(i, j) { const a = A.I32[i], b = A.I8[j]; return (-a * b) | 0; } => 504:5eda943c
+t195 function f(i, j) { const a = A.U8[i], b = 0; o.U16[0] = (a << 24) >> 24; return o.U16[0]; } => 504:2b68811
+t196 function f(i, j) { const a = A.U16[i], b = -0x80000000; return TD[((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)]; } => 504:af70b0fb
+t197 function f(i, j) { const a = A.U8[i], b = -0x40000000; if ((a >>> b) & 255) return 1; return 2; } => 504:38bc3289
+t198 function f(i, j) { const a = A.U16[i], b = 256; return ((a & b) === 0) ? 0.5 : a; } => 504:2b0257e9
+t199 function f(i, j) { const a = A.U8[i], b = -0x7fffffff; o.U16[0] = (a & b) !== 0; return o.U16[0]; } => 504:4e0ad5d5
+t200 function f(i, j) { const a = -0x40000000, b = A.U8[j]; o.I32[0] = ((a | 0) + (b | 0) | 0) < 0; return o.I32[0]; } => 504:a12ded5
+t201 function f(i, j) { const a = A.I16[i], b = -1; o.I16[0] = (a & b) === 0; return o.I16[0]; } => 504:6d6aecfd
+t202 function f(i, j) { const a = A.U8[i], b = 3; return ((a >> 8) & 0xff00) + 1; } => 504:a12ded5
+t203 function f(i, j) { const a = A.U32[i], b = A.U32[j]; o.C8[0] = a << b; return o.C8[0]; } => 504:b60b91ce
+t204 function f(i, j) { const a = A.I8[i], b = A.F64[j]; return (((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)) >>> 0; } => 504:57bbc5ab
+t205 function f(i, j) { const a = A.U32[i], b = A.I8[j]; return (Math.fround(a) + Math.fround(b)) >>> 0; } => 504:8333d7e6
+t206 function f(i, j) { const a = A.I8[i], b = A.U16[j]; o.C8[0] = Math.fround(a * b); return o.C8[0]; } => 504:f5c55134
+t207 function f(i, j) { const a = A.U8[i], b = -0x80000000; return ((a >>> b) & 255) ? i : -5; } => 504:79cbc29d
+t208 function f(i, j) { const a = 641, b = A.F32[j]; o.I32[0] = Math.fround(a) < Math.fround(b); return o.I32[0]; } => 504:771623d0
+t209 function f(i, j) { const a = 10, b = A.I32[j]; return TD[Math.abs(a | 0)]; } => 504:258e6055
+t210 function f(i, j) { const a = A.F32[i], b = A.I32[j]; return (Math.abs(a) - b) >>> 0; } => 504:8a4a39b
+t211 function f(i, j) { const a = A.I16[i], b = -3; return Math.sign(a) * b; } => 504:a990db65
+t212 function f(i, j) { const a = A.I16[i], b = 255; o.U8[0] = Math.abs(a | 0); return o.U8[0]; } => 504:99748b99
+t213 function f(i, j) { const a = 256, b = A.F32[j]; return (a - b) ? 0.5 : a; } => 504:ab2cb7b5
+t214 function f(i, j) { const a = A.I16[i], b = -10; o.C8[0] = Math.fround(a) + Math.fround(b); return o.C8[0]; } => 504:848c2c7b
+t215 function f(i, j) { const a = A.I32[i], b = A.U32[j]; o.U16[0] = a / b; return o.U16[0]; } => 504:2a2fcb2
+t216 function f(i, j) { const a = A.U8[i], b = A.U32[j]; o.I8[0] = a % b; return o.I8[0]; } => 504:5f3ce909
+t217 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return (a & b) ? 0.5 : a; } => 504:3076b9f1
+t218 function f(i, j) { const a = A.I8[i], b = A.U32[j]; o.I16[0] = a | b; return o.I16[0]; } => 504:694fa50a
+t219 function f(i, j) { const a = 1e10, b = A.I16[j]; return (a ^ b) ? 0.5 : a; } => 504:3bf406a5
+t220 function f(i, j) { const a = A.U8[i], b = 32; return TD[a - b]; } => 504:3dd8d0d7
+t221 function f(i, j) { const a = A.U16[i], b = -0x40000000; return TD[a >> b]; } => 504:d9382c11
+t222 function f(i, j) { const a = NaN, b = A.U8[j]; o.I16[0] = a / b; return o.I16[0]; } => 504:476a8005
+t223 function f(i, j) { const a = A.F64[i], b = 1; o.U32[0] = Math.imul(a, b); return o.U32[0]; } => 504:e47a0883
+t224 function f(i, j) { const a = -1, b = A.F64[j]; o.U8[0] = Math.min(a, b); return o.U8[0]; } => 504:78eb6ea
+t225 function f(i, j) { const a = A.I16[i], b = A.I16[j]; o.I8[0] = Math.max(a, b); return o.I8[0]; } => 504:916464ac
+t226 function f(i, j) { const a = A.I8[i], b = A.U8[j]; o.F32[0] = a >>> b; return o.F32[0]; } => 504:aeb712ce
+t227 function f(i, j) { const a = A.U16[i], b = 1e10; return (a >= b) | 0; } => 504:476a8005
+t228 function f(i, j) { const a = A.U16[i], b = 255; o.I8[0] = (a | 0) - (b | 0); return o.I8[0]; } => 504:2ab55a7f
+t229 function f(i, j) { const a = A.I16[i], b = 1e10; o.F64[0] = Math.fround(a) < Math.fround(b); return o.F64[0]; } => 504:a12ded5
+t230 function f(i, j) { const a = A.I32[i], b = 0x80000000; return T[(a | 0) * (b | 0)]; } => 504:948b2edd
+t231 function f(i, j) { const a = A.F64[i], b = A.U8[j]; return ((a | 0) - (b | 0)) ? 0.5 : a; } => 504:7a7c5987
+t232 function f(i, j) { const a = 0x80000000, b = A.I8[j]; o.F64[0] = (a | 0) / (b | 0); return o.F64[0]; } => 504:ba36908
+t233 function f(i, j) { const a = A.U8[i], b = A.I32[j]; return ((a | 0) % (b | 0)) === 0; } => 504:8587b11e
+t234 function f(i, j) { const a = 0.5, b = A.U16[j]; o.F64[0] = (a * b) + a; return o.F64[0]; } => 504:4bd4d2c
+t235 function f(i, j) { const a = 1, b = A.U32[j]; return ((a >>> 0) % (b >>> 0)) >>> 0; } => 504:860ae25d
+t236 function f(i, j) { const a = A.F64[i], b = 33; o.C8[0] = a < b; return o.C8[0]; } => 504:993ac72d
+t237 function f(i, j) { const a = A.F64[i], b = 256; return (a <= b) ? 0.5 : a; } => 504:2ebb779d
+t238 function f(i, j) { const a = A.U8[i], b = -0x7fffffff; if ((a & b) !== 0) return 1; return 2; } => 504:e98bbb95
+t239 function f(i, j) { const a = A.F64[i], b = A.I16[j]; return T[a >= b]; } => 504:82f86e95
+t240 function f(i, j) { const a = A.U32[i], b = -0x40000000; o.I8[0] = (a | 0) - (b | 0); return o.I8[0]; } => 504:1025bcc7
+t241 function f(i, j) { const a = A.F32[i], b = 65536; return Math.fround(a != b); } => 504:de31ec9
+t242 function f(i, j) { const a = A.I32[i], b = 0xffffffff; o.F32[0] = !(a < b); return o.F32[0]; } => 504:476a8005
+t243 function f(i, j) { const a = A.U16[i], b = -0; if (!(a <= b)) return 1; return 2; } => 504:ba16717d
+t244 function f(i, j) { const a = A.U32[i], b = 2; o.U32[0] = Math.sign(a) * b; return o.U32[0]; } => 504:a71936e5
+t245 function f(i, j) { const a = A.I16[i], b = 33; return (-a) + 1; } => 504:a8b8f457
+t246 function f(i, j) { const a = A.I16[i], b = 0.5; o.U16[0] = ~a; return o.U16[0]; } => 504:8e73fe27
+t247 function f(i, j) { const a = A.F32[i], b = A.I16[j]; return T[a * b]; } => 504:190a13f8
+t248 function f(i, j) { const a = A.I8[i], b = A.U32[j]; return ((a << 24) >> 24) | 0; } => 504:1025bcc7
+t249 function f(i, j) { const a = A.U32[i], b = A.U16[j]; o.F64[0] = (a << 16) >> 16; return o.F64[0]; } => 504:754ef577
+t250 function f(i, j) { const a = -10, b = A.F32[j]; return a != b; } => 504:cb55b305
+t251 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return [(a & b) === 0, a, b]; } => 504:3570079f
+t252 function f(i, j) { const a = A.I16[i], b = A.I16[j]; return ((a & b) !== 0) + 1; } => 504:970e9cb5
+t253 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return ((a | 0) + (b | 0) | 0) < 0; } => 504:309c4930
+t254 function f(i, j) { const a = A.F64[i], b = -0; o.I32[0] = a > b; return o.I32[0]; } => 504:bb7b4c45
+t255 function f(i, j) { const a = A.U16[i], b = 6700417; o.U16[0] = (a >> 8) & 0xff00; return o.U16[0]; } => 504:476a8005
+t256 function f(i, j) { const a = A.U8[i], b = 256; return (((a << b) | (a >>> (32 - b)))) ? 0.5 : a; } => 504:1b02a12d
+t257 function f(i, j) { const a = A.U16[i], b = 256; o.I32[0] = ((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff); return o.I32[0]; } => 504:5f6d3c83
+t258 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return (Math.fround(a) + Math.fround(b)) + 1; } => 504:7fde1ba4
+t259 function f(i, j) { const a = A.I8[i], b = A.I8[j]; return !(Math.fround(a * b)); } => 504:5f7d1813
+t260 function f(i, j) { const a = 2, b = A.F32[j]; return (Math.fround(Math.fround(a) / Math.fround(b))) | 0; } => 504:29098c5
+t261 function f(i, j) { const a = A.I8[i], b = A.U32[j]; o.U8[0] = Math.fround(a) < Math.fround(b); return o.U8[0]; } => 504:eff4778
+t262 function f(i, j) { const a = A.U8[i], b = A.I8[j]; return [Math.abs(a | 0), a, b]; } => 504:f00a01ee
+t263 function f(i, j) { const a = A.I32[i], b = 65535; o.C8[0] = Math.abs(a) - b; return o.C8[0]; } => 504:c833186d
+t264 function f(i, j) { const a = A.U32[i], b = A.I16[j]; o.I16[0] = -a; return o.I16[0]; } => 504:cfb02cf9
+t265 function f(i, j) { const a = A.I32[i], b = 32; return (!(a < b)) >>> 0; } => 504:5e9f0619
+t266 function f(i, j) { const a = A.F32[i], b = A.I16[j]; o.I16[0] = a - b; return o.I16[0]; } => 504:773f4ee6
+t267 function f(i, j) { const a = A.F32[i], b = A.F64[j]; o.C8[0] = a * b; return o.C8[0]; } => 504:a087870d
+t268 function f(i, j) { const a = -1, b = A.I32[j]; return (a / b) | 0; } => 504:fa63482e
+t269 function f(i, j) { const a = A.I32[i], b = 2; return (a < b) === 0; } => 504:12cb0a85
+t270 function f(i, j) { const a = A.I16[i], b = A.I16[j]; return Math.fround(a & b); } => 504:ba1f8efe
+t271 function f(i, j) { const a = A.U16[i], b = A.I32[j]; o.U32[0] = a | b; return o.U32[0]; } => 504:2903406d
+t272 function f(i, j) { const a = A.I16[i], b = 31; o.I32[0] = a ^ b; return o.I32[0]; } => 504:7c60a367
+t273 function f(i, j) { const a = A.F32[i], b = A.U16[j]; return [a << b, a, b]; } => 504:929260f0
+t274 function f(i, j) { const a = A.I16[i], b = A.F64[j]; return (a >> b) === 0; } => 504:53c8134b
+t275 function f(i, j) { const a = A.F64[i], b = A.U16[j]; return ((a | 0) / (b | 0)) ? 0.5 : a; } => 504:c25fd7f
+t276 function f(i, j) { const a = A.F32[i], b = A.F64[j]; return T[(Math.imul(a, b)) & 63]; } => 504:7ca32d9e
+t277 function f(i, j) { const a = A.U32[i], b = -7; o.F64[0] = Math.min(a, b); return o.F64[0]; } => 504:c2edd245
+t278 function f(i, j) { const a = A.I16[i], b = 0; return [Math.max(a, b), a, b]; } => 504:8ae69bb9
+t279 function f(i, j) { const a = A.F64[i], b = A.I16[j]; o.U32[0] = -a; return o.U32[0]; } => 504:fd606aa9
+t280 function f(i, j) { const a = A.U32[i], b = -0; return ((a - b) - b) | 0; } => 504:37518053
+t281 function f(i, j) { const a = 2 ** 53, b = A.I16[j]; if ((a >>> 0) + (b >>> 0)) return 1; return 2; } => 504:f3c0c0d5
+t282 function f(i, j) { const a = A.F64[i], b = 2; return T[((a | 0) + (b | 0)) & 63]; } => 504:3b347d4d
+t283 function f(i, j) { const a = A.U8[i], b = A.I8[j]; if ((a | 0) * (b | 0)) return 1; return 2; } => 504:63c25eed
+t284 function f(i, j) { const a = Infinity, b = A.U32[j]; o.U8[0] = Math.fround(a * b); return o.U8[0]; } => 504:476a8005
+t285 function f(i, j) { const a = A.I8[i], b = A.U8[j]; return ((a | 0) / (b | 0)) ? 0.5 : a; } => 504:1b02a12d
+t286 function f(i, j) { const a = A.F32[i], b = A.I16[j]; return T[(a | 0) % (b | 0)]; } => 504:38b47401
+t287 function f(i, j) { const a = A.I8[i], b = A.F64[j]; return (a >>> 0) / (b >>> 0); } => 504:c18d2109
+t288 function f(i, j) { const a = A.F32[i], b = -0x40000000; o.U32[0] = Math.fround(a) < Math.fround(b); return o.U32[0]; } => 504:c631f735
+t289 function f(i, j) { const a = A.I16[i], b = A.I8[j]; o.I8[0] = (a >>> 0) / (b >>> 0); return o.I8[0]; } => 504:c7242ef2
+t290 function f(i, j) { const a = A.U8[i], b = 2 ** 53; o.I16[0] = a <= b; return o.I16[0]; } => 504:a12ded5
+t291 function f(i, j) { const a = A.U8[i], b = A.I16[j]; o.F32[0] = a > b; return o.F32[0]; } => 504:dd89f5
+t292 function f(i, j) { const a = 0x100000000, b = A.U32[j]; o.U8[0] = a >= b; return o.U8[0]; } => 504:a12ded5
+t293 function f(i, j) { const a = A.U32[i], b = A.F64[j]; return !(a == b); } => 504:953258fe
+t294 function f(i, j) { const a = 1e10, b = A.I8[j]; return (a != b) | 0; } => 504:a12ded5
+t295 function f(i, j) { const a = A.F32[i], b = A.U8[j]; o.I16[0] = !(a < b); return o.I16[0]; } => 504:40ff1160
+t296 function f(i, j) { const a = A.I32[i], b = A.U32[j]; if (!(a <= b)) return 1; return 2; } => 504:2e499432
+t297 function f(i, j) { const a = A.F32[i], b = 65535; return T[(a - (b | 0)) & 63]; } => 504:c6e2cc2d
+t298 function f(i, j) { const a = A.I32[i], b = 0x100000000; return ((a | 0) % (b | 0)) ? 0.5 : a; } => 504:37518053
+t299 function f(i, j) { const a = A.U16[i], b = -10; return ~a; } => 504:86e316d7
+t300 function f(i, j) { const a = A.F32[i], b = A.I16[j]; o.I8[0] = -a * b; return o.I8[0]; } => 504:af5e2292
+t301 function f(i, j) { const a = A.I16[i], b = A.I32[j]; o.I16[0] = !(a < b); return o.I16[0]; } => 504:754a99cc
+t302 function f(i, j) { const a = A.I8[i], b = -1; o.I32[0] = (a << 16) >> 16; return o.I32[0]; } => 504:1025bcc7
+t303 function f(i, j) { const a = A.F32[i], b = A.I16[j]; o.U8[0] = (a >>> b) & 255; return o.U8[0]; } => 504:25278314
+t304 function f(i, j) { const a = A.I32[i], b = Infinity; return TD[(a & b) === 0]; } => 504:82f86e95
+t305 function f(i, j) { const a = A.I32[i], b = -0x7fffffff; return Math.fround((a >>> 0) + (b >>> 0)); } => 504:f68116b3
+t306 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return ((a << 16) >> 16) >>> 0; } => 504:271bcf09
+t307 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return TD[Math.clz32(a)]; } => 504:11248471
+t308 function f(i, j) { const a = A.U16[i], b = 2 ** 53; return Math.fround((a >> 8) & 0xff00); } => 504:476a8005
+t309 function f(i, j) { const a = A.U32[i], b = A.F64[j]; if (a << b) return 1; return 2; } => 504:34a01309
+t310 function f(i, j) { const a = A.F64[i], b = 0x100000000; return Math.fround(((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)); } => 504:3d706d5d
+t311 function f(i, j) { const a = A.U32[i], b = A.I16[j]; o.F32[0] = Math.fround(a) + Math.fround(b); return o.F32[0]; } => 504:1707ba06
+t312 function f(i, j) { const a = A.F32[i], b = 641; return Math.fround(Math.fround(a * b)); } => 504:866906bf
+t313 function f(i, j) { const a = A.F32[i], b = 0x40000000; return TD[Math.fround(Math.fround(a) / Math.fround(b))]; } => 504:692b8a51
+t314 function f(i, j) { const a = A.F32[i], b = 3; o.U16[0] = Math.fround(a) < Math.fround(b); return o.U16[0]; } => 504:c3e6f51d
+t315 function f(i, j) { const a = A.U8[i], b = 31; o.C8[0] = Math.abs(a | 0); return o.C8[0]; } => 504:b3d4096d
+t316 function f(i, j) { const a = 10, b = A.U8[j]; o.U32[0] = Math.abs(a) - b; return o.U32[0]; } => 504:43924506
+t317 function f(i, j) { const a = Infinity, b = A.F64[j]; o.I32[0] = Math.sign(a) * b; return o.I32[0]; } => 504:98c5eebb
+t318 function f(i, j) { const a = 1000000007, b = A.U8[j]; o.U16[0] = a + b; return o.U16[0]; } => 504:867b22a5
+t319 function f(i, j) { const a = A.I32[i], b = 10; o.I16[0] = a - b; return o.I16[0]; } => 504:3c08062d
+t320 function f(i, j) { const a = A.U16[i], b = A.U8[j]; return Math.fround(a * b); } => 504:3d3923dc
+t321 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return T[a / b]; } => 504:dbbe1266
+t322 function f(i, j) { const a = A.F64[i], b = 16; return T[(a % b) & 63]; } => 504:406da9eb
+t323 function f(i, j) { const a = A.I16[i], b = A.U32[j]; return (a & b) === 0; } => 504:a6585cf3
+t324 function f(i, j) { const a = A.U16[i], b = 1000000007; o.U32[0] = a != b; return o.U32[0]; } => 504:a12ded5
+t325 function f(i, j) { const a = 0x7fffffff, b = A.U16[j]; return TD[a ^ b]; } => 504:82f86e95
+t326 function f(i, j) { const a = A.U16[i], b = A.U8[j]; o.F64[0] = a << b; return o.F64[0]; } => 504:e48c49b0
+t327 function f(i, j) { const a = -10, b = A.U32[j]; return !(a == b); } => 504:cb55b305
+t328 function f(i, j) { const a = 0, b = A.I16[j]; return Math.fround(a >>> b); } => 504:476a8005
+t329 function f(i, j) { const a = 1, b = A.F32[j]; o.F32[0] = a + b; return o.F32[0]; } => 504:a2c06ae8
+t330 function f(i, j) { const a = A.U8[i], b = A.U8[j]; o.U8[0] = Math.min(a, b); return o.U8[0]; } => 504:8b3b37ba
+t331 function f(i, j) { const a = A.F64[i], b = 2 ** 53; return !((a - b) - b); } => 504:92c7e785
+t332 function f(i, j) { const a = A.U16[i], b = A.U16[j]; o.I8[0] = Math.abs(a) - b; return o.I8[0]; } => 504:8250ae3f
+t333 function f(i, j) { const a = A.U16[i], b = 641; o.C8[0] = (a - b) - b; return o.C8[0]; } => 504:b35a4035
+t334 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return ((a >>> 0) + (b >>> 0)) + 1; } => 504:be2ec41
+t335 function f(i, j) { const a = 0x40000000, b = A.U32[j]; return (!(a <= b)) ? 0.5 : a; } => 504:a688aafb
+t336 function f(i, j) { const a = A.I8[i], b = A.I8[j]; o.C8[0] = (a | 0) * (b | 0); return o.C8[0]; } => 504:27cc0152
+t337 function f(i, j) { const a = A.F32[i], b = 32; o.F32[0] = ((a | 0) + (b | 0) | 0) < 0; return o.F32[0]; } => 504:b81964c1
+t338 function f(i, j) { const a = A.I16[i], b = 2 ** 53; return (a | 0) / (b | 0); } => 504:5a8f86e1
+t339 function f(i, j) { const a = A.I16[i], b = A.U32[j]; return (a / b) + 1; } => 504:565363b8
+t340 function f(i, j) { const a = A.F64[i], b = A.U32[j]; return (Math.abs(a) - b) + 1; } => 504:7864890d
+t341 function f(i, j) { const a = A.F64[i], b = A.U16[j]; return T[((a >>> 0) % (b >>> 0)) & 63]; } => 504:a0fb0ba
+t342 function f(i, j) { const a = A.U8[i], b = 1e10; return (a < b) ? i : -5; } => 504:480ea757
+t343 function f(i, j) { const a = A.F32[i], b = 7; return (a <= b) | 0; } => 504:fa5d0885
+t344 function f(i, j) { const a = 6700417, b = A.I16[j]; if (a > b) return 1; return 2; } => 504:a12ded5
+t345 function f(i, j) { const a = A.U16[i], b = A.U32[j]; o.F32[0] = a >= b; return o.F32[0]; } => 504:39f2ccf8
+t346 function f(i, j) { const a = A.U32[i], b = A.U8[j]; return !(a == b); } => 504:7d932601
+t347 function f(i, j) { const a = A.I16[i], b = A.I16[j]; return (a != b) | 0; } => 504:492c31b4
+t348 function f(i, j) { const a = A.F32[i], b = 31; return (!(a < b)) >>> 0; } => 504:b13369f5
+t349 function f(i, j) { const a = A.I32[i], b = -10; return (!(a <= b)) | 0; } => 504:6cd6a859
+t350 function f(i, j) { const a = A.F64[i], b = A.U16[j]; return T[a - (b | 0)]; } => 504:ba5ba7c8
+t351 function f(i, j) { const a = A.U16[i], b = A.F64[j]; return (-a) ? i : -5; } => 504:da9b055
+t352 function f(i, j) { const a = A.F32[i], b = A.U8[j]; o.C8[0] = ~a; return o.C8[0]; } => 504:731d3799
+t353 function f(i, j) { const a = -7, b = A.I8[j]; o.F32[0] = -a * b; return o.F32[0]; } => 504:632c7314
+t354 function f(i, j) { const a = A.U32[i], b = A.I16[j]; if ((a << 24) >> 24) return 1; return 2; } => 504:38bc3289
+t355 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return ((a << 16) >> 16) ? i : -5; } => 504:da9b055
+t356 function f(i, j) { const a = 32, b = A.I32[j]; o.U8[0] = (a >>> b) & 255; return o.U8[0]; } => 504:c4b74828
+t357 function f(i, j) { const a = A.I16[i], b = -1; return ((a & b) === 0) | 0; } => 504:6d6aecfd
+t358 function f(i, j) { const a = A.F32[i], b = A.U32[j]; o.U16[0] = (a & b) !== 0; return o.U16[0]; } => 504:f2fa2761
+t359 function f(i, j) { const a = A.I8[i], b = -0; return (((a | 0) + (b | 0) | 0) < 0) | 0; } => 504:7f7036dd
+t360 function f(i, j) { const a = 65535, b = A.I16[j]; return !(a % b); } => 504:9dfc9749
+t361 function f(i, j) { const a = A.U16[i], b = A.U8[j]; o.F32[0] = (a >> 8) & 0xff00; return o.F32[0]; } => 504:476a8005
+t362 function f(i, j) { const a = A.U8[i], b = 2; return TD[(a << 16) >> 16]; } => 504:901e6d47
+t363 function f(i, j) { const a = 255, b = A.U16[j]; return TD[((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)]; } => 504:82f86e95
+t364 function f(i, j) { const a = A.I16[i], b = A.I16[j]; if (Math.fround(a) + Math.fround(b)) return 1; return 2; } => 504:c1f22a02
+t365 function f(i, j) { const a = A.U32[i], b = 0x40000000; o.F32[0] = Math.fround(a * b); return o.F32[0]; } => 504:949f5caf
+t366 function f(i, j) { const a = A.F32[i], b = 32; return (Math.fround(Math.fround(a) / Math.fround(b))) === 0; } => 504:5996ed05
+t367 function f(i, j) { const a = A.U8[i], b = A.I8[j]; return ((a >> 8) & 0xff00) >>> 0; } => 504:476a8005
+t368 function f(i, j) { const a = 0xffffffff, b = A.F32[j]; return [Math.abs(a | 0), a, b]; } => 504:5ee0b2c5
+t369 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return T[Math.min(a, b)]; } => 504:d54df05e
+t370 function f(i, j) { const a = A.I16[i], b = A.I32[j]; o.C8[0] = Math.sign(a) * b; return o.C8[0]; } => 504:7a373766
+t371 function f(i, j) { const a = A.U32[i], b = -1; return (a + b) ? 0.5 : a; } => 504:3016f755
+t372 function f(i, j) { const a = A.I8[i], b = 7; return T[(a - b) & 63]; } => 504:cfaad519
+t373 function f(i, j) { const a = A.I32[i], b = A.U16[j]; return (a * b) ? i : -5; } => 504:ebb3247b
+t374 function f(i, j) { const a = 31, b = A.F64[j]; o.I8[0] = a == b; return o.I8[0]; } => 504:476a8005
+t375 function f(i, j) { const a = A.U32[i], b = 255; return (a % b) | 0; } => 504:30e368cf
+t376 function f(i, j) { const a = A.I32[i], b = A.U8[j]; return Math.fround(a & b); } => 504:4bbd3c3e
+t377 function f(i, j) { const a = A.F64[i], b = -3; if (a | b) return 1; return 2; } => 504:a12ded5
+t378 function f(i, j) { const a = A.U32[i], b = 0x40000000; o.I32[0] = a ^ b; return o.I32[0]; } => 504:c79f699b
+t379 function f(i, j) { const a = A.U8[i], b = -0x7fffffff; return !((a | 0) % (b | 0)); } => 504:ceb69a85
+t380 function f(i, j) { const a = A.U16[i], b = A.U16[j]; o.F64[0] = a >> b; return o.F64[0]; } => 504:cd6fc286
+t381 function f(i, j) { const a = 0, b = A.U16[j]; return !(a >>> b); } => 504:cb55b305
+t382 function f(i, j) { const a = A.F64[i], b = A.F32[j]; o.F64[0] = Math.imul(a, b); return o.F64[0]; } => 504:39869e11
+t383 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return T[(Math.min(a, b)) & 63]; } => 504:ef24f315
+t384 function f(i, j) { const a = 33, b = A.I16[j]; return TD[Math.max(a, b)]; } => 504:d39391a5
+t385 function f(i, j) { const a = A.I32[i], b = A.I8[j]; o.U8[0] = (a * b) + a; return o.U8[0]; } => 504:a8dea609
+t386 function f(i, j) { const a = 65535, b = A.I16[j]; o.I32[0] = (a - b) - b; return o.I32[0]; } => 504:1618b122
+t387 function f(i, j) { const a = A.F32[i], b = 0x100000000; o.I32[0] = (a >>> 0) + (b >>> 0); return o.I32[0]; } => 504:817ae265
+t388 function f(i, j) { const a = A.F32[i], b = A.U8[j]; o.I8[0] = a <= b; return o.I8[0]; } => 504:18cdcea9
+t389 function f(i, j) { const a = A.U32[i], b = A.I8[j]; o.U8[0] = (a | 0) * (b | 0); return o.U8[0]; } => 504:e43a2371
+t390 function f(i, j) { const a = 10, b = A.I8[j]; o.F64[0] = a ^ b; return o.F64[0]; } => 504:33bfd763
+t391 function f(i, j) { const a = A.I16[i], b = A.I32[j]; o.U32[0] = (a | 0) / (b | 0); return o.U32[0]; } => 504:d851cc7e
+t392 function f(i, j) { const a = -7, b = A.I16[j]; return ((a | 0) % (b | 0)) | 0; } => 504:dd6e3215
+t393 function f(i, j) { const a = 0x7fffffff, b = A.I16[j]; return T[(a >>> 0) / (b >>> 0)]; } => 504:82f86e95
+t394 function f(i, j) { const a = A.I32[i], b = A.U8[j]; return ((a >>> 0) % (b >>> 0)) ? i : -5; } => 504:e4d32216
+t395 function f(i, j) { const a = A.F32[i], b = -7; return !(a < b); } => 504:cb7ba985
+t396 function f(i, j) { const a = A.U32[i], b = A.I8[j]; return ((a | 0) * (b | 0)) === 0; } => 504:2ecd96d7
+t397 function f(i, j) { const a = -7, b = A.F64[j]; return !(a > b); } => 504:c0ff7983
+t398 function f(i, j) { const a = A.U32[i], b = 256; o.U32[0] = a >= b; return o.U32[0]; } => 504:6f5331bd
+t399 function f(i, j) { const a = A.F64[i], b = 33; return (a - b) + 1; } => 504:cb1f1c9
+t400 function f(i, j) { const a = A.I32[i], b = NaN; o.I8[0] = (a >>> 0) % (b >>> 0); return o.I8[0]; } => 504:476a8005
+t401 function f(i, j) { const a = A.F32[i], b = -0x80000000; o.U16[0] = !(a < b); return o.U16[0]; } => 504:62504b71
+t402 function f(i, j) { const a = A.U32[i], b = -7; return (!(a <= b)) + 1; } => 504:d5084c45
+t403 function f(i, j) { const a = A.I8[i], b = -7; o.U32[0] = a != b; return o.U32[0]; } => 504:31268ac9
+t404 function f(i, j) { const a = A.I32[i], b = A.U16[j]; return T[-a]; } => 504:6b15835f
+t405 function f(i, j) { const a = A.U32[i], b = A.F32[j]; o.F32[0] = a + b; return o.F32[0]; } => 504:49c5ce47
+t406 function f(i, j) { const a = 33, b = A.F64[j]; o.I32[0] = (a - b) - b; return o.I32[0]; } => 504:d8a05ead
+t407 function f(i, j) { const a = A.I8[i], b = A.U16[j]; o.I8[0] = (a << 24) >> 24; return o.I8[0]; } => 504:1025bcc7
+t408 function f(i, j) { const a = A.F64[i], b = A.I32[j]; return a & b; } => 504:39a599db
+t409 function f(i, j) { const a = A.F32[i], b = 0x7fffffff; o.I8[0] = (a >>> b) & 255; return o.I8[0]; } => 504:a66a1059
+t410 function f(i, j) { const a = A.I32[i], b = A.F64[j]; return ((a >>> 0) % (b >>> 0)) ? 0.5 : a; } => 504:27652b74
+t411 function f(i, j) { const a = A.U16[i], b = 31; if ((a & b) !== 0) return 1; return 2; } => 504:5e7ba3b9
+t412 function f(i, j) { const a = A.I16[i], b = 1e10; return [((a | 0) + (b | 0) | 0) < 0, a, b]; } => 504:800bf427
+t413 function f(i, j) { const a = 0x7fffffff, b = A.U16[j]; o.U32[0] = Math.clz32(a); return o.U32[0]; } => 504:a12ded5
+t414 function f(i, j) { const a = A.I32[i], b = 0x7fffffff; return ((a >> 8) & 0xff00) ? 0.5 : a; } => 504:683abd41
+t415 function f(i, j) { const a = A.U8[i], b = 8; return (((a << b) | (a >>> (32 - b)))) >>> 0; } => 504:e0cdcc4b
+t416 function f(i, j) { const a = A.I8[i], b = A.U8[j]; return !(((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)); } => 504:ceb69a85
+t417 function f(i, j) { const a = A.U32[i], b = A.I16[j]; o.I32[0] = Math.fround(a) + Math.fround(b); return o.I32[0]; } => 504:31490c1c
+t418 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return [Math.fround(a * b), a, b]; } => 504:d9264c73
+t419 function f(i, j) { const a = A.U32[i], b = A.I8[j]; return !(Math.fround(Math.fround(a) / Math.fround(b))); } => 504:59b82e05
+t420 function f(i, j) { const a = 2 ** 53, b = A.I8[j]; return (Math.fround(a) < Math.fround(b)) | 0; } => 504:476a8005
+t421 function f(i, j) { const a = 256, b = A.F64[j]; return [a >> b, a, b]; } => 504:5762ba75
+t422 function f(i, j) { const a = A.F32[i], b = A.I16[j]; return T[Math.abs(a) - b]; } => 504:91a61079
+t423 function f(i, j) { const a = A.I32[i], b = A.F32[j]; o.F32[0] = Math.sign(a) * b; return o.F32[0]; } => 504:18c41f37
+t424 function f(i, j) { const a = A.U16[i], b = A.F32[j]; return (a + b) + 1; } => 504:4560bf5c
+t425 function f(i, j) { const a = A.I32[i], b = A.U16[j]; return (a - (b | 0)) >>> 0; } => 504:4f6b7c30
+t426 function f(i, j) { const a = A.I16[i], b = 8; return (a * b) >>> 0; } => 504:1545d50d
+t427 function f(i, j) { const a = A.F64[i], b = A.U16[j]; o.I8[0] = a / b; return o.I8[0]; } => 504:1c7a1e5d
+t428 function f(i, j) { const a = A.U16[i], b = 2 ** 53; return T[(-a) & 63]; } => 504:e255babd
+t429 function f(i, j) { const a = NaN, b = A.F32[j]; return TD[a & b]; } => 504:3bf406a5
+t430 function f(i, j) { const a = A.U16[i], b = 31; return (a | b) + 1; } => 504:9e248e6b
+t431 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return ((a & b) === 0) ? i : -5; } => 504:53bfb9e3
+t432 function f(i, j) { const a = A.F64[i], b = A.F64[j]; return (a << b) | 0; } => 504:bca836f
+t433 function f(i, j) { const a = A.F64[i], b = -0x7fffffff; o.F32[0] = a >> b; return o.F32[0]; } => 504:cf6d4d93
+t434 function f(i, j) { const a = A.U32[i], b = 16; o.U8[0] = a >>> b; return o.U8[0]; } => 504:e6368e65
+t435 function f(i, j) { const a = A.U16[i], b = A.U16[j]; o.C8[0] = a >> b; return o.C8[0]; } => 504:b3ef6dd1
+t436 function f(i, j) { const a = A.I32[i], b = A.I32[j]; return !(Math.min(a, b)); } => 504:d35332cb
+t437 function f(i, j) { const a = 1000000007, b = A.I16[j]; return !(Math.max(a, b)); } => 504:12cb0a85
+t438 function f(i, j) { const a = 6700417, b = A.U8[j]; o.U8[0] = (a * b) + a; return o.U8[0]; } => 504:f889a19e
+t439 function f(i, j) { const a = A.I32[i], b = 2 ** 53; o.U16[0] = ((a | 0) + (b | 0) | 0) < 0; return o.U16[0]; } => 504:100b233d
+t440 function f(i, j) { const a = A.F64[i], b = 31; o.I16[0] = (a >>> 0) + (b >>> 0); return o.I16[0]; } => 504:924f536f
+t441 function f(i, j) { const a = 0x100000000, b = A.U8[j]; o.U16[0] = ((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff); return o.U16[0]; } => 504:476a8005
+t442 function f(i, j) { const a = -0x7fffffff, b = A.I8[j]; if ((a | 0) * (b | 0)) return 1; return 2; } => 504:872a6e
+t443 function f(i, j) { const a = A.I16[i], b = A.I8[j]; o.U8[0] = (a | 0) - (b | 0); return o.U8[0]; } => 504:bbf6629f
+t444 function f(i, j) { const a = A.I16[i], b = 65535; return T[a == b]; } => 504:82f86e95
+t445 function f(i, j) { const a = A.I32[i], b = 65536; o.I32[0] = (a | 0) % (b | 0); return o.I32[0]; } => 504:3012e757
+t446 function f(i, j) { const a = A.U16[i], b = A.F32[j]; return ((a >>> 0) / (b >>> 0)) + 1; } => 504:12c0b5df
+t447 function f(i, j) { const a = A.U16[i], b = 1000000007; return T[a << b]; } => 504:fdd0bddd
+t448 function f(i, j) { const a = A.F32[i], b = A.U16[j]; return (a < b) + 1; } => 504:de7fdc49
+t449 function f(i, j) { const a = A.U32[i], b = 8; return (a <= b) ? i : -5; } => 504:99430d25
+t450 function f(i, j) { const a = A.F32[i], b = A.U16[j]; o.F32[0] = a > b; return o.F32[0]; } => 504:83311f50
+t451 function f(i, j) { const a = A.U16[i], b = 0x100000000; o.U8[0] = (a | 0) - (b | 0); return o.U8[0]; } => 504:b3d4096d
+t452 function f(i, j) { const a = A.U16[i], b = A.F64[j]; return (a == b) >>> 0; } => 504:9d8a253d
+t453 function f(i, j) { const a = A.U8[i], b = 1e10; return Math.min(a, b); } => 504:b3d4096d
+t454 function f(i, j) { const a = A.F32[i], b = A.U32[j]; o.I8[0] = !(a < b); return o.I8[0]; } => 504:7528c1a0
+t455 function f(i, j) { const a = A.F32[i], b = 256; o.I8[0] = !(a <= b); return o.I8[0]; } => 504:9f699529
+t456 function f(i, j) { const a = A.U32[i], b = A.I16[j]; return T[(a - (b | 0)) & 63]; } => 504:446a791d
+t457 function f(i, j) { const a = 10, b = A.F32[j]; return T[(-a) & 63]; } => 504:a2aa0825
+t458 function f(i, j) { const a = -0x7fffffff, b = A.F64[j]; return (~a) + 1; } => 504:9b4e1985
+t459 function f(i, j) { const a = A.U32[i], b = A.I32[j]; o.U8[0] = -a * b; return o.U8[0]; } => 504:23c26828
+t460 function f(i, j) { const a = A.U16[i], b = A.U8[j]; return !(a > b); } => 504:1b891b19
+t461 function f(i, j) { const a = A.F64[i], b = -0x7fffffff; o.I16[0] = (a << 16) >> 16; return o.I16[0]; } => 504:754ef577
+t462 function f(i, j) { const a = A.I16[i], b = A.F32[j]; return ((a >>> b) & 255) === 0; } => 504:2834b551
+t463 function f(i, j) { const a = A.I32[i], b = -7; return Math.fround((a & b) === 0); } => 504:96c4b445
+t464 function f(i, j) { const a = A.F64[i], b = 0xffffffff; if ((a | 0) % (b | 0)) return 1; return 2; } => 504:d5084c45
+t465 function f(i, j) { const a = A.I32[i], b = A.U16[j]; return Math.fround(((a | 0) + (b | 0) | 0) < 0); } => 504:8ef8a790
+t466 function f(i, j) { const a = Infinity, b = A.U32[j]; return T[Math.clz32(a)]; } => 504:3fdcad1d
+t467 function f(i, j) { const a = A.U32[i], b = A.F32[j]; o.I32[0] = (a >> 8) & 0xff00; return o.I32[0]; } => 504:4f963643
+t468 function f(i, j) { const a = 1, b = A.U8[j]; return TD[((a << b) | (a >>> (32 - b)))]; } => 504:2fca292a
+t469 function f(i, j) { const a = A.U8[i], b = 0x40000000; return Math.fround(((a << 8) & 0xff00ff00) | ((a >>> 8) & 0xff00ff)); } => 504:e0cdcc4b
+t470 function f(i, j) { const a = A.I32[i], b = A.F32[j]; return [Math.fround(a) + Math.fround(b), a, b]; } => 504:f1be464e
+t471 function f(i, j) { const a = A.I16[i], b = A.U32[j]; o.F64[0] = Math.fround(a * b); return o.F64[0]; } => 504:9753f0be
+t472 function f(i, j) { const a = A.I8[i], b = A.U8[j]; o.U8[0] = Math.fround(Math.fround(a) / Math.fround(b)); return o.U8[0]; } => 504:7abbde1e
+t473 function f(i, j) { const a = A.I16[i], b = A.F32[j]; return (Math.fround(a) < Math.fround(b)) ? 0.5 : a; } => 504:2ddbbb3e
+t474 function f(i, j) { const a = A.I8[i], b = 256; o.U32[0] = Math.abs(a | 0); return o.U32[0]; } => 504:aec15969
+t475 function f(i, j) { const a = 10, b = A.I16[j]; return Math.abs(a) - b; } => 504:558000a1
+t476 function f(i, j) { const a = 256, b = A.F64[j]; if (Math.sign(a) * b) return 1; return 2; } => 504:e8541a2a
+t477 function f(i, j) { const a = A.U16[i], b = A.F32[j]; if (a + b) return 1; return 2; } => 504:b37632da
+t478 function f(i, j) { const a = A.I8[i], b = 1000000007; return (a - b) >>> 0; } => 504:7cb26d4f
+t479 function f(i, j) { const a = 0x40000000, b = A.I8[j]; o.C8[0] = a * b; return o.C8[0]; } => 504:d3b71c19
+t480 function f(i, j) { const a = 0xffffffff, b = A.I8[j]; o.I32[0] = a / b; return o.I32[0]; } => 504:8c782d01
+t481 function f(i, j) { const a = A.I8[i], b = A.I8[j]; return T[(a % b) & 63]; } => 504:15d4e435
+t482 function f(i, j) { const a = A.I16[i], b = 8; return TD[Math.max(a, b)]; } => 504:aa07b309
+t483 function f(i, j) { const a = A.I32[i], b = A.F64[j]; o.I16[0] = a ^ b; return o.I16[0]; } => 504:1dfdd189
+t484 function f(i, j) { const a = -0x80000000, b = A.F64[j]; o.F64[0] = a ^ b; return o.F64[0]; } => 504:9b4df9af
+t485 function f(i, j) { const a = A.U32[i], b = A.U8[j]; if ((a >>> 0) + (b >>> 0)) return 1; return 2; } => 504:5528c646
+t486 function f(i, j) { const a = A.I16[i], b = A.U16[j]; o.F64[0] = a >> b; return o.F64[0]; } => 504:6d654841
+t487 function f(i, j) { const a = 0x40000000, b = A.U8[j]; return (a >>> b) >>> 0; } => 504:581bfb40
+t488 function f(i, j) { const a = A.U32[i], b = A.I16[j]; return (Math.imul(a, b)) >>> 0; } => 504:4653c702
+t489 function f(i, j) { const a = A.I8[i], b = A.U16[j]; return T[(Math.fround(a) + Math.fround(b)) & 63]; } => 504:2a976616
+t490 function f(i, j) { const a = A.F64[i], b = 33; o.U32[0] = Math.max(a, b); return o.U32[0]; } => 504:bf8ae95d
+t491 function f(i, j) { const a = A.U32[i], b = 10; return ((a * b) + a) === 0; } => 504:59b82e05
+t492 function f(i, j) { const a = A.F32[i], b = NaN; o.I8[0] = (a - b) - b; return o.I8[0]; } => 504:476a8005
+t493 function f(i, j) { const a = A.I16[i], b = 32; if ((a >>> 0) + (b >>> 0)) return 1; return 2; } => 504:a12ded5
+t494 function f(i, j) { const a = A.F32[i], b = A.F32[j]; if ((a | 0) + (b | 0)) return 1; return 2; } => 504:571a3951
+t495 function f(i, j) { const a = A.F32[i], b = A.I16[j]; o.U16[0] = a != b; return o.U16[0]; } => 504:2cf845d8
+t496 function f(i, j) { const a = A.U8[i], b = A.U16[j]; o.F64[0] = (a | 0) - (b | 0); return o.F64[0]; } => 504:4d72395d
+t497 function f(i, j) { const a = A.I16[i], b = 2 ** 53; if (a < b) return 1; return 2; } => 504:a12ded5
+t498 function f(i, j) { const a = A.F32[i], b = 0; o.I16[0] = (a | 0) % (b | 0); return o.I16[0]; } => 504:476a8005
+t499 function f(i, j) { const a = A.I8[i], b = A.F32[j]; if ((a >>> 0) / (b >>> 0)) return 1; return 2; } => 504:38bc3289

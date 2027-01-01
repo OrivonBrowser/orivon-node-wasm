@@ -1,0 +1,26 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 08f4f13..1e42f04 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -592,6 +592,13 @@ void MacroAssembler::ContinueOnFreshHostStackIfFull(bool may_resume) {
+ }
+ 
+ void MacroAssembler::ContinueWasmOnFreshHostStackIfFull() {
++  // The isolate's limit is this one, or a higher one where the host has no other
++  // stack. So the way of nearly every call reads nothing from memory.
++  GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
++  I32Const(wasm_builtin_abi::kHostStackSwitchLimit);
++  emit_op(WasmByte::kI32GtU);
++  RecordBranchHint(false);
++  If();
+   GlobalGet(wasm_builtin_abi::kHostStackUsedGlobalIndex);
+   MemOp(WasmByte::kI32Load, 2,
+         PushAddress(kRootRegister, IsolateData::GetOffset(
+@@ -609,6 +616,7 @@ void MacroAssembler::ContinueWasmOnFreshHostStackIfFull() {
+   ReturnCallIndirect(wasm_builtin_abi::kBuiltinTypeIndex,
+                      wasm_builtin_abi::kFunctionTableIndex);
+   End();
++  End();
+ }
+ 
+ uint32_t MacroAssembler::BuiltinHostFrameCharge(uint32_t cost) {

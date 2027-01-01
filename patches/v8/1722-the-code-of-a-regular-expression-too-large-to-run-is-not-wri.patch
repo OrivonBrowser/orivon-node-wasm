@@ -1,0 +1,190 @@
+diff --git a/deps/v8/src/regexp/regexp-bytecode-generator.h b/deps/v8/src/regexp/regexp-bytecode-generator.h
+index 39065c7..a163eec 100644
+--- a/deps/v8/src/regexp/regexp-bytecode-generator.h
++++ b/deps/v8/src/regexp/regexp-bytecode-generator.h
+@@ -217,6 +217,12 @@ class V8_EXPORT_PRIVATE BytecodeGenerator : public RegExpMacroAssembler,
+   MacroAssembler* masm() override { return nullptr; }
+ 
+   IrregexpImplementation Implementation() override;
++#if V8_TARGET_ARCH_WASM
++  // Past this there is no array for it, which would end the program.
++  bool IsTooLarge() const override {
++    return length() > TrustedByteArray::kMaxLength;
++  }
++#endif
+   DirectHandle<HeapObject> GetCode(DirectHandle<RegExpData> re_data,
+                                    Flags flags) override;
+ 
+diff --git a/deps/v8/src/regexp/regexp-code-generator.cc b/deps/v8/src/regexp/regexp-code-generator.cc
+index 0dd2295..2f06715 100644
+--- a/deps/v8/src/regexp/regexp-code-generator.cc
++++ b/deps/v8/src/regexp/regexp-code-generator.cc
+@@ -45,7 +45,12 @@ CodeGenerator::Result CodeGenerator::Assemble(DirectHandle<RegExpData> re_data,
+   PreVisitBytecodes();
+   iter_.reset();
+   VisitBytecodes();
+-  if (has_unsupported_bytecode_) return Result::UnsupportedBytecode();
++  if (has_unsupported_bytecode_) {
++#if V8_TARGET_ARCH_WASM
++    masm_->AbortedCodeGeneration();
++#endif
++    return Result::UnsupportedBytecode();
++  }
+   DirectHandle<Code> code = CheckedCast<Code>(masm_->GetCode(re_data, flags));
+   return Result{code};
+ }
+@@ -533,6 +538,10 @@ void CodeGenerator::VisitBytecodes() {
+     }
+     Bytecodes::DispatchOnBytecode(iter_.current_bytecode(),
+                                   [this]<Bytecode bc>() { Visit<bc>(); });
++#if V8_TARGET_ARCH_WASM
++    // The caller answers it as it does code that came out too large.
++    if (masm_->IsTooLarge()) has_unsupported_bytecode_ = true;
++#endif
+   }
+ }
+ 
+diff --git a/deps/v8/src/regexp/regexp-compiler.cc b/deps/v8/src/regexp/regexp-compiler.cc
+index 19a28d7..6c17620 100644
+--- a/deps/v8/src/regexp/regexp-compiler.cc
++++ b/deps/v8/src/regexp/regexp-compiler.cc
+@@ -386,6 +386,9 @@ Compiler::CompilationResult Compiler::Assemble(
+     TRACE_WITH_NODE(this, "Popping from worklist ", node);
+     work_list.pop_back();
+     node->set_on_work_list(false);
++#if V8_TARGET_ARCH_WASM
++    if (IsCodeTooLarge()) break;
++#endif
+     if (!node->label()->is_bound()) {
+       if (node->Emit(this, &new_trace).IsError()) {
+         work_list_ = nullptr;
+@@ -4301,6 +4304,9 @@ EmitResult ChoiceNode::Emit(Compiler* compiler, Trace* trace) {
+   // label was bound.
+   int new_flush_budget = trace->flush_budget() / choice_count;
+   for (int i = 0; i < choice_count; i++) {
++#if V8_TARGET_ARCH_WASM
++    if (V8_UNLIKELY(compiler->IsCodeTooLarge())) return EmitResult::Error();
++#endif
+     AlternativeGeneration* alt_gen = alt_gens.at(i);
+     Trace new_trace(*trace);
+     // If there are actions to be flushed we have to limit how many times
+@@ -5763,6 +5769,9 @@ EmitResult ChoiceNode::EmitChoices(Compiler* compiler,
+       for (int j = 0; j < guard_count; j++) {
+         GenerateGuard(macro_assembler, guards->at(j), &new_trace);
+       }
++#if V8_TARGET_ARCH_WASM
++      if (V8_UNLIKELY(compiler->IsCodeTooLarge())) return EmitResult::Error();
++#endif
+       RETURN_IF_ERROR(alternative.node()->Emit(compiler, &new_trace));
+       preload->preload_is_current_ = false;
+     }
+@@ -5862,6 +5871,9 @@ EmitResult ActionNode::Emit(Compiler* compiler, Trace* trace) {
+   TRACE_EMIT("Action");
+   RegExpMacroAssembler* assembler = compiler->macro_assembler();
+   LimitResult limit_result = LimitVersions(compiler, trace);
++#if V8_TARGET_ARCH_WASM
++  if (V8_UNLIKELY(compiler->IsCodeTooLarge())) return EmitResult::Error();
++#endif
+   if (limit_result == DONE) return EmitResult::Success();
+   DCHECK(limit_result == CONTINUE);
+ 
+diff --git a/deps/v8/src/regexp/regexp-compiler.h b/deps/v8/src/regexp/regexp-compiler.h
+index d029f9e..648e1d0 100644
+--- a/deps/v8/src/regexp/regexp-compiler.h
++++ b/deps/v8/src/regexp/regexp-compiler.h
+@@ -686,6 +686,14 @@ class V8_EXPORT_PRIVATE Compiler {
+ 
+   void SetRegExpTooBig() { reg_exp_too_big_ = true; }
+   bool IsRegExpTooBig() const { return reg_exp_too_big_; }
++#if V8_TARGET_ARCH_WASM
++  // Whether to stop: the rest would take memory by the gigabyte, for code of a
++  // size that is thrown away.
++  bool IsCodeTooLarge() {
++    if (macro_assembler_->IsTooLarge()) SetRegExpTooBig();
++    return IsRegExpTooBig();
++  }
++#endif
+ 
+   inline bool one_byte() { return one_byte_; }
+   inline bool optimize() { return optimize_; }
+diff --git a/deps/v8/src/regexp/regexp-macro-assembler.h b/deps/v8/src/regexp/regexp-macro-assembler.h
+index d25d72c..358e3b7 100644
+--- a/deps/v8/src/regexp/regexp-macro-assembler.h
++++ b/deps/v8/src/regexp/regexp-macro-assembler.h
+@@ -65,6 +65,10 @@ class RegExpMacroAssembler {
+   // This function is called when code generation is aborted, so that
+   // the assembler could clean up internal data structures.
+   virtual void AbortedCodeGeneration() {}
++#if V8_TARGET_ARCH_WASM
++  // The code is past the size that can be run, so that no more is written.
++  virtual bool IsTooLarge() const { return false; }
++#endif
+   // The maximal number of pushes between stack checks. Users must supply
+   // kCheckStackLimit flag to push operations (instead of kNoStackLimitCheck)
+   // at least once for every stack_limit() pushes that are executed.
+diff --git a/deps/v8/src/regexp/regexp.cc b/deps/v8/src/regexp/regexp.cc
+index 7665c4d..9cdc38f 100644
+--- a/deps/v8/src/regexp/regexp.cc
++++ b/deps/v8/src/regexp/regexp.cc
+@@ -965,16 +965,13 @@ bool RegExpImpl::CompileIrregexpFromSource(
+   const bool compilation_succeeded =
+       Compile(isolate, &zone, &compile_data, flags, sample_subject, re_data,
+               is_one_byte);
+-  if (!compilation_succeeded) {
+-    DCHECK(compile_data.error != Error::kNone);
+-    RegExp::ThrowRegExpException(isolate, re_data, compile_data.error);
+-    return false;
+-  }
+-
+ #if V8_TARGET_ARCH_WASM
+   if (compile_data.compilation_target == CompilationTarget::kNative &&
+-      SbxCast<Code>(TrustedCast<TrustedObject>(*compile_data.code))
+-              ->instruction_size() > wasm_builtin_abi::kMaxGeneratedRegExpSize) {
++      (compilation_succeeded
++           ? SbxCast<Code>(TrustedCast<TrustedObject>(*compile_data.code))
++                     ->instruction_size() >
++                 wasm_builtin_abi::kMaxGeneratedRegExpSize
++           : compile_data.error == Error::kTooLarge)) {
+     // Whether it is bytecode that runs is one answer for both encodings, so
+     // the other one goes back to bytecode too.
+     re_data->RefuseTierUp();
+@@ -995,6 +992,12 @@ bool RegExpImpl::CompileIrregexpFromSource(
+   }
+ #endif
+ 
++  if (!compilation_succeeded) {
++    DCHECK(compile_data.error != Error::kNone);
++    RegExp::ThrowRegExpException(isolate, re_data, compile_data.error);
++    return false;
++  }
++
+   if (compile_data.compilation_target == CompilationTarget::kNative) {
+     re_data->set_code(
+         is_one_byte,
+diff --git a/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.cc b/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.cc
+index c232fef..4b953ac 100644
+--- a/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.cc
++++ b/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.cc
+@@ -39,6 +39,10 @@ RegExpMacroAssemblerWasm::RegExpMacroAssemblerWasm(Isolate* isolate, Zone* zone,
+ 
+ RegExpMacroAssemblerWasm::~RegExpMacroAssemblerWasm() = default;
+ 
++bool RegExpMacroAssemblerWasm::IsTooLarge() const {
++  return masm_->pc_offset() > wasm_builtin_abi::kMaxGeneratedRegExpSize;
++}
++
+ void RegExpMacroAssemblerWasm::AbortedCodeGeneration() {
+   masm_->AbortedCodeGeneration();
+   entry_label_.Unuse();
+diff --git a/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.h b/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.h
+index 144e299..2e3947a 100644
+--- a/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.h
++++ b/deps/v8/src/regexp/wasm/regexp-macro-assembler-wasm.h
+@@ -21,6 +21,7 @@ class V8_EXPORT_PRIVATE RegExpMacroAssemblerWasm
+                            int registers_to_save);
+   ~RegExpMacroAssemblerWasm() override;
+   void AbortedCodeGeneration() override;
++  bool IsTooLarge() const override;
+   void AdvanceCurrentPosition(int by) override;
+   void AdvanceRegister(int reg, int by) override;
+   void Backtrack() override;

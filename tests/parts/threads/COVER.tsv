@@ -1,0 +1,77 @@
+# kind	name	test	remark
+builtin	AtomicsLoad	atomics.js ptr.js	
+builtin	AtomicsStore	atomics.js ptr.js	
+builtin	AtomicsExchange	atomics.js ptr.js	
+builtin	AtomicsCompareExchange	atomics.js ptr.js	
+builtin	AtomicsAdd	atomics.js	
+builtin	AtomicsSub	atomics.js	
+builtin	AtomicsAnd	atomics.js	
+builtin	AtomicsOr	atomics.js	
+builtin	AtomicsXor	atomics.js	
+builtin	AtomicsNotify	wait.js	
+builtin	AtomicsIsLockFree	atomics.js	
+builtin	AtomicsWait	wait.js	
+builtin	AtomicsWaitAsync	wait.js	
+builtin	AtomicsPause	-	not asked yet: no time
+builtin	AtomicsMutexConstructor	-	not asked yet: no time
+builtin	AtomicsMutexIsMutex	-	not asked yet: no time
+builtin	AtomicsMutexLock	-	not asked yet: no time
+builtin	AtomicsMutexLockWithTimeout	-	not asked yet: no time
+builtin	AtomicsMutexTryLock	-	not asked yet: no time
+builtin	AtomicsConditionConstructor	-	not asked yet: no time
+builtin	AtomicsConditionIsCondition	-	not asked yet: no time
+builtin	AtomicsConditionWait	-	not asked yet: no time
+builtin	AtomicsConditionNotify	-	not asked yet: no time
+builtin	WasmI32AtomicWait	arm/grow.js	value unequal alone; held to itself, not to native
+builtin	WasmI64AtomicWait	-	not asked yet: no time
+builtin	WasmManagedObjectWait32	-	not asked yet: no time
+builtin	WasmManagedObjectWait64	-	not asked yet: no time
+builtin	WasmManagedObjectWaitRef	-	not asked yet: no time
+builtin	WasmWaitqueueNew	-	not asked yet: no time
+backend	AtomicExchangeInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicExchangeUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicExchangeInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicExchangeUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicExchangeWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicExchangeWithWriteBarrier	ptr.js	through the builtin or shared structs; which code ran was not counted
+backend	AtomicCompareExchangeInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicCompareExchangeUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicCompareExchangeInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicCompareExchangeUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicCompareExchangeWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicCompareExchangeWithWriteBarrier	ptr.js	through the builtin or shared structs; which code ran was not counted
+backend	AtomicAddInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAddUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAddInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAddUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAddWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicSubInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicSubUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicSubInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicSubUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicSubWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAndInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAndUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAndInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAndUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicAndWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicOrInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicOrUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicOrInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicOrUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicOrWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicXorInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicXorUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicXorInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicXorUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicXorWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	ArchAtomicStoreWithWriteBarrier	ptr.js	through the builtin or shared structs; which code ran was not counted
+backend	ArchAtomicStoreSkippedWriteBarrier	-	only with --verify-write-barriers
+backend	AtomicLoadInt8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicLoadUint8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicLoadInt16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicLoadUint16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicLoadWord32	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicStoreWord8	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicStoreWord16	atomics.js	through the builtin of the operation; which code ran was not counted
+backend	AtomicStoreWord32	atomics.js	through the builtin of the operation; which code ran was not counted

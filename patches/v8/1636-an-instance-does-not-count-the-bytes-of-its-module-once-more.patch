@@ -1,0 +1,15 @@
+diff --git a/deps/v8/src/wasm/wasm-objects.cc b/deps/v8/src/wasm/wasm-objects.cc
+index 1129b2e..14b6e17 100644
+--- a/deps/v8/src/wasm/wasm-objects.cc
++++ b/deps/v8/src/wasm/wasm-objects.cc
+@@ -1610,6 +1610,10 @@ DirectHandle<WasmTrustedInstanceData> WasmTrustedInstanceData::New(
+   // read the memory estimation of *some* NativeModule here.
+   size_t estimated_size =
+       module_object->managed_native_module()->estimated_size();
++#if V8_HOST_ARCH_WASM
++  // All instances share the module's bytes, which its script counts.
++  estimated_size -= std::min(estimated_size, native_module->wire_bytes().size());
++#endif
+   DirectHandle<TrustedManaged<wasm::NativeModule>>
+       trusted_managed_native_module = TrustedManaged<wasm::NativeModule>::From(
+           isolate, estimated_size, native_module);

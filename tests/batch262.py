@@ -6,7 +6,7 @@ never counts until it is red in a start of its own.
 
 tests/batch262.py <k> <of> --results <file> --rest <file> [--variants a,b] [--jobs N] [--only <glob>] [--engine native] [-- <flags>]
 
---engine native asks the same Node.js's d8 for Linux, whose answers for a variant that tests/native/ has no record of say whether those of `default` hold for it."""
+--engine orivon asks a tab of the browser that orivon/lab.sh holds open. --engine native asks the same Node.js's d8 for Linux, whose answers for a variant that tests/native/ has no record of say whether those of `default` hold for it."""
 import argparse
 import collections
 import fnmatch
@@ -65,7 +65,7 @@ def main():
     parser.add_argument('--variants', default='default')
     parser.add_argument('--only', action='append', default=[])
     parser.add_argument('--jobs', type=int, default=int(os.environ.get('JOBS', 3)))
-    parser.add_argument('--engine', choices=('wasm', 'native'), default='wasm')
+    parser.add_argument('--engine', choices=('wasm', 'native', 'orivon'), default='wasm')
     parser.add_argument('--run-skipped', action='store_true', help='run what test262.status leaves out too')
     parser.add_argument('--chunk', type=int, default=250)
     parser.add_argument('--stall', type=float, default=45)
@@ -73,6 +73,9 @@ def main():
     flags = argv[argv.index('--') + 1:] if '--' in argv else []
     options = parser.parse_args(argv[:argv.index('--')] if '--' in argv else argv)
     options.suite, options.flags = 'test262', flags
+    orivon = options.engine == 'orivon'  # In a tab that orivon/lab.sh holds open: a start says all it has to say when it ends.
+    if orivon:
+        options.engine, options.stall = 'wasm', max(options.stall, 1800)
     wasm = options.engine == 'wasm'
     results_path, rest_path = os.path.abspath(options.results), os.path.abspath(options.rest)
 
@@ -89,7 +92,8 @@ def main():
     disk = engine('--files') if wasm else tempfile.gettempdir()
     recorded = run.read_record('test262')
     tests = v8.tests(options, os.environ['SRC'], engine, share, run.environment)
-    d8 = os.path.join(run.OUT, 'engine', 'wasm', 'd8') if wasm else engine('d8')
+    d8 = os.environ.get('NW_BATCH_D8') or (os.path.join(run.OUT, 'engine', 'wasm', 'd8') if wasm else engine('d8'))  # NW_BATCH_D8: a tab's.
+    start = [os.environ['NW_NODE24'], os.path.join(HERE, 'orivon', 'one.mjs'), 'd8'] if orivon else [d8]
     print('%d tests listed' % len(tests), file=sys.stderr)
 
     log = open(results_path, 'w')
@@ -164,11 +168,11 @@ def main():
         with open(os.path.join(folder, name + '.json'), 'w') as f:
             json.dump([{'f': m[1], 'a': m[3]} for m in members], f)
         with open(os.path.join(folder, name + '.js'), 'w') as f:
-            f.write('const LIST = %s;\n%s' % (json.dumps('%s/%s.json' % (inside, name)), DRIVER))
+            f.write('const LIST = %s;\n%s' % (json.dumps('%s%s/%s.json' % ('/orivon/app' if orivon else '', inside, name)), DRIVER))
         for suffix in ('.json', '.js'):
             os.chmod(os.path.join(folder, name + suffix), 0o644)
         as_user = dict(user=run.USER, group=run.USER, extra_groups=[]) if os.getuid() == 0 else {}
-        process = subprocess.Popen([d8, *given, '%s/%s.js' % (inside, name)], cwd=cwd, env=run.environment(), stdin=subprocess.DEVNULL,
+        process = subprocess.Popen([*start, *given, '%s/%s.js' % (inside, name)], cwd=cwd, env={**run.environment(), **({'LAB_INFO': os.environ['LAB_INFO']} if orivon else {})}, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True, **as_user)
         buffer, current, out, done_to, since, died = b'', None, [], 0, time.monotonic(), 'ended'
         while True:

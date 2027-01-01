@@ -1,0 +1,88 @@
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 8088798..47d0078 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -336,6 +336,8 @@ struct DirectFunction {
+   uint32_t constructs = 0;
+   // The position in the function of each place that can be on the stack.
+   std::vector<uint32_t> sites;
++  // The declared functions that it ends by a tail call of.
++  std::vector<uint32_t> tail_callees;
+ 
+   bool has_large_frame() const { return frame_size >= kLargeFrame; }
+   size_t size() const { return code.locals.size() + code.body.size(); }
+@@ -462,6 +464,7 @@ class ModuleMaker {
+   void LargeFrameGate(uint32_t func_index);
+   // Which functions go this way, in order, their bodies written.
+   std::vector<uint32_t> Translate();
++  void StayWithTailCallees(std::vector<uint32_t>* direct);
+   CodeDispatch::DirectModule Build(base::Vector<const uint32_t> direct,
+                                    base::Vector<const Address> starts);
+   Function StartFunction(uint32_t count);
+@@ -1595,6 +1598,7 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+   EnsureInstance();
+   if (is_tail_call) {
+     // The function called gets the frame of this one, and answers to its caller.
++    f_->tail_callees.push_back(index - module_->num_imported_functions);
+     out_.Get(stack());
+     FrameConstant(0);
+     out_.Byte(kExprI32Add);
+@@ -3114,6 +3118,50 @@ bool ModuleMaker::Split(uint32_t func_index) {
+   return true;
+ }
+ 
++// A tail call takes no stack, however many follow one another. One that goes from
++// direct code to a function that stays with V8 has to change the convention, and
++// leaves a frame that does. So a function that ends by such a call stays with V8
++// too, and so on for those that end by a call of it.
++void ModuleMaker::StayWithTailCallees(std::vector<uint32_t>* direct) {
++  const uint32_t imported = module_->num_imported_functions;
++  // Callee and caller.
++  std::vector<std::pair<uint32_t, uint32_t>> calls;
++  for (uint32_t func_index : *direct) {
++    for (uint32_t callee : functions_[func_index - imported].tail_callees) {
++      calls.emplace_back(callee, func_index - imported);
++    }
++  }
++  if (calls.empty()) return;
++  std::sort(calls.begin(), calls.end());
++  std::vector<uint32_t> staying;
++  for (const auto& [callee, caller] : calls) {
++    if (functions_[callee].eligible || !functions_[caller].eligible) continue;
++    staying.push_back(caller);
++    functions_[caller] = {};
++  }
++  while (!staying.empty()) {
++    const uint32_t callee = staying.back();
++    staying.pop_back();
++    for (auto it = std::lower_bound(calls.begin(), calls.end(),
++                                    std::pair<uint32_t, uint32_t>{callee, 0});
++         it != calls.end() && it->first == callee; ++it) {
++      if (!functions_[it->second].eligible) continue;
++      staying.push_back(it->second);
++      functions_[it->second] = {};
++    }
++  }
++  std::erase_if(*direct, [&](uint32_t func_index) {
++    if (functions_[func_index - imported].eligible) return false;
++    if (v8_flags.trace_wasm_direct) {
++      PrintF(
++          "[direct code: function #%u of %u bytes stays, for a tail call of one "
++          "that stays]\n",
++          func_index, module_->functions[func_index].code.length());
++    }
++    return true;
++  });
++}
++
+ std::vector<uint32_t> ModuleMaker::Translate() {
+   const uint32_t imported = module_->num_imported_functions;
+   const uint32_t declared = module_->num_declared_functions;
+@@ -3185,6 +3233,7 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+              reason);
+     }
+   }
++  StayWithTailCallees(&direct);
+   if (direct.empty()) return direct;
+ 
+   for (uint32_t i = 0; i < declared; ++i) {

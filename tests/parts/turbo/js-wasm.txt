@@ -1,0 +1,74 @@
+e0 f64,i64,f32,i32,f64,i64,f32,f64,i64,f64,i64,i32,i32,i64,i32,i64,f32 -> f64,f64,i64,i32 return E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16); => 24:27999237
+e1 f32,f32,f32 -> f64 const r = E(a0, a1, a2); return [r, a0, a1, a2]; => 24:a54f7c93
+e2  -> i32 try { return E(); } catch (x) { return String(x.name); } => 24:4316bae5
+e3  -> i64 let s; for (let q = 0; q < 3; q++) s = E(); return s; => 24:1c01ac5
+e4 i64,i64,f64,f64 -> return E(a0, a1, a2, a3); => 24:ff70021f
+e5 i64,i64,f64,i32,f32,f64,i32,f64,f64,f64,f64 -> i64 const r = E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10); return [r, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10]; => 24:2d8726ab
+e6  -> f64 try { return E(); } catch (x) { return String(x.name); } => 24:4316bae5
+e7 f32 -> i32 let s; for (let q = 0; q < 3; q++) s = E(a0); return s; => 24:b083005
+e8 f64 -> i32,i64 return E(a0); => 24:32d48dd6
+e9  -> i32 const r = E(); return [r, 0]; => 24:52115cb5
+e10 f64,f32,i64,i32,f32,f64,i64,i32,f32,i32,i32,f64,f64,i32,f32,f32 -> i32 try { return E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15); } catch (x) { return String(x.name); } => 24:7406bdd0
+e11 f32,i32,f32 -> i32 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2); return s; => 24:65b2cbf4
+e12 f64 -> i64,f32,i64,i32 return E(a0); => 24:3d0b2748
+e13 f64,f64,i64,i32 -> f32 const r = E(a0, a1, a2, a3); return [r, a0, a1, a2, a3]; => 24:51c563fe
+e14 f32,f32,i32 -> f32 try { return E(a0, a1, a2); } catch (x) { return String(x.name); } => 24:11f5cbef
+e15 f32,i32,i32,f32,i32,i32,i64,i64,f64,f32,i64,i64 -> i32 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11); return s; => 24:79a1833d
+e16 f32,f32,f64,f64,f32 -> i32,i64,f32 return E(a0, a1, a2, a3, a4); => 24:7da7a1c9
+e17 f32,f32 -> f32 const r = E(a0, a1); return [r, a0, a1]; => 24:f6cedcbc
+e18 f32,f32,i64 -> i64 try { return E(a0, a1, a2); } catch (x) { return String(x.name); } => 24:ab690f47
+e19 i64,i32 -> i64 let s; for (let q = 0; q < 3; q++) s = E(a0, a1); return s; => 24:945b23aa
+e20  -> f64,f64 return E(); => 24:8ec202b5
+e21 f32,f32,i64,i32,i64 -> i64 const r = E(a0, a1, a2, a3, a4); return [r, a0, a1, a2, a3, a4]; => 24:80795dc2
+e22  -> i64 try { return E(); } catch (x) { return String(x.name); } => 24:1c01ac5
+e23 f64,f64,i32,f64,i64 -> f64 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3, a4); return s; => 24:571be542
+e24 f64,f64,i32,f32 -> i32 return E(a0, a1, a2, a3); => 24:6fefbb1a
+e25 f32,i64,i64,i64,i32,i64 -> f32 const r = E(a0, a1, a2, a3, a4, a5); return [r, a0, a1, a2, a3, a4, a5]; => 24:2b0293ca
+e26 f64,f64 -> f64 try { return E(a0, a1); } catch (x) { return String(x.name); } => 24:cbb08709
+e27  -> i32 let s; for (let q = 0; q < 3; q++) s = E(); return s; => 24:4316bae5
+e28 i32,i64,f64,f64 -> f64,i32 return E(a0, a1, a2, a3); => 24:bfc695e8
+e29 i32,i64 -> f32 const r = E(a0, a1); return [r, a0, a1]; => 24:c648db63
+e30 i32,i32,f32,f64,f64,i32,i32,f32,f32,i32,i32 -> f64 try { return E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10); } catch (x) { return String(x.name); } => 24:3290c02b
+e31 i64,i64,f64 -> i32 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2); return s; => 24:b083005
+e32 i32,f32 -> f32,i64 return E(a0, a1); => 24:d5d3eaf1
+e33 i64,f32 -> f64 const r = E(a0, a1); return [r, a0, a1]; => 24:75b3a9a7
+e34 f64,f32,i32,f64 -> i32 try { return E(a0, a1, a2, a3); } catch (x) { return String(x.name); } => 24:2d92fd8e
+e35 f32,i64,f32,i64,f32,f32,f64,i32,f64,i64,i32,f64,f64,i32,i64,f64,i32,i32,i64 -> i32 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18); return s; => 24:47a1bf4
+e36 i32,f32,i64,f64,f64 -> i32,f32 return E(a0, a1, a2, a3, a4); => 24:c882a70e
+e37  -> i64 const r = E(); return [r, 0]; => 24:6accac65
+e38 f32,i32,i64 -> f32 try { return E(a0, a1, a2); } catch (x) { return String(x.name); } => 24:dfaa2c21
+e39  -> f32 let s; for (let q = 0; q < 3; q++) s = E(); return s; => 24:4316bae5
+e40  -> return E(); => 24:8d02e255
+e41 i32,f64,i32 -> i64 const r = E(a0, a1, a2); return [r, a0, a1, a2]; => 24:86144240
+e42 f32,f32,i32,f64 -> i32 try { return E(a0, a1, a2, a3); } catch (x) { return String(x.name); } => 24:191fcea1
+e43 i64,i64,f32,i64,f64 -> i64 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3, a4); return s; => 24:8648f963
+e44 i64,i32 -> f32,f32 return E(a0, a1); => 24:8ae24b95
+e45 f32,i32,i32,f32,f64,i64,f32,f64,f32,f32 -> f32 const r = E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9); return [r, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]; => 24:dea899e1
+e46 i32,f64,f32,i32 -> i64 try { return E(a0, a1, a2, a3); } catch (x) { return String(x.name); } => 24:b81db799
+e47 f32 -> f32 let s; for (let q = 0; q < 3; q++) s = E(a0); return s; => 24:64c39586
+e48 f64,i32,f64,f64,f64 -> return E(a0, a1, a2, a3, a4); => 24:ff70021f
+e49 i32,f64,i64 -> f32 const r = E(a0, a1, a2); return [r, a0, a1, a2]; => 24:2ec9f4a4
+e50 f64,i64,f64,f64,f32,f32,f64,i64,i64,f64,i32,i64,f64,i64,f64,i32 -> f32 try { return E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15); } catch (x) { return String(x.name); } => 24:beb4a13f
+e51 i32,i64,i32,f64 -> f64 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3); return s; => 24:5d7776db
+e52 f32,i32 -> i64,i32,i64 return E(a0, a1); => 24:a6bdb529
+e53 f64,i64,f64 -> i64 const r = E(a0, a1, a2); return [r, a0, a1, a2]; => 24:12103494
+e54 f64,i64,f64,f64,i32 -> i32 try { return E(a0, a1, a2, a3, a4); } catch (x) { return String(x.name); } => 24:5a8baa8e
+e55 i64,i32,i32,f64,f32,i64,i64,f32,f32,i64,f64,f64,i32,i64 -> i64 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13); return s; => 24:cec46695
+e56 i64,i64,i32 -> i64,i32,i32,f64 return E(a0, a1, a2); => 24:fbf8857c
+e57  -> f64 const r = E(); return [r, 0]; => 24:52115cb5
+e58 f64,i64,f32,f32 -> i32 try { return E(a0, a1, a2, a3); } catch (x) { return String(x.name); } => 24:b083005
+e59 i64,i32,f64,i32,i32 -> f64 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2, a3, a4); return s; => 24:ca2c205c
+e60 f32,f32,f32,f64 -> return E(a0, a1, a2, a3); => 24:ff70021f
+e61 f32,f64 -> f32 const r = E(a0, a1); return [r, a0, a1]; => 24:913cd55b
+e62 f64,i64 -> i32 try { return E(a0, a1); } catch (x) { return String(x.name); } => 24:b083005
+e63 i64,i64,i32 -> i32 let s; for (let q = 0; q < 3; q++) s = E(a0, a1, a2); return s; => 24:b92e6bc6
+e64  -> i32,i64,f64,f32 return E(); => 24:d9d0abb5
+e65 f32,f64 -> f64 const r = E(a0, a1); return [r, a0, a1]; => 24:a060b111
+e66 f64 -> i32 try { return E(a0); } catch (x) { return String(x.name); } => 24:b083005
+e67 f32,f64 -> f32 let s; for (let q = 0; q < 3; q++) s = E(a0, a1); return s; => 24:1f312d2a
+e68 i64,f64,i32,i64,f32 -> f64,i64,f32 return E(a0, a1, a2, a3, a4); => 24:48c5b69e
+e69 f64,f64,i64,i64 -> f64 const r = E(a0, a1, a2, a3); return [r, a0, a1, a2, a3]; => 24:c165b866
+h i32  => 612:78bf3a34
+h i64  => 540:3fc6fe94
+h f32  => 396:4498d714
+h f64  => 324:2e31b540

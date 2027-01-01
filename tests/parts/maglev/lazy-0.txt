@@ -1,0 +1,14 @@
+va(1,2): 3966861744 of 92
+new Bad().x: 3414320212 of 92
+~b: 2059028602 of 92
+(px.w=d,px.w): 766327944 of 92
+(()=>{const [p,q]=it;return p+q})(): 2821716190 of 92
+obj.f.apply(null,smis): 2799970888 of 92
+obj.n<8n: 234447096 of 92
+Math.round(obj.v): 1633080032 of 92
+Number(obj.v): 1633080032 of 92
+smis.filter((x)=>hit(x)&1).length: 1517670352 of 92
+holey.forEach((x)=>{o.d+=hit(x)}): 1801538404 of 92
+Reflect.construct(B,[d]).x: 1475224378 of 92
+va(hit(1),hit(d),o): 1340825668 of 92
+new Array(hit(3)).length: 1235932668 of 92

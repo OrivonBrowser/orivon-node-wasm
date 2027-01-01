@@ -1,0 +1,3832 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index 1e42f04..49bd36b 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -37,6 +37,7 @@
+ #include "src/objects/smi.h"
+ #include "src/runtime/runtime.h"
+ #include "src/sandbox/js-dispatch-table-inl.h"
++#include "src/wasm/direct-code.h"
+ #include "src/wasm/wasm-code-pointer-table.h"
+ #if V8_ENABLE_WEBASSEMBLY
+ #include "src/wasm/wasm-linkage.h"
+@@ -2856,6 +2857,7 @@ void MacroAssembler::RecordCallSiteHandler() {
+ void MacroAssembler::PushCallSiteHandler() { LocalGet(kCallSiteHandlerLocal); }
+ 
+ void MacroAssembler::PushPageFlags(Register object, int mask) {
++  static_assert(MemoryChunk::FlagsOffset() == wasm::kPageFlagsOffset);
+   PushRegisterLocal(object);
+   I32Const(static_cast<int32_t>(~MemoryChunk::GetAlignmentMaskForAssembler()));
+   emit_op(WasmByte::kI32And);
+diff --git a/deps/v8/src/wasm/direct-code.cc b/deps/v8/src/wasm/direct-code.cc
+index 9bfc078..b4f39bb 100644
+--- a/deps/v8/src/wasm/direct-code.cc
++++ b/deps/v8/src/wasm/direct-code.cc
+@@ -27,6 +27,7 @@
+ #include "src/codegen/wasm/code-host-wasm.h"
+ #include "src/codegen/wasm/function-split-wasm.h"
+ #include "src/codegen/wasm/share-pool-wasm.h"
++#include "src/compiler/access-builder.h"
+ #include "src/compiler/linkage.h"
+ #include "src/compiler/wasm-compiler-definitions.h"
+ #include "src/execution/frame-constants.h"
+@@ -71,6 +72,29 @@ constexpr Builtin kImportedBuiltins[] = {
+     Builtin::kWasmThrow,
+     Builtin::kWasmRethrow,
+     Builtin::kWasmThrowRef,
++    Builtin::kThrowWasmTrapNullDereference,
++    Builtin::kThrowWasmTrapArrayOutOfBounds,
++    Builtin::kThrowWasmTrapArrayTooLarge,
++    Builtin::kThrowWasmTrapIllegalCast,
++    Builtin::kWasmAllocateStructWithRtt,
++    Builtin::kWasmAllocateArray_Uninitialized,
++    Builtin::kWasmArrayNewSegment,
++    Builtin::kWasmArrayCopy,
++    Builtin::kWasmRefFunc,
++    Builtin::kWasmAnyConvertExtern,
++    Builtin::kWasmTableGet,
++    Builtin::kWasmTableGetFuncRef,
++    Builtin::kWasmTableSet,
++    Builtin::kWasmTableSetFuncRef,
++    Builtin::kWasmStringEqual,
++    Builtin::kWasmStringCompare,
++    Builtin::kWasmStringAdd_NoMapCheck,
++    Builtin::kWasmStringFromCodePoint,
++    Builtin::kWasmStringNewWtf16Array,
++    Builtin::kWasmStringEncodeWtf16Array,
++    Builtin::kWasmStringAsWtf16,
++    Builtin::kWasmStringViewWtf16Slice,
++    Builtin::kWasmStringViewWtf16GetCodeUnit,
+ };
+ enum BuiltinImport : uint32_t {
+   kUnreachable,
+@@ -91,11 +115,35 @@ enum BuiltinImport : uint32_t {
+   kThrow,
+   kRethrow,
+   kThrowRef,
++  kNullDereference,
++  kArrayOutOfBounds,
++  kArrayTooLarge,
++  kIllegalCast,
++  kAllocateStruct,
++  kAllocateArray,
++  kArrayNewSegment,
++  kArrayCopy,
++  kRefFunc,
++  kAnyConvertExtern,
++  kTableGet,
++  kTableGetFuncRef,
++  kTableSet,
++  kTableSetFuncRef,
++  kStringEqual,
++  kStringCompare,
++  kStringAdd,
++  kStringFromCodePoint,
++  kStringNewWtf16Array,
++  kStringEncodeWtf16Array,
++  kStringAsWtf16,
++  kStringSlice,
++  kStringGetCodeUnit,
+   kCallEntry,
++  // With a type of its own.
++  kRecordWrite,
+   kImportedFunctions,
+ };
+ static_assert(arraysize(kImportedBuiltins) == kCallEntry);
+-constexpr uint32_t kTrapCount = kTableOutOfBounds + 1;
+ 
+ enum GlobalImport : uint32_t {
+   kPairReturn,
+@@ -174,6 +222,64 @@ bool IsNumeric(const FunctionSig* sig) {
+   return true;
+ }
+ 
++// A reference is the engine's i32 on its way into a function and out of it. It is
++// in a slot of a frame, where a collection finds and changes it, before anything
++// is called.
++uint8_t CodeOf(ValueType type) { return NumericCode(type).value_or(kI32Code); }
++
++// What a frame may have slots for before the function begins, in a byte.
++constexpr uint32_t kMostRefParameters = 200;
++// More slots than this are not kept track of.
++constexpr uint32_t kMostRefSlots = 2000;
++
++bool IsPlainRef(ValueType type) {
++  return type.is_ref() && !type.is_shared() && !type.is_string_view();
++}
++uint32_t RefCount(base::Vector<const ValueType> types) {
++  uint32_t count = 0;
++  for (ValueType type : types) count += type.is_ref();
++  return count;
++}
++bool IsPassable(const FunctionSig* sig) {
++  for (ValueType type : sig->all()) {
++    if (!NumericCode(type) && !IsPlainRef(type)) return false;
++  }
++  return RefCount(sig->parameters()) <= kMostRefParameters;
++}
++
++// Direct code passes numbers first and then references, each in their order:
++// who calls has the numbers on the engine's stack already.
++std::vector<uint32_t> DirectOrder(base::Vector<const ValueType> types) {
++  std::vector<uint32_t> order;
++  for (bool refs : {false, true}) {
++    for (uint32_t i = 0; i < types.size(); ++i) {
++      if (types[i].is_ref() == refs) order.push_back(i);
++    }
++  }
++  return order;
++}
++std::vector<uint32_t> DirectPlaces(base::Vector<const ValueType> types) {
++  const std::vector<uint32_t> order = DirectOrder(types);
++  std::vector<uint32_t> places(order.size());
++  for (uint32_t i = 0; i < order.size(); ++i) places[order[i]] = i;
++  return places;
++}
++
++// What tells one convention of V8 from another: a reference is not passed where
++// a number would be.
++std::string SigKey(const FunctionSig* sig) {
++  std::string key;
++  const auto add = [&key](base::Vector<const ValueType> types) {
++    for (ValueType type : types) {
++      key.push_back(type.is_ref() ? 'r' : static_cast<char>(CodeOf(type)));
++    }
++  };
++  add(sig->parameters());
++  key.push_back('>');
++  add(sig->returns());
++  return key;
++}
++
+ // Something at `offset` from the stack pointer of the isolate's own data.
+ constexpr uint32_t kExceptionSlot =
+     static_cast<uint32_t>(IsolateData::GetOffset(IsolateFieldId::kException));
+@@ -185,9 +291,9 @@ constexpr int32_t RefSlotOffset(uint32_t index) {
+ }
+ 
+ // The code object of a direct function ends with the number of its slots. The
+-// byte of a place that is on the stack before they are made ready says so.
++// byte of a place that is on the stack before they are made ready is one more than
++// the number there are then: those of the parameters.
+ constexpr size_t kRefSlotsSize = sizeof(uint32_t);
+-constexpr uint8_t kNoRefsHere = 1;
+ 
+ // The length of the instruction at `pc`, for the most frequent ones without the
+ // decoder's general way, which is a call for each.
+@@ -383,6 +489,15 @@ struct Want {
+     kExit,
+     kBeginAnew,
+     kIndirect,
++    kCallRef,
++    kStoreRef,
++    kNewStruct,
++    kNewArray,
++    kIsSubtype,
++    kFillArray,
++    kGetFuncRef,
++    kBuiltin,
++    kString,
+   };
+   Kind kind;
+   const FunctionSig* sig = nullptr;
+@@ -532,18 +647,15 @@ class ModuleMaker {
+     return AddType(type);
+   }
+ 
++  // In the order that direct code has them in.
+   static std::string Codes(base::Vector<const ValueType> types) {
+     std::string codes;
+-    for (ValueType type : types) {
+-      codes.push_back(static_cast<char>(*NumericCode(type)));
++    for (uint32_t i : DirectOrder(types)) {
++      codes.push_back(static_cast<char>(CodeOf(types[i])));
+     }
+     return codes;
+   }
+ 
+-  // The type of a block or a function of the module itself.
+-  uint32_t PlainType(const FunctionSig* sig) {
+-    return TypeIndex(Codes(sig->parameters()), Codes(sig->returns()));
+-  }
+   // The type of direct code, and of helpers that take `extra` numbers more.
+   uint32_t DirectType(const FunctionSig* sig, int extra = 0) {
+     return TypeIndex(Codes(sig->parameters()) +
+@@ -561,7 +673,7 @@ class ModuleMaker {
+ 
+   uint32_t TrapHelper(BuiltinImport trap, bool framed);
+   uint32_t GuardHelper();
+-  uint32_t FramelessGuardHelper();
++  uint32_t FramelessGuardHelper(uint32_t refs = 0);
+   uint32_t GrowHelper();
+   uint32_t CheckHelper();
+   uint32_t SecondCheckHelper(bool framed);
+@@ -574,6 +686,18 @@ class ModuleMaker {
+   uint32_t BeginAnewHelper(const FunctionSig* sig);
+   uint32_t IndirectHelper(const FunctionSig* sig, uint32_t table_index,
+                           CanonicalTypeIndex canonical_index);
++  uint32_t CallRefHelper(const FunctionSig* sig);
++  uint32_t StoreRefHelper();
++  uint32_t NewStructHelper(uint32_t type_index, bool with_defaults);
++  // What a new array holds: what is on the stack, the default, or nothing yet.
++  enum class Content : uint32_t { kValue, kDefault, kNothing };
++  uint32_t NewArrayHelper(uint32_t type_index, Content content);
++  uint32_t FillArrayHelper(uint32_t type_index);
++  uint32_t IsSubtypeHelper(uint32_t type, uint32_t how);
++  uint32_t GetFuncRefHelper();
++  uint32_t BuiltinHelper(BuiltinImport builtin, uint32_t count);
++  static bool HasStringHelper(WellKnownImport import);
++  uint32_t StringHelper(WellKnownImport import, const FunctionSig* sig);
+ 
+   NativeModule* native_module() const { return native_module_; }
+   const WasmModule* module() const { return module_; }
+@@ -600,10 +724,26 @@ class ModuleMaker {
+                          module_->num_declared_functions);
+   }
+   uint32_t AddHelper(Function function) {
++    if (v8_flags.trace_wasm_direct) helper_names_.push_back(helper_name_);
+     helpers_.push_back(std::move(function));
+     return FirstHelperIndex() + static_cast<uint32_t>(helpers_.size()) - 1;
+   }
+   uint32_t EntryHelper(const FunctionSig* sig);
++  void GoToEntry(Bytes* out, const FunctionSig* sig, uint32_t implicit,
++                 uint32_t entry, uint32_t id);
++  // An object of more bytes is V8's to make, and zeros of more the engine's to
++  // write.
++  static constexpr int32_t kMostInline = 32 * KB, kMostInLoop = 256;
++  static_assert(kMostInline <= kMaxRegularHeapObjectSize);
++  template <typename Call>
++  void AllocateOr(Bytes* out, uint32_t saved, uint32_t object, uint32_t size,
++                  uint32_t map, std::optional<uint32_t> length, Call call);
++  template <typename Store>
++  void FillFrom(Bytes* out, uint32_t at, uint32_t end, Store store,
++                uint32_t size);
++  // What a builtin finds of the frame that calls it in globals.
++  void PublishStack(Bytes* out, uint32_t stack,
++                    std::optional<uint32_t> more_used);
+   void CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+               uint32_t stack, uint32_t implicit, uint32_t entry,
+               bool on_fresh_stack);
+@@ -634,6 +774,8 @@ class ModuleMaker {
+   CodeDispatch::DirectModule Build(base::Vector<const uint32_t> direct,
+                                    base::Vector<const Address> starts);
+   Function StartFunction(uint32_t count);
++  // For a profiler of the engine, with --trace-wasm-direct.
++  Bytes NameSection();
+ 
+   NativeModule* const native_module_;
+   const WasmModule* const module_;
+@@ -646,14 +788,21 @@ class ModuleMaker {
+   std::vector<std::unique_ptr<Wants>> wants_;
+   std::vector<DirectFunction> functions_;
+   std::vector<Function> helpers_;
++  std::vector<std::string> helper_names_;
++  std::string helper_name_ = "helper";
+   std::map<std::pair<uint32_t, bool>, uint32_t> trap_helpers_;
+   std::optional<uint32_t> guard_helper_, grow_helper_, check_helper_,
+-      frameless_guard_helper_, second_check_helpers_[2], catch_helper_,
+-      wants_fresh_stack_helper_;
++      second_check_helpers_[2], catch_helper_, wants_fresh_stack_helper_,
++      store_ref_helper_, get_func_ref_helper_;
++  std::map<uint32_t, uint32_t> frameless_guard_helpers_, fill_array_helpers_;
++  std::map<std::pair<uint32_t, uint32_t>, uint32_t> new_struct_helpers_,
++      new_array_helpers_, is_subtype_helpers_, builtin_helpers_;
++  std::map<std::string, uint32_t> call_ref_helpers_;
++  std::map<WellKnownImport, uint32_t> string_helpers_;
+   std::map<uint32_t, uint32_t> match_helpers_, throw_helpers_;
+   std::map<BuiltinImport, uint32_t> rethrow_helpers_;
+-  std::map<std::pair<uint32_t, bool>, uint32_t> exit_helpers_;
+-  std::map<uint32_t, uint32_t> entry_helpers_, begin_anew_helpers_;
++  std::map<std::pair<std::string, bool>, uint32_t> exit_helpers_;
++  std::map<std::string, uint32_t> entry_helpers_, begin_anew_helpers_;
+   std::map<std::pair<uint32_t, uint32_t>, uint32_t> indirect_helpers_;
+ };
+ 
+@@ -678,25 +827,37 @@ struct Value {
+   enum Kind : uint8_t { kUnknown, kLocal, kConst, kRef } kind = kUnknown;
+   // Of a reference: its slot in the frame. The engine has no operand for it.
+   uint32_t bits = 0;
+-  // Of a local: how often it had been set. Of a reference: whether its null is
+-  // the one of WebAssembly's own types.
++  // Of a local: how often it had been set.
+   uint32_t version = 0;
++  // Of a reference.
++  ValueType type = kWasmVoid;
+ };
+ 
+-// What a block takes and leaves, in the engine's types: those of its numbers,
+-// and for each value whether it is a reference (0 where it is none, else 1, or 2
+-// with WebAssembly's own null).
++// What a block takes and leaves, and the engine's types of its numbers.
+ struct BlockSig {
+   std::string parameter_codes, result_codes;
+-  PoolVector<uint8_t> parameters, results;
++  PoolVector<ValueType> parameters, results;
+   void Add(ValueType type, bool is_result) {
+     const std::optional<uint8_t> code = NumericCode(type);
+     if (code) (is_result ? result_codes : parameter_codes).push_back(*code);
+-    (is_result ? results : parameters)
+-        .push_back(code ? 0 : type.use_wasm_null() ? 2 : 1);
++    (is_result ? results : parameters).push_back(type);
+   }
+ };
+ 
++// How IsSubtypeHelper looks.
++enum HowToTest : uint32_t {
++  // The reference may be null, and what is said of it then.
++  kMayBeNull = 1,
++  kNullIsOne = 2,
++  // It may be a small integer, or an object that is not WebAssembly's.
++  kMayBeSmi = 4,
++  kMayBeAny = 8,
++  kHasWasmNull = 16,
++};
++// In place of a type's index, with one of these.
++enum Generic : uint32_t { kIsEq, kIsI31, kIsStruct, kIsArray, kIsNone };
++constexpr uint32_t kGenericType = 1u << 31;
++
+ // How a function is written.
+ enum class Way {
+   kPlain,
+@@ -750,7 +911,15 @@ class BodyWriter {
+   struct State {
+     bool instance = false, start = false, size = false, globals = false;
+     PoolVector<Fact> facts;
++    // Where the references are, of each slot up to the last that is not as the
++    // others: in its slot alone.
++    PoolVector<uint8_t> refs;
+   };
++  // Of the reference that belongs in a slot of the frame: it lies there, so a
++  // collection sees it; it is in the engine's local of that slot, which holds
++  // until something is called that may collect; it is not null; or it is still in
++  // the slot of the local that it was read from, and nowhere else.
++  static constexpr uint8_t kInSlot = 1, kInLocal = 2, kNotNull = 4, kAlias = 8;
+   struct Control {
+     WasmOpcode opcode;
+     uint32_t position;
+@@ -813,7 +982,8 @@ class BodyWriter {
+   }
+   uint32_t instance() const { return stack() + 1; }
+ 
+-  static constexpr int kResultTemp = 8, kConditionTemp = 9;
++  static constexpr int kResultTemp = 8, kConditionTemp = 9,
++                       kIndexTemp = 10, kObjectTemp = 11, kFirstResultTemp = 16;
+   uint32_t Temp(uint8_t code, int which = 0) {
+     auto [it, is_new] = temps_.emplace(std::pair{code, which}, 0);
+     if (is_new) it->second = locals_->Add(code);
+@@ -932,7 +1102,7 @@ class BodyWriter {
+   }
+   State CurrentState() const {
+     return {instance_is_fresh_, start_is_fresh_, size_is_fresh_,
+-            globals_are_fresh_, facts_};
++            globals_are_fresh_, facts_, ref_flags_};
+   }
+   void SetState(State state) {
+     instance_is_fresh_ = state.instance;
+@@ -940,6 +1110,10 @@ class BodyWriter {
+     size_is_fresh_ = state.size;
+     globals_are_fresh_ = state.globals;
+     facts_ = std::move(state.facts);
++    if (!has_refs_) return;
++    std::fill(ref_flags_.begin(), ref_flags_.end(), kInSlot);
++    CHECK_LE(state.refs.size(), ref_flags_.size());
++    std::copy(state.refs.begin(), state.refs.end(), ref_flags_.begin());
+   }
+   // One more way to the end of a block, on which `state` holds.
+   static void Join(Control* control, const State& state) {
+@@ -962,6 +1136,8 @@ class BodyWriter {
+       }
+     }
+     exit.facts.resize(kept);
++    if (state.refs.size() < exit.refs.size()) exit.refs.resize(state.refs.size());
++    for (size_t i = 0; i < exit.refs.size(); ++i) exit.refs[i] &= state.refs[i];
+   }
+   // Before a branch. The start of a loop has everything fresh, so whoever goes
+   // back there brings it.
+@@ -1002,6 +1178,7 @@ class BodyWriter {
+       start_is_fresh_ = false;
+     }
+     if (uses_memory_ && module_->memories[0].can_grow()) size_is_fresh_ = false;
++    ForgetRefLocals();
+   }
+ 
+   // The abstract stack: what is known of the operands, the last pushed last.
+@@ -1042,59 +1219,226 @@ class BodyWriter {
+                     .length;
+   }
+ 
+-  // References. The engine has none of them: each lies in a slot of the frame,
+-  // those of locals first and then the operands in their order, where a
+-  // collection finds and changes them.
+-  void PushRef(uint8_t kind) {
+-    Push({Value::kRef, ref_height_++, kind == 2});
+-    f_->ref_slots = std::max(f_->ref_slots, ref_height_);
+-  }
+-  void PushValues(const PoolVector<uint8_t>& values) {
+-    for (uint8_t kind : values) kind ? PushRef(kind) : Push();
++  // References. To the engine they are numbers, which no collection changes. So
++  // each has a slot of the frame, those of locals first and then the operands in
++  // their order, and a local of the engine: it is in one of the two or in both
++  // (kInSlot and what follows). Before a call that may collect all that are wanted
++  // afterwards go to their slots, and are read from there again when they are used.
++  // A function that calls nothing of that kind has no slots at all.
++  void GrowRefs(uint32_t count) {
++    if (ref_flags_.size() >= count) return;
++    ref_flags_.resize(count, kInSlot);
++    ref_locals_.resize(count, kNoLocal);
++    ref_sources_.resize(count, 0);
++  }
++  uint32_t RefLocal(uint32_t slot) {
++    uint32_t& local = ref_locals_[slot];
++    if (local == kNoLocal) local = locals_->Add(kI32Code);
++    return local;
+   }
+-  void LoadSlot(uint32_t slot) {
++  void NeedSlot(uint32_t slot) { slots_needed_ = std::max(slots_needed_, slot + 1); }
++  // The slot that the operand which belongs into `slot` is read from.
++  uint32_t SourceOf(uint32_t slot) const {
++    return ref_flags_[slot] & kAlias ? ref_sources_[slot] : slot;
++  }
++  // An operand of which nothing is known but that it belongs into the next slot,
++  // where the code before left it.
++  void PushRef(ValueType type) {
++    Push({Value::kRef, ref_height_++, 0, type});
++    GrowRefs(ref_height_);
++  }
++  void PushValues(const PoolVector<ValueType>& values) {
++    for (ValueType type : values) type.is_ref() ? PushRef(type) : Push();
++  }
++  // Of the number on the engine's stack.
++  void PushNewRef(ValueType type) {
++    PushRef(type);
++    SetRef(ref_height_ - 1);
++  }
++  void SetRef(uint32_t slot) {
++    out_.Set(RefLocal(slot));
++    ref_flags_[slot] = kInLocal;
++  }
++  // One that is in another slot, which stays as it is while this one lives.
++  void PushAlias(ValueType type, uint32_t source) {
++    PushRef(type);
++    ref_flags_[ref_height_ - 1] = kAlias;
++    ref_sources_[ref_height_ - 1] = source;
++    first_alias_ = std::min(first_alias_, ref_height_ - 1);
++  }
++  // Not within a condition that may be passed by.
++  void LoadRef(uint32_t slot) {
++    slot = SourceOf(slot);
++    if (without_slots_ || (ref_flags_[slot] & kInLocal)) {
++      out_.Get(RefLocal(slot));
++      return;
++    }
++    DCHECK(ref_flags_[slot] & kInSlot);
++    NeedSlot(slot);
+     out_.Get(stack());
+     FrameAccess(kExprI32LoadMem, RefSlotOffset(slot));
++    out_.Tee(RefLocal(slot));
++    ref_flags_[slot] |= kInLocal;
+   }
+-  void CopySlot(uint32_t from, uint32_t to) {
+-    if (from == to) return;
+-    out_.Get(stack());
+-    LoadSlot(from);
+-    FrameAccess(kExprI32StoreMem, RefSlotOffset(to));
+-  }
+-  // Of the number on the stack.
+-  void StoreSlot(uint32_t slot) {
+-    const uint32_t t = Temp(kI32Code);
+-    out_.Set(t);
++  void StoreRefInSlot(uint32_t slot) {
++    if (without_slots_) return;
++    NeedSlot(slot);
+     out_.Get(stack());
+-    out_.Get(t);
++    out_.Get(RefLocal(slot));
+     FrameAccess(kExprI32StoreMem, RefSlotOffset(slot));
++    ref_flags_[slot] |= kInSlot;
++  }
++  void CopyRef(uint32_t from, uint32_t to) {
++    from = SourceOf(from);
++    if (from == to) return;
++    LoadRef(from);
++    const uint8_t not_null = ref_flags_[from] & kNotNull;
++    SetRef(to);
++    ref_flags_[to] |= not_null;
++  }
++  void StoreRefs(uint32_t height) {
++    if (without_slots_) return;
++    for (uint32_t slot = 0; slot < height; ++slot) {
++      if (!(ref_flags_[slot] & (kInSlot | kAlias))) StoreRefInSlot(slot);
++    }
+   }
+-  void PushNull(bool wasm_null) {
++  void StoreRefs() { StoreRefs(ref_height_); }
++  void ForgetRefLocals() {
++    if (without_slots_) return;
++    for (uint8_t& flags : ref_flags_) flags &= ~kInLocal;
++  }
++  // Before the slots they are read from change, or do so on one way of several.
++  void EndAliases() {
++    for (uint32_t slot = first_alias_; slot < ref_height_; ++slot) {
++      if (ref_flags_[slot] & kAlias) CopyRef(slot, slot);
++    }
++    first_alias_ = kNoLocal;
++  }
++  void PushNull(ValueType type) {
+     out_.GlobalGet(kRoot);
+     out_.Load(IsolateData::root_slot_offset(
+-        wasm_null ? RootIndex::kWasmNull : RootIndex::kNullValue));
+-  }
+-  // From where to where the references go that a branch to `target` takes along,
+-  // with `above` more operands on them. In this order none is written over
+-  // before it is read.
++        type.use_wasm_null() ? RootIndex::kWasmNull : RootIndex::kNullValue));
++  }
++  bool MayBeNull(const Value& value) const {
++    return value.type.is_nullable() &&
++           !(ref_flags_[SourceOf(value.bits)] & kNotNull);
++  }
++  void IsNull(const Value& value) {
++    LoadRef(value.bits);
++    PushNull(value.type);
++    out_.Byte(kExprI32Eq);
++  }
++  void CheckNotNull(const Value& value, BuiltinImport trap = kNullDereference) {
++    if (!MayBeNull(value)) return;
++    IsNull(value);
++    TrapIf(trap);
++    ref_flags_[SourceOf(value.bits)] |= kNotNull;
++  }
++  // Those that a branch to `target` takes along, with `above` more operands on
++  // them, from where to where. In this order none is written over before it is
++  // read.
+   PoolVector<std::pair<uint32_t, uint32_t>> MovedRefs(const Control& target,
+                                                        bool to_loop,
+                                                        size_t above) const {
+-    const PoolVector<uint8_t>& kinds =
++    const PoolVector<ValueType>& types =
+         to_loop ? target.sig.parameters : target.sig.results;
+     PoolVector<std::pair<uint32_t, uint32_t>> moved;
+     uint32_t to = target.ref_height;
+-    const size_t first = values_.size() - above - kinds.size();
+-    for (size_t i = 0; i < kinds.size(); ++i) {
+-      if (!kinds[i]) continue;
++    const size_t first = values_.size() - above - types.size();
++    for (size_t i = 0; i < types.size(); ++i) {
++      if (!types[i].is_ref()) continue;
+       const Value& value = values_[first + i];
+       CHECK_EQ(value.kind, Value::kRef);
+-      if (value.bits != to) moved.emplace_back(value.bits, to);
++      const uint32_t from = SourceOf(value.bits);
++      if (from != to || !(without_slots_ || (ref_flags_[to] & kInSlot))) {
++        moved.emplace_back(from, to);
++      }
+       ++to;
+     }
+     return moved;
+   }
++  // Where control flow joins every reference is in its slot.
++  void MoveRef(uint32_t from, uint32_t to) {
++    CopyRef(from, to);
++    if (!(ref_flags_[to] & kInSlot)) StoreRefInSlot(to);
++  }
++  // Puts the references that a call passes on the engine's stack, above the
++  // numbers, and takes all of what it passes from the operands.
++  void PassArguments(const FunctionSig* sig) {
++    const size_t count = sig->parameter_count();
++    CHECK_LE(count, values_.size());
++    const size_t first = values_.size() - count;
++    for (size_t i = 0; i < count; ++i) {
++      if (sig->GetParam(i).is_ref()) LoadRef(values_[first + i].bits);
++    }
++    Drop(count);
++  }
++  void TakeResults(const FunctionSig* sig) {
++    PoolVector<uint32_t> slots;
++    for (ValueType type : sig->returns()) {
++      if (!type.is_ref()) {
++        Push();
++        continue;
++      }
++      PushRef(type);
++      slots.push_back(ref_height_ - 1);
++    }
++    while (!slots.empty()) {
++      SetRef(slots.back());
++      slots.pop_back();
++    }
++  }
++  // Leaves the function with the results that are its uppermost operands.
++  void Return(bool is_conditional);
++  void LoadResultRefs(size_t above) {
++    const size_t first = values_.size() - above - sig_->return_count();
++    for (size_t i = 0; i < sig_->return_count(); ++i) {
++      if (sig_->GetReturn(i).is_ref()) LoadRef(values_[first + i].bits);
++    }
++  }
++  HeapType ReadHeapType(const uint8_t* pc, uint32_t* length = nullptr) {
++    WasmDetectedFeatures detected;
++    auto [type, type_length] = value_type_reader::read_heap_type<NoCheck>(
++        &decoder_, pc, WasmEnabledFeatures::All(), &detected);
++    if (type.has_index()) value_type_reader::Populate(&type, module_);
++    if (length) *length = type_length;
++    return type;
++  }
++  // Whether the type is one that code here is written for.
++  bool IsPlainType(uint32_t index) const {
++    const TypeDefinition& type = module_->type(ModuleTypeIndex{index});
++    return !type.is_shared && !type.has_descriptor() && !type.is_descriptor();
++  }
++  bool CanTest(HeapType type) const {
++    if (type.is_shared() || v8_flags.wasm_shared) return false;
++    if (type.has_index()) {
++      return !type.is_exact() && IsPlainType(type.ref_index().index);
++    }
++    switch (type.generic_kind()) {
++      case GenericKind::kEq: case GenericKind::kI31: case GenericKind::kStruct:
++      case GenericKind::kArray: case GenericKind::kNone: case GenericKind::kAny:
++      case GenericKind::kNoFunc: case GenericKind::kFunc:
++      case GenericKind::kNoExtern: case GenericKind::kExtern:
++        return true;
++      default:
++        return false;
++    }
++  }
++  void IsSubtype(const Value& value, HeapType type, bool null_is_one);
++  void Cast(HeapType type, bool null_passes);
++  void BranchOnCast(const uint8_t* pc, bool if_it_fails);
++  void LoadField(ValueType type, bool is_signed, uint32_t offset);
++  void PushMap(uint32_t type_index);
++  void PushLastSlot(uint32_t refs);
++  void NewStruct(uint32_t type_index, bool with_defaults);
++  void NewArray(uint32_t type_index, bool with_default);
++  void NewArrayFixed(uint32_t type_index, uint32_t count);
++  void NewArrayOfSegment(uint32_t type_index, uint32_t segment, bool is_element);
++  void ElementAddress(const Value& array, const ArrayType* type, uint32_t index);
++  void CallBuiltin(BuiltinImport builtin, uint32_t count, bool is_dropped);
++  // The two instructions that call what is no function of the module by its index.
++  void CallRef(uint32_t sig_index);
++  bool StructOrArray(WasmOpcode opcode, const uint8_t* pc);
+ 
+   // Exceptions. All of V8's travel through the engine as one that says nothing;
+   // which it is, the isolate knows. So an engine's handler looks there, and
+@@ -1134,6 +1478,8 @@ class BodyWriter {
+   void Divide(WasmOpcode opcode);
+   void Truncate(WasmOpcode opcode);
+   void GlobalAccess(bool is_set, uint32_t index);
++  void RefGlobalAccess(bool is_set, const WasmGlobal& global);
++  void ImportedMutableGlobal(const WasmGlobal& global);
+   void CallFunction(uint32_t index, bool is_tail_call);
+   void CallIndirect(uint32_t sig_index, uint32_t table_index);
+   void CopyMemory();
+@@ -1154,6 +1500,7 @@ class BodyWriter {
+     for (size_t i = 0; i < sig->return_count(); ++i) Push();
+   }
+   void EffectOf(WasmOpcode opcode) {
++    // Those have no signature of numbers.
+     if (const FunctionSig* sig = WasmOpcodes::Signature(opcode)) {
+       return EffectOf(sig);
+     }
+@@ -1192,6 +1539,9 @@ class BodyWriter {
+   // The start of each block, loop and condition that is worth being cut in, in
+   // order, where the function is written for that.
+   PoolVector<uint32_t> large_blocks_;
++  // The start of each loop that calls nothing which may collect, but for the
++  // interrupt that it looks for, in order.
++  PoolVector<uint32_t> quiet_loops_;
+   std::optional<Locals> locals_;
+   PoolMap<std::pair<uint8_t, int>, uint32_t> temps_;
+   // Where a number is that the size of the frame is to be added to.
+@@ -1211,13 +1561,24 @@ class BodyWriter {
+   bool has_refs_ = false;
+   bool has_handlers_ = false;
+   uint32_t dead_depth_ = 0;
+-  // With references: the engine's local, or the slot, of each local, and as in
+-  // a BlockSig what it is.
++  // With references: the engine's local, or the slot, of each local, and what it
++  // is.
+   PoolVector<uint32_t> local_indices_;
+-  PoolVector<uint8_t> local_kinds_;
+-  PoolVector<uint8_t> slot_kinds_;
++  PoolVector<ValueType> local_types_;
++  // Of the slots of locals, and of no type for those of operands.
++  PoolVector<ValueType> slot_types_;
+   uint32_t ref_height_ = 0;
+-  uint32_t most_slots_expected_ = 0;
++  // How many of the slots are those of parameters.
++  uint32_t ref_parameters_ = 0;
++  // Nothing that the function calls can collect.
++  bool without_slots_ = false;
++  uint32_t slots_needed_ = 0;
++  static constexpr uint32_t kNoLocal = 0xffffffff;
++  // Of each slot.
++  PoolVector<uint8_t> ref_flags_;
++  PoolVector<uint32_t> ref_locals_;
++  PoolVector<uint32_t> ref_sources_;
++  uint32_t first_alias_ = kNoLocal;
+   // What an entry set, which code that threw may have left changed.
+   uint32_t base_local_ = 0;
+   // Of each `try` that ends in a `delegate`, by its place: the depth.
+@@ -1247,16 +1608,16 @@ std::optional<BlockSig> BodyWriter::ReadBlockSig(const uint8_t* pc) {
+   BlockSig block;
+   if (*pc == kVoidCode) return block;
+   const auto add = [&](ValueType type, bool is_result) {
+-    if (!NumericCode(type) && (!type.is_ref() || type.is_shared())) return false;
++    if (!NumericCode(type) && !IsPlainRef(type)) return false;
+     block.Add(type, is_result);
+     return true;
+   };
+   if ((*pc >= 0x40 && *pc < 0x80)) {
+     WasmDetectedFeatures detected;
+-    const ValueType type =
+-        value_type_reader::read_value_type<NoCheck>(
+-            &decoder_, pc, WasmEnabledFeatures::All(), &detected)
+-            .first;
++    ValueType type = value_type_reader::read_value_type<NoCheck>(
++                         &decoder_, pc, WasmEnabledFeatures::All(), &detected)
++                         .first;
++    value_type_reader::Populate(&type, module_);
+     // One that names a type of the module says so by an index there.
+     if (!add(type, true)) return std::nullopt;
+     return block;
+@@ -1315,7 +1676,7 @@ bool BodyWriter::CanMatch(uint32_t tag_index) {
+ }
+ 
+ bool BodyWriter::Scan() {
+-  if (!IsNumeric(sig_)) return false;
++  if (!IsPassable(sig_)) return false;
+   // With what is passed beside the parameters, the engine's own limit.
+   // BeginAnewHelper has the most: four more.
+   if (sig_->parameter_count() + 4 > kV8MaxWasmFunctionParams) return false;
+@@ -1326,17 +1687,23 @@ bool BodyWriter::Scan() {
+   for (uint32_t i = 0; i < decls.num_locals; ++i) {
+     const ValueType type = decls.local_types[i];
+     if (NumericCode(type)) continue;
+-    if (!type.is_ref() || type.is_shared()) return false;
++    if (!IsPlainRef(type)) return false;
+     ++ref_locals;
+   }
+-  has_refs_ = ref_locals > 0;
++  ref_parameters_ = RefCount(sig_->parameters());
++  ref_locals += ref_parameters_;
++  has_refs_ = ref_locals > 0 || RefCount(sig_->returns()) > 0;
++  if (ref_locals > kMostRefSlots) return false;
+   last_set_.assign(sig_->parameter_count() + decls.num_locals, 0);
+   const uint32_t large_block =
+       std::min<uint32_t>(2000, v8_flags.wasm_code_max_whole_joins);
+   PoolVector<uint32_t> open;
+   uint32_t joins = 0;
+   uint32_t instructions = 0;
+-  bool calls = false;
++  // What the instruction that is looked at does, and all of them.
++  bool calls = false, any_calls = false;
++  // Of the blocks that are open: where its first loop is that calls something.
++  PoolVector<bool> open_calls;
+   const auto memory_is_plain = [this](const uint8_t* pc) {
+     // Another memory, or an order weaker than the strongest, says so in the
+     // alignment.
+@@ -1347,9 +1714,15 @@ bool BodyWriter::Scan() {
+     auto [opcode, length] = ReadOpcode(pc);
+     obstacle_ = opcode;
+     ++instructions;
++    if (calls) {
++      any_calls = true;
++      if (!open_calls.empty()) open_calls.back() = true;
++      calls = false;
++    }
+     if (opcode == kExprBlock || opcode == kExprLoop || opcode == kExprIf ||
+         opcode == kExprTry || opcode == kExprTryTable) {
+       open.push_back(static_cast<uint32_t>(pc - start_));
++      open_calls.push_back(false);
+     } else if ((opcode == kExprEnd || opcode == kExprDelegate) &&
+                !open.empty()) {
+       if (way_ == Way::kForParts && pc - start_ - open.back() >= large_block) {
+@@ -1358,6 +1731,13 @@ bool BodyWriter::Scan() {
+       if (opcode == kExprDelegate) {
+         delegates_.emplace(open.back(), ReadU32(pc + 1));
+       }
++      const bool block_calls = open_calls.back();
++      open_calls.pop_back();
++      if (block_calls) {
++        if (!open_calls.empty()) open_calls.back() = true;
++      } else if (start_[open.back()] == kExprLoop) {
++        quiet_loops_.push_back(open.back());
++      }
+       open.pop_back();
+     }
+     if (uint32_t size = AccessSize(opcode)) {
+@@ -1381,7 +1761,7 @@ bool BodyWriter::Scan() {
+             block->parameter_codes.size() != block->parameters.size();
+         has_refs_ |= has_ref_parameters ||
+                      block->result_codes.size() != block->results.size();
+-        // The arm that comes first writes over them.
++        // The arm that comes first may write over them.
+         if (opcode == kExprIf && has_ref_parameters) return false;
+         if (opcode != kExprTry && opcode != kExprTryTable) break;
+         has_refs_ = has_handlers_ = calls = true;
+@@ -1405,17 +1785,96 @@ bool BodyWriter::Scan() {
+         break;
+       case kExprThrow: {
+         const FunctionSig* sig = module_->tags[ReadU32(pc + 1)].sig;
+-        // A reference in it would need a write barrier.
+-        if (!IsNumeric(sig) ||
++        if (!IsPassable(sig) ||
+             sig->parameter_count() + 3 > kV8MaxWasmFunctionParams) {
+           return false;
+         }
++        has_refs_ |= RefCount(sig->all()) > 0;
+         calls = true;
+         break;
+       }
+-      case kExprThrowRef: case kExprRefNull: case kExprRefIsNull:
++      case kExprThrowRef:
++        has_refs_ = calls = true;
++        break;
++      case kExprRefNull:
++        has_refs_ = true;
++        if (ReadHeapType(pc + 1).is_shared()) return false;
++        break;
++      case kExprRefIsNull: case kExprRefAsNonNull: case kExprBrOnNull:
++      case kExprBrOnNonNull: case kExprRefEq: case kExprExternConvertAny:
++      case kExprRefI31: case kExprI31GetS: case kExprI31GetU:
++      case kExprArrayLen:
++        has_refs_ = true;
++        instructions += 2;
++        break;
++      case kExprAnyConvertExtern: case kExprRefFunc:
++        has_refs_ = calls = true;
++        break;
++      case kExprStructGet: case kExprStructGetS: case kExprStructGetU:
++      case kExprStructSet: case kExprArrayGet: case kExprArrayGetS:
++      case kExprArrayGetU: case kExprArraySet: {
++        const uint32_t type = ReadU32(pc + length);
++        if (!IsPlainType(type)) return false;
++        has_refs_ = true;
++        ++instructions;
++        break;
++      }
++      case kExprStructNew: case kExprStructNewDefault: case kExprArrayNew:
++      case kExprArrayNewDefault: case kExprArrayNewFixed:
++      case kExprArrayNewData: case kExprArrayNewElem: case kExprArrayFill: {
++        const uint32_t type = ReadU32(pc + length);
++        if (!IsPlainType(type)) return false;
++        if (opcode == kExprStructNew &&
++            module_->struct_type(ModuleTypeIndex{type})->field_count() + 4 >
++                kV8MaxWasmFunctionParams) {
++          return false;
++        }
++        has_refs_ = calls = true;
++        break;
++      }
++      case kExprArrayCopy: {
++        const auto [to, to_length] = decoder_.read_u32v<NoCheck>(pc + length);
++        if (!IsPlainType(to) || !IsPlainType(ReadU32(pc + length + to_length))) {
++          return false;
++        }
++        has_refs_ = calls = true;
++        break;
++      }
++      case kExprRefTest: case kExprRefTestNull: case kExprRefCast:
++      case kExprRefCastNull:
++        has_refs_ = true;
++        ++instructions;
++        if (!CanTest(ReadHeapType(pc + length))) return false;
++        break;
++      case kExprBrOnCast: case kExprBrOnCastFail: {
++        const uint8_t* at = pc + length + 1;
++        at += decoder_.read_u32v<NoCheck>(at).second;
++        uint32_t from_length;
++        ReadHeapType(at, &from_length);
++        if (!CanTest(ReadHeapType(at + from_length))) return false;
+         has_refs_ = true;
++        ++instructions;
++        break;
++      }
++      case kExprCallRef: {
++        const FunctionSig* sig =
++            module_->signature(ModuleTypeIndex{ReadU32(pc + 1)});
++        if (!IsPassable(sig) ||
++            sig->parameter_count() + 3 > kV8MaxWasmFunctionParams) {
++          return false;
++        }
++        has_refs_ = calls = true;
++        ++instructions;
++        break;
++      }
++      case kExprTableGet: case kExprTableSet: {
++        const WasmTable& table = module_->tables[ReadU32(pc + 1)];
++        if (table.is_table64() || table.shared || !IsPlainRef(table.type)) {
++          return false;
++        }
++        has_refs_ = calls = true;
+         break;
++      }
+       case kExprCatchAll: case kExprRethrow: case kExprDelegate:
+         break;
+       case kExprUnreachable: case kExprNop: case kExprElse: case kExprEnd:
+@@ -1436,10 +1895,11 @@ bool BodyWriter::Scan() {
+       case kExprReturnCall: {
+         const uint32_t index = ReadU32(pc + 1);
+         const FunctionSig* sig = module_->functions[index].sig;
+-        if (!IsNumeric(sig) ||
++        if (!IsPassable(sig) ||
+             sig->parameter_count() + 3 > kV8MaxWasmFunctionParams) {
+           return false;
+         }
++        has_refs_ |= RefCount(sig->all()) > 0;
+         if (opcode == kExprReturnCall) {
+           // The frame is the callee's then, so an exit has none to work from.
+           if (index < module_->num_imported_functions) return false;
+@@ -1451,7 +1911,7 @@ bool BodyWriter::Scan() {
+         auto [sig_index, sig_length] = decoder_.read_u32v<NoCheck>(pc + 1);
+         const uint32_t table = ReadU32(pc + 1 + sig_length);
+         const ModuleTypeIndex type{sig_index};
+-        if (!IsNumeric(module_->signature(type)) ||
++        if (!IsPassable(module_->signature(type)) ||
+             module_->signature(type)->parameter_count() + 3 >
+                 kV8MaxWasmFunctionParams ||
+             !module_->type(type).is_final ||
+@@ -1460,13 +1920,19 @@ bool BodyWriter::Scan() {
+             module_->tables[table].shared) {
+           return false;
+         }
++        has_refs_ |= RefCount(module_->signature(type)->all()) > 0;
+         calls = true;
+         break;
+       }
+       case kExprGlobalGet:
+       case kExprGlobalSet: {
+         const WasmGlobal& global = module_->globals[ReadU32(pc + 1)];
+-        if (!NumericCode(global.type) || global.shared) return false;
++        if (global.shared) return false;
++        if (!NumericCode(global.type)) {
++          if (!IsPlainRef(global.type)) return false;
++          has_refs_ = true;
++          break;
++        }
+         if (!(global.imported && global.mutability)) uses_globals_ = true;
+         break;
+       }
+@@ -1517,6 +1983,12 @@ bool BodyWriter::Scan() {
+         return false;
+     }
+   }
++  calls |= any_calls;
++  std::sort(quiet_loops_.begin(), quiet_loops_.end());
++  if (uses_memory_ && module_->memories[0].is_shared &&
++      module_->memories[0].can_grow()) {
++    quiet_loops_.clear();
++  }
+   obstacle_.reset();
+   reason_ = "its size";
+   if (f_->outlined_checks &&
+@@ -1531,16 +2003,29 @@ bool BodyWriter::Scan() {
+   f_->may_be_large = instructions > v8_flags.wasm_code_max_whole_joins / 3;
+   // The check is a function that needs the frame. And a function that calls
+   // nothing may have so many locals that there is no room for them.
+-  calls |= has_refs_;
++  // An interrupt, for which a large frame, a loop and a memory that other threads
++  // make larger look, may collect too.
++  without_slots_ = has_refs_ && !calls && !f_->has_loop && !f_->outlined_checks &&
++                   f_->frame_number_length < kLargeFrameNumberLength &&
++                   !(uses_memory_ && module_->memories[0].is_shared &&
++                     module_->memories[0].can_grow());
++  calls |= has_refs_ && !without_slots_;
+   f_->calls = calls;
+   // What the locals need, and a few operands: Write() knows how many.
+-  if (has_refs_ && f_->ref_slots == 0) f_->ref_slots = ref_locals + 2;
++  if (calls && has_refs_ && f_->ref_slots == 0) f_->ref_slots = ref_locals + 2;
+   f_->framed = calls || f_->has_loop || f_->outlined_checks ||
+                f_->frame_number_length >= kLargeFrameNumberLength;
+   return true;
+ }
+ 
+ void BodyWriter::Prologue() {
++  if (without_slots_) {
++    for (uint32_t slot = ref_parameters_; slot < ref_height_; ++slot) {
++      if (!slot_types_[slot].is_nullable()) continue;
++      PushNull(slot_types_[slot]);
++      out_.Set(RefLocal(slot));
++    }
++  }
+   if (!f_->framed) return;
+   out_.Get(stack());
+   FrameConstant(0);
+@@ -1570,11 +2055,20 @@ void BodyWriter::Prologue() {
+   }
+   // A collection visits every slot, whether it is in use or not.
+   for (uint32_t slot = 0; slot < f_->ref_slots; ++slot) {
++    const bool is_one = slot + 1 == f_->ref_slots || slot < ref_parameters_ ||
++                        slot_types_[slot].is_nullable() ||
++                        slot_types_[slot + 1].is_nullable();
+     out_.Get(stack());
+-    if (slot < ref_height_) {
+-      PushNull(slot_kinds_[slot] == 2);
+-    } else {
++    if (slot < ref_parameters_) {
++      out_.Get(ref_locals_[slot]);
++    } else if (slot_types_[slot].is_nullable()) {
++      PushNull(slot_types_[slot]);
++    } else if (is_one) {
+       out_.I32(0);
++    } else {
++      out_.Byte(kExprI64Const), out_.Byte(0);
++      FrameAccess(kExprI64StoreMem, RefSlotOffset(++slot));
++      continue;
+     }
+     FrameAccess(kExprI32StoreMem, RefSlotOffset(slot));
+   }
+@@ -1617,9 +2111,19 @@ void BodyWriter::CheckStack(bool in_loop) {
+   PushSiteAddress();
+   CallHelper({Want::kGuard});
+   if (in_loop) {
++    const PoolVector<uint8_t> flags = ref_flags_;
+     AfterCall();
+     RefreshAll();
++    for (uint32_t slot = 0; slot < flags.size(); ++slot) {
++      if (slot < ref_height_ && (flags[slot] & kInLocal)) {
++        LoadRef(slot);
++        out_.Byte(kExprDrop);
++      }
++    }
++    ref_flags_ = flags;
+   } else {
++    // Those of the parameters may have moved.
++    ForgetRefLocals();
+     instance_is_fresh_ = false;
+     EnsureInstance();
+   }
+@@ -1628,9 +2132,14 @@ void BodyWriter::CheckStack(bool in_loop) {
+ 
+ template <typename Push>
+ void BodyWriter::TrapIfBeyondMemory(Push push_condition) {
+-  push_condition();
+   const WasmMemory& memory = module_->memories[0];
+-  if (!memory.is_shared || !memory.can_grow()) return TrapIf(kMemOutOfBounds);
++  if (!memory.is_shared || !memory.can_grow()) {
++    push_condition();
++    return TrapIf(kMemOutOfBounds);
++  }
++  StoreRefs();
++  ForgetRefLocals();
++  push_condition();
+   // Another thread may have made the memory larger and said so in a word of it
+   // that this one has read. How large it is comes to this thread as an
+   // interrupt, which waits by then.
+@@ -1745,6 +2254,8 @@ void BodyWriter::Address(const Value& index, uint64_t offset, uint32_t size,
+         }
+       };
+       if (memory.is_shared && memory.can_grow()) {
++        StoreRefs();
++        ForgetRefLocals();
+         is_beyond();
+         out_.If();
+         SecondCheck(t, static_cast<uint32_t>(end));
+@@ -1879,15 +2390,17 @@ bool BodyWriter::BranchTable(const uint8_t* pc) {
+   }
+   if (has_refs_) {
+     // The index is above them.
++    StoreRefs();
+     std::optional<PoolVector<std::pair<uint32_t, uint32_t>>> moved;
+     for (uint32_t depth : targets) {
+       const Control* target = Target(depth);
++      if (!target && RefCount(sig_->returns())) return false;
+       auto here = target ? MovedRefs(*target, target->opcode == kExprLoop, 1)
+                          : PoolVector<std::pair<uint32_t, uint32_t>>{};
+       if (moved && *moved != here) return false;
+       moved = std::move(here);
+     }
+-    for (const auto& [from, to] : *moved) CopySlot(from, to);
++    for (const auto& [from, to] : *moved) MoveRef(from, to);
+   }
+   for (uint32_t depth : targets) PrepareBranch(depth);
+   for (uint32_t depth : targets) JoinBranch(depth);
+@@ -2004,8 +2517,50 @@ void BodyWriter::Truncate(WasmOpcode opcode) {
+   Push();
+ }
+ 
++// Pushes the buffer that the global lies in, and where in it.
++void BodyWriter::ImportedMutableGlobal(const WasmGlobal& global) {
++  EnsureInstance();
++  out_.Get(instance());
++  out_.Load(InstanceOffset(
++      WasmTrustedInstanceData::kImportedMutableGlobalsBuffersOffset));
++  out_.Load(FixedArray::OffsetOfElementAt(global.mutable_imported_global_index) -
++            kHeapObjectTag);
++  out_.Get(instance());
++  out_.Load(InstanceOffset(
++      WasmTrustedInstanceData::kImportedMutableGlobalsOffsetsOffset));
++  out_.Load(
++      FixedUInt32Array::OffsetOfElementAt(global.mutable_imported_global_index) -
++      kHeapObjectTag);
++}
++
++void BodyWriter::RefGlobalAccess(bool is_set, const WasmGlobal& global) {
++  const bool is_imported = global.imported && global.mutability;
++  const uint32_t offset =
++      is_imported
++          ? 0
++          : FixedArray::OffsetOfElementAt(global.index_in_buffer) - kHeapObjectTag;
++  if (is_imported) {
++    ImportedMutableGlobal(global);
++  } else {
++    EnsureInstance();
++    out_.Get(instance());
++    out_.Load(InstanceOffset(WasmTrustedInstanceData::kTaggedGlobalsBufferOffset));
++  }
++  if (is_set) {
++    if (!is_imported) out_.I32(static_cast<int32_t>(offset));
++    LoadRef(Pop().bits);
++    out_.Get(stack());
++    CallHelper({Want::kStoreRef});
++    return;
++  }
++  if (is_imported) out_.Byte(kExprI32Add);
++  out_.Load(offset);
++  PushNewRef(global.type);
++}
++
+ void BodyWriter::GlobalAccess(bool is_set, uint32_t index) {
+   const WasmGlobal& global = module_->globals[index];
++  if (global.type.is_ref()) return RefGlobalAccess(is_set, global);
+   const uint8_t code = *NumericCode(global.type);
+   uint32_t value = 0;
+   if (is_set) {
+@@ -2015,18 +2570,7 @@ void BodyWriter::GlobalAccess(bool is_set, uint32_t index) {
+   }
+   uint32_t offset = 0;
+   if (global.imported && global.mutability) {
+-    EnsureInstance();
+-    out_.Get(instance());
+-    out_.Load(InstanceOffset(
+-        WasmTrustedInstanceData::kImportedMutableGlobalsBuffersOffset));
+-    out_.Load(FixedArray::OffsetOfElementAt(global.mutable_imported_global_index) -
+-              kHeapObjectTag);
+-    out_.Get(instance());
+-    out_.Load(InstanceOffset(
+-        WasmTrustedInstanceData::kImportedMutableGlobalsOffsetsOffset));
+-    out_.Load(FixedUInt32Array::OffsetOfElementAt(
+-                  global.mutable_imported_global_index) -
+-              kHeapObjectTag);
++    ImportedMutableGlobal(global);
+     out_.Byte(kExprI32Add);
+   } else {
+     out_.Get(GlobalsBuffer());
+@@ -2044,6 +2588,7 @@ void BodyWriter::GlobalAccess(bool is_set, uint32_t index) {
+ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+   const WasmFunction& function = module_->functions[index];
+   Passes(function.sig);
++  if (has_refs_) PassArguments(function.sig);
+   EnsureInstance();
+   if (is_tail_call) {
+     // The function called gets the frame of this one, and answers to its caller.
+@@ -2056,6 +2601,18 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+     out_.U32(DirectFunctionIndex(module_, index));
+     return;
+   }
++  if (has_refs_) StoreRefs();
++  if (index < module_->num_imported_functions) {
++    const WellKnownImport import =
++        module_->type_feedback.well_known_imports.get(index);
++    if (ModuleMaker::HasStringHelper(import)) {
++      out_.Get(stack());
++      PushSiteAddress();
++      CallHelper({Want::kString, function.sig, static_cast<uint32_t>(import)});
++      AfterCall();
++      return TakeResults(function.sig);
++    }
++  }
+   out_.Get(stack());
+   PushSiteAddress();
+   out_.Store(kPtr);
+@@ -2081,13 +2638,22 @@ void BodyWriter::CallFunction(uint32_t index, bool is_tail_call) {
+     CallHelper({Want::kExit, function.sig});
+   }
+   AfterCall();
+-  EffectOf(function.sig);
++  has_refs_ ? TakeResults(function.sig) : EffectOf(function.sig);
+ }
+ 
+ void BodyWriter::CallIndirect(uint32_t sig_index, uint32_t table_index) {
+   const ModuleTypeIndex type{sig_index};
+   const FunctionSig* sig = module_->signature(type);
+   Passes(sig);
++  Pop();
++  if (has_refs_) {
++    // The index comes after all that is passed.
++    const uint32_t index = Temp(kI32Code);
++    if (RefCount(sig->parameters())) out_.Set(index);
++    PassArguments(sig);
++    if (RefCount(sig->parameters())) out_.Get(index);
++    StoreRefs();
++  }
+   EnsureInstance();
+   out_.Get(stack());
+   PushSiteAddress();
+@@ -2097,8 +2663,7 @@ void BodyWriter::CallIndirect(uint32_t sig_index, uint32_t table_index) {
+   CallHelper({Want::kIndirect, sig, table_index,
+               module_->canonical_sig_id(type).index});
+   AfterCall();
+-  Pop();
+-  EffectOf(sig);
++  has_refs_ ? TakeResults(sig) : EffectOf(sig);
+ }
+ 
+ void BodyWriter::FillMemory() {
+@@ -2163,6 +2728,26 @@ void BodyWriter::CopyMemory() {
+ 
+ void BodyWriter::BeginControl(WasmOpcode opcode, const uint8_t* pc) {
+   BlockSig sig = *ReadBlockSig(pc + 1);
++  if (has_refs_) {
++    EndAliases();
++    if (opcode == kExprIf || opcode == kExprLoop) StoreRefs();
++  }
++  if (has_refs_ && opcode == kExprLoop) {
++    // What goes back here has each in its slot, and may have set it to null. In the
++    // engine's locals they are still where nothing collected in between.
++    if (!std::binary_search(quiet_loops_.begin(), quiet_loops_.end(), position_)) {
++      ForgetRefLocals();
++    }
++    for (size_t local = 0; local < local_types_.size(); ++local) {
++      if (local_types_[local].is_ref() && last_set_[local] > position_) {
++        ref_flags_[local_indices_[local]] &= ~kNotNull;
++      }
++    }
++    for (size_t i = 1; i <= sig.parameters.size(); ++i) {
++      const Value& value = values_[values_.size() - i];
++      if (value.kind == Value::kRef) ref_flags_[value.bits] &= ~kNotNull;
++    }
++  }
+   Drop(sig.parameters.size());
+   const uint32_t inner_blocks_around =
+       controls_.empty() ? 0
+@@ -2200,21 +2785,31 @@ void BodyWriter::BeginControl(WasmOpcode opcode, const uint8_t* pc) {
+ void BodyWriter::Branch(WasmOpcode opcode, uint32_t depth) {
+   const bool is_conditional = opcode == kExprBrIf;
+   PrepareBranch(depth);
+-  JoinBranch(depth);
+-  if (const Control* target = Target(depth); has_refs_ && target) {
++  const Control* const target = Target(depth);
++  if (has_refs_ && !target && RefCount(sig_->returns())) {
++    return Return(is_conditional);
++  }
++  if (has_refs_ && target) {
++    StoreRefs(target->ref_height);
+     const auto moved =
+         MovedRefs(*target, target->opcode == kExprLoop, is_conditional);
+     if (!moved.empty() && is_conditional) {
+       // Where it is not taken, what lies in those slots is still wanted.
+       const uint32_t condition = Temp(kI32Code, kConditionTemp);
++      const PoolVector<uint8_t> flags = ref_flags_;
+       out_.Tee(condition);
+       out_.If();
+-      for (const auto& [from, to] : moved) CopySlot(from, to);
++      for (const auto& [from, to] : moved) MoveRef(from, to);
++      JoinBranch(depth);
++      ref_flags_ = flags;
+       out_.End();
+       out_.Get(condition);
+     } else {
+-      for (const auto& [from, to] : moved) CopySlot(from, to);
++      for (const auto& [from, to] : moved) MoveRef(from, to);
++      JoinBranch(depth);
+     }
++  } else {
++    JoinBranch(depth);
+   }
+   if (const uint8_t result = BranchResult(depth)) {
+     if (is_conditional) {
+@@ -2235,6 +2830,34 @@ void BodyWriter::Branch(WasmOpcode opcode, uint32_t depth) {
+   }
+ }
+ 
++void BodyWriter::Return(bool is_conditional) {
++  PoolVector<uint32_t> numbers;
++  PoolVector<uint8_t> flags;
++  if (is_conditional) {
++    // The numbers are wanted within the condition, and after it if it is not met.
++    const uint32_t condition = Temp(kI32Code, kConditionTemp);
++    out_.Set(condition);
++    for (ValueType type : sig_->returns()) {
++      if (const std::optional<uint8_t> code = NumericCode(type)) {
++        numbers.push_back(
++            Temp(*code, kFirstResultTemp + static_cast<int>(numbers.size())));
++      }
++    }
++    for (size_t i = numbers.size(); i-- > 0;) out_.Set(numbers[i]);
++    for (uint32_t number : numbers) out_.Get(number);
++    flags = ref_flags_;
++    out_.Get(condition);
++    out_.If();
++    for (uint32_t number : numbers) out_.Get(number);
++  }
++  LoadResultRefs(is_conditional);
++  out_.Byte(kExprReturn);
++  if (!is_conditional) return NeverGoesOn();
++  out_.End();
++  ref_flags_ = flags;
++  Pop();
++}
++
+ //   block (results)       the label of the `try`
+ //     block               where an exception goes
+ //       try_table (catch 0 0)
+@@ -2284,10 +2907,13 @@ void BodyWriter::BeginTry(Control* control) {
+ // What the body or a handler leaves goes to where the results of the `try` are.
+ void BodyWriter::MoveResults(Control* control) {
+   if (!reachable_) return;
+-  Join(control, CurrentState());
+-  for (const auto& [from, to] : MovedRefs(*control, false, 0)) {
+-    CopySlot(from, to);
++  if (has_refs_) {
++    StoreRefs(control->ref_height);
++    for (const auto& [from, to] : MovedRefs(*control, false, 0)) {
++      MoveRef(from, to);
++    }
+   }
++  Join(control, CurrentState());
+ }
+ 
+ // Only for a `try` that has the blocks above.
+@@ -2326,8 +2952,9 @@ void BodyWriter::BeginHandlers(Control* control) {
+   PushSiteAddress();
+   CallHelper({Want::kCatch});
+   control->exception = ref_height_++;
+-  f_->ref_slots = std::max(f_->ref_slots, ref_height_);
+-  StoreSlot(control->exception);
++  GrowRefs(ref_height_);
++  SetRef(control->exception);
++  StoreRefInSlot(control->exception);
+ }
+ 
+ // The code of a handler ends, if there is one.
+@@ -2357,6 +2984,7 @@ void BodyWriter::LeaveHandler(Control* control) {
+ void BodyWriter::Match(const Control& control, uint32_t tag_index) {
+   const FunctionSig* sig = module_->tags[tag_index].sig;
+   Passes(sig);
++  StoreRefs();
+   out_.Get(stack());
+   PushSiteAddress();
+   out_.Get(stack());
+@@ -2373,14 +3001,15 @@ void BodyWriter::Match(const Control& control, uint32_t tag_index) {
+   PushValues(values.results);
+   // The references are above the numbers, the last on top.
+   for (size_t i = values.results.size(); i-- > 0;) {
+-    if (values.results[i]) StoreSlot(values_[first + i].bits);
++    if (values.results[i].is_ref()) SetRef(values_[first + i].bits);
+   }
+ }
+ 
+ void BodyWriter::Rethrow(BuiltinImport builtin, uint32_t slot) {
++  StoreRefs();
+   out_.Get(stack());
+   PushSiteAddress();
+-  LoadSlot(slot);
++  LoadRef(slot);
+   CallHelper({Want::kRethrow, nullptr, builtin});
+   out_.Byte(kExprUnreachable);
+ }
+@@ -2399,8 +3028,10 @@ void BodyWriter::TryTableHandlers(Control* control) {
+       Match(*control, one.maybe_tag.tag_imm.index);
+     }
+     if (one.kind == kCatchRef || one.kind == kCatchAllRef) {
+-      PushRef(2);
+-      CopySlot(control->exception, values_.back().bits);
++      // Not from the slot of the exception, where the first of what the tag has may
++      // belong after the branch.
++      PushRef(kWasmExnRef);
++      CopyRef(control->exception, ref_height_ - 1);
+     }
+     // Seen from outside of the `try_table`.
+     Branch(kExprBr, one.br_imm.depth + 1);
+@@ -2416,83 +3047,677 @@ void BodyWriter::TryTableHandlers(Control* control) {
+   NeverGoesOn();
+ }
+ 
+-// What is left to do before the `end` or `delegate` of a `try` closes its block.
+-void BodyWriter::EndTry(Control* control) {
+-  const int own = static_cast<int>(controls_.size()) - 1;
+-  if (control->in_try_body && control->handler == own) {
+-    EndTryBody(control);
+-    if (control->opcode == kExprTryTable) {
+-      BeginHandlers(control);
+-      TryTableHandlers(control);
+-    } else {
+-      // It has no handler at all, so there is nothing to look at.
+-      ThrowEngineException();
+-    }
+-  } else if (control->in_try_body && control->handler == kNoHandler) {
+-    EndTryBody(control);
+-    if (!escaping_local_) escaping_local_ = locals_->Add(kI32Code);
+-    out_.I32(1);
+-    out_.Set(*escaping_local_);
+-    ThrowEngineException();
+-  } else if (control->in_try_body) {
+-    // It delegates: one block with what the body leaves.
+-    MoveResults(control);
+-    control->in_try_body = false;
+-  } else if (control->opcode == kExprCatchAll) {
+-    MoveResults(control);
+-  } else {
+-    LeaveHandler(control);
+-    Rethrow(kRethrow, control->exception);
+-    NeverGoesOn();
++// ---------------------------------------------------------------------------
++// Objects of WebAssembly.
++
++namespace {
++
++constexpr uint32_t kElements = WasmArray::kHeaderSize - kHeapObjectTag;
++constexpr uint32_t kArrayLength = offsetof(WasmArray, length_) - kHeapObjectTag;
++
++uint32_t FieldOffset(const StructType* type, uint32_t field) {
++  return WasmStruct::kHeaderSize + type->field_offset(field) - kHeapObjectTag;
++}
++
++// A field or an element, at an address and an offset. Only what is smaller than a
++// tagged value lies at a multiple of its size.
++void LoadFieldAt(Bytes* out, ValueType type, bool is_signed, uint32_t offset) {
++  switch (type.kind()) {
++    case kI8:
++      return out->Access(is_signed ? kExprI32LoadMem8S : kExprI32LoadMem8U, 0,
++                         offset);
++    case kI16:
++      return out->Access(is_signed ? kExprI32LoadMem16S : kExprI32LoadMem16U, 1,
++                         offset);
++    default:
++      return LoadValue(out, CodeOf(type), offset);
++  }
++}
++void StoreFieldAt(Bytes* out, ValueType type, uint32_t offset) {
++  switch (type.kind()) {
++    case kI8:
++      return out->Access(kExprI32StoreMem8, 0, offset);
++    case kI16:
++      return out->Access(kExprI32StoreMem16, 1, offset);
++    default:
++      return StoreValue(out, CodeOf(type), offset);
++  }
++}
++void PushZero(Bytes* out, uint8_t code) {
++  switch (code) {
++    case kI32Code:
++      return out->I32(0);
++    case kI64Code:
++      out->Byte(kExprI64Const);
++      return out->Byte(0);
++    case kF32Code:
++      out->I32(0);
++      return out->Byte(kExprF32ReinterpretI32);
++    case kF64Code:
++      out->I32(0);
++      return out->Byte(kExprF64SConvertI32);
++    case kS128Code:
++      out->I32(0);
++      out->Byte(kSimdPrefix);
++      return out->Byte(kExprI32x4Splat & 0xff);
++    default:
++      UNREACHABLE();
+   }
+-  reachable_ = control->exit.has_value();
+-  if (reachable_) SetState(std::move(*control->exit));
+ }
+ 
+-bool BodyWriter::Write() {
+-  BodyLocalDecls decls;
+-  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_,
+-                   wants_->zone());
+-  locals_.emplace(&f_->code, stack() + 2);
+-  if (has_refs_) {
+-    for (uint32_t i = 0; i < sig_->parameter_count(); ++i) {
+-      local_indices_.push_back(i);
++}  // namespace
++
++void BodyWriter::LoadField(ValueType type, bool is_signed, uint32_t offset) {
++  LoadFieldAt(&out_, type, is_signed, offset);
++  type.is_ref() ? PushNewRef(type) : Push();
++}
++
++void BodyWriter::PushMap(uint32_t type_index) {
++  EnsureInstance();
++  out_.Get(instance());
++  out_.Load(InstanceOffset(WasmTrustedInstanceData::kManagedObjectMapsOffset));
++  out_.Load(FixedArray::OffsetOfElementAt(type_index) - kHeapObjectTag);
++}
++
++// Pushes whether the reference has the type.
++void BodyWriter::IsSubtype(const Value& value, HeapType type, bool null_is_one) {
++  const bool may_be_null = MayBeNull(value);
++  LoadRef(value.bits);
++  if (IsHeapSubtypeOf(value.type.heap_type(), type, module_)) {
++    if (may_be_null && !null_is_one) {
++      PushNull(value.type);
++      out_.Byte(kExprI32Ne);
++    } else {
++      out_.Byte(kExprDrop);
++      out_.I32(1);
+     }
+-    local_kinds_.resize(local_indices_.size());
+-    most_slots_expected_ = f_->ref_slots;
++    return;
+   }
+-  for (uint32_t i = 0; i < decls.num_locals;) {
+-    uint32_t same = i + 1;
+-    while (same < decls.num_locals &&
+-           decls.local_types[same] == decls.local_types[i]) {
+-      ++same;
+-    }
+-    const std::optional<uint8_t> code = NumericCode(decls.local_types[i]);
+-    if (!code) {
+-      const uint8_t kind = decls.local_types[i].use_wasm_null() ? 2 : 1;
+-      for (; i < same; ++i) {
+-        local_indices_.push_back(ref_height_++);
+-        local_kinds_.push_back(kind);
+-        slot_kinds_.push_back(kind);
+-      }
+-      continue;
+-    }
+-    if (*code == kS128Code) vector_locals_ += same - i;
+-    uint32_t local = locals_->Add(*code, same - i);
+-    for (; has_refs_ && i < same; ++i) {
+-      local_indices_.push_back(local++);
+-      local_kinds_.push_back(0);
++  uint32_t how = 0;
++  if (may_be_null) how |= kMayBeNull;
++  if (null_is_one) how |= kNullIsOne;
++  if (IsSubtypeOf(kWasmRefI31, value.type, module_)) how |= kMayBeSmi;
++  if (value.type.is_reference_to(GenericKind::kAny)) how |= kMayBeAny;
++  if (value.type.use_wasm_null()) how |= kHasWasmNull;
++  EnsureInstance();
++  out_.Get(instance());
++  uint32_t which;
++  if (type.has_index()) {
++    which = type.ref_index().index;
++  } else {
++    switch (type.generic_kind()) {
++      case GenericKind::kEq:
++        which = kGenericType | kIsEq;
++        break;
++      case GenericKind::kI31:
++        which = kGenericType | kIsI31;
++        break;
++      case GenericKind::kStruct:
++        which = kGenericType | kIsStruct;
++        break;
++      case GenericKind::kArray:
++        which = kGenericType | kIsArray;
++        break;
++      default:
++        // Of no object.
++        which = kGenericType | kIsNone;
++        break;
+     }
+-    i = same;
+-  }
+-  if (uses_memory_) {
+-    start_local_ = locals_->Add(kI32Code);
+-    size_local_ = locals_->Add(kI32Code);
+   }
+-  if (uses_globals_) globals_local_ = locals_->Add(kI32Code);
+-  versions_.assign(last_set_.size(), 0);
+-  out_.raw().reserve((end_ - start_) * 3);
+-  Prologue();
++  CallHelper({Want::kIsSubtype, nullptr, which, how});
++}
++
++void BodyWriter::Cast(HeapType type, bool null_passes) {
++  Value& value = values_.back();
++  if (IsHeapSubtypeOf(value.type.heap_type(), type, module_)) {
++    if (!null_passes) CheckNotNull(value, kIllegalCast);
++  } else if (!v8_flags.wasm_assume_ref_cast_succeeds) {
++    IsSubtype(value, type, null_passes);
++    out_.Byte(kExprI32Eqz);
++    TrapIf(kIllegalCast);
++  }
++  if (!null_passes) ref_flags_[SourceOf(value.bits)] |= kNotNull;
++  value.type = ValueType::RefMaybeNull(
++      type, null_passes && value.type.is_nullable() ? kNullable : kNonNullable);
++}
++
++void BodyWriter::BranchOnCast(const uint8_t* pc, bool if_it_fails) {
++  const BrOnCastImmediate flags(&decoder_, pc, NoCheck{});
++  const bool null_passes = flags.flags.res_is_null;
++  const auto [depth, depth_length] = decoder_.read_u32v<NoCheck>(pc + 1);
++  uint32_t from_length;
++  ReadHeapType(pc + 1 + depth_length, &from_length);
++  const HeapType type = ReadHeapType(pc + 1 + depth_length + from_length);
++  const ValueType from = values_.back().type;
++  IsSubtype(values_.back(), type, null_passes);
++  if (if_it_fails) out_.Byte(kExprI32Eqz);
++  Push();
++  Branch(kExprBrIf, depth);
++  Value& value = values_.back();
++  if (if_it_fails) {
++    value.type = ValueType::RefMaybeNull(
++        type, null_passes && from.is_nullable() ? kNullable : kNonNullable);
++  } else if (null_passes) {
++    // A null has gone the other way.
++    value.type = from.AsNonNull();
++  }
++}
++
++// Leaves the address of the element whose index is on the stack, less kElements.
++void BodyWriter::ElementAddress(const Value& array, const ArrayType* type,
++                                uint32_t index) {
++  out_.Set(index);
++  CheckNotNull(array);
++  out_.Get(index);
++  LoadRef(array.bits);
++  out_.Load(kArrayLength);
++  out_.Byte(kExprI32GeU);
++  TrapIf(kArrayOutOfBounds);
++  LoadRef(array.bits);
++  out_.Get(index);
++  if (const int shift = type->element_type().value_kind_size_log2()) {
++    out_.I32(shift);
++    out_.Byte(kExprI32Shl);
++  }
++}
++
++// Where a helper that allocates keeps the references that it was given while V8 may
++// collect: the slots they had as operands. Of the last, which lies lowest.
++void BodyWriter::PushLastSlot(uint32_t refs) {
++  if (refs == 0) return;
++  NeedSlot(ref_height_ + refs - 1);
++  out_.Get(stack());
++  FrameConstant(RefSlotOffset(ref_height_ + refs - 1));
++  out_.Byte(kExprI32Add);
++}
++
++void BodyWriter::NewStruct(uint32_t type_index, bool with_defaults) {
++  const StructType* type = module_->struct_type(ModuleTypeIndex{type_index});
++  uint32_t refs = 0;
++  if (!with_defaults) {
++    const size_t count = type->field_count();
++    const size_t first = values_.size() - count;
++    for (size_t i = 0; i < count; ++i) {
++      if (!type->field(i).is_ref()) continue;
++      LoadRef(values_[first + i].bits);
++      ++refs;
++    }
++    most_passed_ = std::max(most_passed_, count);
++    Drop(count);
++  }
++  StoreRefs();
++  out_.Get(stack());
++  PushSiteAddress();
++  PushLastSlot(refs);
++  CallHelper({Want::kNewStruct, nullptr, type_index, with_defaults});
++  AfterCall();
++  PushNewRef(ValueType::Ref(module_->heap_type(ModuleTypeIndex{type_index})));
++}
++
++void BodyWriter::NewArray(uint32_t type_index, bool with_default) {
++  const ArrayType* type = module_->array_type(ModuleTypeIndex{type_index});
++  Pop();
++  bool has_ref = false;
++  if (!with_default) {
++    const Value value = Pop();
++    has_ref = type->element_type().is_ref();
++    if (has_ref) LoadRef(value.bits);
++  }
++  StoreRefs();
++  out_.Get(stack());
++  PushSiteAddress();
++  PushLastSlot(has_ref);
++  CallHelper({Want::kNewArray, nullptr, type_index,
++              static_cast<uint32_t>(with_default
++                                        ? ModuleMaker::Content::kDefault
++                                        : ModuleMaker::Content::kValue)});
++  AfterCall();
++  PushNewRef(ValueType::Ref(module_->heap_type(ModuleTypeIndex{type_index})));
++}
++
++void BodyWriter::NewArrayFixed(uint32_t type_index, uint32_t count) {
++  const ArrayType* type = module_->array_type(ModuleTypeIndex{type_index});
++  const ValueType element = type->element_type();
++  // Those that it is made of have to outlive a collection.
++  if (element.is_ref()) {
++    EndAliases();
++    StoreRefs();
++  }
++  const uint32_t first_slot = ref_height_ - (element.is_ref() ? count : 0);
++  Drop(count);
++  StoreRefs();
++  const uint32_t array = Temp(kI32Code, kObjectTemp);
++  out_.I32(static_cast<int32_t>(count));
++  out_.Get(stack());
++  PushSiteAddress();
++  CallHelper({Want::kNewArray, nullptr, type_index,
++              static_cast<uint32_t>(ModuleMaker::Content::kNothing)});
++  out_.Set(array);
++  AfterCall();
++  const uint32_t size = element.value_kind_size();
++  if (element.is_ref()) {
++    for (uint32_t i = 0; i < count; ++i) {
++      out_.Get(array);
++      LoadRef(first_slot + i);
++      out_.Store(kElements + i * size);
++    }
++  } else {
++    const uint32_t value = Temp(CodeOf(element), 1);
++    for (uint32_t i = count; i-- > 0;) {
++      out_.Set(value);
++      out_.Get(array);
++      out_.Get(value);
++      StoreFieldAt(&out_, element, kElements + i * size);
++    }
++  }
++  out_.Get(array);
++  PushNewRef(ValueType::Ref(module_->heap_type(ModuleTypeIndex{type_index})));
++}
++
++void BodyWriter::NewArrayOfSegment(uint32_t type_index, uint32_t segment,
++                                   bool is_element) {
++  const uint32_t length = Temp(kI32Code, 1), offset = Temp(kI32Code, 2);
++  out_.Set(length);
++  out_.Set(offset);
++  Drop(2);
++  out_.I32(static_cast<int32_t>(segment));
++  out_.Get(offset);
++  out_.Get(length);
++  out_.I32(Smi::FromInt(is_element).ptr());
++  PushMap(type_index);
++  CallBuiltin(kArrayNewSegment, 5, false);
++  PushNewRef(ValueType::Ref(module_->heap_type(ModuleTypeIndex{type_index})));
++}
++
++// Its parameters are on the stack, none of them an operand any more.
++void BodyWriter::CallBuiltin(BuiltinImport builtin, uint32_t count,
++                             bool is_dropped) {
++  StoreRefs();
++  out_.Get(stack());
++  PushSiteAddress();
++  CallHelper({Want::kBuiltin, nullptr, builtin, count});
++  AfterCall();
++  if (is_dropped) out_.Byte(kExprDrop);
++}
++
++void BodyWriter::CallRef(uint32_t sig_index) {
++  const FunctionSig* sig = module_->signature(ModuleTypeIndex{sig_index});
++  Passes(sig);
++  const Value function = values_.back();
++  CheckNotNull(function);
++  Pop();
++  // The function comes after all that is passed.
++  LoadRef(function.bits);
++  const uint32_t target = Temp(kI32Code, kObjectTemp);
++  out_.Set(target);
++  PassArguments(sig);
++  out_.Get(target);
++  StoreRefs();
++  EnsureInstance();
++  out_.Get(stack());
++  PushSiteAddress();
++  out_.Store(kPtr);
++  out_.Get(stack());
++  out_.Get(instance());
++  CallHelper({Want::kCallRef, sig});
++  AfterCall();
++  TakeResults(sig);
++}
++
++// False: it is another instruction.
++bool BodyWriter::StructOrArray(WasmOpcode opcode, const uint8_t* pc) {
++  const uint8_t* const at = pc + ReadOpcode(pc).second;
++  const auto store = [this](ValueType type, uint32_t offset, const Value& value) {
++    // The address is on the stack.
++    if (!type.is_ref()) UNREACHABLE();
++    out_.I32(static_cast<int32_t>(offset));
++    LoadRef(value.bits);
++    out_.Get(stack());
++    CallHelper({Want::kStoreRef});
++  };
++  switch (opcode) {
++    case kExprStructGet:
++    case kExprStructGetS:
++    case kExprStructGetU: {
++      const auto [index, index_length] = decoder_.read_u32v<NoCheck>(at);
++      const uint32_t field = ReadU32(at + index_length);
++      const StructType* type = module_->struct_type(ModuleTypeIndex{index});
++      const Value object = Pop();
++      CheckNotNull(object);
++      LoadRef(object.bits);
++      LoadField(type->field(field), opcode == kExprStructGetS,
++                FieldOffset(type, field));
++      return true;
++    }
++    case kExprStructSet: {
++      const auto [index, index_length] = decoder_.read_u32v<NoCheck>(at);
++      const uint32_t field = ReadU32(at + index_length);
++      const StructType* type = module_->struct_type(ModuleTypeIndex{index});
++      const ValueType field_type = type->field(field);
++      uint32_t number = 0;
++      if (!field_type.is_ref()) {
++        number = Temp(CodeOf(field_type.Unpacked()), 1);
++        out_.Set(number);
++      }
++      const Value value = Pop();
++      const Value object = Pop();
++      CheckNotNull(object);
++      LoadRef(object.bits);
++      if (field_type.is_ref()) {
++        store(field_type, FieldOffset(type, field), value);
++      } else {
++        out_.Get(number);
++        StoreFieldAt(&out_, field_type, FieldOffset(type, field));
++      }
++      return true;
++    }
++    case kExprStructNew:
++    case kExprStructNewDefault:
++      NewStruct(ReadU32(at), opcode == kExprStructNewDefault);
++      return true;
++    case kExprArrayNew:
++    case kExprArrayNewDefault:
++      NewArray(ReadU32(at), opcode == kExprArrayNewDefault);
++      return true;
++    case kExprArrayNewFixed: {
++      const auto [index, index_length] = decoder_.read_u32v<NoCheck>(at);
++      NewArrayFixed(index, ReadU32(at + index_length));
++      return true;
++    }
++    case kExprArrayNewData:
++    case kExprArrayNewElem: {
++      const auto [index, index_length] = decoder_.read_u32v<NoCheck>(at);
++      NewArrayOfSegment(index, ReadU32(at + index_length),
++                        opcode == kExprArrayNewElem);
++      return true;
++    }
++    case kExprArrayGet:
++    case kExprArrayGetS:
++    case kExprArrayGetU: {
++      const ArrayType* type = module_->array_type(ModuleTypeIndex{ReadU32(at)});
++      Pop();
++      const Value array = Pop();
++      ElementAddress(array, type, Temp(kI32Code, kIndexTemp));
++      out_.Byte(kExprI32Add);
++      LoadField(type->element_type(), opcode == kExprArrayGetS, kElements);
++      return true;
++    }
++    case kExprArraySet: {
++      const ArrayType* type = module_->array_type(ModuleTypeIndex{ReadU32(at)});
++      const ValueType element = type->element_type();
++      uint32_t number = 0;
++      if (!element.is_ref()) {
++        number = Temp(CodeOf(element.Unpacked()), 1);
++        out_.Set(number);
++      }
++      const Value value = Pop();
++      Pop();
++      const Value array = Pop();
++      ElementAddress(array, type, Temp(kI32Code, kIndexTemp));
++      if (element.is_ref()) {
++        out_.I32(kElements);
++        out_.Byte(kExprI32Add);
++        LoadRef(value.bits);
++        out_.Get(stack());
++        CallHelper({Want::kStoreRef});
++      } else {
++        out_.Byte(kExprI32Add);
++        out_.Get(number);
++        StoreFieldAt(&out_, element, kElements);
++      }
++      return true;
++    }
++    case kExprArrayLen: {
++      const Value array = Pop();
++      CheckNotNull(array);
++      LoadRef(array.bits);
++      out_.Load(kArrayLength);
++      Push();
++      return true;
++    }
++    case kExprArrayFill: {
++      const uint32_t index = ReadU32(at);
++      const ValueType element =
++          module_->array_type(ModuleTypeIndex{index})->element_type();
++      Pop();
++      const Value value = Pop();
++      Pop();
++      const Value array = Pop();
++      CheckNotNull(array);
++      // The numbers first.
++      if (element.is_ref()) LoadRef(value.bits);
++      LoadRef(array.bits);
++      out_.Get(stack());
++      PushSiteAddress();
++      CallHelper({Want::kFillArray, nullptr, index});
++      return true;
++    }
++    case kExprArrayCopy: {
++      Drop(2);
++      const Value from = Pop();
++      Pop();
++      const Value to = Pop();
++      LoadRef(to.bits);
++      LoadRef(from.bits);
++      CallBuiltin(kArrayCopy, 5, true);
++      return true;
++    }
++    case kExprRefI31:
++      Pop();
++      static_assert(SmiValuesAre31Bits() && kSmiTag == 0);
++      out_.I32(kSmiTagSize);
++      out_.Byte(kExprI32Shl);
++      PushNewRef(kWasmRefI31);
++      return true;
++    case kExprI31GetS:
++    case kExprI31GetU: {
++      const Value value = Pop();
++      CheckNotNull(value);
++      LoadRef(value.bits);
++      out_.I32(kSmiTagSize);
++      out_.Byte(opcode == kExprI31GetS ? kExprI32ShrS : kExprI32ShrU);
++      Push();
++      return true;
++    }
++    case kExprRefTest:
++    case kExprRefTestNull:
++      IsSubtype(Pop(), ReadHeapType(at), opcode == kExprRefTestNull);
++      Push();
++      return true;
++    case kExprRefCast:
++    case kExprRefCastNull:
++      Cast(ReadHeapType(at), opcode == kExprRefCastNull);
++      return true;
++    case kExprBrOnCast:
++    case kExprBrOnCastFail:
++      BranchOnCast(at, opcode == kExprBrOnCastFail);
++      return true;
++    case kExprBrOnNull: {
++      // The branch does not take it along, and it stays where it is.
++      IsNull(values_.back());
++      const Value value = Pop();
++      const uint8_t flags = ref_flags_[value.bits];
++      Push();
++      Branch(kExprBrIf, ReadU32(at));
++      PushRef(value.type.AsNonNull());
++      ref_flags_[value.bits] = flags;
++      return true;
++    }
++    case kExprBrOnNonNull:
++      IsNull(values_.back());
++      out_.Byte(kExprI32Eqz);
++      Push();
++      Branch(kExprBrIf, ReadU32(at));
++      Pop();
++      return true;
++    case kExprRefAsNonNull:
++      CheckNotNull(values_.back());
++      values_.back().type = values_.back().type.AsNonNull();
++      return true;
++    case kExprRefEq: {
++      const Value second = Pop();
++      const Value first = Pop();
++      LoadRef(first.bits);
++      LoadRef(second.bits);
++      out_.Byte(kExprI32Eq);
++      Push();
++      return true;
++    }
++    case kExprRefFunc: {
++      const uint32_t index = ReadU32(at);
++      StoreRefs();
++      out_.I32(static_cast<int32_t>(index));
++      out_.Get(stack());
++      PushSiteAddress();
++      CallHelper({Want::kGetFuncRef});
++      AfterCall();
++      PushNewRef(ValueType::Ref(
++          module_->heap_type(module_->functions[index].sig_index)));
++      return true;
++    }
++    case kExprAnyConvertExtern: {
++      const Value value = Pop();
++      LoadRef(value.bits);
++      CallBuiltin(kAnyConvertExtern, 1, false);
++      PushNewRef(ValueType::RefMaybeNull(kWasmAnyRef.heap_type(),
++                                         value.type.nullability()));
++      return true;
++    }
++    case kExprExternConvertAny: {
++      const Value value = Pop();
++      const ValueType type = ValueType::RefMaybeNull(kWasmExternRef.heap_type(),
++                                                     value.type.nullability());
++      if (value.type.is_nullable()) {
++        PushNull(type);
++        LoadRef(value.bits);
++        IsNull(value);
++        out_.Byte(kExprSelect);
++      } else {
++        LoadRef(value.bits);
++      }
++      PushNewRef(type);
++      return true;
++    }
++    case kExprCallRef:
++      CallRef(ReadU32(at));
++      return true;
++    case kExprTableGet:
++    case kExprTableSet: {
++      const uint32_t table = ReadU32(at);
++      const ValueType type = module_->tables[table].type;
++      const bool is_function = IsSubtypeOf(type, kWasmFuncRef, module_);
++      const uint32_t index = Temp(kI32Code, kIndexTemp);
++      std::optional<Value> value;
++      if (opcode == kExprTableSet) value = Pop();
++      out_.Set(index);
++      Pop();
++      out_.I32(static_cast<int32_t>(table));
++      out_.Get(index);
++      if (value) {
++        LoadRef(value->bits);
++        CallBuiltin(is_function ? kTableSetFuncRef : kTableSet, 3, true);
++      } else {
++        CallBuiltin(is_function ? kTableGetFuncRef : kTableGet, 2, false);
++        PushNewRef(type);
++      }
++      return true;
++    }
++    default:
++      return false;
++  }
++}
++
++// What is left to do before the `end` or `delegate` of a `try` closes its block.
++void BodyWriter::EndTry(Control* control) {
++  const int own = static_cast<int>(controls_.size()) - 1;
++  if (control->in_try_body && control->handler == own) {
++    EndTryBody(control);
++    if (control->opcode == kExprTryTable) {
++      BeginHandlers(control);
++      TryTableHandlers(control);
++    } else {
++      // It has no handler at all, so there is nothing to look at.
++      ThrowEngineException();
++    }
++  } else if (control->in_try_body && control->handler == kNoHandler) {
++    EndTryBody(control);
++    if (!escaping_local_) escaping_local_ = locals_->Add(kI32Code);
++    out_.I32(1);
++    out_.Set(*escaping_local_);
++    ThrowEngineException();
++  } else if (control->in_try_body) {
++    // It delegates: one block with what the body leaves.
++    MoveResults(control);
++    control->in_try_body = false;
++  } else if (control->opcode == kExprCatchAll) {
++    MoveResults(control);
++  } else {
++    LeaveHandler(control);
++    Rethrow(kRethrow, control->exception);
++    NeverGoesOn();
++  }
++  reachable_ = control->exit.has_value();
++  if (reachable_) SetState(std::move(*control->exit));
++}
++
++bool BodyWriter::Write() {
++  BodyLocalDecls decls;
++  DecodeLocalDecls(WasmEnabledFeatures::All(), &decls, start_, end_,
++                   wants_->zone());
++  locals_.emplace(&f_->code, stack() + 2);
++  if (has_refs_) {
++    // The numbers come first.
++    const std::vector<uint32_t> places = DirectPlaces(sig_->parameters());
++    for (uint32_t i = 0; i < sig_->parameter_count(); ++i) {
++      const ValueType type = sig_->GetParam(i);
++      local_types_.push_back(type);
++      if (!type.is_ref()) {
++        local_indices_.push_back(places[i]);
++        continue;
++      }
++      local_indices_.push_back(ref_height_++);
++      GrowRefs(ref_height_);
++      ref_locals_.back() = places[i];
++      ref_flags_.back() = kInSlot | kInLocal;
++      slot_types_.push_back(type);
++    }
++  }
++  for (uint32_t i = 0; i < decls.num_locals;) {
++    uint32_t same = i + 1;
++    while (same < decls.num_locals &&
++           decls.local_types[same] == decls.local_types[i]) {
++      ++same;
++    }
++    const std::optional<uint8_t> code = NumericCode(decls.local_types[i]);
++    if (!code) {
++      ValueType type = decls.local_types[i];
++      value_type_reader::Populate(&type, module_);
++      for (; i < same; ++i) {
++        local_indices_.push_back(ref_height_++);
++        local_types_.push_back(type);
++        slot_types_.push_back(type);
++      }
++      GrowRefs(ref_height_);
++      continue;
++    }
++    if (*code == kS128Code) vector_locals_ += same - i;
++    uint32_t local = locals_->Add(*code, same - i);
++    for (; has_refs_ && i < same; ++i) {
++      local_indices_.push_back(local++);
++      local_types_.push_back(decls.local_types[i]);
++    }
++    i = same;
++  }
++  if (uses_memory_) {
++    start_local_ = locals_->Add(kI32Code);
++    size_local_ = locals_->Add(kI32Code);
++  }
++  if (uses_globals_) globals_local_ = locals_->Add(kI32Code);
++  versions_.assign(last_set_.size(), 0);
++  out_.raw().reserve((end_ - start_) * 3);
++  slots_needed_ = without_slots_ ? 0 : ref_height_;
++  slot_types_.resize(std::max(ref_height_, f_->ref_slots) + 1, kWasmI32);
++  Prologue();
+ 
+   for (const uint8_t* pc = start_ + decls.encoded_size; pc < end_;) {
+     const uint32_t length = InstructionLength(pc, end_);
+@@ -2548,7 +3773,7 @@ bool BodyWriter::Write() {
+         // references, and may leave something itself.
+         const bool leaves_result =
+             control.result_code && (reachable_ || !has_refs_);
+-        if (reachable_) Join(&control, CurrentState());
++        MoveResults(&control);
+         NeverGoesOn();
+         SetState(std::move(control.entry));
+         reachable_ = control.entry_is_reachable;
+@@ -2585,9 +3810,13 @@ bool BodyWriter::Write() {
+       }
+       case kExprThrow: {
+         const uint32_t tag = ReadU32(pc + 1);
+-        Passes(module_->tags[tag].sig);
++        const FunctionSig* sig = module_->tags[tag].sig;
++        Passes(sig);
++        if (has_refs_) PassArguments(sig);
++        StoreRefs();
+         out_.Get(stack());
+         PushSiteAddress();
++        PushLastSlot(RefCount(sig->parameters()));
+         CallHelper({Want::kThrow, nullptr, tag});
+         out_.Byte(kExprUnreachable);
+         NeverGoesOn();
+@@ -2604,22 +3833,13 @@ bool BodyWriter::Write() {
+         break;
+       }
+       case kExprRefNull: {
+-        WasmDetectedFeatures detected;
+-        const HeapType type =
+-            value_type_reader::read_heap_type<NoCheck>(
+-                &decoder_, pc + 1, WasmEnabledFeatures::All(), &detected)
+-                .first;
+-        const bool wasm_null = ValueType::RefNull(type).use_wasm_null();
+-        PushRef(wasm_null ? 2 : 1);
+-        PushNull(wasm_null);
+-        StoreSlot(values_.back().bits);
++        const ValueType type = ValueType::RefNull(ReadHeapType(pc + 1));
++        PushNull(type);
++        PushNewRef(type);
+         break;
+       }
+       case kExprRefIsNull: {
+-        const Value value = Pop();
+-        LoadSlot(value.bits);
+-        PushNull(value.version);
+-        out_.Byte(kExprI32Eq);
++        IsNull(Pop());
+         Push();
+         break;
+       }
+@@ -2633,7 +3853,7 @@ bool BodyWriter::Write() {
+               control.opcode == kExprCatchAll) {
+             EndTry(&control);
+           } else if (control.opcode != kExprLoop) {
+-            if (reachable_) Join(&control, CurrentState());
++            MoveResults(&control);
+             // Without an `else` one way leads past it.
+             if (control.opcode == kExprIf && control.entry_is_reachable) {
+               Join(&control, control.entry);
+@@ -2656,6 +3876,7 @@ bool BodyWriter::Write() {
+           // Pushed above the operands below, which are its floor no more.
+           controls_.pop_back();
+         } else {
++          if (has_refs_ && reachable_) LoadResultRefs(0);
+           out_.Byte(opcode);
+         }
+         break;
+@@ -2677,6 +3898,10 @@ bool BodyWriter::Write() {
+         }
+         break;
+       case kExprReturn:
++        if (has_refs_) {
++          Return(false);
++          break;
++        }
+         out_.Byte(opcode);
+         NeverGoesOn();
+         break;
+@@ -2695,10 +3920,23 @@ bool BodyWriter::Write() {
+         Pop();
+         const Value second = Pop();
+         if (second.kind == Value::kRef) {
+-          out_.Byte(kExprI32Eqz);
+-          out_.If();
+-          CopySlot(second.bits, second.bits - 1);
+-          out_.End();
++          const uint32_t condition = Temp(kI32Code, kConditionTemp);
++          out_.Set(condition);
++          const Value first = Pop();
++          LoadRef(first.bits);
++          LoadRef(second.bits);
++          out_.Get(condition);
++          out_.Byte(kExprSelect);
++          // Either may be the type of the two that says less.
++          ValueType type = first.type;
++          if (opcode == kExprSelectWithType) {
++            WasmDetectedFeatures detected;
++            type = value_type_reader::read_value_type<NoCheck>(
++                       &decoder_, pc + 2, WasmEnabledFeatures::All(), &detected)
++                       .first;
++            value_type_reader::Populate(&type, module_);
++          }
++          PushNewRef(type);
+           break;
+         }
+         Pop();
+@@ -2708,9 +3946,8 @@ bool BodyWriter::Write() {
+       }
+       case kExprLocalGet: {
+         const uint32_t local = ReadU32(pc + 1);
+-        if (has_refs_ && local_kinds_[local]) {
+-          PushRef(local_kinds_[local]);
+-          CopySlot(LocalIndex(local), values_.back().bits);
++        if (has_refs_ && local_types_[local].is_ref()) {
++          PushAlias(local_types_[local], LocalIndex(local));
+           break;
+         }
+         out_.Get(LocalIndex(local));
+@@ -2722,8 +3959,13 @@ bool BodyWriter::Write() {
+         const uint32_t local = ReadU32(pc + 1);
+         const Value value = Pop();
+         if (value.kind == Value::kRef) {
+-          CopySlot(value.bits, LocalIndex(local));
+-          if (opcode == kExprLocalTee) PushRef(local_kinds_[local]);
++          const uint32_t to = LocalIndex(local);
++          // What is still read from the local was read before this.
++          if (SourceOf(value.bits) != to) {
++            EndAliases();
++            CopyRef(value.bits, to);
++          }
++          if (opcode == kExprLocalTee) PushAlias(local_types_[local], to);
+           break;
+         }
+         const bool same = value.kind == Value::kLocal && value.bits == local;
+@@ -2776,6 +4018,7 @@ bool BodyWriter::Write() {
+         Push();
+         break;
+       case kExprMemoryGrow:
++        StoreRefs();
+         out_.Get(stack());
+         PushSiteAddress();
+         CallHelper({Want::kGrow});
+@@ -2801,6 +4044,7 @@ bool BodyWriter::Write() {
+         Truncate(opcode);
+         break;
+       default:
++        if (StructOrArray(opcode, pc)) break;
+         if (uint32_t size = AccessSize(opcode)) {
+           Access(opcode, opcode_length, pc, length, size, false);
+         } else if (WasmOpcodes::ExtractPrefix(opcode) == kAtomicPrefix) {
+@@ -2821,6 +4065,11 @@ bool BodyWriter::Write() {
+   }
+   locals_->Finish();
+   f_->constructs += out_.constructs;
++  if (ref_flags_.size() > kMostRefSlots) {
++    reason_ = "its references";
++    f_->eligible = false;
++    return true;
++  }
+   // It has some beside its own, and the engine's limit is V8's.
+   if (locals_->next() > kV8MaxWasmFunctionLocals) {
+     reason_ = "its locals";
+@@ -2828,7 +4077,10 @@ bool BodyWriter::Write() {
+     return true;
+   }
+   // The frame had fewer slots made ready than it turned out to need.
+-  if (f_->ref_slots > most_slots_expected_) return false;
++  if (slots_needed_ > f_->ref_slots) {
++    f_->ref_slots = slots_needed_;
++    return false;
++  }
+   return FinishFrame();
+ }
+ 
+@@ -2891,6 +4143,27 @@ void ModuleMaker::EmitCallBuiltin(Function* f, BuiltinImport import,
+                                   const std::map<int, uint32_t>& registers,
+                                   std::optional<uint32_t> more_used) {
+   Bytes& out = f->body;
++  PublishStack(&out, stack, more_used);
++  for (int code = 0; code < V8_WASM_UNIFORM_GP_PARAMETER_COUNT; ++code) {
++    if (code == kFramePointerRegister.code()) {
++      out.Get(stack);
++      out.Load(0);
++    } else if (code == kRootRegister.code()) {
++      out.GlobalGet(kRoot);
++    } else if (auto it = registers.find(code); it != registers.end()) {
++      out.Get(it->second);
++    } else {
++      out.I32(0);
++    }
++  }
++  CHECK_EQ(MacroAssembler::BuiltinTypeIndex(kImportedBuiltins[import]),
++           abi::kBuiltinTypeIndex);
++  out.Call(import);
++}
++
++void ModuleMaker::PublishStack(Bytes* f, uint32_t stack,
++                               std::optional<uint32_t> more_used) {
++  Bytes& out = *f;
+   out.GlobalGet(kStackBase);
+   out.Get(stack);
+   if (more_used) {
+@@ -2911,21 +4184,6 @@ void ModuleMaker::EmitCallBuiltin(Function* f, BuiltinImport import,
+   out.Get(stack);
+   out.Load(kPtr);
+   out.GlobalSet(kPublishedPc);
+-  for (int code = 0; code < V8_WASM_UNIFORM_GP_PARAMETER_COUNT; ++code) {
+-    if (code == kFramePointerRegister.code()) {
+-      out.Get(stack);
+-      out.Load(0);
+-    } else if (code == kRootRegister.code()) {
+-      out.GlobalGet(kRoot);
+-    } else if (auto it = registers.find(code); it != registers.end()) {
+-      out.Get(it->second);
+-    } else {
+-      out.I32(0);
+-    }
+-  }
+-  CHECK_EQ(MacroAssembler::BuiltinTypeIndex(kImportedBuiltins[import]),
+-           abi::kBuiltinTypeIndex);
+-  out.Call(import);
+ }
+ 
+ namespace {
+@@ -2947,22 +4205,43 @@ int32_t ChargeOf(const FunctionSig* sig) {
+ }
+ 
+ // The least that a frame has, for a function that has none of its own: its
+-// frame pointer is in the local `stack`, and S is there afterwards.
+-void MakeSmallFrame(Bytes* out, uint32_t stack, uint32_t instance) {
++// frame pointer is in the local `stack`, and S is there afterwards. Returns how
++// large it is, with room for so many references.
++uint32_t MakeSmallFrame(Bytes* out, uint32_t stack, uint32_t instance,
++                        uint32_t refs = 0) {
++  const uint32_t size = RoundUp<16>((4 + refs) * kPtr);
+   out->Get(stack);
+-  out->I32(4 * kPtr);
++  out->I32(static_cast<int32_t>(size));
+   out->Byte(kExprI32Sub);
+   out->Get(stack);
+   out->Store(0);
+   out->Get(stack);
+-  out->I32(4 * kPtr);
++  out->I32(static_cast<int32_t>(size));
+   out->Byte(kExprI32Sub);
+   out->Tee(stack);
+   out->I32(kMarker);
+-  out->Store(3 * kPtr);
++  out->Store(size - kPtr);
+   out->Get(stack);
+   out->Get(instance);
+-  out->Store(2 * kPtr);
++  out->Store(size - 2 * kPtr);
++  return size;
++}
++
++// Around a call of FramelessGuardHelper, for a function of its own convention
++// whose first parameters are locals of the same numbers: pushes its references,
++// and takes them and the instance back.
++void PushRefParameters(Bytes* out, const FunctionSig* sig) {
++  const uint32_t count = static_cast<uint32_t>(sig->parameter_count());
++  for (uint32_t i = count - RefCount(sig->parameters()); i < count; ++i) {
++    out->Get(i);
++  }
++}
++void TakeRefParameters(Bytes* out, const FunctionSig* sig) {
++  const uint32_t count = static_cast<uint32_t>(sig->parameter_count());
++  for (uint32_t i = count; i-- > count - RefCount(sig->parameters());) {
++    out->Set(i);
++  }
++  out->Set(count + 1);
+ }
+ 
+ }  // namespace
+@@ -3033,15 +4312,29 @@ uint32_t ModuleMaker::GuardHelper() {
+ // For a function that has no frame: one that is to have `size` bytes, for which
+ // there may be no room below `fp`, or that never has one. So nothing is written
+ // there but a small frame.
+-uint32_t ModuleMaker::FramelessGuardHelper() {
+-  if (frameless_guard_helper_) return *frameless_guard_helper_;
++//
++// With references, which the function was given: they come first, and as they are
++// afterwards last. `address` is a place that says how many there are.
++uint32_t ModuleMaker::FramelessGuardHelper(uint32_t refs) {
++  auto [it, is_new] = frameless_guard_helpers_.emplace(refs, 0);
++  if (!is_new) return it->second;
+   Function f;
+-  f.type = TypeIndex(std::string(4, kI32Code), std::string(1, kI32Code));
+-  constexpr uint32_t kStack = 0, kInstance = 1, kSize = 2, kAddress = 3;
+-  Locals locals(&f, 4);
++  f.type = TypeIndex(std::string(refs + 4, kI32Code),
++                     std::string(refs + 1, kI32Code));
++  const uint32_t kStack = refs, kInstance = refs + 1, kSize = refs + 2,
++                 kAddress = refs + 3;
++  Locals locals(&f, refs + 4);
+   const uint32_t saved = SavePerEntry(&f.body, &locals);
+   locals.Finish();
+-  MakeSmallFrame(&f.body, kStack, kInstance);
++  const uint32_t frame = MakeSmallFrame(&f.body, kStack, kInstance, refs);
++  const auto slot = [frame](uint32_t ref) {
++    return static_cast<uint32_t>(static_cast<int32_t>(frame) + RefSlotOffset(ref));
++  };
++  for (uint32_t ref = 0; ref < refs; ++ref) {
++    f.body.Get(kStack);
++    f.body.Get(ref);
++    f.body.Store(slot(ref));
++  }
+   f.body.Get(kStack);
+   f.body.Get(kAddress);
+   f.body.Store(kPtr);
+@@ -3049,11 +4342,15 @@ uint32_t ModuleMaker::FramelessGuardHelper() {
+   EmitCallBuiltin(&f, kStackGuard, kStack, {{gap.code(), kSize}}, kSize);
+   f.body.Byte(kExprDrop);
+   RestorePerEntry(&f.body, saved);
+-  // A collection may have moved it.
++  // A collection may have moved them.
+   f.body.Get(kStack);
+-  f.body.Load(2 * kPtr);
++  f.body.Load(frame - 2 * kPtr);
++  for (uint32_t ref = 0; ref < refs; ++ref) {
++    f.body.Get(kStack);
++    f.body.Load(slot(ref));
++  }
+   f.body.End();
+-  return *(frameless_guard_helper_ = AddHelper(std::move(f)));
++  return it->second = AddHelper(std::move(f));
+ }
+ 
+ void ModuleMaker::LargeFrameGate(uint32_t func_index) {
+@@ -3113,12 +4410,13 @@ void ModuleMaker::LargeFrameGate(uint32_t func_index) {
+   out.Byte(kExprReturnCall);
+   out.U32(ExitHelper(sig, true));
+   out.End();
++  PushRefParameters(&out, sig);
+   out.Get(stack);
+   out.Get(instance);
+   out.I32(f.frame_size);
+   push_address();
+-  out.Call(FramelessGuardHelper());
+-  out.Set(instance);
++  out.Call(FramelessGuardHelper(RefCount(sig->parameters())));
++  TakeRefParameters(&out, sig);
+   out.End();
+   for (uint32_t i = 0; i <= instance; ++i) out.Get(i);
+   out.Byte(kExprReturnCall);
+@@ -3282,7 +4580,7 @@ uint32_t ModuleMaker::WantsFreshStackHelper() {
+ // another stack.
+ uint32_t ModuleMaker::BeginAnewHelper(const FunctionSig* sig) {
+   const uint32_t direct_type = DirectType(sig);
+-  auto [it, is_new] = begin_anew_helpers_.emplace(direct_type, 0);
++  auto [it, is_new] = begin_anew_helpers_.emplace(SigKey(sig), 0);
+   if (!is_new) return it->second;
+   Function f;
+   f.type = DirectType(sig, 2);
+@@ -3307,6 +4605,7 @@ uint32_t ModuleMaker::BeginAnewHelper(const FunctionSig* sig) {
+   out.Byte(kExprReturnCall);
+   out.U32(ExitHelper(sig, true));
+   out.End();
++  PushRefParameters(&out, sig);
+   out.Get(stack);
+   out.Get(instance);
+   // Without another stack, one that is below this one's limit has no room, though
+@@ -3322,8 +4621,8 @@ uint32_t ModuleMaker::BeginAnewHelper(const FunctionSig* sig) {
+   out.Byte(kExprI32LtU);
+   out.Byte(kExprSelect);
+   out.Get(address);
+-  out.Call(FramelessGuardHelper());
+-  out.Set(instance);
++  out.Call(FramelessGuardHelper(RefCount(sig->parameters())));
++  TakeRefParameters(&out, sig);
+   for (uint32_t i = 0; i <= instance; ++i) out.Get(i);
+   push_entry();
+   out.Load(abi::kCodeIdOffset);
+@@ -3400,6 +4699,23 @@ uint32_t ModuleMaker::CatchHelper() {
+ 
+ namespace {
+ 
++// The references among the first `count` parameters of a helper are the last of
++// them. In their slots a collection finds and changes them.
++void KeepRefs(Bytes* out, uint32_t count, uint32_t refs, uint32_t slot) {
++  for (uint32_t i = 0; i < refs; ++i) {
++    out->Get(slot);
++    out->Get(count - 1 - i);
++    out->Store(i * kPtr);
++  }
++}
++void TakeRefs(Bytes* out, uint32_t count, uint32_t refs, uint32_t slot) {
++  for (uint32_t i = 0; i < refs; ++i) {
++    out->Get(slot);
++    out->Load(i * kPtr);
++    out->Set(count - 1 - i);
++  }
++}
++
+ // Pushes the instance of the frame whose S is in the local `stack`.
+ void InstanceOfFrame(Bytes* out, uint32_t stack) {
+   out->Get(stack);
+@@ -3584,18 +4900,20 @@ uint32_t ModuleMaker::MatchHelper(uint32_t tag_index) {
+   return it->second = AddHelper(std::move(f));
+ }
+ 
+-// (what the exception holds..., S, address)
++// (the numbers that the exception holds..., its references..., S, address
++//  [, where the last of the references may be kept])
+ uint32_t ModuleMaker::ThrowHelper(uint32_t tag_index) {
+   auto [it, is_new] = throw_helpers_.emplace(tag_index, 0);
+   if (!is_new) return it->second;
+   const WasmTag& tag = module_->tags[tag_index];
+   const FunctionSig* sig = tag.sig;
+   Function f;
++  const uint32_t count = static_cast<uint32_t>(sig->parameter_count());
++  const uint32_t refs = RefCount(sig->parameters());
++  const uint32_t stack = count, address = count + 1, slot = count + 2;
+   f.type = TypeIndex(
+-      Codes(sig->parameters()) + std::string(2, static_cast<char>(kI32Code)), "");
+-  const uint32_t stack = static_cast<uint32_t>(sig->parameter_count());
+-  const uint32_t address = stack + 1;
+-  Locals locals(&f, stack + 2);
++      Codes(sig->parameters()) + std::string(refs ? 3 : 2, kI32Code), "");
++  Locals locals(&f, count + (refs ? 3 : 2));
+   Bytes& out = f.body;
+   const uint32_t saved = SavePerEntry(&out, &locals);
+   const uint32_t values = locals.Add(kI32Code), word = locals.Add(kI32Code),
+@@ -3603,13 +4921,16 @@ uint32_t ModuleMaker::ThrowHelper(uint32_t tag_index) {
+   out.Get(stack);
+   out.Get(address);
+   out.Store(kPtr);
++  KeepRefs(&out, count, refs, slot);
+   out.I32(static_cast<int32_t>(WasmExceptionPackage::GetEncodedSize(module_, &tag)));
+   out.Set(values);
+   EmitCallBuiltin(&f, kAllocateValues, stack,
+                   {{RegisterOf(Builtin::kWasmAllocateFixedArray, 0), values}});
+   out.Set(values);
+   RestorePerEntry(&out, saved);
+-  // The array is new and what is written are small integers.
++  TakeRefs(&out, count, refs, slot);
++  // The array is new, so the collector need not know of what is written there.
++  const std::vector<uint32_t> places = DirectPlaces(sig->parameters());
+   uint32_t index = 0;
+   const auto store_word = [&] {
+     out.Set(word);
+@@ -3639,8 +4960,15 @@ uint32_t ModuleMaker::ThrowHelper(uint32_t tag_index) {
+     out.Byte(kExprI32ConvertI64);
+     store_word();
+   };
+-  for (uint32_t i = 0; i < sig->parameter_count(); ++i) {
+-    switch (*NumericCode(sig->GetParam(i))) {
++  for (uint32_t parameter = 0; parameter < count; ++parameter) {
++    const uint32_t i = places[parameter];
++    if (sig->GetParam(parameter).is_ref()) {
++      out.Get(values);
++      out.Get(i);
++      out.Store(FixedArray::OffsetOfElementAt(index++) - kHeapObjectTag);
++      continue;
++    }
++    switch (*NumericCode(sig->GetParam(parameter))) {
+       case kI32Code:
+         out.Get(i);
+         store_word();
+@@ -3707,9 +5035,8 @@ uint32_t ModuleMaker::RethrowHelper(BuiltinImport builtin) {
+ // Calls what lies at `entry`, in V8's convention. `on_fresh_stack`: it is a
+ // function of this module, which is to go on, on another stack of the engine.
+ uint32_t ModuleMaker::ExitHelper(const FunctionSig* sig, bool on_fresh_stack) {
+-  const uint32_t direct_type = DirectType(sig);
+   auto [it, is_new] =
+-      exit_helpers_.emplace(std::pair{direct_type, on_fresh_stack}, 0);
++      exit_helpers_.emplace(std::pair{SigKey(sig), on_fresh_stack}, 0);
+   if (!is_new) return it->second;
+   Function f;
+   f.type = DirectType(sig, 1);
+@@ -3737,11 +5064,17 @@ void CarrierToF32(Bytes* out) {
+   out->Byte(kExprF32ReinterpretI32);
+ }
+ 
+-// One of V8's places for a parameter or a result: a word of 64 bits has two.
+-struct Place {
+-  LinkageLocation location = LinkageLocation::ForAnyRegister();
+-  LinkageLocation high = LinkageLocation::ForAnyRegister();
+-};
++// Which of V8's places for parameters or results is the first of each: a word of
++// 64 bits has two.
++std::vector<size_t> FirstPlaces(base::Vector<const ValueType> types) {
++  std::vector<size_t> places;
++  size_t next = 0;
++  for (ValueType type : types) {
++    places.push_back(next);
++    next += type.kind() == kI64 ? 2 : 1;
++  }
++  return places;
++}
+ 
+ }  // namespace
+ 
+@@ -3762,19 +5095,21 @@ void ModuleMaker::CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+   out->Set(sp);
+ 
+   // Input 0 is the target, 1 the implicit argument.
++  // Of a register, the local that it is given.
+   std::map<int, std::pair<uint32_t, int>> registers;
++  const std::vector<uint32_t> places = DirectPlaces(sig->parameters());
+   size_t input = 2;
+   for (uint32_t i = 0; i < sig->parameter_count(); ++i) {
+-    const uint8_t code = *NumericCode(sig->GetParam(i));
++    const uint8_t code = CodeOf(sig->GetParam(i));
+     const int halves = code == kI64Code ? 2 : 1;
+     for (int half = 0; half < halves; ++half) {
+       const LinkageLocation location = descriptor->GetInputLocation(input++);
+       if (location.IsRegister()) {
+-        registers.emplace(location.AsRegister(), std::pair{i, half});
++        registers.emplace(location.AsRegister(), std::pair{places[i], half});
+         continue;
+       }
+       out->Get(sp);
+-      out->Get(i);
++      out->Get(places[i]);
+       if (code == kI64Code) {
+         if (half) {
+           out->Byte(kExprI64Const);
+@@ -3834,7 +5169,8 @@ void ModuleMaker::CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+       } else if (auto it = registers.find(code); it != registers.end()) {
+         const auto [parameter, half] = it->second;
+         out->Get(parameter);
+-        if (sig->GetParam(parameter).kind() == kI64) {
++        if (sig->GetParam(DirectOrder(sig->parameters())[parameter]).kind() ==
++            kI64) {
+           if (half) {
+             out->Byte(kExprI64Const);
+             out->Byte(32);
+@@ -3853,12 +5189,13 @@ void ModuleMaker::CallV8(Bytes* out, Locals* locals, const FunctionSig* sig,
+   out->Set(result);
+   RestorePerEntry(out, saved);
+ 
+-  size_t output = 0;
+-  for (uint32_t i = 0; i < sig->return_count(); ++i) {
+-    const uint8_t code = *NumericCode(sig->GetReturn(i));
++  const std::vector<size_t> outputs = FirstPlaces(sig->returns());
++  for (uint32_t i : DirectOrder(sig->returns())) {
++    const uint8_t code = CodeOf(sig->GetReturn(i));
+     const int halves = code == kI64Code ? 2 : 1;
+     for (int half = 0; half < halves; ++half) {
+-      const LinkageLocation location = descriptor->GetReturnLocation(output++);
++      const LinkageLocation location =
++          descriptor->GetReturnLocation(outputs[i] + half);
+       if (!location.IsRegister()) {
+         out->Get(sp);
+         LoadValue(out, code == kI64Code ? kI32Code : code,
+@@ -3900,7 +5237,8 @@ uint32_t ModuleMaker::IndirectHelper(const FunctionSig* sig,
+   const uint32_t index = count, stack = count + 1, instance = count + 2;
+   Locals locals(&f, count + 3);
+   const uint32_t table = locals.Add(kI32Code), found = locals.Add(kI32Code),
+-                 entry = locals.Add(kI32Code), id = locals.Add(kI32Code);
++                 entry = locals.Add(kI32Code), implicit = locals.Add(kI32Code),
++                 id = locals.Add(kI32Code);
+   Bytes& out = f.body;
+   const auto trap_if = [&](BuiltinImport trap) {
+     out.If();
+@@ -3949,10 +5287,26 @@ uint32_t ModuleMaker::IndirectHelper(const FunctionSig* sig,
+   out.Byte(kExprI32Shl);
+   out.Load(CodePointerTable());
+   out.Set(entry);
+-  // A direct function of this very instance is called as the engine calls: this
+-  // thread has all of the module, since it runs this.
+   out.Get(table);
+   out.Load(kEntry + WasmDispatchTable::kImplicitArgBias);
++  out.Set(implicit);
++  GoToEntry(&out, sig, implicit, entry, id);
++  out.End();
++  locals.Finish();
++  return it->second = AddHelper(std::move(f));
++}
++
++// The end of a helper that takes (parameters..., a number, S, instance): calls
++// what lies at `entry`.
++//
++// A direct function of this very instance is called as the engine calls: this
++// thread has all of the module, since it runs this. `id` is a local of its own.
++void ModuleMaker::GoToEntry(Bytes* f, const FunctionSig* sig, uint32_t implicit,
++                            uint32_t entry, uint32_t id) {
++  Bytes& out = *f;
++  const uint32_t count = static_cast<uint32_t>(sig->parameter_count());
++  const uint32_t stack = count + 1, instance = count + 2;
++  out.Get(implicit);
+   out.Get(instance);
+   out.Byte(kExprI32Eq);
+   out.If();
+@@ -3983,20 +5337,903 @@ uint32_t ModuleMaker::IndirectHelper(const FunctionSig* sig,
+   out.End();
+   for (uint32_t i = 0; i < count; ++i) out.Get(i);
+   out.Get(stack);
+-  out.Get(table);
+-  out.Load(kEntry + WasmDispatchTable::kImplicitArgBias);
++  out.Get(implicit);
+   out.Get(entry);
+   out.Byte(kExprReturnCall);
+   out.U32(ExitHelper(sig));
+-  out.End();
+-  locals.Finish();
++}
++
++// (parameters..., function, S, instance) -> results
++uint32_t ModuleMaker::CallRefHelper(const FunctionSig* sig) {
++  auto [it, is_new] = call_ref_helpers_.emplace(SigKey(sig), 0);
++  if (!is_new) return it->second;
++  Function f;
++  f.type = DirectType(sig, 1);
++  const uint32_t function = static_cast<uint32_t>(sig->parameter_count());
++  Locals locals(&f, function + 3);
++  const uint32_t implicit = locals.Add(kI32Code), entry = locals.Add(kI32Code),
++                 id = locals.Add(kI32Code);
++  locals.Finish();
++  static_assert(!V8_ENABLE_SANDBOX_BOOL);
++  Bytes& out = f.body;
++  out.Get(function);
++  out.Load(offsetof(WasmFuncRef, trusted_internal_) - kHeapObjectTag);
++  out.Tee(function);
++  out.Load(offsetof(WasmInternalFunction, protected_implicit_arg_) -
++           kHeapObjectTag);
++  out.Set(implicit);
++  out.Get(function);
++  out.Load(offsetof(WasmInternalFunction, raw_call_target_) - kHeapObjectTag);
++  out.I32(kSystemPointerSizeLog2);
++  out.Byte(kExprI32Shl);
++  out.Load(CodePointerTable());
++  out.Set(entry);
++  GoToEntry(&out, sig, implicit, entry, id);
++  out.End();
++  return it->second = AddHelper(std::move(f));
++}
++
++namespace {
++
++// Pushes the map of a type, from the instance of the frame.
++void LoadMap(Bytes* out, uint32_t type_index) {
++  out->Load(InstanceOffset(WasmTrustedInstanceData::kManagedObjectMapsOffset));
++  out->Load(FixedArray::OffsetOfElementAt(type_index) - kHeapObjectTag);
++}
++
++void PushPageFlags(Bytes* out, uint32_t object, uint32_t mask) {
++  out->Get(object);
++  out->I32(static_cast<int32_t>(~MemoryChunk::GetAlignmentMaskForAssembler()));
++  out->Byte(kExprI32And);
++  out->Load(kPageFlagsOffset);
++  out->I32(static_cast<int32_t>(mask));
++  out->Byte(kExprI32And);
++}
++
++uint32_t NewSpaceTop() {
++  return static_cast<uint32_t>(
++      IsolateData::GetOffset(IsolateFieldId::kNewAllocationInfoTop));
++}
++uint32_t NewSpaceLimit() {
++  return static_cast<uint32_t>(
++      IsolateData::GetOffset(IsolateFieldId::kNewAllocationInfoLimit));
++}
++
++}  // namespace
++
++// (object, offset, reference, S)
++//
++// Writes the reference into the object and tells the collector where it has to
++// know. That collects nothing. S may be the frame pointer of a function that has
++// no frame: then it is called for its caller.
++uint32_t ModuleMaker::StoreRefHelper() {
++  if (store_ref_helper_) return *store_ref_helper_;
++  Function f;
++  f.type = TypeIndex(std::string(4, kI32Code), "");
++  constexpr uint32_t kObject = 0, kOffset = 1, kValue = 2, kStack = 3;
++  f.locals.U32(0);
++  Bytes& out = f.body;
++  out.Get(kObject);
++  out.Get(kOffset);
++  out.Byte(kExprI32Add);
++  out.Get(kValue);
++  out.Store(0);
++  if (!v8_flags.disable_write_barriers) {
++    out.Get(kValue);
++    out.I32(kSmiTagMask);
++    out.Byte(kExprI32And);
++    out.If();
++    PushPageFlags(&out, kValue, MemoryChunk::kPointersToHereAreInterestingMask);
++    out.If();
++    PushPageFlags(&out, kObject,
++                  MemoryChunk::kPointersFromHereAreInterestingMask);
++    out.If();
++    PublishStack(&out, kStack, {});
++    out.Get(kObject);
++    out.Get(kObject);
++    out.Get(kOffset);
++    out.Byte(kExprI32Add);
++    out.Get(kStack);
++    out.Load(0);
++    out.GlobalGet(kRoot);
++    out.Call(kRecordWrite);
++    out.End();
++    out.End();
++    out.End();
++  }
++  out.End();
++  return *(store_ref_helper_ = AddHelper(std::move(f)));
++}
++
++// (the fields that are numbers..., those that are references..., S, address
++//  [, where the last of the references may be kept]) -> the object
++uint32_t ModuleMaker::NewStructHelper(uint32_t type_index, bool with_defaults) {
++  auto [it, is_new] =
++      new_struct_helpers_.emplace(std::pair{type_index, with_defaults}, 0);
++  if (!is_new) return it->second;
++  const StructType* type = module_->struct_type(ModuleTypeIndex{type_index});
++  std::vector<ValueType> fields;
++  if (!with_defaults) {
++    for (uint32_t i = 0; i < type->field_count(); ++i) {
++      fields.push_back(type->field(i).Unpacked());
++    }
++  }
++  const uint32_t count = static_cast<uint32_t>(fields.size());
++  const uint32_t refs = RefCount(base::VectorOf(fields));
++  const uint32_t stack = count, address = count + 1, slot = count + 2;
++  Function f;
++  f.type = TypeIndex(
++      Codes(base::VectorOf(fields)) + std::string(refs ? 3 : 2, kI32Code),
++      std::string(1, kI32Code));
++  Locals locals(&f, count + (refs ? 3 : 2));
++  Bytes& out = f.body;
++  const uint32_t saved = SavePerEntry(&out, &locals);
++  const uint32_t object = locals.Add(kI32Code), size = locals.Add(kI32Code),
++                 map = locals.Add(kI32Code);
++  locals.Finish();
++  InstanceOfFrame(&out, stack);
++  LoadMap(&out, type_index);
++  out.Set(map);
++  out.I32(WasmStruct::Size(type));
++  out.Set(size);
++  AllocateOr(&out, saved, object, size, map, {}, [&] {
++    out.Get(stack);
++    out.Get(address);
++    out.Store(kPtr);
++    KeepRefs(&out, count, refs, slot);
++    EmitCallBuiltin(&f, kAllocateStruct, stack,
++                    {{RegisterOf(Builtin::kWasmAllocateStructWithRtt, 0), map},
++                     {RegisterOf(Builtin::kWasmAllocateStructWithRtt, 1), size}});
++    out.Set(object);
++    RestorePerEntry(&out, saved);
++    TakeRefs(&out, count, refs, slot);
++  });
++  const std::vector<uint32_t> places = DirectPlaces(base::VectorOf(fields));
++  for (uint32_t i = 0; i < type->field_count(); ++i) {
++    const ValueType field = type->field(i);
++    out.Get(object);
++    if (!with_defaults) {
++      out.Get(places[i]);
++    } else if (field.is_ref()) {
++      out.Get(saved + 2);
++      out.Load(IsolateData::root_slot_offset(field.use_wasm_null()
++                                                 ? RootIndex::kWasmNull
++                                                 : RootIndex::kNullValue));
++    } else {
++      PushZero(&out, CodeOf(field.Unpacked()));
++    }
++    StoreFieldAt(&out, field, FieldOffset(type, i));
++  }
++  out.Get(object);
++  out.End();
++  return it->second = AddHelper(std::move(f));
++}
++
++// Makes an object of `size` bytes with `map` in the new space, or has `call` ask
++// V8 for one, which may collect. What follows a map lies in the object then, and
++// the number in `length`, if there is one.
++template <typename Call>
++void ModuleMaker::AllocateOr(Bytes* f, uint32_t saved, uint32_t object,
++                             uint32_t size, uint32_t map,
++                             std::optional<uint32_t> length, Call call) {
++  Bytes& out = *f;
++  if (!v8_flags.inline_new || v8_flags.single_generation) return call();
++  const uint32_t root = saved + 2;
++  out.Get(root);
++  out.Load(NewSpaceTop());
++  out.Tee(object);
++  out.Get(size);
++  out.Byte(kExprI32Add);
++  out.Get(root);
++  out.Load(NewSpaceLimit());
++  out.Byte(kExprI32GtU);
++  if (length) {
++    // An array may be as large as to need a page of its own.
++    out.Get(size);
++    out.I32(kMostInline);
++    out.Byte(kExprI32GtU);
++    out.Byte(kExprI32Ior);
++  }
++  out.If();
++  call();
++  out.Else();
++  out.Get(root);
++  out.Get(object);
++  out.Get(size);
++  out.Byte(kExprI32Add);
++  out.Store(NewSpaceTop());
++  out.Get(object);
++  out.Get(map);
++  out.Store(0);
++  out.Get(object);
++  out.Get(root);
++  out.Load(IsolateData::root_slot_offset(RootIndex::kEmptyFixedArray));
++  out.Store(offsetof(JSReceiver, properties_or_hash_));
++  out.Get(object);
++  out.I32(kHeapObjectTag);
++  out.Byte(kExprI32Add);
++  out.Set(object);
++  if (length) {
++    out.Get(object);
++    out.Get(*length);
++    out.Store(kArrayLength);
++  }
++  out.End();
++}
++
++// ([the value,] length, or length and value where that is a reference, S, address
++//  [, where that reference may be kept]) -> the array
++uint32_t ModuleMaker::NewArrayHelper(uint32_t type_index, Content content) {
++  auto [it, is_new] = new_array_helpers_.emplace(
++      std::pair{type_index, static_cast<uint32_t>(content)}, 0);
++  if (!is_new) return it->second;
++  const ArrayType* type = module_->array_type(ModuleTypeIndex{type_index});
++  const ValueType element = type->element_type();
++  const bool has_value = content == Content::kValue;
++  const bool has_ref = has_value && element.is_ref();
++  const uint32_t length = has_value && !has_ref ? 1 : 0;
++  uint32_t value = has_ref ? 1 : 0;
++  const uint32_t stack = has_value ? 2 : 1, address = stack + 1, slot = stack + 2;
++  Function f;
++  std::string parameters;
++  if (has_value && !has_ref) parameters.push_back(CodeOf(element.Unpacked()));
++  parameters.append(has_ref ? 5 : 3, kI32Code);
++  f.type = TypeIndex(parameters, std::string(1, kI32Code));
++  Locals locals(&f, static_cast<uint32_t>(parameters.size()));
++  Bytes& out = f.body;
++  const uint32_t saved = SavePerEntry(&out, &locals);
++  const uint32_t object = locals.Add(kI32Code), size = locals.Add(kI32Code),
++                 map = locals.Add(kI32Code), bytes = locals.Add(kI32Code),
++                 at = locals.Add(kI32Code), end = locals.Add(kI32Code);
++  out.Get(length);
++  out.I32(WasmArray::MaxLength(type));
++  out.Byte(kExprI32GtU);
++  out.If();
++  out.Get(stack);
++  out.Get(address);
++  out.Call(TrapHelper(kArrayTooLarge, true));
++  out.Byte(kExprUnreachable);
++  out.End();
++  InstanceOfFrame(&out, stack);
++  LoadMap(&out, type_index);
++  out.Set(map);
++  out.Get(length);
++  out.I32(element.value_kind_size_log2());
++  out.Byte(kExprI32Shl);
++  out.Tee(bytes);
++  out.I32(WasmArray::kHeaderSize + kObjectAlignmentMask);
++  out.Byte(kExprI32Add);
++  out.I32(~static_cast<int32_t>(kObjectAlignmentMask));
++  out.Byte(kExprI32And);
++  out.Set(size);
++  AllocateOr(&out, saved, object, size, map, length, [&] {
++    out.Get(stack);
++    out.Get(address);
++    out.Store(kPtr);
++    if (has_ref) {
++      out.Get(slot);
++      out.Get(value);
++      out.Store(0);
++    }
++    out.I32(element.value_kind_size());
++    out.Set(at);
++    constexpr Builtin kBuiltin = Builtin::kWasmAllocateArray_Uninitialized;
++    EmitCallBuiltin(&f, kAllocateArray, stack,
++                    {{RegisterOf(kBuiltin, 0), map},
++                     {RegisterOf(kBuiltin, 1), length},
++                     {RegisterOf(kBuiltin, 2), at}});
++    out.Set(object);
++    RestorePerEntry(&out, saved);
++    if (has_ref) {
++      out.Get(slot);
++      out.Load(0);
++      out.Set(value);
++    }
++  });
++  if (content != Content::kNothing) {
++    uint8_t code = CodeOf(element.Unpacked());
++    ValueType written = element;
++    if (content == Content::kDefault) {
++      if (!element.is_ref()) {
++        // What is all zeros is written as whole words, to the end of the object.
++        code = kI32Code;
++        written = kWasmI32;
++        out.Get(size);
++        out.I32(WasmArray::kHeaderSize);
++        out.Byte(kExprI32Sub);
++        out.Set(bytes);
++      }
++      value = locals.Add(code);
++      if (element.is_ref()) {
++        out.Get(saved + 2);
++        out.Load(IsolateData::root_slot_offset(element.use_wasm_null()
++                                                   ? RootIndex::kWasmNull
++                                                   : RootIndex::kNullValue));
++        out.Set(value);
++      } else {
++        // Many at once are the engine's to fill.
++        out.Get(bytes);
++        out.I32(kMostInLoop);
++        out.Byte(kExprI32GtU);
++        out.If();
++        out.Get(object);
++        out.I32(kElements);
++        out.Byte(kExprI32Add);
++        out.I32(0);
++        out.Get(bytes);
++        out.Byte(kNumericPrefix), out.Byte(0x0b), out.Byte(0);
++        out.Get(object);
++        out.Byte(kExprReturn);
++        out.End();
++      }
++    }
++    out.Get(object);
++    out.Tee(at);
++    out.Get(bytes);
++    out.Byte(kExprI32Add);
++    out.Set(end);
++    FillFrom(&out, at, end, [&] {
++      out.Get(at);
++      out.Get(value);
++      StoreFieldAt(&out, written, kElements);
++    }, written.value_kind_size());
++  }
++  out.Get(object);
++  out.End();
++  locals.Finish();
++  return it->second = AddHelper(std::move(f));
++}
++
++// Does `store` for every `size` bytes from `at` to `end`.
++template <typename Store>
++void ModuleMaker::FillFrom(Bytes* f, uint32_t at, uint32_t end, Store store,
++                           uint32_t size) {
++  Bytes& out = *f;
++  out.Get(at);
++  out.Get(end);
++  out.Byte(kExprI32Ne);
++  out.If();
++  out.Byte(kExprLoop);
++  out.Byte(kVoidCode);
++  store();
++  out.Get(at);
++  out.I32(static_cast<int32_t>(size));
++  out.Byte(kExprI32Add);
++  out.Tee(at);
++  out.Get(end);
++  out.Byte(kExprI32Ne);
++  out.Byte(kExprBrIf);
++  out.U32(0);
++  out.End();
++  out.End();
++}
++
++// (index, value, length, array, S, address), or (index, length, value, array,
++// ...) where the value is a reference. The array is not null.
++uint32_t ModuleMaker::FillArrayHelper(uint32_t type_index) {
++  auto [it, is_new] = fill_array_helpers_.emplace(type_index, 0);
++  if (!is_new) return it->second;
++  const ValueType element =
++      module_->array_type(ModuleTypeIndex{type_index})->element_type();
++  const bool is_ref = element.is_ref();
++  constexpr uint32_t kIndex = 0, kArray = 3, kStack = 4, kAddress = 5;
++  const uint32_t value = is_ref ? 2 : 1, length = is_ref ? 1 : 2;
++  std::string parameters(6, kI32Code);
++  parameters[value] = CodeOf(element.Unpacked());
++  Function f;
++  f.type = TypeIndex(parameters, "");
++  Locals locals(&f, 6);
++  const uint32_t at = locals.Add(kI32Code), end = locals.Add(kI32Code);
++  locals.Finish();
++  Bytes& out = f.body;
++  out.Get(kIndex);
++  out.Get(length);
++  out.Byte(kExprI32Add);
++  out.Tee(end);
++  out.Get(kArray);
++  out.Load(kArrayLength);
++  out.Byte(kExprI32GtU);
++  out.Get(end);
++  out.Get(kIndex);
++  out.Byte(kExprI32LtU);
++  out.Byte(kExprI32Ior);
++  out.If();
++  out.Get(kStack);
++  out.Get(kAddress);
++  out.Call(TrapHelper(kArrayOutOfBounds, true));
++  out.Byte(kExprUnreachable);
++  out.End();
++  const int shift = element.value_kind_size_log2();
++  for (const auto& [to, from] : {std::pair{at, kIndex}, std::pair{end, end}}) {
++    out.Get(from);
++    out.I32(shift);
++    out.Byte(kExprI32Shl);
++    if (!is_ref) {
++      out.Get(kArray);
++      out.Byte(kExprI32Add);
++    }
++    out.Set(to);
++  }
++  FillFrom(&out, at, end, [&] {
++    if (is_ref) {
++      out.Get(kArray);
++      out.Get(at);
++      out.I32(kElements);
++      out.Byte(kExprI32Add);
++      out.Get(value);
++      out.Get(kStack);
++      out.Call(StoreRefHelper());
++    } else {
++      out.Get(at);
++      out.Get(value);
++      StoreFieldAt(&out, element, kElements);
++    }
++  }, element.value_kind_size());
++  out.End();
++  return it->second = AddHelper(std::move(f));
++}
++
++// (reference, instance) -> whether it has the type
++uint32_t ModuleMaker::IsSubtypeHelper(uint32_t type_index, uint32_t how) {
++  auto [it, is_new] = is_subtype_helpers_.emplace(std::pair{type_index, how}, 0);
++  if (!is_new) return it->second;
++  Function f;
++  f.type = TypeIndex(std::string(2, kI32Code), std::string(1, kI32Code));
++  constexpr uint32_t kObject = 0, kInstance = 1;
++  Locals locals(&f, 2);
++  const uint32_t map = locals.Add(kI32Code), wanted = locals.Add(kI32Code);
++  locals.Finish();
++  Bytes& out = f.body;
++  const auto return_if = [&out](uint32_t result) {
++    out.If();
++    out.I32(static_cast<int32_t>(result));
++    out.Byte(kExprReturn);
++    out.End();
++  };
++  const auto object_is_smi = [&] {
++    out.Get(kObject);
++    out.I32(kSmiTagMask);
++    out.Byte(kExprI32And);
++    out.Byte(kExprI32Eqz);
++  };
++  const auto load_map = [&] {
++    out.Get(kObject);
++    // An offset cannot be below 0.
++    static_assert(offsetof(HeapObject, map_) < kHeapObjectTag);
++    out.I32(kHeapObjectTag);
++    out.Byte(kExprI32Sub);
++    out.Load(offsetof(HeapObject, map_));
++  };
++  const auto instance_type = [&] {
++    out.Access(kExprI32LoadMem16U, 1,
++               offsetof(Map, instance_type_) - kHeapObjectTag);
++  };
++  const auto is_wasm_object = [&] {
++    instance_type();
++    out.I32(FIRST_WASM_OBJECT_TYPE);
++    out.Byte(kExprI32Sub);
++    out.I32(LAST_WASM_OBJECT_TYPE - FIRST_WASM_OBJECT_TYPE);
++    out.Byte(kExprI32LeU);
++  };
++  if (how & kMayBeNull) {
++    out.Get(kObject);
++    out.GlobalGet(kRoot);
++    out.Load(IsolateData::root_slot_offset(
++        how & kHasWasmNull ? RootIndex::kWasmNull : RootIndex::kNullValue));
++    out.Byte(kExprI32Eq);
++    return_if(how & kNullIsOne ? 1 : 0);
++  }
++  if (type_index & kGenericType) {
++    const uint32_t generic = type_index & ~kGenericType;
++    if (generic == kIsNone) {
++      out.I32(0);
++    } else if (generic == kIsI31) {
++      object_is_smi();
++    } else {
++      object_is_smi();
++      return_if(generic == kIsEq);
++      load_map();
++      if (generic == kIsEq) {
++        is_wasm_object();
++      } else {
++        instance_type();
++        out.I32(generic == kIsStruct ? WASM_STRUCT_TYPE : WASM_ARRAY_TYPE);
++        out.Byte(kExprI32Eq);
++      }
++    }
++    out.End();
++    return it->second = AddHelper(std::move(f));
++  }
++  if (how & kMayBeSmi) {
++    object_is_smi();
++    return_if(0);
++  }
++  load_map();
++  out.Tee(map);
++  out.Get(kInstance);
++  LoadMap(&out, type_index);
++  const ModuleTypeIndex index{type_index};
++  if (!module_->type(index).is_final) {
++    out.Tee(wanted);
++    out.Byte(kExprI32Eq);
++    return_if(1);
++    if (how & kMayBeAny) {
++      out.Get(map);
++      is_wasm_object();
++      out.Byte(kExprI32Eqz);
++      return_if(0);
++    }
++    out.Get(map);
++    out.Load(offsetof(Map, constructor_or_back_pointer_or_native_context_) -
++             kHeapObjectTag);
++    out.Set(map);
++    const uint32_t depth = GetSubtypingDepth(module_, index);
++    if (depth >= kMinimumSupertypeArraySize) {
++      out.Get(map);
++      out.Load(offsetof(WasmTypeInfo, supertypes_length_) - kHeapObjectTag);
++      out.I32(static_cast<int32_t>(Smi::FromInt(depth).ptr()));
++      out.Byte(kExprI32LeU);
++      return_if(0);
++    }
++    out.Get(map);
++    out.Load(WasmTypeInfo::kSupertypesOffset + depth * kTaggedSize -
++             kHeapObjectTag);
++    out.Get(wanted);
++  }
++  out.Byte(kExprI32Eq);
++  out.End();
++  return it->second = AddHelper(std::move(f));
++}
++
++// (index of a function, S, address) -> the reference to it
++uint32_t ModuleMaker::GetFuncRefHelper() {
++  if (get_func_ref_helper_) return *get_func_ref_helper_;
++  Function f;
++  f.type = TypeIndex(std::string(3, kI32Code), std::string(1, kI32Code));
++  constexpr uint32_t kIndex = 0, kStack = 1, kAddress = 2;
++  Locals locals(&f, 3);
++  const uint32_t instance = locals.Add(kI32Code), found = locals.Add(kI32Code);
++  locals.Finish();
++  Bytes& out = f.body;
++  InstanceOfFrame(&out, kStack);
++  out.Tee(instance);
++  out.Load(InstanceOffset(WasmTrustedInstanceData::kFuncRefsOffset));
++  out.Get(kIndex);
++  out.I32(kTaggedSizeLog2);
++  out.Byte(kExprI32Shl);
++  out.Byte(kExprI32Add);
++  out.Load(FixedArray::OffsetOfElementAt(0) - kHeapObjectTag);
++  out.Tee(found);
++  out.I32(kSmiTagMask);
++  out.Byte(kExprI32And);
++  out.If();
++  out.Get(found);
++  out.Byte(kExprReturn);
++  out.End();
++  out.Get(instance);
++  out.Get(kIndex);
++  out.Get(kStack);
++  out.Get(kAddress);
++  out.Call(BuiltinHelper(kRefFunc, 2));
++  out.End();
++  return *(get_func_ref_helper_ = AddHelper(std::move(f)));
++}
++
++// (parameters of the builtin..., S, address) -> its result
++uint32_t ModuleMaker::BuiltinHelper(BuiltinImport builtin, uint32_t count) {
++  auto [it, is_new] = builtin_helpers_.emplace(std::pair{builtin, count}, 0);
++  if (!is_new) return it->second;
++  Function f;
++  f.type = TypeIndex(std::string(count + 2, kI32Code), std::string(1, kI32Code));
++  Locals locals(&f, count + 2);
++  const uint32_t saved = SavePerEntry(&f.body, &locals);
++  locals.Finish();
++  f.body.Get(count);
++  f.body.Get(count + 1);
++  f.body.Store(kPtr);
++  std::map<int, uint32_t> registers;
++  for (uint32_t i = 0; i < count; ++i) {
++    registers.emplace(RegisterOf(kImportedBuiltins[builtin], i), i);
++  }
++  CHECK_EQ(registers.size(), count);
++  EmitCallBuiltin(&f, builtin, count, registers);
++  RestorePerEntry(&f.body, saved);
++  f.body.End();
++  return it->second = AddHelper(std::move(f));
++}
++
++// static
++bool ModuleMaker::HasStringHelper(WellKnownImport import) {
++  switch (import) {
++    case WellKnownImport::kStringCast:
++    case WellKnownImport::kStringTest:
++    case WellKnownImport::kStringLength:
++    case WellKnownImport::kStringCharCodeAt:
++    case WellKnownImport::kStringEquals:
++    case WellKnownImport::kStringCompare:
++    case WellKnownImport::kStringConcat:
++    case WellKnownImport::kStringSubstring:
++    case WellKnownImport::kStringFromCharCode:
++    case WellKnownImport::kStringFromCodePoint:
++    case WellKnownImport::kStringFromWtf16Array:
++    case WellKnownImport::kStringToWtf16Array:
++      return true;
++    default:
++      return false;
++  }
++}
++
++// (parameters..., S, address) -> the result
++//
++// What a module imports of "wasm:js-string", which the module that imports it is
++// compiled for: nobody can put another function in its place.
++uint32_t ModuleMaker::StringHelper(WellKnownImport import,
++                                   const FunctionSig* sig) {
++  auto [it, is_new] = string_helpers_.emplace(import, 0);
++  if (!is_new) return it->second;
++  using WKI = WellKnownImport;
++  Function f;
++  const uint32_t count = static_cast<uint32_t>(sig->parameter_count());
++  const uint32_t stack = count, address = count + 1;
++  f.type = DirectType(sig);
++  Locals locals(&f, count + 2);
++  Bytes& out = f.body;
++  const uint32_t saved = SavePerEntry(&out, &locals);
++  const uint32_t type = locals.Add(kI32Code), other = locals.Add(kI32Code);
++  locals.Finish();
++  // The numbers come first.
++  const std::vector<uint32_t> places = DirectPlaces(sig->parameters());
++  const auto trap_if = [&](BuiltinImport trap) {
++    out.If();
++    out.Get(stack);
++    out.Get(address);
++    out.Call(TrapHelper(trap, true));
++    out.Byte(kExprUnreachable);
++    out.End();
++  };
++  const auto is_smi = [&](uint32_t object) {
++    out.Get(object);
++    out.I32(kSmiTagMask);
++    out.Byte(kExprI32And);
++    out.Byte(kExprI32Eqz);
++  };
++  const auto load_type = [&](uint32_t object) {
++    out.Get(object);
++    out.I32(kHeapObjectTag);
++    out.Byte(kExprI32Sub);
++    out.Load(offsetof(HeapObject, map_));
++    out.Access(kExprI32LoadMem16U, 1,
++               offsetof(Map, instance_type_) - kHeapObjectTag);
++    out.Set(type);
++  };
++  const auto check_string = [&](uint32_t object) {
++    is_smi(object);
++    trap_if(kIllegalCast);
++    load_type(object);
++    out.Get(type);
++    out.I32(FIRST_NONSTRING_TYPE);
++    out.Byte(kExprI32GeU);
++    trap_if(kIllegalCast);
++  };
++  const auto push_root = [&](RootIndex root) {
++    out.Get(saved + 2);
++    out.Load(IsolateData::root_slot_offset(root));
++  };
++  const auto field = [](const compiler::FieldAccess& access) {
++    return static_cast<uint32_t>(access.offset - kHeapObjectTag);
++  };
++  const uint32_t length_offset = field(compiler::AccessBuilder::ForStringLength());
++  const auto call = [&](BuiltinImport builtin, std::vector<uint32_t> parameters) {
++    std::map<int, uint32_t> registers;
++    for (size_t i = 0; i < parameters.size(); ++i) {
++      registers.emplace(
++          RegisterOf(kImportedBuiltins[builtin], static_cast<int>(i)),
++          parameters[i]);
++    }
++    CHECK_EQ(registers.size(), parameters.size());
++    out.Get(stack);
++    out.Get(address);
++    out.Store(kPtr);
++    if (builtin == kStringAdd) registers.emplace(kContextRegister.code(), other);
++    EmitCallBuiltin(&f, builtin, stack, registers);
++    RestorePerEntry(&out, saved);
++  };
++  const auto set_smi = [&](int value) {
++    out.I32(static_cast<int32_t>(Smi::FromInt(value).ptr()));
++    out.Set(other);
++  };
++  switch (import) {
++    case WKI::kStringCast:
++      check_string(0);
++      out.Get(0);
++      break;
++    case WKI::kStringTest:
++      is_smi(0);
++      out.If();
++      out.I32(0);
++      out.Byte(kExprReturn);
++      out.End();
++      load_type(0);
++      out.Get(type);
++      out.I32(FIRST_NONSTRING_TYPE);
++      out.Byte(kExprI32LtU);
++      break;
++    case WKI::kStringLength:
++      check_string(0);
++      out.Get(0);
++      out.Load(length_offset);
++      break;
++    case WKI::kStringCharCodeAt: {
++      const uint32_t string = places[0], index = places[1];
++      check_string(string);
++      out.Byte(kExprBlock), out.Byte(kVoidCode);
++      out.Byte(kExprLoop), out.Byte(kVoidCode);
++      out.Get(type);
++      out.I32(kStringRepresentationMask);
++      out.Byte(kExprI32And);
++      out.Tee(other);
++      out.Byte(kExprI32Eqz);
++      static_assert(kSeqStringTag == 0);
++      out.If();
++      {
++        out.Get(index);
++        out.Get(string);
++        out.Load(length_offset);
++        out.Byte(kExprI32GeU);
++        // The builtin says what is wrong.
++        out.Byte(kExprBrIf), out.U32(2);
++        out.Get(string);
++        out.Get(index);
++        out.Byte(kExprI32Add);
++        out.Get(type);
++        out.I32(kStringEncodingMask);
++        out.Byte(kExprI32And);
++        static_assert(kTwoByteStringTag == 0);
++        out.If();
++        out.Get(string);
++        out.Get(index);
++        out.Byte(kExprI32Add);
++        out.Access(
++            kExprI32LoadMem8U, 0,
++            compiler::AccessBuilder::ForSeqOneByteStringCharacter().header_size -
++                kHeapObjectTag);
++        out.Byte(kExprReturn);
++        out.End();
++        out.Get(index);
++        out.Byte(kExprI32Add);
++        out.Access(
++            kExprI32LoadMem16U, 1,
++            compiler::AccessBuilder::ForSeqTwoByteStringCharacter().header_size -
++                kHeapObjectTag);
++        out.Byte(kExprReturn);
++      }
++      out.End();
++      out.Get(other);
++      out.I32(kThinStringTag);
++      out.Byte(kExprI32Eq);
++      out.If();
++      out.Get(string);
++      out.Load(field(compiler::AccessBuilder::ForThinStringActual()));
++      out.Set(string);
++      load_type(string);
++      out.Byte(kExprBr), out.U32(1);
++      out.End();
++      out.Get(other);
++      out.I32(kConsStringTag);
++      out.Byte(kExprI32Ne);
++      out.Byte(kExprBrIf), out.U32(1);
++      out.Get(string);
++      out.Load(field(compiler::AccessBuilder::ForConsStringSecond()));
++      push_root(RootIndex::kempty_string);
++      out.Byte(kExprI32Ne);
++      out.Byte(kExprBrIf), out.U32(1);
++      out.Get(string);
++      out.Load(field(compiler::AccessBuilder::ForConsStringFirst()));
++      out.Set(string);
++      load_type(string);
++      out.Byte(kExprBr), out.U32(0);
++      out.End();
++      out.End();
++      call(kStringAsWtf16, {string});
++      out.Set(string);
++      call(kStringGetCodeUnit, {string, index});
++      break;
++    }
++    case WKI::kStringEquals: {
++      for (uint32_t string : {0, 1}) {
++        out.Get(string);
++        push_root(RootIndex::kNullValue);
++        out.Byte(kExprI32Ne);
++        out.If();
++        check_string(string);
++        out.End();
++      }
++      out.Get(0);
++      out.Get(1);
++      out.Byte(kExprI32Eq);
++      out.If();
++      out.I32(1);
++      out.Byte(kExprReturn);
++      out.End();
++      for (uint32_t string : {0, 1}) {
++        out.Get(string);
++        push_root(RootIndex::kNullValue);
++        out.Byte(kExprI32Eq);
++        out.If();
++        out.I32(0);
++        out.Byte(kExprReturn);
++        out.End();
++      }
++      out.Get(0);
++      out.Load(length_offset);
++      out.Get(1);
++      out.Load(length_offset);
++      out.Byte(kExprI32Ne);
++      out.If();
++      out.I32(0);
++      out.Byte(kExprReturn);
++      out.End();
++      call(kStringEqual, {0, 1});
++      break;
++    }
++    case WKI::kStringCompare:
++      check_string(0);
++      check_string(1);
++      call(kStringCompare, {0, 1});
++      out.I32(kSmiTagSize + kSmiShiftSize);
++      out.Byte(kExprI32ShrS);
++      break;
++    case WKI::kStringConcat:
++      check_string(0);
++      check_string(1);
++      InstanceOfFrame(&out, stack);
++      out.Load(InstanceOffset(WasmTrustedInstanceData::kNativeContextOffset));
++      out.Set(other);
++      call(kStringAdd, {0, 1});
++      break;
++    case WKI::kStringSubstring:
++      check_string(places[0]);
++      call(kStringAsWtf16, {places[0]});
++      out.Set(places[0]);
++      call(kStringSlice, {places[0], places[1], places[2]});
++      break;
++    case WKI::kStringFromCharCode:
++      out.Get(0);
++      out.I32(0xffff);
++      out.Byte(kExprI32And);
++      out.Set(0);
++      [[fallthrough]];
++    case WKI::kStringFromCodePoint:
++      set_smi(0);
++      call(kStringFromCodePoint, {0, other});
++      break;
++    case WKI::kStringFromWtf16Array:
++      out.Get(places[0]);
++      push_root(RootIndex::kWasmNull);
++      out.Byte(kExprI32Eq);
++      trap_if(kNullDereference);
++      set_smi(UnicodeConfig::kWtf16Unshared().raw_as_int());
++      call(kStringNewWtf16Array, {places[0], places[1], places[2], other});
++      break;
++    case WKI::kStringToWtf16Array:
++      check_string(places[0]);
++      out.Get(places[1]);
++      push_root(RootIndex::kWasmNull);
++      out.Byte(kExprI32Eq);
++      trap_if(kNullDereference);
++      call(kStringEncodeWtf16Array, {places[0], places[1], places[2]});
++      break;
++    default:
++      UNREACHABLE();
++  }
++  out.End();
+   return it->second = AddHelper(std::move(f));
+ }
+ 
+ // (V8's registers..., the direct function) -> V8's result
+ uint32_t ModuleMaker::EntryHelper(const FunctionSig* sig) {
+   const uint32_t direct_type = DirectType(sig);
+-  auto [it, is_new] = entry_helpers_.emplace(direct_type, 0);
++  auto [it, is_new] = entry_helpers_.emplace(SigKey(sig), 0);
+   if (!is_new) return it->second;
+   const compiler::CallDescriptor* descriptor = Descriptor(sig);
+   const int parameter_slots = static_cast<int>(descriptor->ParameterSlotCount());
+@@ -4078,12 +6315,13 @@ uint32_t ModuleMaker::EntryHelper(const FunctionSig* sig) {
+   out.Get(kRootRegister.code());
+   out.GlobalSet(kRoot);
+ 
+-  size_t input = 2;
+-  for (uint32_t i = 0; i < sig->parameter_count(); ++i) {
+-    const uint8_t code = *NumericCode(sig->GetParam(i));
++  const std::vector<size_t> inputs = FirstPlaces(sig->parameters());
++  for (uint32_t i : DirectOrder(sig->parameters())) {
++    const uint8_t code = CodeOf(sig->GetParam(i));
+     const int halves = code == kI64Code ? 2 : 1;
+     for (int half = 0; half < halves; ++half) {
+-      const LinkageLocation location = descriptor->GetInputLocation(input++);
++      const LinkageLocation location =
++          descriptor->GetInputLocation(2 + inputs[i] + half);
+       if (location.IsRegister()) {
+         out.Get(location.AsRegister());
+       } else {
+@@ -4109,14 +6347,16 @@ uint32_t ModuleMaker::EntryHelper(const FunctionSig* sig) {
+   out.U32(direct_type);
+ 
+   std::vector<uint32_t> results(sig->return_count());
+-  for (size_t i = results.size(); i-- > 0;) {
+-    results[i] = locals.Add(*NumericCode(sig->GetReturn(i)));
++  const std::vector<uint32_t> order = DirectOrder(sig->returns());
++  for (size_t at = results.size(); at-- > 0;) {
++    const uint32_t i = order[at];
++    results[i] = locals.Add(CodeOf(sig->GetReturn(i)));
+     out.Set(results[i]);
+   }
+   const uint32_t first = locals.Add(kI32Code);
+   size_t output = 0;
+   for (uint32_t i = 0; i < sig->return_count(); ++i) {
+-    const uint8_t code = *NumericCode(sig->GetReturn(i));
++    const uint8_t code = CodeOf(sig->GetReturn(i));
+     const int halves = code == kI64Code ? 2 : 1;
+     for (int half = 0; half < halves; ++half) {
+       const LinkageLocation location = descriptor->GetReturnLocation(output++);
+@@ -4231,6 +6471,27 @@ Function ModuleMaker::StartFunction(uint32_t count) {
+   return f;
+ }
+ 
++Bytes ModuleMaker::NameSection() {
++  Bytes names;
++  names.U32(module_->num_declared_functions +
++            static_cast<uint32_t>(helpers_.size()));
++  for (uint32_t i = 0; i < module_->num_declared_functions; ++i) {
++    const uint32_t index = module_->num_imported_functions + i;
++    names.U32(FunctionIndex(index));
++    names.Name("direct " + std::to_string(index));
++  }
++  for (uint32_t i = 0; i < helpers_.size(); ++i) {
++    names.U32(FirstHelperIndex() + i);
++    names.Name(i < helper_names_.size() ? helper_names_[i] : "helper");
++  }
++  Bytes content;
++  content.Name("name");
++  content.Section(1, names);
++  Bytes section;
++  section.Section(kUnknownSectionCode, content);
++  return section;
++}
++
+ CodeDispatch::DirectModule ModuleMaker::Build(
+     base::Vector<const uint32_t> direct, base::Vector<const Address> starts) {
+   const uint32_t imported = module_->num_imported_functions;
+@@ -4287,11 +6548,14 @@ CodeDispatch::DirectModule ModuleMaker::Build(
+       section.Name(CodeHost::kNumberedModule);
+       section.Name(std::to_string(i));
+       section.Byte(kExternalFunction);
+-      section.U32(i == kCallEntry ? abi::kCallEntryTypeIndex
+-                                  : abi::kBuiltinTypeIndex);
++      section.U32(i == kCallEntry     ? abi::kCallEntryTypeIndex
++                  : i == kRecordWrite ? abi::kWriteBarrierTypeIndex
++                                      : abi::kBuiltinTypeIndex);
+       import_entries.push_back(static_cast<uint32_t>(
+           i == kCallEntry ? CodeDispatch::CallEntryAddress()
+-                          : Builtins::CallEntrypointOf(kImportedBuiltins[i])));
++          : i == kRecordWrite
++              ? Builtins::CallEntrypointOf(Builtin::kRecordWriteIgnoreFP)
++              : Builtins::CallEntrypointOf(kImportedBuiltins[i])));
+     }
+     const auto global = [&](const std::string& name, uint8_t code) {
+       section.Name(CodeHost::kNamedModule);
+@@ -4437,6 +6701,7 @@ CodeDispatch::DirectModule ModuleMaker::Build(
+       append(f->locals);
+       append(f->body);
+     }
++    if (v8_flags.trace_wasm_direct) append(NameSection());
+     return {std::move(bytes), std::move(import_entries)};
+   }
+ }
+@@ -4678,6 +6943,10 @@ class WritingJob : public JobTask {
+ };
+ 
+ uint32_t ModuleMaker::HelperFor(const Want& want) {
++  if (v8_flags.trace_wasm_direct) {
++    helper_name_ = "helper " + std::to_string(want.kind) + " " +
++                   std::to_string(want.a) + " " + std::to_string(want.b);
++  }
+   switch (want.kind) {
+     case Want::kTrap:
+       return TrapHelper(static_cast<BuiltinImport>(want.a), want.b);
+@@ -4705,6 +6974,24 @@ uint32_t ModuleMaker::HelperFor(const Want& want) {
+       return BeginAnewHelper(want.sig);
+     case Want::kIndirect:
+       return IndirectHelper(want.sig, want.a, CanonicalTypeIndex{want.b});
++    case Want::kCallRef:
++      return CallRefHelper(want.sig);
++    case Want::kStoreRef:
++      return StoreRefHelper();
++    case Want::kNewStruct:
++      return NewStructHelper(want.a, want.b);
++    case Want::kNewArray:
++      return NewArrayHelper(want.a, static_cast<Content>(want.b));
++    case Want::kIsSubtype:
++      return IsSubtypeHelper(want.a, want.b);
++    case Want::kFillArray:
++      return FillArrayHelper(want.a);
++    case Want::kGetFuncRef:
++      return GetFuncRefHelper();
++    case Want::kString:
++      return StringHelper(static_cast<WellKnownImport>(want.a), want.sig);
++    case Want::kBuiltin:
++      return BuiltinHelper(static_cast<BuiltinImport>(want.a), want.b);
+   }
+   UNREACHABLE();
+ }
+@@ -4828,8 +7115,8 @@ std::vector<uint32_t> ModuleMaker::Translate() {
+     DirectFunction& f = functions_[i];
+     const FunctionSig* sig = module_->functions[imported + i].sig;
+     if (f.eligible) continue;
+-    if (IsNumeric(sig) &&
+-               sig->parameter_count() + 3 <= kV8MaxWasmFunctionParams) {
++    if (IsPassable(sig) &&
++        sig->parameter_count() + 3 <= kV8MaxWasmFunctionParams) {
+       // In the place of a function that stays with V8: calls it there.
+       f.code.type = DirectType(sig);
+       f.code.locals.U32(0);
+@@ -4917,7 +7204,8 @@ bool ModuleMaker::Run() {
+           starts[i] + added[i]->instructions_size() - kRefSlotsSize,
+           f.ref_slots);
+       if (f.site_without_refs != DirectFunction::kNoSite) {
+-        bytes[abi::kCodeHeaderSize + f.site_without_refs] = kNoRefsHere;
++        bytes[abi::kCodeHeaderSize + f.site_without_refs] =
++            1 + RefCount(module_->functions[direct[i]].sig->parameters());
+       }
+     }
+     registered.push_back(
+@@ -4956,7 +7244,9 @@ bool ModuleMaker::Run() {
+ int DirectCodeRefSlots(const WasmCode* code, Address pc) {
+   DCHECK(code->is_direct());
+   // A return address is looked up as the place before it.
+-  if (*reinterpret_cast<const uint8_t*>(pc - 1) == kNoRefsHere) return 0;
++  if (const uint8_t here = *reinterpret_cast<const uint8_t*>(pc - 1)) {
++    return here - 1;
++  }
+   return static_cast<int>(base::ReadUnalignedValue<uint32_t>(
+       code->instruction_start() + code->instructions_size() - kRefSlotsSize));
+ }
+diff --git a/deps/v8/src/wasm/direct-code.h b/deps/v8/src/wasm/direct-code.h
+index 39ed6c3..0f48489 100644
+--- a/deps/v8/src/wasm/direct-code.h
++++ b/deps/v8/src/wasm/direct-code.h
+@@ -26,9 +26,9 @@
+ //
+ // Another function writes its frame only as it traps.
+ //
+-// References are no values of the engine. A function that has some, to handle
+-// exceptions, keeps each in a slot of its frame, below the instance, where a
+-// collection visits all of them:
++// References are numbers to the engine, which no collection changes. So a
++// function that has some and calls what may collect keeps each in a slot of its
++// frame as well, below the instance, where a collection visits all of them:
+ //
+ //   [S + size - 12]  the first slot, the next below it: those of locals, then
+ //                    operands by their order on the stack
+@@ -59,6 +59,10 @@ bool WantsDirectCode(const NativeModule* native_module);
+ // have it, once. False where this was done before or none can.
+ bool CompileDirectCode(NativeModule* native_module);
+ 
++// Of the flags in the head of a page (MemoryChunk::FlagsOffset, which is known to
++// few).
++inline constexpr uint32_t kPageFlagsOffset = 0;
++
+ // How many references the frame of the direct function {code} holds that stands
+ // at {pc}. They lie below its instance.
+ int DirectCodeRefSlots(const WasmCode* code, Address pc);
