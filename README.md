@@ -43,7 +43,7 @@ Everything here is held to the same Node.js, or the same V8, built for Linux: a 
 | test262, whole (103,849 runs) | 0 |
 | V8's `wasm-spec-tests` (280) and `wasm-js` (139), each with four settings of the compilers | 0 |
 | V8's `mjsunit`: `compiler`, modules and regular expressions (1,279) | 0 |
-| V8's `mjsunit`: `wasm`, `maglev`, `regress` (5,307) | 11: nine that V8's own list leaves out on this processor, two that map one memory at two addresses; and eight of [`tests/limits.tsv`](tests/limits.tsv) |
+| V8's `mjsunit`: `wasm`, `maglev`, `regress` (5,307) | 11, beside the eight that [`tests/limits.tsv`](tests/limits.tsv) names: nine that V8's own list leaves out on this processor, two that map one memory at two addresses |
 | Node's tests of streams, WASI, links and paths (505) | 0 |
 | Node's tests of workers, `vm` and garbage collection (364) | 2: `pummel/test-vm-memleak` and `addons/cppgc-object` ([docs/limits.md](docs/limits.md)) |
 | This repository's own: `tests/parts` in every tier of the compilers (1,264 runs), `tests/direct` (64), `tests/compilers` (47), `tests/smoke` (21) | 3, which want over 3,800 calls or continuations to wait at once |

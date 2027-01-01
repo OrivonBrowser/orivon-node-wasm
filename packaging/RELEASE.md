@@ -24,11 +24,11 @@ echo "sha512-$(openssl dgst -sha512 -binary orivon-node-wasm-program.tar.gz | ba
 git rev-parse HEAD
 ```
 
-Attach the archive to a GitHub release of its own, on that commit, tagged `program-<first 12 digits of node.wasm's sha256>` and marked as a pre-release (a tag that starts so publishes nothing), and write the four values into `program.json`. The commit that pins it changes neither `deps.json` nor `patches/` nor `scripts/`, and is never squashed with the one before it: `SOURCE.txt` names that one.
+Attach the archive to a GitHub release of its own, on that commit, tagged `program-<first 12 digits of node.wasm's sha256>` and marked as a pre-release (a tag that starts so publishes nothing), and write the four values into `program.json`. Beside it goes the archive that `tests/machines/pack.sh` makes of `d8`, whose address and SHA-256 are `v8` there: `machines.yml` asks it. The commit that pins it changes neither `deps.json` nor `patches/` nor `scripts/`, and is never squashed with the one before it: `SOURCE.txt` names that one.
 
 ## Before a release
 
 1. The suites pass on the program that is packed.
-2. `machines.yml`, started by hand with the packed package, passes on ARM Linux, a Mac and Windows.
+2. `machines.yml`, which the pull request that pins the program starts, passes on ARM Linux, a Mac and Windows.
 3. Read what changed in `THIRD-PARTY-NOTICES` since the last release.
 4. The commit that `SOURCE.txt` names is public, and the compiler kit's sources too.

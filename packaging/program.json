@@ -1,6 +1,10 @@
 {
-  "archive": "",
-  "integrity": "",
-  "sha256": "",
-  "sources": ""
+  "archive": "https://github.com/OrivonBrowser/orivon-node-wasm/releases/download/program-e57ccf5a7240/orivon-node-wasm-program.tar.gz",
+  "integrity": "sha512-4bgK/3oCVJPAiroJ0DeCIsq/HQiz1WRh46SCIXdfk+9q/sr6iRLI6BO3dcLGxJVcCgF4KuN/EpsLYvFWjUYXYA==",
+  "sha256": "e57ccf5a7240c86e58d0ba387025b9eedd3aaa15cdd48efac6b316994e585297",
+  "sources": "676da567d55784159bb570e4d10d05826e7110d5",
+  "v8": {
+    "archive": "https://github.com/OrivonBrowser/orivon-node-wasm/releases/download/program-e57ccf5a7240/v8-machines.tar.gz",
+    "sha256": "16fa126b718d8097bf6c6bad3f46511096498d2d21fff9a01c25f20eff0dda5b"
+  }
 }
