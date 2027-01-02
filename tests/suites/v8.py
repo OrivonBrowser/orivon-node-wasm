@@ -15,7 +15,9 @@ PROGRAMS = {'cctest': [('cctest', 'v8_cctest')], 'unittests': [('v8_unittests', 
 # V8 has lost --always-turbofan. This is to Turbofan what its stress_maglev is to Maglev: each function is compiled by it after a few calls, with no Maglev before.
 # V8's `turbolev` says only which front end its optimizer has, and leaves the counts as they are: a short test never gets there. always_turbolev does.
 SOON = ['--no-maglev', '--invocation-count-for-turbofan=4', '--minimum-invocations-after-ic-update=2', '--no-lazy-feedback-allocation']
-OWN_VARIANTS = {'always_turbofan': SOON, 'always_turbolev': ['--turbolev', *SOON]}
+OWN_VARIANTS = {'always_turbofan': SOON, 'always_turbolev': ['--turbolev', *SOON],
+                # Every module of WebAssembly goes to the engine nearly as it came, and in parts too.
+                'wasm_direct': ['--wasm-direct-eager'], 'wasm_directcut': ['--wasm-direct-eager', '--wasm-code-max-whole-joins=9', '--wasm-code-part-joins=3']}
 SEED = 1
 
 

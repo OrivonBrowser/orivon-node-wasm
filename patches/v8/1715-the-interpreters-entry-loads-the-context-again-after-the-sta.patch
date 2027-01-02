@@ -1,0 +1,13 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 28ce04f..bb9a678 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -1351,6 +1351,8 @@ void Builtins::Generate_InterpreterEntryTrampoline(
+   CallRuntime(masm, Runtime::kStackGuard, 0);
+   __ LoadWord(kInterpreterBytecodeArrayRegister, kFramePointerRegister,
+               InterpreterFrameConstants::kBytecodeArrayFromFp);
++  __ LoadWord(kContextRegister, kFramePointerRegister,
++              StandardFrameConstants::kContextOffset);
+   __ Move(w7, Smi::FromInt(BytecodeArray::kHeaderSize - kHeapObjectTag));
+   __ StoreWord(kFramePointerRegister,
+                InterpreterFrameConstants::kBytecodeOffsetFromFp, w7);

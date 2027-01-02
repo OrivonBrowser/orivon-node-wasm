@@ -4,9 +4,11 @@
 //   serve.mjs run [--cwd p] [--env K=V]... <disk> <program> <inside> [args]   one program, for a look by hand; ends with its status
 // Files and sockets are this process's, reached by the page as a site reaches the browser's: by a message for each call. A page that dies says so on 2 ("the page is gone: ...") and `gone` on 3.
 // CHROME names the browser, Electron's program too (then electron-main.cjs opens the page); NW_TAB_FLAGS more of its switches, NW_TAB_JS_FLAGS flags of its V8. NW_TAB_CALLS=1 counts the calls that cross.
+// NW_TAB_SANDBOX=1 keeps Chromium's sandbox on, as a visitor has it: a tab then holds 8 GB of what it maps on a computer of 16. Chromium refuses that to root, so
+// the browser alone runs as NW_TAB_USER (nwtest) then. A page whose renderer has no limit all the same is an error here, never a run.
 // NW_TAB_PAGE=site starts each program as a site does (site.js), where page.js makes the kernel itself.
-import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { chownSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, writeSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
@@ -37,13 +39,31 @@ async function build (folder) {
   await esbuild.build({ ...common, stdin: { contents: "export { createRealDiskFs } from './src/shim/tests/support/real-disk-fs.ts'; export { confined } from './src/shim/tests/support/confined.ts'; export { memberNet } from './src/shim/wasix/tests/support/member-net.ts'", resolveDir: host, loader: 'ts' }, platform: 'node', format: 'esm', outfile: join(folder, 'disk.mjs') })
 }
 
+const SANDBOX = process.env.NW_TAB_SANDBOX === '1'
+/** Who runs a browser that has its sandbox: the same user, unless that is root. */
+const ordinary = () => {
+  if (!SANDBOX || process.getuid() !== 0) return {}
+  const id = (what) => Number(execFileSync('id', [what, process.env.NW_TAB_USER ?? 'nwtest'], { encoding: 'utf8' }))
+  return { uid: id('-u'), gid: id('-g') }
+}
+/** What this computer lets the renderers of `profile` map: Chromium's sandbox sets it, on Linux. */
+const limits = (profile) => readdirSync('/proc').filter((name) => /^\d+$/.test(name)).flatMap((pid) => {
+  try {
+    const line = readFileSync(`/proc/${pid}/cmdline`, 'utf8')
+    return line.includes('--type=renderer') && line.includes(profile) ? [/^Max data size +(\S+)/m.exec(readFileSync(`/proc/${pid}/limits`, 'utf8'))[1]] : []
+  } catch { return [] }
+})
+
 /** The browser and its one page, over the DevTools protocol. `gone` is called once when the page can answer no more. */
 async function openPage (url, { gone, said }) {
   const profile = mkdtempSync(join(tmpdir(), 'nw-tab-'))
+  const user = ordinary()
+  if (user.uid !== undefined) chownSync(profile, user.uid, user.gid)
   process.once('exit', () => { try { rmSync(profile, { recursive: true, force: true }) } catch {} })
   const flags = [...(process.env.NW_TAB_FLAGS ?? '').split(' ').filter(Boolean), ...(process.env.NW_TAB_JS_FLAGS === undefined ? [] : [`--js-flags=${process.env.NW_TAB_JS_FLAGS}`])]
   const electron = basename(CHROME) === 'electron'
-  const child = spawn(CHROME, [...(electron ? [fileURLToPath(new URL('./electron-main.cjs', import.meta.url)), '--ozone-platform=headless'] : ['--headless=new']), '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--mute-audio', '--no-first-run', '--disable-background-networking', '--disable-extensions', '--disable-component-update', ...flags, ...(electron ? [] : ['about:blank'])], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1' } })
+  const child = spawn(CHROME, [...(electron ? [fileURLToPath(new URL('./electron-main.cjs', import.meta.url)), '--ozone-platform=headless'] : ['--headless=new']), ...(SANDBOX ? [] : ['--no-sandbox']), '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--mute-audio', '--no-first-run', '--disable-background-networking', '--disable-extensions', '--disable-component-update', ...flags, ...(electron ? [] : ['about:blank'])], { stdio: ['ignore', 'ignore', 'pipe'], ...user, ...(user.uid === undefined ? {} : { cwd: profile }), env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', ...(user.uid === undefined ? {} : { HOME: profile, TMPDIR: profile }) } })
+  process.once('exit', () => { child.kill() })
   let last = ''
   child.stderr.on('data', (data) => { last = (last + data).slice(-3000) })
   const file = join(profile, 'DevToolsActivePort')
@@ -84,6 +104,7 @@ async function openPage (url, { gone, said }) {
   await send('Page.navigate', { url })
   const from = Date.now()
   while (!await evaluate('typeof begin === "function" && crossOriginIsolated').catch(() => false)) if (Date.now() - from > 60000) throw new Error('the page did not begin'); else await new Promise((resolve) => { setTimeout(resolve, 20) })
+  if (SANDBOX && process.platform === 'linux') { const those = limits(profile); if (those.length === 0 || those.includes('unlimited')) throw new Error(`NW_TAB_SANDBOX=1, and no sandbox: the data a renderer may map is ${those.join(', ') || 'not to be read'}`) }
   return { evaluate, version: (await send('Browser.getVersion', {}, undefined)).product, close: () => { child.removeAllListeners('exit'); child.kill() } }
 }
 

@@ -1,0 +1,26 @@
+# builtin of V8 or function of the port	tests here that ask what it does	why there is none
+WasmReturnPromiseOnSuspendAsm	values compose-promising debugged	
+WasmPromising	values compose-promising	
+WasmSuspend	values compose-main debugged	
+WasmResume	values compose-main debugged	
+WasmReject	values compose-main	
+WasmFXResume	values switches compose-continuation	
+WasmFXResumeThrow	values	
+WasmFXResumeThrowRef	-	V8's own cont/ tests alone (tests/native/coverage.tsv.gz)
+WasmFXSuspend	values compose-main	
+WasmFXSwitch	switches	
+WasmFXReturn	-	Not entered here: the entry of a continuation returns to v8_wasm_run_stack
+ThrowWasmTrapResume	switches	
+ThrowWasmTrapSuspend	switches	
+JSToWasmStressSwitchStacksAsm	-	Only with --stress-wasm-stack-switching
+WasmHandleStackOverflow, WasmGrowableStackGuard	-	Only with --wasm-growable-stacks, where nothing grows here
+WasmStackGuard, WasmStackGuardLoop	node/disturbed.cjs node/ended.cjs	
+WasmStackOverflow	edge compose-*	
+MaglevFunctionEntryStackCheck_*	compose-* drift edge	
+InterpreterOnStackReplacement, BaselineOnStackReplacement	drift	
+SuspendGeneratorHandler, ResumeGeneratorHandler, *Baseline, ResumeGeneratorTrampoline	compose-generator fuzz:stackmix	
+SuspendGeneratorExtraWideHandler, ResumeGeneratorExtraWideHandler	-	../lower/bytecode
+v8_wasm_enter_fresh_stack, leave, refuse	drift many-overflows compose-* fuzz:stackmix; refuse by no test	
+FreshHostStack::Call (parser, JSON, regexp, serializer)	compose-* (parse, jsonDeep, regexp, clone)	
+HostStack::Create, Destroy, StackPool	node/rounds.cjs	
+Isolate::MarkReachedContinuations, FreeUnreachedContinuations	fuzz:stackmix, tests/compilers/continuations.js	

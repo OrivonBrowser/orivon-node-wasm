@@ -1,0 +1,44 @@
+# The pinned program (packaging/program.json) on processors and systems it was not built on: what threads see of each other's memory differs between x64 and ARM.
+# It runs on a pull request that pins another program, and by hand. `plugin/program/` is asked the cases of tests/smoke; V8 alone, from the archive that
+# tests/machines/pack.sh makes of d8, everything else. The host is the released orivon-shim of deps.json.
+name: machines
+on:
+  pull_request:
+    paths: ['packaging/program.json', '.github/workflows/machines.yml', 'tests/machines/**']
+  workflow_dispatch:
+    inputs:
+      arm: { description: "How much the thread tests ask", required: false, default: "1" }
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15, windows-11-arm, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - name: The pinned program
+        run: node packaging/program.mjs
+      - name: V8 alone
+        run: |
+          curl -sSfL --retry 4 "$(node -p 'require("./packaging/program.json").v8.archive')" -o v8.tgz
+          node -e 'const s=require("crypto").createHash("sha256").update(require("fs").readFileSync("v8.tgz")).digest("hex");if(s!==require("./packaging/program.json").v8.sha256){console.error("not the pinned archive: "+s);process.exit(1)}'
+          mkdir programs && tar xzf v8.tgz -C programs
+      - name: Install the host
+        run: |
+          curl -sSfL --retry 4 "$(node -p 'require("./deps.json").sources.host.url')" -o host.tgz
+          node -e 'const s=require("crypto").createHash("sha256").update(require("fs").readFileSync("host.tgz")).digest("hex");if(s!==require("./deps.json").sources.host.sha256){console.error("not the pinned host: "+s);process.exit(1)}'
+          mkdir host-at && (cd host-at && npm init -y > /dev/null && npm install --no-audit --no-fund ../host.tgz)
+      - name: Ask the programs
+        env: { ARM: "${{ inputs.arm || '1' }}" }
+        run: node tests/machines/run.mjs --host host-at/node_modules/orivon-shim --node plugin/program --programs programs --jobs 2 --arm "$ARM" --results machine.tsv
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: "results-${{ matrix.runner }}", path: machine.tsv, if-no-files-found: warn }

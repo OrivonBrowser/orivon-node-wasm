@@ -1,0 +1,40 @@
+coverage ignition: =0-522x1 leaf=0-112x6050 mid=113-269x3 alloc=270-408x2 never=409-439x0 Marker=468-498x0
+  again none
+coverage sparkplug: =0-522x1 leaf=0-112x6050 mid=113-269x3 alloc=270-408x2 never=409-439x0 Marker=468-498x0
+  again none
+coverage maglev: =0-522x1 leaf=0-112x50 mid=113-269x1 alloc=270-408x1 never=409-439x0 Marker=468-498x0
+  again none
+coverage turbofan: =0-522x1 leaf=0-112x50 mid=113-269x1 alloc=270-408x1 never=409-439x0 Marker=468-498x0
+  again none
+coverage osr: =0-522x1 leaf=0-112x406050 mid=113-269x4 alloc=270-408x2 never=409-439x0 Marker=468-498x0
+  again none
+coverage ignition blocks: =0-522x1 leaf=0-112x6050/36-53x866/53-84x5184/70-84x0/84-98x5184/98-101x2593/102-109x2591 mid=113-269x3/170-257x6050/211-219x9/222-255x9/249-252x0 alloc=270-408x2/335-393x3005 never=409-439x0 Marker=468-498x0
+  again none
+coverage sparkplug blocks: =0-522x1 leaf=0-112x6050/36-53x866/53-84x5184/70-84x0/84-98x5184/98-101x2593/102-109x2591 mid=113-269x3/170-257x6050/211-219x9/222-255x9/249-252x0 alloc=270-408x2/335-393x3005 never=409-439x0 Marker=468-498x0
+  again none
+coverage maglev blocks: =0-522x1 leaf=0-112x6050/36-53x866/53-84x5184/70-84x0/84-98x5184/98-101x2593/102-109x2591 mid=113-269x3/170-257x6050/211-219x9/222-255x9/249-252x0 alloc=270-408x2/335-393x3005 never=409-439x0 Marker=468-498x0
+  again none
+coverage turbofan blocks: =0-522x1 leaf=0-112x6050/36-53x866/53-84x5184/70-84x0/84-98x5184/98-101x2593/102-109x2591 mid=113-269x3/170-257x6050/211-219x9/222-255x9/249-252x0 alloc=270-408x2/335-393x3005 never=409-439x0 Marker=468-498x0
+  again none
+coverage osr blocks: =0-522x1 leaf=0-112x406050/36-53x58009/53-84x348041/70-84x0/84-98x348041/98-101x174022/102-109x174019 mid=113-269x4/170-257x406050/211-219x411/222-255x411/249-252x0 alloc=270-408x2/335-393x3005 never=409-439x0 Marker=468-498x0
+  again none
+sampling ignition: alloc:2 true
+cpu ignition: mid seen true, samples match ids true, deltas true
+snapshot ignition: nodes true edges true dangling 0 markers 37 kept 20000
+  query Array(37)
+sampling sparkplug: alloc:2 true
+cpu sparkplug: mid seen true, samples match ids true, deltas true
+snapshot sparkplug: nodes true edges true dangling 0 markers 37 kept 20000
+  query Array(37)
+sampling maglev: alloc:2 true
+cpu maglev: mid seen true, samples match ids true, deltas true
+snapshot maglev: nodes true edges true dangling 0 markers 37 kept 20000
+  query Array(37)
+sampling turbofan: alloc:2 true
+cpu turbofan: mid seen true, samples match ids true, deltas true
+snapshot turbofan: nodes true edges true dangling 0 markers 37 kept 20000
+  query Array(37)
+sampling osr: alloc:2 true
+cpu osr: mid seen true, samples match ids true, deltas true
+snapshot osr: nodes true edges true dangling 0 markers 37 kept 20000
+  query Array(37)

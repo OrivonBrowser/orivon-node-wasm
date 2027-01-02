@@ -1,0 +1,171 @@
+E2BIG 7
+EACCES 13
+EADDRINUSE 98
+EADDRNOTAVAIL 99
+EAFNOSUPPORT 97
+EAGAIN 11
+EALREADY 114
+EBADF 9
+EBADMSG 74
+EBUSY 16
+ECANCELED 125
+ECHILD 10
+ECONNABORTED 103
+ECONNREFUSED 111
+ECONNRESET 104
+EDEADLK 35
+EDESTADDRREQ 89
+EDOM 33
+EDQUOT 122
+EEXIST 17
+EFAULT 14
+EFBIG 27
+EHOSTUNREACH 113
+EIDRM 43
+EILSEQ 84
+EINPROGRESS 115
+EINTR 4
+EINVAL 22
+EIO 5
+EISCONN 106
+EISDIR 21
+ELOOP 40
+EMFILE 24
+EMLINK 31
+EMSGSIZE 90
+EMULTIHOP 72
+ENAMETOOLONG 36
+ENETDOWN 100
+ENETRESET 102
+ENETUNREACH 101
+ENFILE 23
+ENOBUFS 105
+ENODATA 61
+ENODEV 19
+ENOENT 2
+ENOEXEC 8
+ENOLCK 37
+ENOLINK 67
+ENOMEM 12
+ENOMSG 42
+ENOPROTOOPT 92
+ENOSPC 28
+ENOSR 63
+ENOSTR 60
+ENOSYS 38
+ENOTCONN 107
+ENOTDIR 20
+ENOTEMPTY 39
+ENOTSOCK 88
+ENOTSUP 95
+ENOTTY 25
+ENXIO 6
+EOPNOTSUPP 95
+EOVERFLOW 75
+EPERM 1
+EPIPE 32
+EPROTO 71
+EPROTONOSUPPORT 93
+EPROTOTYPE 91
+ERANGE 34
+EROFS 30
+ESPIPE 29
+ESRCH 3
+ESTALE 116
+ETIME 62
+ETIMEDOUT 110
+ETXTBSY 26
+EWOULDBLOCK 11
+EXDEV 18
+-4095 EOF end of file EOF
+-4094 UNKNOWN unknown error UNKNOWN
+-4080 ECHARSET invalid Unicode character ECHARSET
+-4028 EFTYPE inappropriate file type or format EFTYPE
+-3014 EAI_PROTOCOL resolved protocol is unknown EAI_PROTOCOL
+-3013 EAI_BADHINTS invalid value for hints EAI_BADHINTS
+-3011 EAI_SOCKTYPE socket type not supported EAI_SOCKTYPE
+-3010 EAI_SERVICE service not available for socket type EAI_SERVICE
+-3009 EAI_OVERFLOW argument buffer overflow EAI_OVERFLOW
+-3008 EAI_NONAME unknown node or service EAI_NONAME
+-3007 EAI_NODATA no address EAI_NODATA
+-3006 EAI_MEMORY out of memory EAI_MEMORY
+-3005 EAI_FAMILY ai_family not supported EAI_FAMILY
+-3004 EAI_FAIL permanent failure EAI_FAIL
+-3003 EAI_CANCELED request canceled EAI_CANCELED
+-3002 EAI_BADFLAGS bad ai_flags value EAI_BADFLAGS
+-3001 EAI_AGAIN temporary failure EAI_AGAIN
+-3000 EAI_ADDRFAMILY address family not supported EAI_ADDRFAMILY
+-125 ECANCELED operation canceled ECANCELED
+-121 EREMOTEIO remote I/O error EREMOTEIO
+-114 EALREADY connection already in progress EALREADY
+-113 EHOSTUNREACH host is unreachable EHOSTUNREACH
+-112 EHOSTDOWN host is down EHOSTDOWN
+-111 ECONNREFUSED connection refused ECONNREFUSED
+-110 ETIMEDOUT connection timed out ETIMEDOUT
+-108 ESHUTDOWN cannot send after transport endpoint shutdown ESHUTDOWN
+-107 ENOTCONN socket is not connected ENOTCONN
+-106 EISCONN socket is already connected EISCONN
+-105 ENOBUFS no buffer space available ENOBUFS
+-104 ECONNRESET connection reset by peer ECONNRESET
+-103 ECONNABORTED software caused connection abort ECONNABORTED
+-101 ENETUNREACH network is unreachable ENETUNREACH
+-100 ENETDOWN network is down ENETDOWN
+-99 EADDRNOTAVAIL address not available EADDRNOTAVAIL
+-98 EADDRINUSE address already in use EADDRINUSE
+-97 EAFNOSUPPORT address family not supported EAFNOSUPPORT
+-95 ENOTSUP operation not supported on socket ENOTSUP
+-94 ESOCKTNOSUPPORT socket type not supported ESOCKTNOSUPPORT
+-93 EPROTONOSUPPORT protocol not supported EPROTONOSUPPORT
+-92 ENOPROTOOPT protocol not available ENOPROTOOPT
+-91 EPROTOTYPE protocol wrong type for socket EPROTOTYPE
+-90 EMSGSIZE message too long EMSGSIZE
+-89 EDESTADDRREQ destination address required EDESTADDRREQ
+-88 ENOTSOCK socket operation on non-socket ENOTSOCK
+-84 EILSEQ illegal byte sequence EILSEQ
+-75 EOVERFLOW value too large for defined data type EOVERFLOW
+-71 EPROTO protocol error EPROTO
+-64 ENONET machine is not on the network ENONET
+-61 ENODATA no data available ENODATA
+-49 EUNATCH protocol driver not attached EUNATCH
+-40 ELOOP too many symbolic links encountered ELOOP
+-39 ENOTEMPTY directory not empty ENOTEMPTY
+-38 ENOSYS function not implemented ENOSYS
+-36 ENAMETOOLONG name too long ENAMETOOLONG
+-34 ERANGE result too large ERANGE
+-32 EPIPE broken pipe EPIPE
+-31 EMLINK too many links EMLINK
+-30 EROFS read-only file system EROFS
+-29 ESPIPE invalid seek ESPIPE
+-28 ENOSPC no space left on device ENOSPC
+-27 EFBIG file too large EFBIG
+-26 ETXTBSY text file is busy ETXTBSY
+-25 ENOTTY inappropriate ioctl for device ENOTTY
+-24 EMFILE too many open files EMFILE
+-23 ENFILE file table overflow ENFILE
+-22 EINVAL invalid argument EINVAL
+-21 EISDIR illegal operation on a directory EISDIR
+-20 ENOTDIR not a directory ENOTDIR
+-19 ENODEV no such device ENODEV
+-18 EXDEV cross-device link not permitted EXDEV
+-17 EEXIST file already exists EEXIST
+-16 EBUSY resource busy or locked EBUSY
+-14 EFAULT bad address in system call argument EFAULT
+-13 EACCES permission denied EACCES
+-12 ENOMEM not enough memory ENOMEM
+-11 EAGAIN resource temporarily unavailable EAGAIN
+-9 EBADF bad file descriptor EBADF
+-8 ENOEXEC exec format error ENOEXEC
+-7 E2BIG argument list too long E2BIG
+-6 ENXIO no such device or address ENXIO
+-5 EIO i/o error EIO
+-4 EINTR interrupted system call EINTR
+-3 ESRCH no such process ESRCH
+-2 ENOENT no such file or directory ENOENT
+-1 EPERM operation not permitted EPERM
+ENOENT -2 ENOENT: no such file or directory, stat '/nowhere/x'
+EEXIST -17 EEXIST: file already exists, mkdir '/tmp'
+EISDIR -21 EISDIR: illegal operation on a directory, read
+ESRCH -3 kill ESRCH
+ENOENT -2 ENOENT: no such file or directory, copyfile '/nowhere/x' -> '/tmp/y'
+ECONNREFUSED -111 connect ECONNREFUSED 127.0.0.1:1
+status 0

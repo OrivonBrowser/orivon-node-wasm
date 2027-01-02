@@ -1,0 +1,72 @@
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 6104741..7b32b6e 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -29,6 +29,9 @@
+ #include "src/objects/js-function-inl.h"
+ #include "src/objects/shared-function-info-inl.h"
+ #include "src/sandbox/js-dispatch-table-inl.h"
++#if V8_ENABLE_WEBASSEMBLY
++#include "src/wasm/wasm-limits.h"
++#endif
+ 
+ namespace v8 {
+ namespace internal {
+@@ -2991,6 +2994,37 @@ void CodeGenerator::AssembleArchTableSwitch(Instruction* instr) {
+   WasmOperandConverter i(this, instr);
+   Register input = i.InputRegister(0);
+   size_t const case_count = instr->InputCount() - 2;
++  // The engine takes no table of more: a larger one goes in parts.
++#if V8_ENABLE_WEBASSEMBLY
++  constexpr size_t kMaxPart = wasm::kV8MaxWasmFunctionBrTableSize;
++#else
++  constexpr size_t kMaxPart = 65520;
++#endif
++  auto assemble_tables = [&](std::vector<uint32_t> depths,
++                             uint32_t default_depth) {
++    const auto push_index = [&](size_t start) {
++      __ PushRegisterLocal(input);
++      if (start == 0) return;
++      __ I32Const(static_cast<int32_t>(start));
++      __ emit_op(WasmByte::kI32Sub);
++    };
++    size_t start = 0;
++    for (; case_count - start > kMaxPart; start += kMaxPart) {
++      __ PushRegisterLocal(input);
++      __ I32Const(static_cast<int32_t>(start + kMaxPart));
++      __ emit_op(WasmByte::kI32LtU);
++      __ If();
++      std::vector<uint32_t> part(depths.begin() + start,
++                                 depths.begin() + start + kMaxPart);
++      for (uint32_t& depth : part) ++depth;
++      push_index(start);
++      __ BrTable(base::VectorOf(part), default_depth + 1);
++      __ End();
++    }
++    depths.erase(depths.begin(), depths.begin() + start);
++    push_index(start);
++    __ BrTable(base::VectorOf(depths), default_depth);
++  };
+   if (__ structured_cfg_active()) {
+     const uint32_t default_depth =
+         __ StructuredBranchDepth(AoNumber(instructions(), i.InputRpo(1)));
+@@ -2999,8 +3033,7 @@ void CodeGenerator::AssembleArchTableSwitch(Instruction* instr) {
+       depths[index] = __ StructuredBranchDepth(
+           AoNumber(instructions(), i.InputRpo(index + 2)));
+     }
+-    __ PushRegisterLocal(input);
+-    __ BrTable(base::VectorOf(depths), default_depth);
++    assemble_tables(std::move(depths), default_depth);
+     return;
+   }
+   std::vector<uint32_t> depth_of_block(instructions()->InstructionBlockCount(),
+@@ -3020,8 +3053,7 @@ void CodeGenerator::AssembleArchTableSwitch(Instruction* instr) {
+     depths[index] = depth_of(i.InputRpo(index + 2));
+   }
+   for (size_t k = 0; k < targets.size(); ++k) __ Block();
+-  __ PushRegisterLocal(input);
+-  __ BrTable(base::VectorOf(depths), default_depth);
++  assemble_tables(std::move(depths), default_depth);
+   for (RpoNumber target : targets) {
+     __ End();
+     __ BranchToBlock(AoNumber(instructions(), target));

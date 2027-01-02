@@ -1,0 +1,52 @@
+f 961
+trap RuntimeError: unreachable
+far RuntimeError: memory access out of bounds
+far 500
+grow 4
+far 500
+far 0
+far 505
+f 580
+trap RuntimeError: unreachable
+far RuntimeError: memory access out of bounds
+far 300
+far 303
+section ["n21"]
+async 22
+exports [{"name":"f","kind":"function"},{"name":"g","kind":"function"},{"name":"trap","kind":"function"},{"name":"far","kind":"function"},{"name":"grow","kind":"function"},{"name":"t","kind":"table"},{"name":"mem","kind":"memory"}]
+drops 493
+throws Error: mine
+grown 1
+old 0
+view 1998
+view 8,9,8,7,16,18
+species 5,7,9,11,13,15
+sub 6,8,10,12,14,16
+add 4
+add 10
+waits ["v ok","w timed-out"]
+resizable [262144,1998]
+table [4,41]
+table 41
+table 41
+table 2
+table 41
+stack wasm://wasm/bc2826be:wasm-function[3]:0xa0
+clone Error: #<Module> could not be cloned.
+waited [0,1002,2004,4007,5009,6011]
+containing i
+grapheme O|n|e| |f|i|s|h|,| |t|w|o| |(|2|)| |f|i|s|h|.| |R|e|d| |f|i|s|h|;| |b|l|u|e| |f|i|s|h|!| |👨‍👩‍👧| |é|.
+containing fish
+word One+| |fish+|,| |two+| |(|2+|)| |fish+|.| |Red+| |fish+|;| |blue+| |fish+|!| |👨‍👩‍👧| |é+|.
+containing One fish, two (2) fish. 
+sentence One fish, two (2) fish. |Red fish; blue fish! |👨‍👩‍👧 é.
+names Germany
+duration 1 hour, 2 minutes
+add "2024-04-01T12:30:00"
+until "P9M5DT11H30M"
+with "2024-02-29"
+round "P1DT6H"
+instant 2024-01-31T09:00:00+09:00
+format May 5 – 9, 2024
+finalized true
+end

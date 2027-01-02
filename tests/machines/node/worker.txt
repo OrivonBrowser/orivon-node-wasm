@@ -1,0 +1,3 @@
+worker says { n: 6 } 42
+worker ended 0
+status 0

@@ -1,0 +1,26 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index b5a9460..08f4f13 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -2553,6 +2553,13 @@ void MacroAssembler::CallCFunction(ExternalReference function,
+                                    int num_reg_arguments,
+                                    int num_double_registers) {
+   LoadAddress(w15, function);
++  // C++ takes for granted that the stack is aligned to 16 bytes. The stack
++  // pointer waits below the arguments: no register is free for it.
++  PushRegisterLocal(kStackPointerRegister);
++  PushRegisterLocal(kStackPointerRegister);
++  I32Const(-base::OS::ActivationFrameAlignment());
++  emit_op(WasmByte::kI32And);
++  PopResultToRegister(kStackPointerRegister);
+   const int return_address = PublishReturnAddress();
+   if (num_double_registers > 0) {
+     DCHECK_EQ(0, num_reg_arguments);
+@@ -2573,6 +2580,7 @@ void MacroAssembler::CallCFunction(ExternalReference function,
+     PopResultToRegister(kReturnRegister0);
+   }
+   BindReturnAddress(return_address);
++  PopResultToRegister(kStackPointerRegister);
+ }
+ 
+ void MacroAssembler::CallCodeObject(Register code_object) {

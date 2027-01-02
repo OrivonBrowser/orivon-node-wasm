@@ -1,0 +1,93 @@
+diff --git a/deps/v8/src/heap/array-buffer-sweeper.cc b/deps/v8/src/heap/array-buffer-sweeper.cc
+index 64184f7..d817365 100644
+--- a/deps/v8/src/heap/array-buffer-sweeper.cc
++++ b/deps/v8/src/heap/array-buffer-sweeper.cc
+@@ -580,5 +580,19 @@ size_t ArrayBufferSweeper::BytesForTesting() const {
+   return young().BytesSlow() + old().BytesSlow();
+ }
+ 
++#if V8_HOST_ARCH_WASM
++size_t ArrayBufferSweeper::UnmarkedBytesSlow() const {
++  DCHECK(!sweeping_in_progress());
++  size_t sum = 0;
++  for (const ArrayBufferList* list : {&young_, &old_}) {
++    for (const ArrayBufferExtension* extension = list->head_; extension;
++         extension = extension->next()) {
++      if (!extension->IsMarked()) sum += extension->accounting_length();
++    }
++  }
++  return sum;
++}
++#endif  // V8_HOST_ARCH_WASM
++
+ }  // namespace internal
+ }  // namespace v8
+diff --git a/deps/v8/src/heap/array-buffer-sweeper.h b/deps/v8/src/heap/array-buffer-sweeper.h
+index c30c354..961ba3d 100644
+--- a/deps/v8/src/heap/array-buffer-sweeper.h
++++ b/deps/v8/src/heap/array-buffer-sweeper.h
+@@ -81,6 +81,10 @@ class ArrayBufferSweeper final {
+ 
+   V8_EXPORT_PRIVATE size_t BytesForTesting() const;
+   V8_EXPORT_PRIVATE uint64_t GetBytes() const;
++#if V8_HOST_ARCH_WASM
++  // Bytes of the buffers that the marking under way has not reached so far.
++  size_t UnmarkedBytesSlow() const;
++#endif  // V8_HOST_ARCH_WASM
+ 
+   bool sweeping_in_progress() const { return state_.get(); }
+ 
+diff --git a/deps/v8/src/heap/heap.cc b/deps/v8/src/heap/heap.cc
+index 831c42b..2ad2c5a 100644
+--- a/deps/v8/src/heap/heap.cc
++++ b/deps/v8/src/heap/heap.cc
+@@ -1447,15 +1447,19 @@ class CollectWithoutCallersTask final : public CancelableTask {
+ 
+   static void PostIfWorthIt(Heap* heap, size_t kept, bool is_asked_for) {
+     // What it frees pays for it: a quarter of what was marked, or of the room
+-    // that is left. A program that calls `gc()` wants what nobody holds gone,
++    // that is left, the memory of buffers included. Little is much where the
++    // whole heap may be small, as a Worker's with resourceLimits. A program that calls `gc()` wants what nobody holds gone,
+     // however little; what the program itself always has there is less than this.
+     constexpr size_t kWorthCollecting = size_t{8} * MB;
+     constexpr size_t kWorthAsking = size_t{1} * KB;
+-    const size_t all = heap->OldGenerationConsumedBytes();
++    const size_t of_v8 = heap->OldGenerationConsumedBytes();
++    const size_t all =
++        of_v8 +
++        static_cast<size_t>(heap->array_buffer_sweeper()->GetBytes());
+     const size_t limit = heap->MaxOldGenerationSize();
+-    const size_t room = limit > all ? limit - all : 0;
+-    const bool is_worth_it =
+-        kept >= kWorthCollecting && kept >= std::min(all, room) / 4;
++    const size_t room = limit > of_v8 ? limit - of_v8 : 0;
++    const bool is_worth_it = kept >= std::min(kWorthCollecting, limit / 8) &&
++                             kept >= std::min(all, room) / 4;
+     if (v8_flags.trace_gc_verbose) {
+       PrintIsolate(heap->isolate(), "Kept for callers alone: %zu KB of %zu KB\n",
+                    kept / KB, all / KB);
+diff --git a/deps/v8/src/heap/mark-compact.cc b/deps/v8/src/heap/mark-compact.cc
+index b1a57ed..6333944 100644
+--- a/deps/v8/src/heap/mark-compact.cc
++++ b/deps/v8/src/heap/mark-compact.cc
+@@ -2584,8 +2584,19 @@ size_t MarkCompactCollector::MarkForCallers() {
+   const size_t of_the_cpp_heap =
+       CppHeap::From(heap_->cpp_heap())->MarkAllObjects();
+   if (of_the_cpp_heap == 0) return 0;
++  // The memory of buffers is no part of V8's heap. Each is looked at for this,
++  // so only where there is much of it. None is reached before the closure.
++  constexpr size_t kMuchInBuffers = size_t{1} * MB;
++  const ArrayBufferSweeper* buffers = heap_->array_buffer_sweeper();
++  const bool counts_buffers = buffers->GetBytes() >= kMuchInBuffers;
++  const size_t unmarked_in_buffers =
++      counts_buffers ? buffers->UnmarkedBytesSlow() : 0;
+   MarkTransitiveClosureFurther();
+-  return of_the_cpp_heap + marked_bytes() - before;
++  const size_t in_buffers =
++      unmarked_in_buffers > 0
++          ? unmarked_in_buffers - buffers->UnmarkedBytesSlow()
++          : 0;
++  return of_the_cpp_heap + marked_bytes() - before + in_buffers;
+ }
+ #endif  // V8_HOST_ARCH_WASM
+ 

@@ -103,7 +103,7 @@ class Warm:
         inside = '/usr/bin/' + self.program
         as_user = dict(user=USER, group=USER, extra_groups=[]) if os.getuid() == 0 else {}
         env = environment()
-        env.update({k: os.environ[k] for k in ('NW_HOST', 'CHROME', 'NW_TAB_PAGE') if k in os.environ})
+        env.update({k: os.environ[k] for k in ('NW_HOST', 'CHROME', 'NW_TAB_PAGE', 'LAB_INFO') if k in os.environ})
         if getattr(mine, 'folder', None):
             env['TMPDIR'] = mine.folder
         mine.process = subprocess.Popen(['/bin/bash', '-c', 'exec 3>&%d; exec "$@"' % theirs, 'warm', self.node, *self.FLAGS, os.path.join(HERE, self.SCRIPT), 'serve', self.folder, self.disk, self.disk + inside, inside],
@@ -327,7 +327,7 @@ def main():
     parser.add_argument('suite', choices=SUITES)
     parser.add_argument('share', type=int)
     parser.add_argument('of', type=int)
-    parser.add_argument('--engine', choices=('native', 'wasm', 'tab', 'site'), default=None, help='what is run: native with --record, else wasm; tab: the same program in a page of headless Chromium; site: there too, started as a site starts it')
+    parser.add_argument('--engine', choices=('native', 'wasm', 'tab', 'site', 'orivon'), default=None, help='what is run: native with --record, else wasm; tab: the same program in a page of headless Chromium; site: there too, started as a site starts it; orivon: in a tab of Orivon that orivon/lab.sh holds open')
     parser.add_argument('--record', action='store_true', help='keep the answers of the native program in tests/native/')
     parser.add_argument('--jobs', type=int, default=int(os.environ.get('JOBS', 4)))
     parser.add_argument('--variants', default='default', help='of V8\'s runner: default, jitless, stress, always_sparkplug, stress_maglev, always_turbofan, turbolev... (all: those seven); gc_stress alone, on a build with V8\'s test features')
@@ -356,8 +356,10 @@ def main():
         options.variants = 'default,jitless,stress,always_sparkplug,stress_maglev,always_turbofan,turbolev'
     options.flags = flags
     # The same files, limits and answers to be held to: only what starts the program is another.
-    options.tab = options.engine if options.engine in ('tab', 'site') else None
+    options.tab = options.engine if options.engine in ('tab', 'site', 'orivon') else None
     os.environ['NW_TAB_PAGE'] = options.tab or 'tab'
+    if options.tab == 'orivon':
+        Tab.SCRIPT = 'orivon/serve.mjs'
     if options.tab:
         options.engine = 'wasm'
     options.results = options.results and os.path.abspath(options.results)

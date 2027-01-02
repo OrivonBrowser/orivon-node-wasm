@@ -1,0 +1,15 @@
+worker -294966297,f,-294966297,f,-294966297,f
+clone 166
+serialize Error: Unable to deserialize cloned data.
+memory 1
+memory2 DataCloneError: #<Memory> could not be cloned.
+streaming 1 166
+streaming 7 166
+streaming 100 166
+instantiateStreaming 46
+short CompileError: WebAssembly.compileStreaming(): section (code 10, "Code") extends past end of the module (length 33, remaining bytes 7) @+27
+type TypeError: WebAssembly response has unsupported MIME type 'text/plain'
+status TypeError: WebAssembly response has unsupported MIME type 'text/plain;charset=UTF-8'
+bad CompileError: WebAssembly.compileStreaming(): section (code 10, "Code") extends past end of the module (length 33, remaining bytes 31) @+27
+none TypeError: The "source" argument must be an instance of Response or an Promise resolving to Response. Received type number (5)
+error in the stream Error: mine

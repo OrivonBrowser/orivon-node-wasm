@@ -14,20 +14,22 @@
       "licence": "MIT for the kit's own; LLVM's, musl's and the others' texts are in its licenses/"
     },
     "host": {
-      "what": "orivon-shim 0.12.1, which runs the programs: the build's own, and node with --jitless, since this release has no code_keep (INTERFACES.md, N1)",
-      "url": "https://registry.npmjs.org/orivon-shim/-/orivon-shim-0.12.1.tgz",
-      "sha256": "0d0a866146bd813d2f88dc7df4b05f3a2b8c777900b20e5748b30f23a604667f",
-      "source": "https://github.com/OrivonBrowser/orivon-shim/archive/refs/tags/v0.12.1.tar.gz",
+      "what": "orivon-shim 0.16.3, which runs the programs and rewrites the one that ships",
+      "url": "https://registry.npmjs.org/orivon-shim/-/orivon-shim-0.16.3.tgz",
+      "sha256": "136d2ae9cf488174fc7ecf4a65927a151a923adb8676e3672725b751619cedae",
+      "source": "https://github.com/OrivonBrowser/orivon-shim/archive/refs/tags/v0.16.3.tar.gz",
       "licence": "MIT"
     },
     "node24": {
       "what": "Node.js 24.24.0 for Linux: runs the host",
+      "licence": "MIT, and those of its LICENSE",
       "licence": "MIT, and those of its LICENSE",
       "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
       "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
     },
     "ninja": {
       "what": "ninja 1.12.1",
+      "licence": "Apache-2.0",
       "licence": "Apache-2.0",
       "url": "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip",
       "sha256": "6f98805688d19672bd699fbbfa2c2cf0fc054ac3df1f0e6a47664d963d530255"

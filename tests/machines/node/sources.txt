@@ -1,0 +1,2 @@
+true 88 [class A extends ReadStream]
+status 0

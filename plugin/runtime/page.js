@@ -3,7 +3,7 @@
 // then the program's own pages. The host tells when a port is listened on, so the page dials none and asks for no permission to.
 import fs from 'fs/promises'
 import { prepareProgram, setProgram, startProgram } from 'orivon-node-shim/programs'
-import { codeFiles, readCode } from './code.js'
+import { clearLeft, codeFiles, readCode } from './code.js'
 import { hex, install } from './install.js'
 import { buildView } from './view.js'
 import { amount, declares, diedLastTime, ended, noRoom, portTaken, refused, saysNoRoom, saysRefused } from './words.js'
@@ -84,6 +84,7 @@ export function load (happens = () => {}) {
       begins: () => { prepareProgram('node').catch(() => {}) },
       placed: (done, all) => { happens(`Putting its files in place: ${done} of ${all}`, done / all) }
     }))
+    void clearLeft(fs, HOME)
     return site
   })().catch((error) => { loading = undefined; throw error })
   return loading
@@ -111,12 +112,15 @@ const SETTLE_MS = 100
 const CLOSED_MS = 5000
 const VISIT = 'orivon-node-visit'
 
-/** Whether the visit before this one ended with its program running and the page not told: the tab was ended. */
+/**
+ * Whether the visit before this one, in this tab, ended with its program running and the page not told: the tab was ended. Kept for the tab alone, which
+ * forgets it when it is closed and when the browser is: a browser that is quit or killed tells no page either, and nothing went wrong in this one.
+ */
 function endedBefore () {
-  try { return localStorage.getItem(VISIT) === 'running' } catch { return false }
+  try { return sessionStorage.getItem(VISIT) === 'running' } catch { return false }
 }
 function visit (running) {
-  try { if (running) localStorage.setItem(VISIT, 'running'); else localStorage.removeItem(VISIT) } catch {}
+  try { if (running) sessionStorage.setItem(VISIT, 'running'); else sessionStorage.removeItem(VISIT) } catch {}
 }
 
 const lastLine = (text) => text.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').split('\n').findLast((line) => line.trim() !== '')

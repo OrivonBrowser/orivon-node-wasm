@@ -1,0 +1,149 @@
+diff --git a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+index a4e3ae3..0fb5a9e 100644
+--- a/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-dispatch-wasm.cc
+@@ -1186,6 +1186,13 @@ class Registry {
+     return record;
+   }
+ 
++  // From now on it has a module of its own.
++  void LeaveSlab(CodeRecord* record) {
++    base::MutexGuard guard(&mutex_);
++    record->slab.reset();
++    record->copied_size = 0;
++  }
++
+   std::shared_ptr<const CodeDispatch::DirectModule> DirectModuleOf(
+       const CodeSlab& slab) {
+     std::vector<Address> starts;
+@@ -1740,39 +1747,72 @@ extern "C" void v8_wasm_grow_generated_code_table(uint32_t id) {
+   v8::internal::CodeHost::GrowTables(id + 1, v8::internal::kMaxCodeIds);
+ }
+ 
+-extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
+-  if (id == v8::internal::kInvalidCodeId) {
+-    FATAL("Call into Wasm generated code through a cleared code id");
+-  }
+-  v8::internal::AcknowledgeOnThisThread();
+-  std::shared_ptr<v8::internal::CodeSlab> slab;
++namespace v8 {
++namespace internal {
++namespace {
++
++// Compiles the module that holds the code of `id` and puts its functions into
++// the tables of this thread. Answers whether the engine had memory for it.
++// `alone`: a module of this one function, where the code has a choice.
++bool InstallOnThisThread(uint32_t id, bool alone) {
++  std::shared_ptr<CodeSlab> slab;
+   std::vector<uint32_t> ids;
+   std::vector<size_t> engine_bytes;
+-  std::shared_ptr<v8::internal::CodeRecord> record =
+-      v8::internal::GetRegistry()->Lookup(id, &slab, &ids, &engine_bytes);
++  std::shared_ptr<CodeRecord> record =
++      GetRegistry()->Lookup(id, &slab, &ids, &engine_bytes);
+   if (!record) FATAL("Call into released Wasm generated code %u", id);
++  if (alone && slab != nullptr && slab->remake == nullptr) {
++    GetRegistry()->LeaveSlab(record.get());
++    slab.reset();
++    ids.clear();
++    engine_bytes.clear();
++    GetRegistry()->Lookup(id, &slab, &ids, &engine_bytes);
++  }
+   const std::vector<uint8_t>* module;
+   const std::vector<uint32_t>* imports;
+-  std::shared_ptr<const v8::internal::CodeDispatch::DirectModule> direct;
++  std::shared_ptr<const CodeDispatch::DirectModule> direct;
+   if (slab != nullptr && slab->remake != nullptr) {
+-    direct = v8::internal::GetRegistry()->DirectModuleOf(*slab);
++    direct = GetRegistry()->DirectModuleOf(*slab);
+     module = &direct->bytes;
+     imports = &direct->import_indices;
+   } else if (slab != nullptr) {
+     module = &slab->module;
+     imports = &slab->import_indices;
+   } else {
+-    v8::internal::GetRegistry()->EnsureModuleBuilt(id, record.get());
++    GetRegistry()->EnsureModuleBuilt(id, record.get());
+     module = &record->module;
+     imports = &record->import_indices;
+   }
+   uint32_t size = 0;
+   for (uint32_t one : ids) {
+-    if (one != v8::internal::CodeHost::kNoId) size = std::max(size, one + 1);
++    if (one != CodeHost::kNoId) size = std::max(size, one + 1);
++  }
++  CodeHost::GrowTables(size, kMaxCodeIds);
++  if (!CodeHost::Install(base::VectorOf(*module), base::VectorOf(*imports),
++                         ids.data())) {
++    return false;
+   }
+-  v8::internal::CodeHost::GrowTables(size, v8::internal::kMaxCodeIds);
+-  v8::internal::CodeHost::Install(v8::base::VectorOf(*module),
+-                                  v8::base::VectorOf(*imports), ids.data());
+-  v8::internal::CurrentThreadTable().Installed(ids, engine_bytes);
+-  v8::internal::GetRegistry()->DropModule(record);
++  CurrentThreadTable().Installed(ids, engine_bytes);
++  GetRegistry()->DropModule(record);
++  return true;
++}
++
++}  // namespace
++}  // namespace internal
++}  // namespace v8
++
++extern "C" void v8_wasm_install_generated_code_on_this_thread(uint32_t id) {
++  if (id == v8::internal::kInvalidCodeId) {
++    FATAL("Call into Wasm generated code through a cleared code id");
++  }
++  v8::internal::AcknowledgeOnThisThread();
++  if (V8_LIKELY(v8::internal::InstallOnThisThread(id, false))) return;
++  // V8 published this code long ago, so nobody can go on without it. The engine
++  // collects its own garbage as it runs out: what it refused once, or a smaller
++  // module, it may take now.
++  constexpr int kTries = 2;
++  for (int i = 0; i < kTries; ++i) {
++    if (v8::internal::InstallOnThisThread(id, true)) return;
++  }
++  FATAL("generated code: the host refused generated code (no memory)");
+ }
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index cb6013d..730b998 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -377,15 +377,17 @@ void CodeHost::ResetTypedEntry(uint32_t id) {
+ }
+ 
+ // static
+-void CodeHost::Install(base::Vector<const uint8_t> module,
++bool CodeHost::Install(base::Vector<const uint8_t> module,
+                        base::Vector<const uint32_t> imports,
+                        const uint32_t* ids) {
+   EnsureThreadHasTables();
+   v8_wasm_set_install_list(ids);
+-  CheckInstalled(
++  const int result =
+       orivon_code_install(module.begin(), module.length(), imports.begin(),
+-                          imports.length(), nullptr, 0),
+-      "generated code");
++                          imports.length(), nullptr, 0);
++  if (V8_UNLIKELY(result == -ENOMEM)) return false;
++  CheckInstalled(result, "generated code");
++  return true;
+ }
+ 
+ namespace {
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.h b/deps/v8/src/codegen/wasm/code-host-wasm.h
+index 4652743..4c8e1b1 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.h
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.h
+@@ -60,8 +60,8 @@ class V8_EXPORT_PRIVATE CodeHost : public AllStatic {
+ 
+   // Compiles `module` and runs its start function, which finds `ids` through
+   // the global v8_wasm_install_list and puts the module's functions into the
+-  // tables.
+-  static void Install(base::Vector<const uint8_t> module,
++  // tables. Answers whether the engine had memory for it.
++  static bool Install(base::Vector<const uint8_t> module,
+                       base::Vector<const uint32_t> imports,
+                       const uint32_t* ids);
+ };

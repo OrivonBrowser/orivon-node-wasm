@@ -40,10 +40,10 @@ test('what crosses: bytes, objects that stay, streams, failures, an abort', asyn
 })
 
 /** The engine as run.py holds it, over d8. */
-async function engine () {
+async function engine (more = {}) {
   mkdirSync(folder, { recursive: true })
   assert.equal(spawnSync(process.execPath, [SERVE, 'build', folder], { stdio: 'inherit' }).status, 0)
-  const child = spawn(process.execPath, [SERVE, 'serve', folder, disk, join(disk, 'usr/bin/d8'), '/usr/bin/d8'], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'], detached: true })
+  const child = spawn(process.execPath, [SERVE, 'serve', folder, disk, join(disk, 'usr/bin/d8'), '/usr/bin/d8'], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'], detached: true, env: { ...process.env, ...more } })
   let out = '', err = '', said = '', heard = () => {}
   child.stdout.on('data', (data) => { out += data }); child.stderr.on('data', (data) => { err += data })
   child.stdio[3].on('data', (data) => { said += data; heard() })
@@ -79,4 +79,18 @@ test('a program that throws or crashes ends, and the page goes on; a page that d
   assert.equal(gone.status, 'gone')
   assert.match(gone.err, /the page is gone: its renderer ended: \w+ \d+/)
   console.log(gone.err.trim())
+})
+
+test('NW_TAB_SANDBOX=1: the page has the limit of a visitor, and a browser that has no sandbox is refused', { skip: skip || (process.platform === 'linux' ? false : 'Linux alone says what a renderer may map'), timeout: 120000 }, async (t) => {
+  const it = await engine({ NW_TAB_SANDBOX: '1' })
+  t.after(it.end)
+  assert.deepEqual(await it.run('-e', 'print(6 * 7)'), { status: '0', out: '42\n', err: '' })
+  const group = String(it.child.pid), renderers = readdirSync('/proc').filter((name) => /^\d+$/.test(name)).filter((pid) => {
+    try { return readFileSync(`/proc/${pid}/stat`, 'utf8').replace(/^.*\) /, '').split(' ')[2] === group && readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes('--type=renderer') } catch { return false }
+  })
+  assert.notEqual(renderers.length, 0)
+  for (const pid of renderers) { assert.match(readFileSync(`/proc/${pid}/limits`, 'utf8'), /^Max data size +\d+/m); assert.match(readFileSync(`/proc/${pid}/status`, 'utf8'), /^Seccomp:\s+2$/m) }
+  const without = spawnSync(process.execPath, [SERVE, 'run', disk, join(disk, 'usr/bin/d8'), '/usr/bin/d8', '-e', 'print(1)'], { encoding: 'utf8', env: { ...process.env, NW_TAB_SANDBOX: '1', NW_TAB_FLAGS: '--no-sandbox' } })
+  assert.notEqual(without.status, 0)
+  assert.match(without.stderr, /NW_TAB_SANDBOX=1, and no sandbox/)
 })

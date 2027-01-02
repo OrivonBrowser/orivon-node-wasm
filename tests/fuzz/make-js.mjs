@@ -25,6 +25,8 @@ export function program(seed, long = false, wide = false, odd = false, rare = nu
 
   // An array gets no large index: a sort or a join of one that is 2 ** 31 long would not end.
   const vars = (t) => scope.filter((v) => v.t === t);
+  // The first value of a field is written where the parameters of the constructor are not known: 1 stands for them, and for what would change them.
+  const field = (text, a, b) => new RegExp(`(\\+\\+|--)(${a}|${b})\\b|\\b(${a}|${b})(\\+\\+|--| = )`).test(text) ? '1' : text.replace(new RegExp(`(?<![.\\w])(${a}|${b})\\b`, 'g'), '1');
   const variable = (t, write) => { const l = vars(t).filter((v) => !write || !v.fixed); return l.length ? l[R(l.length)].n : null; };
   const declare = (t, n, fixed) => { scope.push({ t, n, fixed }); return n; };
   const block = (f) => { const keep = scope; scope = scope.slice(); try { return f(); } finally { scope = keep; } };
@@ -123,7 +125,7 @@ export function program(seed, long = false, wide = false, odd = false, rare = nu
     const held = wide ? Array.from({ length: 6 + R(18) }, () => { const t = one('i', 'i', 'n', 'n', 'n', 'n', 's', 'o', 'B', 'b', 'a'), e = value(t, 1); return [t, e, declare(t, id('w'))]; }) : [];
     const text = `${head}${start}\n${args}${held.map(([, e, n]) => `let ${n} = ${e};\n`).join('')}${body(2 + R(5), 3)}${held.length ? `out([${held.map((h) => h[2])}]);\n` : ''}return ${expr(r, 2)};\n}`.replace(/\n[;\s]*\n/g, '\n'); scope = keep; lines.push(text); functions.push({ n, p, r, cost, kind }); inFunction = null; inGen = inAsync = false; };
   const cls = () => { const n = id('C'), parents = functions.filter((f) => f.kind === 'class'), parent = P(0.5) && parents.length ? parents[R(parents.length)].n : ''; const keep = scope; scope = scope.slice(); cost = 1; mult = 1; inLoop = 0; labels = []; inFunction = null; const a = declare('n', id('p')), b = declare('*', id('p')); const k = one(...KEY);
-    lines.push(`class ${n}${parent ? ` extends ${parent}` : ''} {\n#h = ${num(0)};\n${one(...KEY)} = ${num(1).replace(new RegExp(`\\b(${a}|${b})\\b`, 'g'), '1')};\nconstructor(${a}, ${b}) { ${parent ? `super(${b}, ${a}); ` : ''}this.${one(...KEY)} = ${num(1)}; this.#h = ${num(1)}; ${P(0.4) ? `if (${bool(1)}) this.${one(...KEY)} = ${element(1)};` : ''} }\nget ${k}x() { return this.#h; }\nset ${k}x(z) { this.#h = z; }\nm(z) { ${P(0.5) && parent ? 'out(super.m?.(z)); ' : ''}return this.${one(...KEY)} ${one('+', '-', '*')} z; }\nstatic s(z) { return new this(z, z).m(${num(0).replace(new RegExp(`\\b(${a}|${b})\\b`, 'g'), '1')}); }\n}`);
+    lines.push(`class ${n}${parent ? ` extends ${parent}` : ''} {\n#h = ${num(0)};\n${one(...KEY)} = ${field(num(1), a, b)};\nconstructor(${a}, ${b}) { ${parent ? `super(${b}, ${a}); ` : ''}this.${one(...KEY)} = ${num(1)}; this.#h = ${num(1)}; ${P(0.4) ? `if (${bool(1)}) this.${one(...KEY)} = ${element(1)};` : ''} }\nget ${k}x() { return this.#h; }\nset ${k}x(z) { this.#h = z; }\nm(z) { ${P(0.5) && parent ? 'out(super.m?.(z)); ' : ''}return this.${one(...KEY)} ${one('+', '-', '*')} z; }\nstatic s(z) { return new this(z, z).m(${num(0).replace(new RegExp(`\\b(${a}|${b})\\b`, 'g'), '1')}); }\n}`);
     scope = keep; functions.push({ n, p: [], r: 'o', cost: 4, kind: 'class' }); };
 
   scope = []; labels = []; cost = 0; mult = 1; inLoop = 0;
@@ -137,5 +139,5 @@ export function program(seed, long = false, wide = false, odd = false, rare = nu
     const hot = (m) => { lines.push(`for (let ${v} = 0; ${v} < ${m}; ${v}++) { try { const ${r} = ${got(`${f.n}(${args(false)})`)}; ${f.kind === 'async' ? `${r}.then(${v} % 16 ? () => 0 : out, () => 0);` : `if (${v} % ${one(1, 7, 16)} === 0) out(${r});`} } catch (e) { out(e); } }`); };
     hot(n); const odd = 1 + R(3); for (let i = 0; i < odd; i++) lines.push(`{ const ${v} = ${R(9)}; try { ${take(`${f.n}(${args(true)})`)}; } catch (e) { out(e); } }`); if (P(0.7)) hot(Math.min(n, long ? 100 : 24)); }
   for (const v of scope) lines.push(`out(${v.n});`);
-  return (P(0.15) ? "'use strict';\n" : '') + lines.join('\n') + '\n';
+  return (P(0.15) ? "'use strict';\n" : '') + lines.join('\n').replace(/---(?=[a-z])/g, '- --') + '\n';
 }

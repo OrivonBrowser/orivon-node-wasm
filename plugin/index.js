@@ -6,6 +6,7 @@ import { constants, gzipSync } from 'node:zlib'
 import { compat } from './lib/compat.js'
 import { collect } from './lib/files.js'
 import { hint, problem } from './lib/findings.js'
+import { hostFindings } from './lib/host.js'
 import { firstPieces } from './lib/icu.js'
 import { withLocks } from './lib/lock.js'
 import { askedBy, capabilities, needs, scan, servesBy } from './lib/network.js'
@@ -13,7 +14,7 @@ import { packFiles, parts, sha256 } from './lib/pack.js'
 import { BUILD_PACKAGES, LISTS, manifestOf } from './lib/packages.js'
 import { findProgram, MOST_ASSET_BYTES } from './lib/program.js'
 import { MOST_SITE_BYTES, slim } from './lib/slim.js'
-import { findStart, linesOf, portsOf } from './lib/start.js'
+import { findStart, linesOf, portsOf, unshipped } from './lib/start.js'
 import { withWasm } from './lib/wasm.js'
 
 const runtime = (name) => fileURLToPath(new URL(`./runtime/${name}`, import.meta.url))
@@ -42,7 +43,8 @@ export function buildSite ({ dir, env, options, start, wanted, address, scratch 
   const collected = collect(dir, packageJson)
   const wasm = withWasm(dir, collected, { scratch, env })
   const help = compat(collected.packages, linesOf(start, packageJson), program.version)
-  const findings = [...found.findings, ...collected.findings, ...wasm.findings, ...help.findings]
+  const shipping = new Set([...collected.files, ...wasm.files].map(({ path }) => path))
+  const findings = [...found.findings, ...collected.findings, ...wasm.findings, ...help.findings, ...unshipped(dir, start, linesOf(start, packageJson), shipping)]
   if (findings.some((one) => one.level === 'problem')) return { findings }
 
   const files = {}
@@ -151,7 +153,7 @@ export default {
   setup (app) {
     const { dir, env, options, limits } = app
     const start = findStart(dir, manifestOf(dir), options.start)
-    const findings = [...start.findings]
+    const findings = [...start.findings, ...hostFindings(dir)]
     const imports = { 'orivon-node': runtime('page.js') }
     if (start.args === undefined) return { imports, findings }
     const wanted = needs(options, scan(app.sources()), portsOf([...linesOf(start, manifestOf(dir)), `PORT=${start.env.PORT ?? ''}`]), servesBy(manifestOf(dir)))

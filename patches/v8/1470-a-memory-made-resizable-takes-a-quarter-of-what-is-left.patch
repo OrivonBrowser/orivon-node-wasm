@@ -1,0 +1,71 @@
+diff --git a/deps/v8/src/wasm/wasm-objects.cc b/deps/v8/src/wasm/wasm-objects.cc
+index 96ec037..b151acf 100644
+--- a/deps/v8/src/wasm/wasm-objects.cc
++++ b/deps/v8/src/wasm/wasm-objects.cc
+@@ -830,6 +830,24 @@ DirectHandle<WasmMemoryObject> WasmMemoryObject::New(
+   return memory_object;
+ }
+ 
++#if V8_HOST_ARCH_WASM
++namespace {
++// Here the room is taken as it is reserved, and a program may load the same
++// package once in each of its threads. So a memory takes no more ahead than a
++// quarter of what the program does not have yet: three that say they may grow
++// to 1 GB would leave no room for the heap. The first one still gets that,
++// since the 128 MB a program starts with are not counted.
++// {spared} is left out of that.
++int PagesToReserveAhead(int spared = 0) {
++  constexpr int kGBPages = 1024 * 1024 * 1024 / wasm::kWasmPageSize;
++  constexpr int kAllPages = 65536 + 2048;
++  const int left =
++      kAllPages - spared - static_cast<int>(__builtin_wasm_memory_size(0));
++  return std::clamp(left / 4, 0, kGBPages);
++}
++}  // namespace
++#endif
++
+ MaybeDirectHandle<WasmMemoryObject> WasmMemoryObject::New(
+     Isolate* isolate, int initial, int maximum, SharedFlag shared,
+     wasm::AddressType address_type) {
+@@ -851,17 +869,8 @@ MaybeDirectHandle<WasmMemoryObject> WasmMemoryObject::New(
+   // 2) 1GB;
+   // 3) the engine maximum;
+ #if V8_HOST_ARCH_WASM
+-  // Here the room is taken as it is reserved, and a program may load the same
+-  // package once in each of its threads. So a memory takes no more ahead than a
+-  // quarter of what the program does not have yet: three that say they may grow
+-  // to 1 GB would leave no room for the heap. The first one still gets that,
+-  // since the 128 MB a program starts with are not counted.
+-  constexpr int kAllPages = 65536 + 2048;
+-  int allocation_maximum = std::max(
+-      initial,
+-      std::min({kGBPages, engine_maximum,
+-                (kAllPages - static_cast<int>(__builtin_wasm_memory_size(0))) /
+-                    4}));
++  int allocation_maximum =
++      std::max(initial, std::min(engine_maximum, PagesToReserveAhead()));
+ #else
+   int allocation_maximum = std::min(kGBPages, engine_maximum);
+ #endif
+@@ -1227,11 +1236,17 @@ DirectHandle<JSArrayBuffer> WasmMemoryObject::ChangeArrayBufferResizability(
+   // A buffer that JavaScript resizes grows where it is, so here the memory gets
+   // the room that {New} did not take for it.
+   if (new_resizability && memory_object->has_maximum_pages()) {
+-    constexpr size_t kGBPages = 1024 * 1024 * 1024 / wasm::kWasmPageSize;
+     const size_t pages = backing_store->byte_length() / wasm::kWasmPageSize;
+-    const size_t room =
+-        std::max(pages, std::min(kGBPages, static_cast<size_t>(
+-                                               memory_object->maximum_pages())));
++    // Each of these keeps its room for good, and what V8 can get ends near
++    // 3 GB: with a quarter of all, the fifth memory left nothing for the heap.
++    // What earlier memories gave back is not seen in that number, so 128 MB are
++    // asked for in any case.
++    constexpr int kSpared = 1024 * 1024 * 1024 / wasm::kWasmPageSize;
++    constexpr int kLeast = 128 * 1024 * 1024 / wasm::kWasmPageSize;
++    const size_t ahead = std::max(PagesToReserveAhead(kSpared), kLeast);
++    const size_t room = std::max(
++        pages,
++        std::min(ahead, static_cast<size_t>(memory_object->maximum_pages())));
+     if (backing_store->byte_capacity() < room * wasm::kWasmPageSize) {
+       std::unique_ptr<BackingStore> larger = backing_store->CopyWasmMemory(
+           isolate, pages, room,

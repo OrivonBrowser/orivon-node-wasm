@@ -1,0 +1,251 @@
+copy_string 0 113 959238385 undefined undefined undefined undefined
+copy_string 1 113 959238385 undefined undefined undefined undefined
+copy_string 2 113 959238385 undefined undefined undefined undefined
+copy_string 3 113 959238385 undefined undefined undefined undefined
+copy_string 4 113 959238385 undefined undefined undefined undefined
+copy_string 5 113 959238385 undefined undefined undefined undefined
+add_all 0 113 1718622410 NaN NaN NaN NaN
+add_all 1 113 1718622410 NaN NaN NaN NaN
+add_all 2 113 1718622410 NaN NaN NaN NaN
+add_all 3 113 1718622410 NaN NaN NaN NaN
+add_all 4 113 1718622410 NaN NaN NaN NaN
+add_all 5 113 1718622410 NaN NaN NaN NaN
+add_all 6 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all 7 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all 8 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all 9 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all 10 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all 11 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all 12 113 738785151 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_uint8_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_uint8_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint8_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_int32_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int32_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_int64_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_int64_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_uint64_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint64_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_uint32_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_uint32_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_float32_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float32_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_no_options 0 113 -521410390 NaN NaN NaN NaN
+add_all_no_options 1 113 -521410390 NaN NaN NaN NaN
+add_all_no_options 2 113 -521410390 NaN NaN NaN NaN
+add_all_no_options 3 113 -521410390 NaN NaN NaN NaN
+add_all_no_options 4 113 -521410390 NaN NaN NaN NaN
+add_all_no_options 5 113 -521410390 NaN NaN NaN NaN
+add_all_no_options 6 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_no_options 7 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_no_options 8 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_no_options 9 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_no_options 10 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_no_options 11 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_no_options 12 113 -231991905 21 18446744084446970000 -9214364835452551000 1e+300
+add_all_float64_typed_array 0 113 1146385063 !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments. !E:Error:This method expects at least 1 arguments.
+add_all_float64_typed_array 1 113 -1438490384 !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a first argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 2 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 3 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 4 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 5 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 6 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 7 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 8 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 9 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 10 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 11 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_all_float64_typed_array 12 113 432991566 !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument. !E:Error:This method expects a TypedArray as a second argument.
+add_32bit_int 0 113 1003900817 0 0 0 0
+add_32bit_int 1 113 1603314178 1 0 0 1
+add_32bit_int 2 113 -855594225 3 4294967295 2 1
+add_32bit_int 3 113 -855594225 3 4294967295 2 1
+add_32bit_int 4 113 -855594225 3 4294967295 2 1
+add_32bit_int 5 113 -855594225 3 4294967295 2 1
+add_32bit_int 6 113 -855594225 3 4294967295 2 1
+add_32bit_int 7 113 -855594225 3 4294967295 2 1
+add_32bit_int 8 113 -855594225 3 4294967295 2 1
+add_32bit_int 9 113 -855594225 3 4294967295 2 1
+add_32bit_int 10 113 -855594225 3 4294967295 2 1
+add_32bit_int 11 113 -855594225 3 4294967295 2 1
+add_32bit_int 12 113 -855594225 3 4294967295 2 1
+enforce_range_compare_i32 0 113 607390069 true true true true
+enforce_range_compare_i32 1 113 -1623835332 false true true false
+enforce_range_compare_i32 2 113 -168458145 false false false false
+enforce_range_compare_i32 3 113 -168458145 false false false false
+enforce_range_compare_i32 4 113 -168458145 false false false false
+enforce_range_compare_i32 5 113 -168458145 false false false false
+enforce_range_compare_u32 0 113 607390069 true true true true
+enforce_range_compare_u32 1 113 387260860 false true true false
+enforce_range_compare_u32 2 113 -1054924959 false true false false
+enforce_range_compare_u32 3 113 -1054924959 false true false false
+enforce_range_compare_u32 4 113 -1054924959 false true false false
+enforce_range_compare_u32 5 113 -1054924959 false true false false
+enforce_range_compare_i64 0 113 607390069 true true true true
+enforce_range_compare_i64 1 113 -853328580 false true true false
+enforce_range_compare_i64 2 113 -1507072891 false false false false
+enforce_range_compare_i64 3 113 -1507072891 false false false false
+enforce_range_compare_i64 4 113 -1507072891 false false false false
+enforce_range_compare_i64 5 113 -1507072891 false false false false
+enforce_range_compare_u64 0 113 607390069 true true true true
+enforce_range_compare_u64 1 113 -1906536004 false true true false
+enforce_range_compare_u64 2 113 1499152275 false true false false
+enforce_range_compare_u64 3 113 1499152275 false true false false
+enforce_range_compare_u64 4 113 1499152275 false true false false
+enforce_range_compare_u64 5 113 1499152275 false true false false
+check_restricted_float32 0 113 1357224120 !E:Error:Argument must be a number. !E:Error:Argument must be a number. !E:Error:Argument must be a number. !E:Error:Argument must be a number.
+check_restricted_float32 1 113 851368655 undefined undefined undefined undefined
+check_restricted_float32 2 113 851368655 undefined undefined undefined undefined
+check_restricted_float32 3 113 851368655 undefined undefined undefined undefined
+check_restricted_float32 4 113 851368655 undefined undefined undefined undefined
+check_restricted_float32 5 113 851368655 undefined undefined undefined undefined
+check_restricted_float64 0 113 1357224120 !E:Error:Argument must be a number. !E:Error:Argument must be a number. !E:Error:Argument must be a number. !E:Error:Argument must be a number.
+check_restricted_float64 1 113 745320271 undefined undefined undefined undefined
+check_restricted_float64 2 113 745320271 undefined undefined undefined undefined
+check_restricted_float64 3 113 745320271 undefined undefined undefined undefined
+check_restricted_float64 4 113 745320271 undefined undefined undefined undefined
+check_restricted_float64 5 113 745320271 undefined undefined undefined undefined
+call_to_number 0 113 893644708 !E:Error:is_valid_api_object should be called with an argument !E:Error:is_valid_api_object should be called with an argument !E:Error:is_valid_api_object should be called with an argument !E:Error:is_valid_api_object should be called with an argument
+call_to_number 1 113 636465873 undefined undefined undefined undefined
+call_to_number 2 113 636465873 undefined undefined undefined undefined
+call_to_number 3 113 636465873 undefined undefined undefined undefined
+call_to_number 4 113 636465873 undefined undefined undefined undefined
+call_to_number 5 113 636465873 undefined undefined undefined undefined
+call_to_number 6 113 636465873 undefined undefined undefined undefined
+call_to_number 7 113 636465873 undefined undefined undefined undefined
+call_to_number 8 113 636465873 undefined undefined undefined undefined
+call_to_number 9 113 636465873 undefined undefined undefined undefined
+call_to_number 10 113 636465873 undefined undefined undefined undefined
+call_to_number 11 113 636465873 undefined undefined undefined undefined
+call_to_number 12 113 636465873 undefined undefined undefined undefined
+test_wasm_memory 0 113 1247289213 !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm
+test_wasm_memory 1 113 599692039 !E:Error:wasm_memory property is not a WebAssembly.Memory object. !E:Error:wasm_memory property is not a WebAssembly.Memory object. !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm
+test_wasm_memory 2 113 1247289213 !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm
+test_wasm_memory 3 113 1247289213 !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm
+test_wasm_memory 4 113 1247289213 !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm
+test_wasm_memory 5 113 1247289213 !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm !E:Error:should be unreachable from wasm
+assert_is_external 0 113 454054801 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+assert_is_external 1 113 454054801 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+assert_is_external 2 113 454054801 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+assert_is_external 3 113 454054801 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+assert_is_external 4 113 454054801 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+assert_is_external 5 113 454054801 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+get_pointer 0 113 -1150262015 null{}#fixed null{}#fixed null{}#fixed null{}#fixed
+get_pointer 1 113 -1150262015 null{}#fixed null{}#fixed null{}#fixed null{}#fixed
+get_pointer 2 113 -1150262015 null{}#fixed null{}#fixed null{}#fixed null{}#fixed
+get_pointer 3 113 -1150262015 null{}#fixed null{}#fixed null{}#fixed null{}#fixed
+get_pointer 4 113 -1150262015 null{}#fixed null{}#fixed null{}#fixed null{}#fixed
+get_pointer 5 113 -1150262015 null{}#fixed null{}#fixed null{}#fixed null{}#fixed
+get_null_pointer 0 113 576034126 null null null null
+get_null_pointer 1 113 576034126 null null null null
+get_null_pointer 2 113 576034126 null null null null
+get_null_pointer 3 113 576034126 null null null null
+get_null_pointer 4 113 576034126 null null null null
+get_null_pointer 5 113 576034126 null null null null
+pass_pointer 0 113 1855295140 !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one.
+pass_pointer 1 113 -1467082394 !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external. !E:Error:Did not get an external.
+pass_pointer 2 113 1855295140 !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one.
+pass_pointer 3 113 1855295140 !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one.
+pass_pointer 4 113 1855295140 !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one.
+pass_pointer 5 113 1855295140 !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one. !E:Error:Invalid number of arguments, expected one.
+compare_pointers 0 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+compare_pointers 1 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+compare_pointers 2 113 550551957 !E:Error:Did not get an external as first parameter. !E:Error:Did not get an external as first parameter. !E:Error:Did not get an external as first parameter. !E:Error:Did not get an external as first parameter.
+compare_pointers 3 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+compare_pointers 4 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+compare_pointers 5 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_number 0 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_number 1 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_number 2 113 561783288 3 -1 2 !E:Error:Second number is out of int64_t range.
+sum_int64_as_number 3 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_number 4 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_number 5 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_bigint 0 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_bigint 1 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_bigint 2 113 -727766099 !E:Error:Did not get a BigInt as first parameter. !E:Error:Did not get a BigInt as first parameter. !E:Error:Did not get a BigInt as first parameter. !E:Error:Did not get a BigInt as first parameter.
+sum_int64_as_bigint 3 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_bigint 4 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_int64_as_bigint 5 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_number 0 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_number 1 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_number 2 113 -1644558370 3 !E:Error:Second number is out of uint64_t range. 2 !E:Error:Second number is out of uint64_t range.
+sum_uint64_as_number 3 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_number 4 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_number 5 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_bigint 0 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_bigint 1 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_bigint 2 113 -315660470 !E:Error:Did not get a BigInt as first parameter. !E:Error:Did not get a BigInt as first parameter. !E:Error:Did not get a BigInt as first parameter. !E:Error:Did not get a BigInt as first parameter.
+sum_uint64_as_bigint 3 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_bigint 4 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+sum_uint64_as_bigint 5 113 786760386 !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two. !E:Error:Invalid number of arguments, expected two.
+constructor 0 113 933387794 !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new.
+constructor 1 113 933387794 !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new.
+constructor 2 113 933387794 !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new.
+constructor 3 113 933387794 !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new.
+constructor 4 113 933387794 !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new.
+constructor 5 113 933387794 !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new. !E:Error:FastCAPI helper must be constructed with new.

@@ -1,0 +1,5 @@
+// For `lab.sh do /eval @engine-stacks.js` (or a page of any Chromium): no program of ours, a Worker of the page alone. ROUNDS times 1,000 calls wait at once and are let go, then the Worker is ended.
+// Then count: grep -c -- '---p' /proc/<pid of the tab>/maps
+const work = `onmessage = async ({ data }) => { const b = Uint8Array.from([0,97,115,109,1,0,0,0, 1,4,1,0x60,0,0, 2,7,1,1,109,1,102,0,0, 3,2,1,0, 7,5,1,1,103,0,1, 10,6,1,4,0,0x10,0,0x0b]);
+  for (let k = 0; k < data; k++) { let go; const p = new Promise((r) => { go = r }); const { g } = new WebAssembly.Instance(new WebAssembly.Module(b), { m: { f: new WebAssembly.Suspending(() => p) } }).exports, f = WebAssembly.promising(g), all = []; for (let n = 0; n < 1000; n++) all.push(f()); go(); await Promise.all(all); await new Promise((r) => setTimeout(r, 200)) } postMessage(1) }`;
+const w = new Worker(URL.createObjectURL(new Blob([work], { type: 'text/javascript' }))); await new Promise((r) => { w.onmessage = r; w.postMessage(globalThis.ROUNDS ?? 5) }); w.terminate(); await new Promise((r) => setTimeout(r, 1500)); return 'done';

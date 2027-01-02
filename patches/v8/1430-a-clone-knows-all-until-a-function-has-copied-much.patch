@@ -1,0 +1,46 @@
+diff --git a/deps/v8/src/maglev/maglev-known-node-aspects.h b/deps/v8/src/maglev/maglev-known-node-aspects.h
+index d9f92fa..20a741d 100644
+--- a/deps/v8/src/maglev/maglev-known-node-aspects.h
++++ b/deps/v8/src/maglev/maglev-known-node-aspects.h
+@@ -387,13 +387,20 @@ class KnownNodeAspects {
+   KnownNodeAspects& operator=(KnownNodeAspects&& other) = delete;
+ 
+   KnownNodeAspects* Clone(Zone* zone) const {
++    const size_t copied =
++        copied_ + available_expressions_.size() + node_infos_.size();
++    const bool copies_all = copied <= kMaxCopied;
+     const bool with_expressions =
+-        available_expressions_.size() <= kMaxClonedExpressions;
+-    const bool with_node_infos = node_infos_.size() <= kMaxClonedNodeInfos;
++        copies_all || available_expressions_.size() <= kMaxClonedExpressions;
++    const bool with_node_infos =
++        copies_all || node_infos_.size() <= kMaxClonedNodeInfos;
+     if (V8_LIKELY(with_expressions && with_node_infos)) {
+-      return zone->New<KnownNodeAspects>(*this);
++      KnownNodeAspects* clone = zone->New<KnownNodeAspects>(*this);
++      clone->copied_ = copied;
++      return clone;
+     }
+     KnownNodeAspects* clone = zone->New<KnownNodeAspects>(zone);
++    clone->copied_ = copied_;
+     clone->loaded_constant_properties_ = loaded_constant_properties_;
+     clone->loaded_properties_ = loaded_properties_;
+     clone->loaded_tagged_keyed_properties_ = loaded_tagged_keyed_properties_;
+@@ -1013,9 +1020,14 @@ class KnownNodeAspects {
+   // TODO(leszeks): Store these more efficiently than with std::map -- in
+   // particular, clear out entries that are no longer reachable, perhaps also
+   // allow lookup by interpreter register rather than by node pointer.
+-  // Larger maps are not copied by Clone: there is a clone for every condition,
+-  // so one function with thousands of them would take gigabytes. What a clone
+-  // does not know is only looked at or worked out again.
++  // There is a clone for every condition, so one function with thousands of them
++  // would take gigabytes. Once the clones that led to this one have copied
++  // kMaxCopied entries, Clone copies no larger maps than these. What a clone
++  // does not know is only looked at or worked out again, but in a large function
++  // that is a deopt point for each of hundreds of objects, and the time that
++  // Maglev takes for those goes with the third power: a few clones know all.
++  size_t copied_ = 0;
++  static constexpr size_t kMaxCopied = 512 * 1024;
+   static constexpr size_t kMaxClonedExpressions = 512;
+   static constexpr size_t kMaxClonedNodeInfos = 1024;
+   NodeInfos node_infos_;

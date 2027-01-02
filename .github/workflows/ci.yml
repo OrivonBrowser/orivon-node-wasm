@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  # A release runs the same jobs on its tag, and publishes the tarball they leave.
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The whole history: packaging/program.mjs compares the sources with the commit the program was built from.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -29,8 +38,22 @@ jobs:
 
       - run: node --test tests/check-docs.test.mjs tests/check-pack.test.mjs tests/notices.test.mjs
 
-      # site.test.js needs a checkout of orivon-sdk and a host with setProgram: it is left out until one is released.
-      - run: node --test plugin/test/unit.test.js plugin/test/linked.test.js plugin/test/windows-bin.test.js
+      # site.test.js needs Chrome, a checkout of orivon-sdk and the compiler kit: it is run by hand (plugin/README.md).
+      - run: node --test plugin/test/unit.test.js plugin/test/linked.test.js plugin/test/windows-bin.test.js plugin/test/host.test.js
+
+      - name: The package of the pinned program
+        if: ${{ inputs.release }}
+        run: |
+          node packaging/program.mjs --release
+          node scripts/check-pack.mjs
+          mkdir -p build/tarballs && (cd plugin && npm pack --pack-destination ../build/tarballs)
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ inputs.release }}
+        with:
+          name: tarball
+          path: build/tarballs/*.tgz
+          if-no-files-found: error
 
   patches:
     runs-on: ubuntu-latest

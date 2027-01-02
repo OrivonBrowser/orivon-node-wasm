@@ -1,0 +1,41 @@
+diff --git a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+index a22fc3c..aa0b5cd 100644
+--- a/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
++++ b/deps/v8/src/codegen/wasm/macro-assembler-wasm.cc
+@@ -2142,6 +2142,17 @@ void MacroAssembler::TruncateDoubleToI(Register result, DoubleRegister input) {
+ uint32_t MacroAssembler::PushAddress(Register base, int32_t offset) {
+   PushRegisterLocal(base);
+   if (offset >= 0) return static_cast<uint32_t>(offset);
++  // WebAssembly adds an offset to an address, it takes none away. The engine
++  // keeps each sum it has made for as long as somebody asks for it again, calls
++  // in between or not: with a sum for each slot of a frame of V8's its own frame
++  // was up to ten times what HostFrameCharge says. So the slots share one.
++  if (base == kFramePointerRegister) {
++    constexpr int32_t kFramePartSize = 4096;
++    const int32_t part = offset & ~(kFramePartSize - 1);
++    I32Const(part);
++    emit_op(WasmByte::kI32Add);
++    return static_cast<uint32_t>(offset - part);
++  }
+   I32Const(offset);
+   emit_op(WasmByte::kI32Add);
+   return 0;
+diff --git a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+index 7b32b6e..54249fc 100644
+--- a/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
++++ b/deps/v8/src/compiler/backend/wasm/code-generator-wasm.cc
+@@ -3072,11 +3072,10 @@ void CodeGenerator::AssembleConstructFrame() {
+     for (int spill_slot : frame()->tagged_slots()) {
+       FrameOffset offset = frame_access_state()->GetFrameOffset(spill_slot);
+       DCHECK(offset.from_frame_pointer());
+-      __ PushRegisterLocal(kFramePointerRegister);
+-      __ I32Const(offset.offset());
+-      __ emit_op(WasmByte::kI32Add);
++      const uint32_t memory_offset =
++          __ PushAddress(kFramePointerRegister, offset.offset());
+       __ I32Const(0);
+-      __ MemOp(WasmByte::kI32Store, 2, 0);
++      __ MemOp(WasmByte::kI32Store, 2, memory_offset);
+     }
+   };
+   if (frame_access_state()->has_frame()) {

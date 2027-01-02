@@ -1,0 +1,13 @@
+// Flags: --allow-natives-syntax
+// Tiers: regexpjit regexptier
+// A regexp with a limit of its own for how often it goes back (%NewRegExpWithBacktrackLimit): it ends as if nothing matched, at the same count in each compiler.
+const show = (m) => m ? `${m.index}:${m.map((x) => x === undefined ? '-' : x).join()}${m.indices ? '!' + m.indices.map((x) => x ? x.join('-') : '').join() : ''}` : '0';
+const cut = (s, l, r) => (l + s + r).slice(l.length, l.length + s.length), outer = (s) => { const t = (s + '?').slice(0, -1) + ''; const u = t.slice(0, t.length >> 1) + t.slice(t.length >> 1); try { externalizeString(u); } catch {} return u; };
+const shapes = (s, around) => [s, cut(s, around, around), cut(s, '\u4e2d' + around, around + '\u4e2d'), cut(s, '\u4e2d', around), s.slice(0, s.length >> 1) + s.slice(s.length >> 1), outer(s), cut(outer(around + s + around), '', '').slice(around.length, around.length + s.length)];
+const line = (name, answers) => { let h = 5381; for (const a of answers) { for (let i = 0; i < a.length; i++) h = (Math.imul(h, 33) ^ a.charCodeAt(i)) | 0; h = Math.imul(h, 33) ^ 10; } print(`${name} ${answers.length} ${(h >>> 0).toString(16)} ${JSON.stringify(answers.filter((a) => a !== '0').slice(0, 4).join(' ').slice(0, 100))}`); };
+// Each subject, from each place, with the regexp as it is and sticky.
+const ask = (source, flags, subjects, around = subjects[0].slice(0, 20), places = (s) => [0, 1, 2, s.length >> 1, s.length - 1, s.length]) => { const answers = [];
+  for (const f of [flags.replace(/g/, '') + 'g', flags + 'y']) { const r = new RegExp(source, f); for (const s of subjects) for (const t of shapes(s, around)) for (const at of places(s)) { r.lastIndex = Math.max(at, 0); answers.push(show(r.exec(t))); answers.push('' + r.lastIndex); } }
+  const g = new RegExp(source, flags.includes('g') ? flags : flags + 'g'); for (const s of subjects) for (const t of shapes(s, around)) answers.push((t.match(g) ?? ['none']).join('|'), t.replace(g, '<$&>')); line(`/${source}/${flags}`, answers); };
+const T = ['', 'a', 'ab', 'a'.repeat(12), 'a'.repeat(30), 'ab'.repeat(20) + 'c', 'x'.repeat(30) + 'y', 'aaab,aaab,aaab'];
+for (const source of ['(?:a|a)*b', '(a*)*b', '(?:a|b)*c', '(x+x+)+y', 'a+$', '(?:a|b)*?c', 'b', '(?=(a+))\\1b']) for (const flags of ['', 'g', 'y']) for (const limit of [1, 2, 5, 17, 50, 100, 5000]) { const r = %NewRegExpWithBacktrackLimit(source, flags, limit), all = []; for (const s of T) for (const t of [s, ('\u4e2d' + s).slice(1)]) { r.lastIndex = 0; all.push(show(r.exec(t)), '' + r.lastIndex); r.lastIndex = 0; all.push((t.match(r) ?? ['none']).join('|')); } line(`/${source}/${flags} ${limit}`, all); }

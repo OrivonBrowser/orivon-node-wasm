@@ -1,0 +1,8 @@
+42
+7 in me null
+ENOENT spawn /no/such
+up
+null SIGTERM
+from the fork { up: true }
+fork 5
+status 0

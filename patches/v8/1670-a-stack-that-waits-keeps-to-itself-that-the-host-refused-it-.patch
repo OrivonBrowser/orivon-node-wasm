@@ -1,0 +1,60 @@
+diff --git a/deps/v8/src/wasm/stacks.cc b/deps/v8/src/wasm/stacks.cc
+index 73bf7dd..4d1c1c5 100644
+--- a/deps/v8/src/wasm/stacks.cc
++++ b/deps/v8/src/wasm/stacks.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "src/wasm/stacks.h"
+ 
++#include <unordered_set>
++
+ #include "src/base/platform/platform.h"
+ #include "src/execution/frames.h"
+ #include "src/execution/simulator.h"
+@@ -51,6 +53,17 @@ std::atomic<int> live_stacks(0);
+ constexpr size_t kMostStackMemory = size_t{2} * GB;
+ std::atomic<size_t> live_stack_memory(0);
+ 
++// Those that were left while the host had refused what runs on them another of
++// its stacks: Builtin::kContinueOnFreshHostStack.
++#if __clang__
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wexit-time-destructors"
++#endif
++thread_local std::unordered_set<const StackMemory*> stacks_without_another;
++#if __clang__
++#pragma clang diagnostic pop
++#endif
++
+ size_t StackSizeKB(size_t wanted, int live) {
+   // Nothing grows here: a stack that is to be small at first is to be large.
+   if (v8_flags.wasm_growable_stacks) wanted = V8_DEFAULT_STACK_SIZE_KB;
+@@ -91,6 +104,7 @@ StackMemory::~StackMemory() {
+     PrintF("Delete stack #%d\n", id_);
+   }
+ #if V8_TARGET_ARCH_WASM
++  if (!stacks_without_another.empty()) stacks_without_another.erase(this);
+   if (owned_) {
+     if (host_stack_ != HostStack::kFirst) HostStack::Destroy(host_stack_);
+     live_stacks.fetch_sub(1, std::memory_order_relaxed);
+@@ -129,6 +143,20 @@ void StackMemory::SwitchHostStacks(StackMemory* from, StackMemory* to) {
+                           ? HostStack::FirstOf(HostStack::Current())
+                           : HostStack::Current();
+   HostStack::SetCurrent(to->host_stack_);
++  // Whether a call may go on, on another of the engine's stacks, is true of the
++  // stack it runs on. Left as it is, one that waits, or is dropped, would keep
++  // all others from it.
++  uint32_t& switch_limit = base::Memory<uint32_t>(
++      Isolate::Current()->isolate_root() +
++      IsolateData::GetOffset(IsolateFieldId::kHostStackSwitchLimit));
++  if (V8_UNLIKELY(switch_limit != wasm_builtin_abi::kHostStackSwitchLimit) &&
++      from->jmpbuf_.state != JumpBuffer::Retired) {
++    stacks_without_another.insert(from);
++  }
++  switch_limit =
++      !stacks_without_another.empty() && stacks_without_another.erase(to) != 0
++          ? wasm_builtin_abi::kHostStackLimit
++          : wasm_builtin_abi::kHostStackSwitchLimit;
+ }
+ #endif
+ 

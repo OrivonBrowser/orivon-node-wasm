@@ -1,0 +1,81 @@
+diff --git a/deps/v8/src/runtime/runtime-literals.cc b/deps/v8/src/runtime/runtime-literals.cc
+index 4a3cfca..5aaef08 100644
+--- a/deps/v8/src/runtime/runtime-literals.cc
++++ b/deps/v8/src/runtime/runtime-literals.cc
+@@ -4,6 +4,9 @@
+ 
+ #include "src/ast/ast.h"
+ #include "src/base/logging.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
+ #include "src/common/globals.h"
+ #include "src/execution/arguments-inl.h"
+ #include "src/execution/isolate-inl.h"
+@@ -58,6 +61,10 @@ class JSObjectWalkVisitor {
+  protected:
+   V8_WARN_UNUSED_RESULT inline MaybeHandle<JSObject> VisitElementOrProperty(
+       DirectHandle<JSObject> object, Handle<JSObject> value) {
++#if V8_TARGET_ARCH_WASM
++    // A function of its own in a build that checks, and keeps nothing in memory.
++    HostStackFrame host_stack[2];
++#endif
+     // Dont create allocation sites for nested object literals
+     if (!IsJSArray(*value)) {
+       return StructureWalk(value);
+@@ -82,6 +89,16 @@ MaybeHandle<JSObject> JSObjectWalkVisitor<ContextObject>::StructureWalk(
+   Isolate* isolate = this->isolate();
+   bool copying = ContextObject::kCopying;
+ 
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;
++  if (FreshHostStack::IsWanted(isolate)) {
++    MaybeHandle<JSObject> walked;
++    if (FreshHostStack::Call([&]() { walked = StructureWalk(object); })) {
++      return walked;
++    }
++  }
++#endif
++
+   {
+     StackLimitCheck check(isolate);
+ 
+@@ -517,6 +534,19 @@ Handle<JSObject> CreateObjectLiteral(
+     Isolate* isolate,
+     DirectHandle<ObjectBoilerplateDescription> object_boilerplate_description,
+     int flags, AllocationType allocation) {
++#if V8_TARGET_ARCH_WASM
++  // Nothing here can say that the stack is full: the parser was as deep.
++  HostStackFrame host_stack[2];
++  if (FreshHostStack::IsWanted(isolate)) {
++    Handle<JSObject> literal;
++    if (FreshHostStack::Call([&]() {
++          literal = CreateObjectLiteral(isolate, object_boilerplate_description,
++                                        flags, allocation);
++        })) {
++      return literal;
++    }
++  }
++#endif
+   DirectHandle<NativeContext> native_context = isolate->native_context();
+   bool has_null_prototype = (flags & ObjectLiteral::kHasNullPrototype) != 0;
+ 
+@@ -616,6 +646,18 @@ Handle<JSObject> CreateArrayLiteral(
+     Isolate* isolate,
+     DirectHandle<ArrayBoilerplateDescription> array_boilerplate_description,
+     AllocationType allocation) {
++#if V8_TARGET_ARCH_WASM
++  HostStackFrame host_stack;  // See CreateObjectLiteral.
++  if (FreshHostStack::IsWanted(isolate)) {
++    Handle<JSObject> literal;
++    if (FreshHostStack::Call([&]() {
++          literal = CreateArrayLiteral(isolate, array_boilerplate_description,
++                                       allocation);
++        })) {
++      return literal;
++    }
++  }
++#endif
+   ElementsKind constant_elements_kind =
+       array_boilerplate_description->elements_kind();
+ 

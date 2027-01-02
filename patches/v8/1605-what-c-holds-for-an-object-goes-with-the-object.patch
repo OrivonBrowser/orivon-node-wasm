@@ -1,0 +1,135 @@
+diff --git a/deps/v8/src/objects/managed-inl.h b/deps/v8/src/objects/managed-inl.h
+index 7184d30..7f9b541 100644
+--- a/deps/v8/src/objects/managed-inl.h
++++ b/deps/v8/src/objects/managed-inl.h
+@@ -121,6 +121,9 @@ Handle<CppGCManaged<CppType>> CppGCManaged<CppType>::Create(
+   Handle<CppGCManaged<CppType>> result =
+       handle(Cast<CppGCManaged<CppType>>(raw), isolate);
+   destructor->AccountExternalMemory();
++#if V8_HOST_ARCH_WASM
++  destructor->ReleaseWith(raw, isolate);
++#endif
+   return result;
+ }
+ 
+diff --git a/deps/v8/src/objects/managed.cc b/deps/v8/src/objects/managed.cc
+index 9039ab2..eb5f620 100644
+--- a/deps/v8/src/objects/managed.cc
++++ b/deps/v8/src/objects/managed.cc
+@@ -70,4 +70,31 @@ void CppGCManagedWrapper::UpdateEstimatedSize(size_t new_estimated_size,
+   estimated_size_ = new_estimated_size;
+ }
+ 
++#if V8_HOST_ARCH_WASM
++void CppGCManagedWrapper::ReleaseWith(Tagged<CppGCManagedBase> object,
++                                      Isolate* isolate) {
++  DCHECK_NULL(watch_);
++  watch_ = new Watch{
++      this,
++      isolate->global_handles()->Create(Cast<Object>(object)).location()};
++  GlobalHandles::MakeWeak(watch_->handle, watch_,
++                          &CppGCManagedWrapper::ObjectIsGone,
++                          v8::WeakCallbackType::kParameter);
++}
++
++// In the first pass: the second is a task of its own. What is deleted here is
++// deleted while the C++ heap is swept otherwise, and calls nothing of V8's
++// either.
++void CppGCManagedWrapper::ObjectIsGone(
++    const v8::WeakCallbackInfo<void>& data) {
++  Watch* const watch = static_cast<Watch*>(data.GetParameter());
++  GlobalHandles::Destroy(watch->handle);
++  if (watch->wrapper) {
++    watch->wrapper->watch_ = nullptr;
++    watch->wrapper->Release();
++  }
++  delete watch;
++}
++#endif
++
+ }  // namespace v8::internal
+diff --git a/deps/v8/src/objects/managed.h b/deps/v8/src/objects/managed.h
+index 6ffb6d7..1db8324 100644
+--- a/deps/v8/src/objects/managed.h
++++ b/deps/v8/src/objects/managed.h
+@@ -51,6 +51,8 @@ class Isolate;
+ //    Note also that this macro must be used inside the v8::internal namespace.
+ //
+ 
++class CppGCManagedBase;
++
+ class CppGCManagedWrapper final
+     : public cppgc::GarbageCollected<CppGCManagedWrapper> {
+  public:
+@@ -66,13 +68,24 @@ class CppGCManagedWrapper final
+         isolate_alive_token_(std::move(isolate_alive_token)) {}
+ 
+   ~CppGCManagedWrapper() {
+-    if (external_memory_accounted_ && estimated_size_ > 0 &&
+-        *isolate_alive_token_) {
+-      external_memory_accounter_.Decrease(isolate_, estimated_size_);
++#if V8_HOST_ARCH_WASM
++    if (watch_) {
++      watch_->wrapper = nullptr;
++      // Without its isolate nothing calls back.
++      if (!*isolate_alive_token_) delete watch_;
+     }
+-    if (destructor_) destructor_(shared_ptr_ptr_);
++#endif
++    Release();
+   }
+ 
++#if V8_HOST_ARCH_WASM
++  // Gives back what is managed as soon as V8's heap has no {object} for it any
++  // more. This wrapper lives until a collection that begins with no caller on
++  // the stack, which a program that does not return to its event loop never has.
++  V8_EXPORT_PRIVATE void ReleaseWith(Tagged<CppGCManagedBase> object,
++                                     Isolate* isolate);
++#endif
++
+   void AccountExternalMemory() {
+     if (external_memory_accounted_) return;
+     external_memory_accounted_ = true;
+@@ -93,6 +106,26 @@ class CppGCManagedWrapper final
+   void* shared_ptr_ptr() const { return shared_ptr_ptr_; }
+ 
+  private:
++  void Release() {
++    if (external_memory_accounted_ && estimated_size_ > 0 &&
++        *isolate_alive_token_) {
++      external_memory_accounter_.Decrease(isolate_, estimated_size_);
++    }
++    estimated_size_ = 0;
++    if (destructor_) destructor_(shared_ptr_ptr_);
++    destructor_ = nullptr;
++    shared_ptr_ptr_ = nullptr;
++  }
++
++#if V8_HOST_ARCH_WASM
++  // Of a weak handle to the object. Whichever ends first tells the other.
++  struct Watch {
++    CppGCManagedWrapper* wrapper;
++    Address* handle;
++  };
++  static void ObjectIsGone(const v8::WeakCallbackInfo<void>& data);
++  Watch* watch_ = nullptr;
++#endif
+   ManagedTypeId type_id_;
+   size_t estimated_size_ = 0;
+   void* shared_ptr_ptr_ = nullptr;
+diff --git a/deps/v8/src/wasm/wasm-engine.cc b/deps/v8/src/wasm/wasm-engine.cc
+index b9637e9..288201b 100644
+--- a/deps/v8/src/wasm/wasm-engine.cc
++++ b/deps/v8/src/wasm/wasm-engine.cc
+@@ -978,6 +978,11 @@ DirectHandle<Script> CreateWasmScript(
+   size_t memory_estimate =
+       code_size_estimate +
+       wasm::WasmCodeManager::EstimateNativeModuleMetaDataSize(module);
++#if V8_HOST_ARCH_WASM
++  // What decides how much a module takes of the 4 GB, where its code lies with
++  // the engine.
++  memory_estimate += wire_bytes.size();
++#endif
+   DirectHandle<CppGCManaged<wasm::NativeModule>> managed_native_module =
+       CppGCManaged<wasm::NativeModule>::Create(isolate, memory_estimate,
+                                                std::move(native_module));

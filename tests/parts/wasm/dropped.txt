@@ -1,0 +1,6 @@
+whole 64
+grown 64
+resizable 64
+instance 64
+shared 64
+room 10

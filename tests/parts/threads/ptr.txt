@@ -1,0 +1,82 @@
+0: -1 | 0 | 0 | 0 | 0 | 0 | 0 | 1073741824 | 0>"aaaaaaaaaaaaaaaaaaaa"5000 | 0>"aaaaaaaaaaaaaaaaaaaa"5000 | 0>0 | 0>0 | 0 | 1073741824 | undefined
+-0: -1 | -0 | -0 | -0 | -0 | -0 | -0 | 1073741824 | -0>"aaaaaaaaaaaaaaaaaaaa"5000 | -0>-0 | -0>-0 | -0>-0 | -0 | 1073741824 | undefined
+1: -1 | 1 | 1 | 1 | 1 | 1 | 1 | 1073741824 | 1>"aaaaaaaaaaaaaaaaaaaa"5000 | 1>1 | 1>1 | 1>1 | 1 | 1073741824 | undefined
+-1: -1 | -1 | -1 | -1 | -1 | -1 | -1 | 1073741824 | -1>"aaaaaaaaaaaaaaaaaaaa"5000 | -1>-1 | -1>-1 | -1>-1 | -1 | 1073741824 | undefined
+1073741823: -1 | 1073741823 | 1073741823 | 1073741823 | 1073741823 | 1073741823 | 1073741823 | 1073741824 | 1073741823>"aaaaaaaaaaaaaaaaaaaa"5000 | 1073741823>1073741823 | 1073741823>1073741823 | 1073741823>1073741823 | 1073741823 | 1073741824 | undefined
+1073741824: -1 | 1073741824 | 1073741824 | 1073741824 | 1073741824 | 1073741824 | 1073741824 | 1073741824 | 1073741824>"aaaaaaaaaaaaaaaaaaaa"5000 | 1073741824>1073741824 | 1073741824>1073741824 | 1073741824>1073741824 | 1073741824 | 1073741824 | undefined
+-1073741824: -1 | -1073741824 | -1073741824 | -1073741824 | -1073741824 | -1073741824 | -1073741824 | 1073741824 | -1073741824>"aaaaaaaaaaaaaaaaaaaa"5000 | -1073741824>-1073741824 | -1073741824>-1073741824 | -1073741824>-1073741824 | -1073741824 | 1073741824 | undefined
+2147483648: -1 | 2147483648 | 2147483648 | 2147483648 | 2147483648 | 2147483648 | 2147483648 | 1073741824 | 2147483648>"aaaaaaaaaaaaaaaaaaaa"5000 | 2147483648>2147483648 | 2147483648>2147483648 | 2147483648>2147483648 | 2147483648 | 1073741824 | undefined
+0.5: -1 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 1073741824 | 0.5>"aaaaaaaaaaaaaaaaaaaa"5000 | 0.5>0.5 | 0.5>"aaaaaaaaaaaaaaaaaaaa"5000 | 0.5>0.5 | 0.5 | 1073741824 | undefined
+NaN: -1 | NaN | NaN | NaN | NaN | NaN | NaN | 1073741824 | NaN>"aaaaaaaaaaaaaaaaaaaa"5000 | NaN>NaN | NaN>NaN | NaN>NaN | NaN | 1073741824 | undefined
+Infinity: -1 | Infinity | Infinity | Infinity | Infinity | Infinity | Infinity | 1073741824 | Infinity>"aaaaaaaaaaaaaaaaaaaa"5000 | Infinity>Infinity | Infinity>Infinity | Infinity>Infinity | Infinity | 1073741824 | undefined
+"x"1: -1 | "x"1 | "x"1 | "x"1 | "x"1 | "x"1 | "x"1 | 1073741824 | "x"1>"aaaaaaaaaaaaaaaaaaaa"5000 | "x"1>"x"1 | "x"1>"x"1 | "x"1>"aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | 1073741824 | undefined
+"中"1: -1 | "中"1 | "中"1 | "中"1 | "中"1 | "中"1 | "中"1 | 1073741824 | "中"1>"aaaaaaaaaaaaaaaaaaaa"5000 | "中"1>"中"1 | "中"1>"中"1 | "中"1>"中"1 | "中"1 | 1073741824 | undefined
+"aaaaaaaaaaaaaaaaaaaa"5000: -1 | "aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | 1073741824 | "aaaaaaaaaaaaaaaaaaaa"5000>"aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000>"aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000>"aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000>"aaaaaaaaaaaaaaaaaaaa"5000 | "aaaaaaaaaaaaaaaaaaaa"5000 | 1073741824 | undefined
+"consxxxxxxxxxxxxxxxx"34: -1 | "consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34 | 1073741824 | "consxxxxxxxxxxxxxxxx"34>"aaaaaaaaaaaaaaaaaaaa"5000 | "consxxxxxxxxxxxxxxxx"34>"consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34>"consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34>"consxxxxxxxxxxxxxxxx"34 | "consxxxxxxxxxxxxxxxx"34 | 1073741824 | undefined
+true: -1 | true | true | true | true | true | true | 1073741824 | true>"aaaaaaaaaaaaaaaaaaaa"5000 | true>true | true>true | true>true | true | 1073741824 | undefined
+false: -1 | false | false | false | false | false | false | 1073741824 | false>"aaaaaaaaaaaaaaaaaaaa"5000 | false>false | false>false | false>false | false | 1073741824 | undefined
+null: -1 | null | null | null | null | null | null | 1073741824 | null>"aaaaaaaaaaaaaaaaaaaa"5000 | null>null | null>null | null>null | null | 1073741824 | undefined
+undefined: -1 | undefined | undefined | undefined | undefined | undefined | undefined | 1073741824 | undefined>"aaaaaaaaaaaaaaaaaaaa"5000 | undefined>undefined | undefined>undefined | undefined>undefined | undefined | 1073741824 | undefined
+object S77: -1 | object S77 | object S77 | object S77 | object S77 | object S77 | object S77 | 1073741824 | object S77>"aaaaaaaaaaaaaaaaaaaa"5000 | object S77>object S77 | object S77>object S77 | object S77>object S77 | object S77 | 1073741824 | undefined
+object shared: -1 | object shared | object shared | object shared | object shared | object shared | object shared | 1073741824 | object shared>"aaaaaaaaaaaaaaaaaaaa"5000 | object shared>object shared | object shared>object shared | object shared>object shared | object shared | 1073741824 | undefined
+object TypeError #<Object> cannot be shared
+object TypeError #<Object> cannot be shared
+object TypeError #<Object> cannot be shared
+object TypeError #<Object> cannot be shared
+object TypeError #<Object> cannot be shared
+object TypeError Cannot add property no, object has fixed layout
+object undefined
+object TypeError Cannot add property 9, object has fixed layout
+object undefined
+object TypeError Cannot add property 9, object has fixed layout
+object TypeError [object Array] cannot be shared
+object TypeError [object Array] cannot be shared
+object TypeError [object Array] cannot be shared
+object TypeError [object Array] cannot be shared
+object TypeError [object Array] cannot be shared
+object TypeError Cannot add property no, object has fixed layout
+object undefined
+object TypeError Cannot add property 9, object has fixed layout
+object undefined
+object TypeError Cannot add property 9, object has fixed layout
+function TypeError () => 1 cannot be shared
+function TypeError () => 1 cannot be shared
+function TypeError () => 1 cannot be shared
+function TypeError () => 1 cannot be shared
+function TypeError () => 1 cannot be shared
+function TypeError Cannot add property no, object has fixed layout
+function undefined
+function TypeError Cannot add property 9, object has fixed layout
+function undefined
+function TypeError Cannot add property 9, object has fixed layout
+symbol TypeError Symbol(x) cannot be shared
+symbol TypeError Symbol(x) cannot be shared
+symbol TypeError Symbol(x) cannot be shared
+symbol TypeError Symbol(x) cannot be shared
+symbol TypeError Symbol(x) cannot be shared
+symbol TypeError Cannot add property no, object has fixed layout
+symbol undefined
+symbol TypeError Cannot add property 9, object has fixed layout
+symbol undefined
+symbol TypeError Cannot add property 9, object has fixed layout
+bigint TypeError 5 cannot be shared
+bigint TypeError 5 cannot be shared
+bigint TypeError 5 cannot be shared
+bigint TypeError 5 cannot be shared
+bigint TypeError 5 cannot be shared
+bigint TypeError Cannot add property no, object has fixed layout
+bigint undefined
+bigint TypeError Cannot add property 9, object has fixed layout
+bigint undefined
+bigint TypeError Cannot add property 9, object has fixed layout
+object TypeError [object Date] cannot be shared
+object TypeError [object Date] cannot be shared
+object TypeError [object Date] cannot be shared
+object TypeError [object Date] cannot be shared
+object TypeError [object Date] cannot be shared
+object TypeError Cannot add property no, object has fixed layout
+object undefined
+object TypeError Cannot add property 9, object has fixed layout
+object undefined
+object TypeError Cannot add property 9, object has fixed layout
+3000 8998500 13890

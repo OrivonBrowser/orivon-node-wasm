@@ -8,6 +8,8 @@ import { InputQueue } from 'shim:wasix/kernel/input.js'
 import { createKernel } from 'shim:wasix/kernel/kernel.js'
 import { programOf, readFromItsPath } from 'shim:wasix/kernel/programs/index.js'
 import { prepareProgram } from 'shim:wasix/kernel/programs/prepare.js'
+import { ends, letGo, tabWithRoom } from 'shim:wasix/tab-share.js'
+import { UNDECLARED } from 'shim:wasix/kernel/limits.js'
 import { socketNetOf } from 'shim:wasi-p2/addresses.js'
 import { ask } from './wire.mjs'
 
@@ -29,7 +31,7 @@ async function connected () {
 const SEEKS = (1n << 2n) | (1n << 5n)
 
 /** One program from its start to its end. */
-async function runOne ({ bytes, prepared, members, path, args, env, cwd, pid, parentPid, standardTypes }) {
+async function runOne ({ bytes, prepared, members, path, args, env, cwd, pid, parentPid, standardTypes, tab }) {
   const far = await connected()
   const test = far.root('test', ['write', 'ended', 'served', 'packaged'])
   const writing = new Set()
@@ -64,7 +66,8 @@ async function runOne ({ bytes, prepared, members, path, args, env, cwd, pid, pa
       wasm: WebAssembly,
       casts: asksForCasts(env),
       nullChecks: asksForNullChecks(env),
-      preempt: asksForPreemption(env, false)
+      preempt: asksForPreemption(env, false),
+      resources: { ...UNDECLARED, tab }
     })
     const program = await programOf(kernel, path, bytes, prepared)
     await readFromItsPath(kernel, program)
@@ -92,7 +95,7 @@ async function runOne ({ bytes, prepared, members, path, args, env, cwd, pid, pa
 
 if (typeof document === 'undefined') self.onmessage = ({ data }) => { void runOne(data) }
 else {
-  let ready, worker
+  let ready, worker, held
   Object.assign(globalThis, {
     /** Reads and compiles the program. */
     async ready (members) {
@@ -103,11 +106,18 @@ else {
       const prepared = await prepareProgram(read)
       ready = { bytes, prepared: { ...prepared, info: Object.fromEntries(Object.entries(prepared.info).filter(([, value]) => typeof value !== 'function')) }, members }
     },
-    begin (what) {
+    // Counts what the programs take of the tab, as a site's page does: past what its sandbox allows a start is refused (EAGAIN), where the tab would be gone.
+    async begin (what) {
+      const tab = held = await tabWithRoom()
       worker = new Worker('/page.js')
       worker.onerror = (event) => { console.error(`the kernel's Worker: ${event.message}`) }
-      worker.postMessage({ ...ready, ...what })
+      worker.postMessage({ ...ready, ...what, tab })
     },
-    end () { const over = worker; setTimeout(() => { over?.terminate() }, 1000); worker = undefined }
+    end () {
+      const [over, tab] = [worker, held]
+      worker = held = undefined
+      if (tab !== undefined) ends(tab)
+      setTimeout(() => { over?.terminate(); if (tab !== undefined) letGo(tab) }, 1000)
+    }
   })
 }

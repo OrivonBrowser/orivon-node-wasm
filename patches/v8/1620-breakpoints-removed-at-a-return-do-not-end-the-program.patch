@@ -1,0 +1,15 @@
+diff --git a/deps/v8/src/debug/debug-frames.cc b/deps/v8/src/debug/debug-frames.cc
+index d861022..8cdd95c 100644
+--- a/deps/v8/src/debug/debug-frames.cc
++++ b/deps/v8/src/debug/debug-frames.cc
+@@ -146,6 +146,10 @@ void RedirectActiveFunctions::VisitThread(Isolate* isolate,
+       SBXCHECK_EQ(interpreted_frame->GetBytecodeArray(), original_bytecode);
+       interpreted_frame->PatchBytecodeArray(debug_bytecode);
+     } else {
++      // A frame that hit a breakpoint at its return was given the original
++      // bytecode again (Runtime_DebugBreakOnBytecode), and the return may take
++      // an interrupt that removes the breakpoints.
++      if (interpreted_frame->GetBytecodeArray() == original_bytecode) continue;
+       SBXCHECK_EQ(interpreted_frame->GetBytecodeArray(), debug_bytecode);
+       interpreted_frame->PatchBytecodeArray(original_bytecode);
+     }

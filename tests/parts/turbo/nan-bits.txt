@@ -1,0 +1,1120 @@
+h0 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([v, 0.5]); } => 8:1fad17f5
+h2 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h3 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h4 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h5 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h6 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h7 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h8 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h9 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h10 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h11 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([v, 0.5]); } => 8:a0b5a617
+h12 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h13 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h14 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h15 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h16 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h17 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h18 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h19 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h20 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h21 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([v, 0.5]); } => 8:1fad17f5
+h22 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h23 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h24 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h25 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h26 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h27 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h28 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h29 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h30 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h31 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([v, 0.5]); } => 8:1fad17f5
+h32 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h33 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h34 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h35 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h36 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h37 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h38 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h39 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h40 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h41 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([v, 0.5]); } => 8:1fad17f5
+h42 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h43 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h44 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h45 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h46 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h47 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h48 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h49 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h50 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h51 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([v, 0.5]); } => 8:a0b5a617
+h52 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h53 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h54 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h55 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h56 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h57 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h58 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h59 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h60 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h61 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([v, 0.5]); } => 8:1fad17f5
+h62 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h63 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h64 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h65 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h66 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h67 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h68 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h69 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h70 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h71 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([v, 0.5]); } => 8:1fad17f5
+h72 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h73 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h74 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h75 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h76 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h77 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h78 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h79 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h80 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h81 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([v, 0.5]); } => 8:1fad17f5
+h82 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h83 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h84 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h85 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h86 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h87 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h88 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h89 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h90 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h91 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([v, 0.5]); } => 8:a0b5a617
+h92 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h93 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h94 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h95 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h96 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h97 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h98 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h99 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h100 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h101 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([v, 0.5]); } => 8:1fad17f5
+h102 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h103 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h104 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h105 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h106 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h107 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h108 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h109 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h110 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h111 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([v, 0.5]); } => 8:1fad17f5
+h112 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h113 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h114 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h115 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h116 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h117 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h118 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h119 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a + 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h120 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h121 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([v, 0.5]); } => 8:1fad17f5
+h122 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h123 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h124 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h125 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h126 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h127 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h128 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h129 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h130 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h131 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([v, 0.5]); } => 8:a0b5a617
+h132 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h133 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h134 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h135 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h136 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h137 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h138 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h139 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h140 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h141 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([v, 0.5]); } => 8:1fad17f5
+h142 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h143 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h144 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h145 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h146 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h147 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h148 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h149 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h150 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h151 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([v, 0.5]); } => 8:1fad17f5
+h152 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h153 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h154 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h155 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h156 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h157 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h158 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h159 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a - 0; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h160 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h161 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([v, 0.5]); } => 8:1fad17f5
+h162 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h163 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h164 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h165 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h166 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h167 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h168 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h169 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h170 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h171 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([v, 0.5]); } => 8:a0b5a617
+h172 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h173 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h174 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h175 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h176 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h177 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h178 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h179 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h180 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h181 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([v, 0.5]); } => 8:1fad17f5
+h182 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h183 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h184 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h185 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h186 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h187 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h188 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h189 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h190 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h191 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([v, 0.5]); } => 8:1fad17f5
+h192 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h193 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h194 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h195 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h196 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h197 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h198 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h199 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = 0 + a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h200 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h201 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([v, 0.5]); } => 8:1fad17f5
+h202 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h203 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h204 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h205 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h206 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h207 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h208 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h209 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h210 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h211 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([v, 0.5]); } => 8:a0b5a617
+h212 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h213 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h214 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h215 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h216 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h217 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h218 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h219 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h220 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h221 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([v, 0.5]); } => 8:1fad17f5
+h222 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h223 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h224 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h225 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h226 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h227 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h228 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h229 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h230 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h231 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([v, 0.5]); } => 8:1fad17f5
+h232 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h233 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h234 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h235 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h236 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h237 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h238 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h239 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a / 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h240 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h241 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([v, 0.5]); } => 8:d9ebfed5
+h242 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h243 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h244 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h245 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h246 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h247 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h248 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h249 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h250 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:f358e3a1
+h251 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([v, 0.5]); } => 8:ab40c4b7
+h252 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5]; r.push(v); return look(r); } => 8:1b10f4f7
+h253 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:7a7f0f77
+h254 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = new Array(3); r[2] = v; return look(r); } => 8:f0580945
+h255 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:bc459f25
+h256 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([1.5, 2.5].map((q) => v)); } => 8:eff6cc35
+h257 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:eff6cc35
+h258 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, v].concat([v]); return look(r); } => 8:b4273855
+h259 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:bc459f25
+h260 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h261 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([v, 0.5]); } => 8:d9ebfed5
+h262 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h263 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h264 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h265 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h266 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h267 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h268 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h269 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h270 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h271 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([v, 0.5]); } => 8:d9ebfed5
+h272 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h273 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h274 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h275 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h276 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h277 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h278 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h279 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h280 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h281 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([v, 0.5]); } => 8:1fad17f5
+h282 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h283 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h284 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h285 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h286 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h287 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h288 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h289 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h290 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h291 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([v, 0.5]); } => 8:a0b5a617
+h292 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h293 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h294 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h295 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h296 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h297 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h298 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h299 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h300 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h301 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([v, 0.5]); } => 8:1fad17f5
+h302 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h303 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h304 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h305 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h306 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h307 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h308 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h309 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h310 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h311 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([v, 0.5]); } => 8:1fad17f5
+h312 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h313 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h314 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h315 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h316 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h317 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h318 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h319 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = - -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h320 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h321 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([v, 0.5]); } => 8:1fad17f5
+h322 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h323 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h324 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h325 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h326 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h327 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h328 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h329 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h330 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:ab225b5
+h331 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([v, 0.5]); } => 8:255acd05
+h332 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5]; r.push(v); return look(r); } => 8:79e56c5
+h333 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:a8d92205
+h334 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = new Array(3); r[2] = v; return look(r); } => 8:8fb303c5
+h335 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:9ed47045
+h336 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([1.5, 2.5].map((q) => v)); } => 8:6f628185
+h337 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:6f628185
+h338 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, v].concat([v]); return look(r); } => 8:12ea6645
+h339 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:9ed47045
+h340 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h341 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([v, 0.5]); } => 8:1fad17f5
+h342 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h343 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h344 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h345 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h346 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h347 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h348 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h349 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h350 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h351 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([v, 0.5]); } => 8:1fad17f5
+h352 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h353 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h354 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h355 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h356 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h357 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h358 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h359 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * b; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h360 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h361 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([v, 0.5]); } => 8:1fad17f5
+h362 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h363 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h364 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h365 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h366 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h367 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h368 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h369 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h370 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h371 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([v, 0.5]); } => 8:a0b5a617
+h372 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h373 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h374 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h375 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h376 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h377 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h378 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h379 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h380 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h381 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([v, 0.5]); } => 8:1fad17f5
+h382 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h383 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h384 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h385 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h386 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h387 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h388 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h389 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h390 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h391 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([v, 0.5]); } => 8:1fad17f5
+h392 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h393 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h394 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h395 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h396 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h397 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h398 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h399 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.abs(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h400 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h401 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([v, 0.5]); } => 8:1fad17f5
+h402 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h403 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h404 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h405 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h406 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h407 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h408 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h409 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h410 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h411 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([v, 0.5]); } => 8:a0b5a617
+h412 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h413 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h414 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h415 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h416 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h417 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h418 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h419 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h420 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h421 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([v, 0.5]); } => 8:1fad17f5
+h422 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h423 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h424 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h425 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h426 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h427 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h428 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h429 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h430 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h431 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([v, 0.5]); } => 8:1fad17f5
+h432 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h433 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h434 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h435 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h436 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h437 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h438 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h439 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.max(a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h440 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h441 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([v, 0.5]); } => 8:1fad17f5
+h442 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h443 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h444 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h445 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h446 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h447 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h448 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h449 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h450 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h451 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([v, 0.5]); } => 8:a0b5a617
+h452 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h453 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h454 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h455 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h456 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h457 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h458 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h459 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h460 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h461 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([v, 0.5]); } => 8:1fad17f5
+h462 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h463 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h464 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h465 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h466 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h467 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h468 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h469 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h470 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h471 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([v, 0.5]); } => 8:1fad17f5
+h472 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h473 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h474 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h475 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h476 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h477 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h478 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h479 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.min(a, 1); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h480 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h481 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([v, 0.5]); } => 8:1fad17f5
+h482 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h483 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h484 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h485 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h486 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h487 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h488 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h489 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h490 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h491 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([v, 0.5]); } => 8:a0b5a617
+h492 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h493 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h494 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h495 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h496 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h497 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h498 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h499 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h500 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h501 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([v, 0.5]); } => 8:1fad17f5
+h502 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h503 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h504 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h505 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h506 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h507 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h508 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h509 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h510 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h511 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([v, 0.5]); } => 8:1fad17f5
+h512 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h513 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h514 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h515 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h516 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h517 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h518 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h519 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.floor(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h520 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h521 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([v, 0.5]); } => 8:1fad17f5
+h522 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h523 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h524 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h525 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h526 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h527 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h528 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h529 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h530 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h531 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([v, 0.5]); } => 8:a0b5a617
+h532 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h533 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h534 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h535 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h536 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h537 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h538 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h539 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h540 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h541 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([v, 0.5]); } => 8:1fad17f5
+h542 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h543 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h544 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h545 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h546 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h547 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h548 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h549 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h550 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h551 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([v, 0.5]); } => 8:1fad17f5
+h552 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h553 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h554 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h555 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h556 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h557 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h558 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h559 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.trunc(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h560 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h561 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([v, 0.5]); } => 8:1fad17f5
+h562 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h563 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h564 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h565 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h566 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h567 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h568 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h569 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h570 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h571 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([v, 0.5]); } => 8:a0b5a617
+h572 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h573 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h574 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h575 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h576 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h577 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h578 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h579 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h580 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h581 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([v, 0.5]); } => 8:1fad17f5
+h582 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h583 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h584 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h585 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h586 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h587 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h588 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h589 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h590 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h591 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([v, 0.5]); } => 8:1fad17f5
+h592 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h593 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h594 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h595 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h596 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h597 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h598 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h599 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.round(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h600 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h601 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([v, 0.5]); } => 8:1fad17f5
+h602 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h603 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h604 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h605 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h606 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h607 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h608 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h609 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h610 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h611 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([v, 0.5]); } => 8:a0b5a617
+h612 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h613 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h614 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h615 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h616 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h617 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h618 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h619 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h620 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h621 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([v, 0.5]); } => 8:1fad17f5
+h622 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h623 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h624 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h625 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h626 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h627 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h628 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h629 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h630 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h631 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([v, 0.5]); } => 8:1fad17f5
+h632 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h633 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h634 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h635 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h636 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h637 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h638 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h639 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sqrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h640 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h641 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([v, 0.5]); } => 8:1fad17f5
+h642 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h643 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h644 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h645 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h646 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h647 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h648 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h649 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h650 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h651 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([v, 0.5]); } => 8:a0b5a617
+h652 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h653 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h654 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h655 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h656 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h657 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h658 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h659 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h660 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h661 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([v, 0.5]); } => 8:1fad17f5
+h662 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h663 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h664 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h665 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h666 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h667 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h668 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h669 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h670 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h671 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([v, 0.5]); } => 8:1fad17f5
+h672 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h673 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h674 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h675 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h676 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h677 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h678 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h679 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.fround(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h680 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h681 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([v, 0.5]); } => 8:d9ebfed5
+h682 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h683 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h684 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h685 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h686 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h687 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h688 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h689 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h690 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:f358e3a1
+h691 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([v, 0.5]); } => 8:ab40c4b7
+h692 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5]; r.push(v); return look(r); } => 8:1b10f4f7
+h693 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:7a7f0f77
+h694 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = new Array(3); r[2] = v; return look(r); } => 8:f0580945
+h695 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:bc459f25
+h696 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([1.5, 2.5].map((q) => v)); } => 8:eff6cc35
+h697 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:eff6cc35
+h698 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, v].concat([v]); return look(r); } => 8:b4273855
+h699 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:bc459f25
+h700 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h701 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([v, 0.5]); } => 8:d9ebfed5
+h702 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h703 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h704 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h705 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h706 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h707 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h708 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h709 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h710 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h711 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([v, 0.5]); } => 8:d9ebfed5
+h712 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h713 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h714 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h715 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h716 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h717 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h718 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h719 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = i & 1 ? a : -a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h720 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h721 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([v, 0.5]); } => 8:d9ebfed5
+h722 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h723 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h724 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h725 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h726 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h727 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h728 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h729 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h730 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:f358e3a1
+h731 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([v, 0.5]); } => 8:ab40c4b7
+h732 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5]; r.push(v); return look(r); } => 8:1b10f4f7
+h733 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:7a7f0f77
+h734 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = new Array(3); r[2] = v; return look(r); } => 8:f0580945
+h735 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:bc459f25
+h736 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([1.5, 2.5].map((q) => v)); } => 8:eff6cc35
+h737 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:eff6cc35
+h738 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, v].concat([v]); return look(r); } => 8:b4273855
+h739 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:bc459f25
+h740 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h741 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([v, 0.5]); } => 8:d9ebfed5
+h742 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h743 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h744 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h745 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h746 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h747 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h748 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h749 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h750 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:1d72a2f3
+h751 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([v, 0.5]); } => 8:d9ebfed5
+h752 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5]; r.push(v); return look(r); } => 8:f49c9d79
+h753 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:656dddcf
+h754 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = new Array(3); r[2] = v; return look(r); } => 8:e4ae8a6d
+h755 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:12c7868d
+h756 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; return look([1.5, 2.5].map((q) => v)); } => 8:33685c2d
+h757 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:33685c2d
+h758 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; const r = [0.5, v].concat([v]); return look(r); } => 8:251fe7f9
+h759 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a * -1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:12c7868d
+h760 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h761 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([v, 0.5]); } => 8:1fad17f5
+h762 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h763 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h764 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h765 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h766 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h767 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h768 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h769 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h770 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h771 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([v, 0.5]); } => 8:a0b5a617
+h772 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h773 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h774 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h775 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h776 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h777 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h778 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h779 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h780 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h781 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([v, 0.5]); } => 8:1fad17f5
+h782 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h783 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h784 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h785 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h786 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h787 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h788 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h789 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h790 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h791 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([v, 0.5]); } => 8:1fad17f5
+h792 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h793 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h794 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h795 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h796 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h797 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h798 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h799 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = (a, a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h800 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h801 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([v, 0.5]); } => 8:1fad17f5
+h802 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h803 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h804 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h805 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h806 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h807 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h808 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h809 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h810 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h811 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([v, 0.5]); } => 8:a0b5a617
+h812 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h813 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h814 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h815 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h816 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h817 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h818 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h819 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h820 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h821 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([v, 0.5]); } => 8:1fad17f5
+h822 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h823 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h824 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h825 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h826 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h827 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h828 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h829 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h830 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h831 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([v, 0.5]); } => 8:1fad17f5
+h832 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h833 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h834 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h835 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h836 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h837 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h838 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h839 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a ** 1; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h840 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h841 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([v, 0.5]); } => 8:1fad17f5
+h842 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h843 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h844 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h845 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h846 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h847 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h848 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h849 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h850 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h851 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([v, 0.5]); } => 8:a0b5a617
+h852 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h853 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h854 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h855 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h856 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h857 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h858 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h859 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h860 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h861 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([v, 0.5]); } => 8:1fad17f5
+h862 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h863 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h864 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h865 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h866 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h867 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h868 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h869 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h870 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h871 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([v, 0.5]); } => 8:1fad17f5
+h872 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h873 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h874 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h875 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h876 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h877 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h878 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h879 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.sign(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h880 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h881 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([v, 0.5]); } => 8:1fad17f5
+h882 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h883 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h884 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h885 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h886 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h887 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h888 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h889 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h890 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h891 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([v, 0.5]); } => 8:a0b5a617
+h892 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h893 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h894 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h895 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h896 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h897 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h898 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h899 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h900 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h901 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([v, 0.5]); } => 8:1fad17f5
+h902 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h903 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h904 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h905 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h906 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h907 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h908 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h909 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h910 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h911 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([v, 0.5]); } => 8:1fad17f5
+h912 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h913 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h914 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h915 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h916 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h917 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h918 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h919 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = Math.cbrt(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h920 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h921 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([v, 0.5]); } => 8:1fad17f5
+h922 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h923 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h924 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h925 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h926 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h927 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h928 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h929 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h930 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h931 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([v, 0.5]); } => 8:a0b5a617
+h932 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h933 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h934 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h935 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h936 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h937 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h938 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h939 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h940 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h941 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([v, 0.5]); } => 8:1fad17f5
+h942 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h943 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h944 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h945 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h946 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h947 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h948 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h949 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h950 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h951 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([v, 0.5]); } => 8:1fad17f5
+h952 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h953 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h954 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h955 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h956 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h957 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h958 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h959 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a % 3; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h960 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h961 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([v, 0.5]); } => 8:1fad17f5
+h962 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h963 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h964 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h965 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h966 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h967 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h968 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h969 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h970 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h971 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([v, 0.5]); } => 8:a0b5a617
+h972 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h973 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h974 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h975 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h976 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h977 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h978 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h979 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h980 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h981 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([v, 0.5]); } => 8:1fad17f5
+h982 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h983 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h984 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h985 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h986 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h987 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h988 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h989 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h990 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h991 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([v, 0.5]); } => 8:1fad17f5
+h992 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h993 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h994 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h995 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h996 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h997 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h998 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h999 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = a < 0 ? 1 : a; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1000 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1001 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([v, 0.5]); } => 8:1fad17f5
+h1002 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1003 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1004 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1005 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1006 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1007 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1008 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1009 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1010 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h1011 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([v, 0.5]); } => 8:a0b5a617
+h1012 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h1013 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h1014 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h1015 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h1016 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h1017 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h1018 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h1019 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h1020 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1021 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([v, 0.5]); } => 8:1fad17f5
+h1022 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1023 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1024 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1025 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1026 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1027 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1028 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1029 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1030 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1031 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([v, 0.5]); } => 8:1fad17f5
+h1032 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1033 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1034 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1035 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1036 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1037 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1038 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1039 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = id(a); let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1040 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1041 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([v, 0.5]); } => 8:1fad17f5
+h1042 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1043 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1044 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1045 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1046 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1047 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1048 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1049 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1050 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h1051 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([v, 0.5]); } => 8:a0b5a617
+h1052 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h1053 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h1054 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h1055 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h1056 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h1057 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h1058 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h1059 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h1060 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1061 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([v, 0.5]); } => 8:1fad17f5
+h1062 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1063 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1064 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1065 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1066 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1067 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1068 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1069 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1070 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1071 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([v, 0.5]); } => 8:1fad17f5
+h1072 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1073 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1074 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1075 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1076 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1077 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1078 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1079 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = o.x; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1080 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1081 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([v, 0.5]); } => 8:1fad17f5
+h1082 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1083 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1084 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1085 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1086 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1087 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1088 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1089 function f(i) { const a = F8[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1090 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:3a5127
+h1091 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([v, 0.5]); } => 8:a0b5a617
+h1092 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5]; r.push(v); return look(r); } => 8:915a0db
+h1093 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:4ef74c4d
+h1094 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = new Array(3); r[2] = v; return look(r); } => 8:2b071d9
+h1095 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:f710f29
+h1096 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([1.5, 2.5].map((q) => v)); } => 8:a45ddd7d
+h1097 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:a45ddd7d
+h1098 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, v].concat([v]); return look(r); } => 8:60b51cf1
+h1099 function f(i) { const a = F4[i], b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:f710f29
+h1100 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1101 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([v, 0.5]); } => 8:1fad17f5
+h1102 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1103 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1104 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1105 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1106 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1107 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1108 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1109 function f(i) { const a = dv.getFloat64(i * 8, true), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21
+h1110 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 1.5]; r[0] = v; return look(r); } => 8:8a6641a9
+h1111 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([v, 0.5]); } => 8:1fad17f5
+h1112 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5]; r.push(v); return look(r); } => 8:f8cbbadd
+h1113 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, , 1.5]; r[1] = v; return look(r); } => 8:d4d383a5
+h1114 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = new Array(3); r[2] = v; return look(r); } => 8:ed868e31
+h1115 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const p = { y: 0.5 }; p.y = v; return look([p.y]); } => 8:392bc21
+h1116 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; return look([1.5, 2.5].map((q) => v)); } => 8:e7c5a235
+h1117 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, 0.25]; r.fill(v); return look(r); } => 8:e7c5a235
+h1118 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; const r = [0.5, v].concat([v]); return look(r); } => 8:2cfc5a95
+h1119 function f(i) { const a = G(i), b = F8[i], o = { x: a }, l = [a, 0.5]; const v = l[0]; let q = v; for (let k = 0; k < 3; k++) q = k === 1 ? v : q; const r = [0.5]; r[0] = q; return look(r); } => 8:392bc21

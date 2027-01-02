@@ -1,0 +1,13 @@
+b.m(d): 1533085634 of 92
+B.s(d): 1475224378 of 92
+b==4.25: 1986670066 of 92
+new fpx(1,d).k: 3966861744 of 92
+px instanceof B: 225058460 of 92
+obj.v/2|0: 3158883216 of 92
+({[obj.s]:i}).k: 464783552 of 92
+Math.sqrt(obj.v): 4104495088 of 92
+"abcdefghijk".at(obj.v): 3854093168 of 92
+smis.some((x)=>hit(x)>3): 2999906356 of 92
+Array.from(it).length: 4213314992 of 92
+(()=>{try{return hit(1)}catch(e){return o.d}finally{o.i++}})(): 3674199614 of 92
+new Function("return 1")()+hit(1): 3325878228 of 92

@@ -1,0 +1,36 @@
+diff --git a/deps/v8/src/objects/turbofan-types.tq b/deps/v8/src/objects/turbofan-types.tq
+index 9ee47fd..6adc7cd 100644
+--- a/deps/v8/src/objects/turbofan-types.tq
++++ b/deps/v8/src/objects/turbofan-types.tq
+@@ -171,9 +171,29 @@ macro TestTurbofanBitsetType(
+           bitsetLow.unsigned_big_int_63);
+       dcheck(!bitsetLow.negative_big_int_63 || bitsetLow.unsigned_big_int_63);
+ 
+-      // On 32 bit architectures, [Un]signedBigInt64 types are not used, yet.
+       if (!Is64()) {
+-        return bitsetLow.other_big_int;
++        // Two digits of 32 bits make a word. The types are used where
++        // HasWord64() says that code computes with such words.
++        const length = bigint::ReadBigIntLength(bi);
++        if (length > 2) return bitsetLow.other_big_int;
++        const positive =
++            length == 0 || bigint::ReadBigIntSign(bi) == bigint::kPositiveSign;
++        if (length < 2) {
++          return positive ? bitsetLow.unsigned_big_int_63 :
++                            bitsetLow.negative_big_int_63;
++        }
++        const high = bigint::LoadBigIntDigit(bi, 1);
++        if (positive) {
++          return bitsetLow.other_unsigned_big_int_64 ||
++              (high <= Convert<uintptr>(kMaxIntPtr) &&
++               bitsetLow.unsigned_big_int_63);
++        }
++        // The least number has a high digit of its own and nothing below it.
++        const least = high == Convert<uintptr>(kMinIntPtr) &&
++            bigint::LoadBigIntDigit(bi, 0) == 0;
++        return bitsetLow.other_big_int ||
++            ((least || high <= Convert<uintptr>(kMaxIntPtr)) &&
++             bitsetLow.negative_big_int_63);
+       }
+ 
+       const length = bigint::ReadBigIntLength(bi);

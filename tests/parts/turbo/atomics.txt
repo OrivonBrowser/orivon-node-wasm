@@ -1,0 +1,540 @@
+z0 function f(i, v) { const r = Atomics.add(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:a9c42095
+z1 function f(i, v) { const r = Atomics.add(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:f1add925
+z2 function f(i, v) { const r = Atomics.add(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:f83f473d
+z3 function f(i, v) { const r = Atomics.sub(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:48c01c9b
+z4 function f(i, v) { const r = Atomics.sub(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:2142a475
+z5 function f(i, v) { const r = Atomics.sub(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:f4fb8d3b
+z6 function f(i, v) { const r = Atomics.and(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:31dd22c7
+z7 function f(i, v) { const r = Atomics.and(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:45016bdd
+z8 function f(i, v) { const r = Atomics.and(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:e3425124
+z9 function f(i, v) { const r = Atomics.or(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:98c0503b
+z10 function f(i, v) { const r = Atomics.or(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:e1096d85
+z11 function f(i, v) { const r = Atomics.or(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:8d01b8fe
+z12 function f(i, v) { const r = Atomics.xor(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:d8fb8457
+z13 function f(i, v) { const r = Atomics.xor(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:dc7fbf65
+z14 function f(i, v) { const r = Atomics.xor(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:17b395f
+z15 function f(i, v) { const r = Atomics.exchange(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:104939f0
+z16 function f(i, v) { const r = Atomics.exchange(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:ceb5924d
+z17 function f(i, v) { const r = Atomics.exchange(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:5744d6c8
+z18 function f(i, v) { const r = Atomics.compareExchange(o.I8, i, o.I8[i] , v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:104939f0
+z19 function f(i, v) { const r = Atomics.compareExchange(o.I8, 3, o.I8[3] , v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:ceb5924d
+z20 function f(i, v) { const r = Atomics.compareExchange(o.I8, i & 3, o.I8[i & 3] , v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:5744d6c8
+z21 function f(i, v) { const r = Atomics.load(o.I8, i); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:959a21b9
+z22 function f(i, v) { const r = Atomics.load(o.I8, 3); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:dd57ea65
+z23 function f(i, v) { const r = Atomics.load(o.I8, i & 3); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:11d24e83
+z24 function f(i, v) { const r = Atomics.store(o.I8, i, v); return [r, o.I8[i], o.I8[1], o.I8[0]]; } => 152:11e3f3
+z25 function f(i, v) { const r = Atomics.store(o.I8, 3, v); return [r, o.I8[3], o.I8[1], o.I8[0]]; } => 152:fec77f15
+z26 function f(i, v) { const r = Atomics.store(o.I8, i & 3, v); return [r, o.I8[i & 3], o.I8[1], o.I8[0]]; } => 152:4c633233
+z27 function f(i, v) { const r = Atomics.add(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:a9c42095
+z28 function f(i, v) { const r = Atomics.add(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:f1add925
+z29 function f(i, v) { const r = Atomics.add(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:f83f473d
+z30 function f(i, v) { const r = Atomics.sub(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:48c01c9b
+z31 function f(i, v) { const r = Atomics.sub(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:2142a475
+z32 function f(i, v) { const r = Atomics.sub(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:f4fb8d3b
+z33 function f(i, v) { const r = Atomics.and(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:31dd22c7
+z34 function f(i, v) { const r = Atomics.and(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:45016bdd
+z35 function f(i, v) { const r = Atomics.and(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:e3425124
+z36 function f(i, v) { const r = Atomics.or(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:98c0503b
+z37 function f(i, v) { const r = Atomics.or(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:e1096d85
+z38 function f(i, v) { const r = Atomics.or(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:8d01b8fe
+z39 function f(i, v) { const r = Atomics.xor(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:d8fb8457
+z40 function f(i, v) { const r = Atomics.xor(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:dc7fbf65
+z41 function f(i, v) { const r = Atomics.xor(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:17b395f
+z42 function f(i, v) { const r = Atomics.exchange(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:104939f0
+z43 function f(i, v) { const r = Atomics.exchange(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:ceb5924d
+z44 function f(i, v) { const r = Atomics.exchange(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:5744d6c8
+z45 function f(i, v) { const r = Atomics.compareExchange(o.I8s, i, o.I8s[i] + (i & 1), v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:50cc94a2
+z46 function f(i, v) { const r = Atomics.compareExchange(o.I8s, 3, o.I8s[3] + (i & 1), v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:31021d95
+z47 function f(i, v) { const r = Atomics.compareExchange(o.I8s, i & 3, o.I8s[i & 3] + (i & 1), v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:edd75bf8
+z48 function f(i, v) { const r = Atomics.load(o.I8s, i); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:959a21b9
+z49 function f(i, v) { const r = Atomics.load(o.I8s, 3); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:dd57ea65
+z50 function f(i, v) { const r = Atomics.load(o.I8s, i & 3); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:11d24e83
+z51 function f(i, v) { const r = Atomics.store(o.I8s, i, v); return [r, o.I8s[i], o.I8s[1], o.I8s[0]]; } => 152:11e3f3
+z52 function f(i, v) { const r = Atomics.store(o.I8s, 3, v); return [r, o.I8s[3], o.I8s[1], o.I8s[0]]; } => 152:fec77f15
+z53 function f(i, v) { const r = Atomics.store(o.I8s, i & 3, v); return [r, o.I8s[i & 3], o.I8s[1], o.I8s[0]]; } => 152:4c633233
+z54 function f(i, v) { const r = Atomics.add(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:ab0654e0
+z55 function f(i, v) { const r = Atomics.add(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:de26a95d
+z56 function f(i, v) { const r = Atomics.add(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:d5338fa9
+z57 function f(i, v) { const r = Atomics.sub(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:19ac8d94
+z58 function f(i, v) { const r = Atomics.sub(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:9b26b445
+z59 function f(i, v) { const r = Atomics.sub(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:ee3e995a
+z60 function f(i, v) { const r = Atomics.and(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:aa125be0
+z61 function f(i, v) { const r = Atomics.and(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:52f235ad
+z62 function f(i, v) { const r = Atomics.and(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:748cc2b3
+z63 function f(i, v) { const r = Atomics.or(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:6ba9d1ae
+z64 function f(i, v) { const r = Atomics.or(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:7a702f85
+z65 function f(i, v) { const r = Atomics.or(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:dc990688
+z66 function f(i, v) { const r = Atomics.xor(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:1c329d3a
+z67 function f(i, v) { const r = Atomics.xor(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:c684454d
+z68 function f(i, v) { const r = Atomics.xor(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:ff3cfff7
+z69 function f(i, v) { const r = Atomics.exchange(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:e742dc70
+z70 function f(i, v) { const r = Atomics.exchange(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:ade6430d
+z71 function f(i, v) { const r = Atomics.exchange(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:8795d71c
+z72 function f(i, v) { const r = Atomics.compareExchange(o.U8, i, o.U8[i] + (i & 1), v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:708e97be
+z73 function f(i, v) { const r = Atomics.compareExchange(o.U8, 3, o.U8[3] , v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:ade6430d
+z74 function f(i, v) { const r = Atomics.compareExchange(o.U8, i & 3, o.U8[i & 3] , v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:8795d71c
+z75 function f(i, v) { const r = Atomics.load(o.U8, i); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:57cfa5b7
+z76 function f(i, v) { const r = Atomics.load(o.U8, 3); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:5037f165
+z77 function f(i, v) { const r = Atomics.load(o.U8, i & 3); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:364d3309
+z78 function f(i, v) { const r = Atomics.store(o.U8, i, v); return [r, o.U8[i], o.U8[1], o.U8[0]]; } => 152:643ff3a7
+z79 function f(i, v) { const r = Atomics.store(o.U8, 3, v); return [r, o.U8[3], o.U8[1], o.U8[0]]; } => 152:7d738bcd
+z80 function f(i, v) { const r = Atomics.store(o.U8, i & 3, v); return [r, o.U8[i & 3], o.U8[1], o.U8[0]]; } => 152:6aa525a3
+z81 function f(i, v) { const r = Atomics.add(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:ab0654e0
+z82 function f(i, v) { const r = Atomics.add(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:de26a95d
+z83 function f(i, v) { const r = Atomics.add(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:d5338fa9
+z84 function f(i, v) { const r = Atomics.sub(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:19ac8d94
+z85 function f(i, v) { const r = Atomics.sub(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:9b26b445
+z86 function f(i, v) { const r = Atomics.sub(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:ee3e995a
+z87 function f(i, v) { const r = Atomics.and(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:aa125be0
+z88 function f(i, v) { const r = Atomics.and(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:52f235ad
+z89 function f(i, v) { const r = Atomics.and(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:748cc2b3
+z90 function f(i, v) { const r = Atomics.or(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:6ba9d1ae
+z91 function f(i, v) { const r = Atomics.or(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:7a702f85
+z92 function f(i, v) { const r = Atomics.or(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:dc990688
+z93 function f(i, v) { const r = Atomics.xor(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:1c329d3a
+z94 function f(i, v) { const r = Atomics.xor(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:c684454d
+z95 function f(i, v) { const r = Atomics.xor(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:ff3cfff7
+z96 function f(i, v) { const r = Atomics.exchange(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:e742dc70
+z97 function f(i, v) { const r = Atomics.exchange(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:ade6430d
+z98 function f(i, v) { const r = Atomics.exchange(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:8795d71c
+z99 function f(i, v) { const r = Atomics.compareExchange(o.U8s, i, o.U8s[i] + (i & 1), v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:708e97be
+z100 function f(i, v) { const r = Atomics.compareExchange(o.U8s, 3, o.U8s[3] + (i & 1), v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:f317a43
+z101 function f(i, v) { const r = Atomics.compareExchange(o.U8s, i & 3, o.U8s[i & 3] , v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:8795d71c
+z102 function f(i, v) { const r = Atomics.load(o.U8s, i); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:57cfa5b7
+z103 function f(i, v) { const r = Atomics.load(o.U8s, 3); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:5037f165
+z104 function f(i, v) { const r = Atomics.load(o.U8s, i & 3); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:364d3309
+z105 function f(i, v) { const r = Atomics.store(o.U8s, i, v); return [r, o.U8s[i], o.U8s[1], o.U8s[0]]; } => 152:643ff3a7
+z106 function f(i, v) { const r = Atomics.store(o.U8s, 3, v); return [r, o.U8s[3], o.U8s[1], o.U8s[0]]; } => 152:7d738bcd
+z107 function f(i, v) { const r = Atomics.store(o.U8s, i & 3, v); return [r, o.U8s[i & 3], o.U8s[1], o.U8s[0]]; } => 152:6aa525a3
+z108 function f(i, v) { const r = Atomics.add(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:2321700
+z109 function f(i, v) { const r = Atomics.add(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:a10d0615
+z110 function f(i, v) { const r = Atomics.add(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:e8184498
+z111 function f(i, v) { const r = Atomics.sub(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:7fdad94a
+z112 function f(i, v) { const r = Atomics.sub(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:2cee69f5
+z113 function f(i, v) { const r = Atomics.sub(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:960d6aaf
+z114 function f(i, v) { const r = Atomics.and(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:d0bf5ec8
+z115 function f(i, v) { const r = Atomics.and(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:db3cebb5
+z116 function f(i, v) { const r = Atomics.and(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:948c047d
+z117 function f(i, v) { const r = Atomics.or(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:be618c4f
+z118 function f(i, v) { const r = Atomics.or(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:f856aa7d
+z119 function f(i, v) { const r = Atomics.or(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:c1a14fd8
+z120 function f(i, v) { const r = Atomics.xor(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:b44c9c03
+z121 function f(i, v) { const r = Atomics.xor(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:b2c2c9b5
+z122 function f(i, v) { const r = Atomics.xor(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:3d8ae443
+z123 function f(i, v) { const r = Atomics.exchange(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:7db7df7e
+z124 function f(i, v) { const r = Atomics.exchange(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:6d755f9d
+z125 function f(i, v) { const r = Atomics.exchange(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:69e1fd8a
+z126 function f(i, v) { const r = Atomics.compareExchange(o.I16, i, o.I16[i] + (i & 1), v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:40c20270
+z127 function f(i, v) { const r = Atomics.compareExchange(o.I16, 3, o.I16[3] + (i & 1), v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:48fb0c71
+z128 function f(i, v) { const r = Atomics.compareExchange(o.I16, i & 3, o.I16[i & 3] + (i & 1), v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:2ccce956
+z129 function f(i, v) { const r = Atomics.load(o.I16, i); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:d5ef5569
+z130 function f(i, v) { const r = Atomics.load(o.I16, 3); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:76e8085
+z131 function f(i, v) { const r = Atomics.load(o.I16, i & 3); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:41889c45
+z132 function f(i, v) { const r = Atomics.store(o.I16, i, v); return [r, o.I16[i], o.I16[1], o.I16[0]]; } => 152:1273423d
+z133 function f(i, v) { const r = Atomics.store(o.I16, 3, v); return [r, o.I16[3], o.I16[1], o.I16[0]]; } => 152:9c5d1edd
+z134 function f(i, v) { const r = Atomics.store(o.I16, i & 3, v); return [r, o.I16[i & 3], o.I16[1], o.I16[0]]; } => 152:bf91f21
+z135 function f(i, v) { const r = Atomics.add(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:2321700
+z136 function f(i, v) { const r = Atomics.add(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:a10d0615
+z137 function f(i, v) { const r = Atomics.add(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:e8184498
+z138 function f(i, v) { const r = Atomics.sub(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:7fdad94a
+z139 function f(i, v) { const r = Atomics.sub(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:2cee69f5
+z140 function f(i, v) { const r = Atomics.sub(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:960d6aaf
+z141 function f(i, v) { const r = Atomics.and(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:d0bf5ec8
+z142 function f(i, v) { const r = Atomics.and(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:db3cebb5
+z143 function f(i, v) { const r = Atomics.and(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:948c047d
+z144 function f(i, v) { const r = Atomics.or(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:be618c4f
+z145 function f(i, v) { const r = Atomics.or(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:f856aa7d
+z146 function f(i, v) { const r = Atomics.or(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:c1a14fd8
+z147 function f(i, v) { const r = Atomics.xor(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:b44c9c03
+z148 function f(i, v) { const r = Atomics.xor(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:b2c2c9b5
+z149 function f(i, v) { const r = Atomics.xor(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:3d8ae443
+z150 function f(i, v) { const r = Atomics.exchange(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:7db7df7e
+z151 function f(i, v) { const r = Atomics.exchange(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:6d755f9d
+z152 function f(i, v) { const r = Atomics.exchange(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:69e1fd8a
+z153 function f(i, v) { const r = Atomics.compareExchange(o.I16s, i, o.I16s[i] + (i & 1), v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:40c20270
+z154 function f(i, v) { const r = Atomics.compareExchange(o.I16s, 3, o.I16s[3] , v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:6d755f9d
+z155 function f(i, v) { const r = Atomics.compareExchange(o.I16s, i & 3, o.I16s[i & 3] , v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:69e1fd8a
+z156 function f(i, v) { const r = Atomics.load(o.I16s, i); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:d5ef5569
+z157 function f(i, v) { const r = Atomics.load(o.I16s, 3); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:76e8085
+z158 function f(i, v) { const r = Atomics.load(o.I16s, i & 3); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:41889c45
+z159 function f(i, v) { const r = Atomics.store(o.I16s, i, v); return [r, o.I16s[i], o.I16s[1], o.I16s[0]]; } => 152:1273423d
+z160 function f(i, v) { const r = Atomics.store(o.I16s, 3, v); return [r, o.I16s[3], o.I16s[1], o.I16s[0]]; } => 152:9c5d1edd
+z161 function f(i, v) { const r = Atomics.store(o.I16s, i & 3, v); return [r, o.I16s[i & 3], o.I16s[1], o.I16s[0]]; } => 152:bf91f21
+z162 function f(i, v) { const r = Atomics.add(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:eb5b3689
+z163 function f(i, v) { const r = Atomics.add(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:ec50ad55
+z164 function f(i, v) { const r = Atomics.add(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:dbc13a4
+z165 function f(i, v) { const r = Atomics.sub(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:61b6db65
+z166 function f(i, v) { const r = Atomics.sub(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:1d42b6e5
+z167 function f(i, v) { const r = Atomics.sub(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:d8eae38d
+z168 function f(i, v) { const r = Atomics.and(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:70ac472
+z169 function f(i, v) { const r = Atomics.and(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:f152390d
+z170 function f(i, v) { const r = Atomics.and(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:fe006fb5
+z171 function f(i, v) { const r = Atomics.or(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:245b88c8
+z172 function f(i, v) { const r = Atomics.or(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:e9368295
+z173 function f(i, v) { const r = Atomics.or(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:4c12f101
+z174 function f(i, v) { const r = Atomics.xor(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:3372f203
+z175 function f(i, v) { const r = Atomics.xor(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:8c360b55
+z176 function f(i, v) { const r = Atomics.xor(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:374647b6
+z177 function f(i, v) { const r = Atomics.exchange(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:f76fc571
+z178 function f(i, v) { const r = Atomics.exchange(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:ccc5fb45
+z179 function f(i, v) { const r = Atomics.exchange(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:17484e21
+z180 function f(i, v) { const r = Atomics.compareExchange(o.U16, i, o.U16[i] + (i & 1), v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:61530158
+z181 function f(i, v) { const r = Atomics.compareExchange(o.U16, 3, o.U16[3] , v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:ccc5fb45
+z182 function f(i, v) { const r = Atomics.compareExchange(o.U16, i & 3, o.U16[i & 3] + (i & 1), v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:135c937
+z183 function f(i, v) { const r = Atomics.load(o.U16, i); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:ebb56d5d
+z184 function f(i, v) { const r = Atomics.load(o.U16, 3); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:52ffc815
+z185 function f(i, v) { const r = Atomics.load(o.U16, i & 3); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:199fd949
+z186 function f(i, v) { const r = Atomics.store(o.U16, i, v); return [r, o.U16[i], o.U16[1], o.U16[0]]; } => 152:b2233866
+z187 function f(i, v) { const r = Atomics.store(o.U16, 3, v); return [r, o.U16[3], o.U16[1], o.U16[0]]; } => 152:e40d3ced
+z188 function f(i, v) { const r = Atomics.store(o.U16, i & 3, v); return [r, o.U16[i & 3], o.U16[1], o.U16[0]]; } => 152:da4388b2
+z189 function f(i, v) { const r = Atomics.add(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:eb5b3689
+z190 function f(i, v) { const r = Atomics.add(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:ec50ad55
+z191 function f(i, v) { const r = Atomics.add(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:dbc13a4
+z192 function f(i, v) { const r = Atomics.sub(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:61b6db65
+z193 function f(i, v) { const r = Atomics.sub(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:1d42b6e5
+z194 function f(i, v) { const r = Atomics.sub(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:d8eae38d
+z195 function f(i, v) { const r = Atomics.and(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:70ac472
+z196 function f(i, v) { const r = Atomics.and(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:f152390d
+z197 function f(i, v) { const r = Atomics.and(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:fe006fb5
+z198 function f(i, v) { const r = Atomics.or(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:245b88c8
+z199 function f(i, v) { const r = Atomics.or(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:e9368295
+z200 function f(i, v) { const r = Atomics.or(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:4c12f101
+z201 function f(i, v) { const r = Atomics.xor(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:3372f203
+z202 function f(i, v) { const r = Atomics.xor(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:8c360b55
+z203 function f(i, v) { const r = Atomics.xor(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:374647b6
+z204 function f(i, v) { const r = Atomics.exchange(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:f76fc571
+z205 function f(i, v) { const r = Atomics.exchange(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:ccc5fb45
+z206 function f(i, v) { const r = Atomics.exchange(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:17484e21
+z207 function f(i, v) { const r = Atomics.compareExchange(o.U16s, i, o.U16s[i] , v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:f76fc571
+z208 function f(i, v) { const r = Atomics.compareExchange(o.U16s, 3, o.U16s[3] + (i & 1), v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:8ca453e5
+z209 function f(i, v) { const r = Atomics.compareExchange(o.U16s, i & 3, o.U16s[i & 3] + (i & 1), v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:135c937
+z210 function f(i, v) { const r = Atomics.load(o.U16s, i); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:ebb56d5d
+z211 function f(i, v) { const r = Atomics.load(o.U16s, 3); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:52ffc815
+z212 function f(i, v) { const r = Atomics.load(o.U16s, i & 3); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:199fd949
+z213 function f(i, v) { const r = Atomics.store(o.U16s, i, v); return [r, o.U16s[i], o.U16s[1], o.U16s[0]]; } => 152:b2233866
+z214 function f(i, v) { const r = Atomics.store(o.U16s, 3, v); return [r, o.U16s[3], o.U16s[1], o.U16s[0]]; } => 152:e40d3ced
+z215 function f(i, v) { const r = Atomics.store(o.U16s, i & 3, v); return [r, o.U16s[i & 3], o.U16s[1], o.U16s[0]]; } => 152:da4388b2
+z216 function f(i, v) { const r = Atomics.add(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:e6ff8ea0
+z217 function f(i, v) { const r = Atomics.add(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:6b7f9045
+z218 function f(i, v) { const r = Atomics.add(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:51cc5168
+z219 function f(i, v) { const r = Atomics.sub(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:1f574cdd
+z220 function f(i, v) { const r = Atomics.sub(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:be5ce61d
+z221 function f(i, v) { const r = Atomics.sub(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:4445e123
+z222 function f(i, v) { const r = Atomics.and(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:1be9cffa
+z223 function f(i, v) { const r = Atomics.and(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:e6b6c3ed
+z224 function f(i, v) { const r = Atomics.and(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:19160972
+z225 function f(i, v) { const r = Atomics.or(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:2abe1867
+z226 function f(i, v) { const r = Atomics.or(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:23a5a5c5
+z227 function f(i, v) { const r = Atomics.or(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:489f898d
+z228 function f(i, v) { const r = Atomics.xor(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:c6676f3c
+z229 function f(i, v) { const r = Atomics.xor(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:b5f6e65
+z230 function f(i, v) { const r = Atomics.xor(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:8a87506f
+z231 function f(i, v) { const r = Atomics.exchange(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:b522b6c4
+z232 function f(i, v) { const r = Atomics.exchange(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:de91f01d
+z233 function f(i, v) { const r = Atomics.exchange(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:9493cdf1
+z234 function f(i, v) { const r = Atomics.compareExchange(o.I32, i, o.I32[i] + (i & 1), v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:95f3962b
+z235 function f(i, v) { const r = Atomics.compareExchange(o.I32, 3, o.I32[3] + (i & 1), v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:a37adaf
+z236 function f(i, v) { const r = Atomics.compareExchange(o.I32, i & 3, o.I32[i & 3] , v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:9493cdf1
+z237 function f(i, v) { const r = Atomics.load(o.I32, i); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:b404703
+z238 function f(i, v) { const r = Atomics.load(o.I32, 3); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:be2fc735
+z239 function f(i, v) { const r = Atomics.load(o.I32, i & 3); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:9ad71b47
+z240 function f(i, v) { const r = Atomics.store(o.I32, i, v); return [r, o.I32[i], o.I32[1], o.I32[0]]; } => 152:8d5ee16a
+z241 function f(i, v) { const r = Atomics.store(o.I32, 3, v); return [r, o.I32[3], o.I32[1], o.I32[0]]; } => 152:6469d8dd
+z242 function f(i, v) { const r = Atomics.store(o.I32, i & 3, v); return [r, o.I32[i & 3], o.I32[1], o.I32[0]]; } => 152:b7a037a
+z243 function f(i, v) { const r = Atomics.add(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:e6ff8ea0
+z244 function f(i, v) { const r = Atomics.add(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:6b7f9045
+z245 function f(i, v) { const r = Atomics.add(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:51cc5168
+z246 function f(i, v) { const r = Atomics.sub(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:1f574cdd
+z247 function f(i, v) { const r = Atomics.sub(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:be5ce61d
+z248 function f(i, v) { const r = Atomics.sub(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:4445e123
+z249 function f(i, v) { const r = Atomics.and(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:1be9cffa
+z250 function f(i, v) { const r = Atomics.and(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:e6b6c3ed
+z251 function f(i, v) { const r = Atomics.and(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:19160972
+z252 function f(i, v) { const r = Atomics.or(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:2abe1867
+z253 function f(i, v) { const r = Atomics.or(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:23a5a5c5
+z254 function f(i, v) { const r = Atomics.or(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:489f898d
+z255 function f(i, v) { const r = Atomics.xor(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:c6676f3c
+z256 function f(i, v) { const r = Atomics.xor(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:b5f6e65
+z257 function f(i, v) { const r = Atomics.xor(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:8a87506f
+z258 function f(i, v) { const r = Atomics.exchange(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:b522b6c4
+z259 function f(i, v) { const r = Atomics.exchange(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:de91f01d
+z260 function f(i, v) { const r = Atomics.exchange(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:9493cdf1
+z261 function f(i, v) { const r = Atomics.compareExchange(o.I32s, i, o.I32s[i] + (i & 1), v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:95f3962b
+z262 function f(i, v) { const r = Atomics.compareExchange(o.I32s, 3, o.I32s[3] , v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:de91f01d
+z263 function f(i, v) { const r = Atomics.compareExchange(o.I32s, i & 3, o.I32s[i & 3] , v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:9493cdf1
+z264 function f(i, v) { const r = Atomics.load(o.I32s, i); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:b404703
+z265 function f(i, v) { const r = Atomics.load(o.I32s, 3); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:be2fc735
+z266 function f(i, v) { const r = Atomics.load(o.I32s, i & 3); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:9ad71b47
+z267 function f(i, v) { const r = Atomics.store(o.I32s, i, v); return [r, o.I32s[i], o.I32s[1], o.I32s[0]]; } => 152:8d5ee16a
+z268 function f(i, v) { const r = Atomics.store(o.I32s, 3, v); return [r, o.I32s[3], o.I32s[1], o.I32s[0]]; } => 152:6469d8dd
+z269 function f(i, v) { const r = Atomics.store(o.I32s, i & 3, v); return [r, o.I32s[i & 3], o.I32s[1], o.I32s[0]]; } => 152:b7a037a
+z270 function f(i, v) { const r = Atomics.add(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:48048ff7
+z271 function f(i, v) { const r = Atomics.add(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:95054fc5
+z272 function f(i, v) { const r = Atomics.add(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:59f51b66
+z273 function f(i, v) { const r = Atomics.sub(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:475fa255
+z274 function f(i, v) { const r = Atomics.sub(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:cfac2a85
+z275 function f(i, v) { const r = Atomics.sub(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:a2254f94
+z276 function f(i, v) { const r = Atomics.and(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:53775fa2
+z277 function f(i, v) { const r = Atomics.and(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:4d8456cd
+z278 function f(i, v) { const r = Atomics.and(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:3f0cd55e
+z279 function f(i, v) { const r = Atomics.or(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:53945fb0
+z280 function f(i, v) { const r = Atomics.or(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:aa470c45
+z281 function f(i, v) { const r = Atomics.or(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:c05b7218
+z282 function f(i, v) { const r = Atomics.xor(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:56e89934
+z283 function f(i, v) { const r = Atomics.xor(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:350beb35
+z284 function f(i, v) { const r = Atomics.xor(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:e8d71da8
+z285 function f(i, v) { const r = Atomics.exchange(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:d626a1fa
+z286 function f(i, v) { const r = Atomics.exchange(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:1fca4b35
+z287 function f(i, v) { const r = Atomics.exchange(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:332ee8d9
+z288 function f(i, v) { const r = Atomics.compareExchange(o.U32, i, o.U32[i] , v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:d626a1fa
+z289 function f(i, v) { const r = Atomics.compareExchange(o.U32, 3, o.U32[3] + (i & 1), v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:f03d9a17
+z290 function f(i, v) { const r = Atomics.compareExchange(o.U32, i & 3, o.U32[i & 3] , v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:332ee8d9
+z291 function f(i, v) { const r = Atomics.load(o.U32, i); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:e708da21
+z292 function f(i, v) { const r = Atomics.load(o.U32, 3); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:6b59e905
+z293 function f(i, v) { const r = Atomics.load(o.U32, i & 3); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:ce6ef433
+z294 function f(i, v) { const r = Atomics.store(o.U32, i, v); return [r, o.U32[i], o.U32[1], o.U32[0]]; } => 152:e02103f0
+z295 function f(i, v) { const r = Atomics.store(o.U32, 3, v); return [r, o.U32[3], o.U32[1], o.U32[0]]; } => 152:4b2a7bcd
+z296 function f(i, v) { const r = Atomics.store(o.U32, i & 3, v); return [r, o.U32[i & 3], o.U32[1], o.U32[0]]; } => 152:b6c23918
+z297 function f(i, v) { const r = Atomics.add(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:48048ff7
+z298 function f(i, v) { const r = Atomics.add(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:95054fc5
+z299 function f(i, v) { const r = Atomics.add(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:59f51b66
+z300 function f(i, v) { const r = Atomics.sub(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:475fa255
+z301 function f(i, v) { const r = Atomics.sub(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:cfac2a85
+z302 function f(i, v) { const r = Atomics.sub(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:a2254f94
+z303 function f(i, v) { const r = Atomics.and(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:53775fa2
+z304 function f(i, v) { const r = Atomics.and(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:4d8456cd
+z305 function f(i, v) { const r = Atomics.and(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:3f0cd55e
+z306 function f(i, v) { const r = Atomics.or(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:53945fb0
+z307 function f(i, v) { const r = Atomics.or(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:aa470c45
+z308 function f(i, v) { const r = Atomics.or(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:c05b7218
+z309 function f(i, v) { const r = Atomics.xor(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:56e89934
+z310 function f(i, v) { const r = Atomics.xor(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:350beb35
+z311 function f(i, v) { const r = Atomics.xor(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:e8d71da8
+z312 function f(i, v) { const r = Atomics.exchange(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:d626a1fa
+z313 function f(i, v) { const r = Atomics.exchange(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:1fca4b35
+z314 function f(i, v) { const r = Atomics.exchange(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:332ee8d9
+z315 function f(i, v) { const r = Atomics.compareExchange(o.U32s, i, o.U32s[i] , v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:d626a1fa
+z316 function f(i, v) { const r = Atomics.compareExchange(o.U32s, 3, o.U32s[3] , v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:1fca4b35
+z317 function f(i, v) { const r = Atomics.compareExchange(o.U32s, i & 3, o.U32s[i & 3] + (i & 1), v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:b90e9391
+z318 function f(i, v) { const r = Atomics.load(o.U32s, i); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:e708da21
+z319 function f(i, v) { const r = Atomics.load(o.U32s, 3); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:6b59e905
+z320 function f(i, v) { const r = Atomics.load(o.U32s, i & 3); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:ce6ef433
+z321 function f(i, v) { const r = Atomics.store(o.U32s, i, v); return [r, o.U32s[i], o.U32s[1], o.U32s[0]]; } => 152:e02103f0
+z322 function f(i, v) { const r = Atomics.store(o.U32s, 3, v); return [r, o.U32s[3], o.U32s[1], o.U32s[0]]; } => 152:4b2a7bcd
+z323 function f(i, v) { const r = Atomics.store(o.U32s, i & 3, v); return [r, o.U32s[i & 3], o.U32s[1], o.U32s[0]]; } => 152:b6c23918
+z324 function f(i, v) { const r = Atomics.add(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:aa0e298c
+z325 function f(i, v) { const r = Atomics.add(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:46a233c5
+z326 function f(i, v) { const r = Atomics.add(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:51ed6e05
+z327 function f(i, v) { const r = Atomics.sub(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:d755eead
+z328 function f(i, v) { const r = Atomics.sub(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:8018b6bd
+z329 function f(i, v) { const r = Atomics.sub(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:eaeb7c1f
+z330 function f(i, v) { const r = Atomics.and(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:2e8d752a
+z331 function f(i, v) { const r = Atomics.and(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:efd8fb35
+z332 function f(i, v) { const r = Atomics.and(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:b9e96b91
+z333 function f(i, v) { const r = Atomics.or(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:bdc057fb
+z334 function f(i, v) { const r = Atomics.or(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:48c0fed5
+z335 function f(i, v) { const r = Atomics.or(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:7900fd6
+z336 function f(i, v) { const r = Atomics.xor(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:1f4c0868
+z337 function f(i, v) { const r = Atomics.xor(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:befcb2e5
+z338 function f(i, v) { const r = Atomics.xor(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:45b2fe65
+z339 function f(i, v) { const r = Atomics.exchange(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:9ffffd20
+z340 function f(i, v) { const r = Atomics.exchange(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:9fee7ae5
+z341 function f(i, v) { const r = Atomics.exchange(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:f1db8ed4
+z342 function f(i, v) { const r = Atomics.compareExchange(o.B, i, o.B[i] , BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:9ffffd20
+z343 function f(i, v) { const r = Atomics.compareExchange(o.B, 3, o.B[3] + BigInt(i & 1), BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:6203453
+z344 function f(i, v) { const r = Atomics.compareExchange(o.B, i & 3, o.B[i & 3] + BigInt(i & 1), BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:4abf0b31
+z345 function f(i, v) { const r = Atomics.load(o.B, i); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:37d09bca
+z346 function f(i, v) { const r = Atomics.load(o.B, 3); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:d99b64c5
+z347 function f(i, v) { const r = Atomics.load(o.B, i & 3); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:e75d52ad
+z348 function f(i, v) { const r = Atomics.store(o.B, i, BigInt(v)); return [r, o.B[i], o.B[1], o.B[0]]; } => 72:4bdd4cd8
+z349 function f(i, v) { const r = Atomics.store(o.B, 3, BigInt(v)); return [r, o.B[3], o.B[1], o.B[0]]; } => 72:4b95d68d
+z350 function f(i, v) { const r = Atomics.store(o.B, i & 3, BigInt(v)); return [r, o.B[i & 3], o.B[1], o.B[0]]; } => 72:ce2fcd9b
+z351 function f(i, v) { const r = Atomics.add(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:aa0e298c
+z352 function f(i, v) { const r = Atomics.add(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:46a233c5
+z353 function f(i, v) { const r = Atomics.add(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:51ed6e05
+z354 function f(i, v) { const r = Atomics.sub(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:d755eead
+z355 function f(i, v) { const r = Atomics.sub(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:8018b6bd
+z356 function f(i, v) { const r = Atomics.sub(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:eaeb7c1f
+z357 function f(i, v) { const r = Atomics.and(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:2e8d752a
+z358 function f(i, v) { const r = Atomics.and(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:efd8fb35
+z359 function f(i, v) { const r = Atomics.and(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:b9e96b91
+z360 function f(i, v) { const r = Atomics.or(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:bdc057fb
+z361 function f(i, v) { const r = Atomics.or(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:48c0fed5
+z362 function f(i, v) { const r = Atomics.or(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:7900fd6
+z363 function f(i, v) { const r = Atomics.xor(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:1f4c0868
+z364 function f(i, v) { const r = Atomics.xor(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:befcb2e5
+z365 function f(i, v) { const r = Atomics.xor(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:45b2fe65
+z366 function f(i, v) { const r = Atomics.exchange(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:9ffffd20
+z367 function f(i, v) { const r = Atomics.exchange(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:9fee7ae5
+z368 function f(i, v) { const r = Atomics.exchange(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:f1db8ed4
+z369 function f(i, v) { const r = Atomics.compareExchange(o.Bs, i, o.Bs[i] + BigInt(i & 1), BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:8a895b9d
+z370 function f(i, v) { const r = Atomics.compareExchange(o.Bs, 3, o.Bs[3] + BigInt(i & 1), BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:6203453
+z371 function f(i, v) { const r = Atomics.compareExchange(o.Bs, i & 3, o.Bs[i & 3] + BigInt(i & 1), BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:4abf0b31
+z372 function f(i, v) { const r = Atomics.load(o.Bs, i); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:37d09bca
+z373 function f(i, v) { const r = Atomics.load(o.Bs, 3); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:d99b64c5
+z374 function f(i, v) { const r = Atomics.load(o.Bs, i & 3); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:e75d52ad
+z375 function f(i, v) { const r = Atomics.store(o.Bs, i, BigInt(v)); return [r, o.Bs[i], o.Bs[1], o.Bs[0]]; } => 72:4bdd4cd8
+z376 function f(i, v) { const r = Atomics.store(o.Bs, 3, BigInt(v)); return [r, o.Bs[3], o.Bs[1], o.Bs[0]]; } => 72:4b95d68d
+z377 function f(i, v) { const r = Atomics.store(o.Bs, i & 3, BigInt(v)); return [r, o.Bs[i & 3], o.Bs[1], o.Bs[0]]; } => 72:ce2fcd9b
+z378 function f(i, v) { const r = Atomics.add(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:4ba74d43
+z379 function f(i, v) { const r = Atomics.add(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:ec46f05
+z380 function f(i, v) { const r = Atomics.add(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:4015ed02
+z381 function f(i, v) { const r = Atomics.sub(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:1d3e5aa7
+z382 function f(i, v) { const r = Atomics.sub(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:f84392d
+z383 function f(i, v) { const r = Atomics.sub(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:a0687ecc
+z384 function f(i, v) { const r = Atomics.and(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:f7b3d9a3
+z385 function f(i, v) { const r = Atomics.and(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:7444d645
+z386 function f(i, v) { const r = Atomics.and(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:b6a4b896
+z387 function f(i, v) { const r = Atomics.or(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:1988f544
+z388 function f(i, v) { const r = Atomics.or(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:1fe2ba55
+z389 function f(i, v) { const r = Atomics.or(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:124ab74f
+z390 function f(i, v) { const r = Atomics.xor(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:4ff9d0dd
+z391 function f(i, v) { const r = Atomics.xor(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:b148d49d
+z392 function f(i, v) { const r = Atomics.xor(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:9fedd237
+z393 function f(i, v) { const r = Atomics.exchange(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:c71cf7db
+z394 function f(i, v) { const r = Atomics.exchange(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:f6f73295
+z395 function f(i, v) { const r = Atomics.exchange(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:f18cd8e3
+z396 function f(i, v) { const r = Atomics.compareExchange(o.BU, i, o.BU[i] + BigInt(i & 1), BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:eed9d8ad
+z397 function f(i, v) { const r = Atomics.compareExchange(o.BU, 3, o.BU[3] + BigInt(i & 1), BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:62f12859
+z398 function f(i, v) { const r = Atomics.compareExchange(o.BU, i & 3, o.BU[i & 3] + BigInt(i & 1), BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:f4d01ae6
+z399 function f(i, v) { const r = Atomics.load(o.BU, i); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:a5bd6f09
+z400 function f(i, v) { const r = Atomics.load(o.BU, 3); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:ac1e3aed
+z401 function f(i, v) { const r = Atomics.load(o.BU, i & 3); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:37fbb559
+z402 function f(i, v) { const r = Atomics.store(o.BU, i, BigInt(v)); return [r, o.BU[i], o.BU[1], o.BU[0]]; } => 72:5f324ed8
+z403 function f(i, v) { const r = Atomics.store(o.BU, 3, BigInt(v)); return [r, o.BU[3], o.BU[1], o.BU[0]]; } => 72:80362a5d
+z404 function f(i, v) { const r = Atomics.store(o.BU, i & 3, BigInt(v)); return [r, o.BU[i & 3], o.BU[1], o.BU[0]]; } => 72:c475460a
+z405 function f(i, v) { const r = Atomics.add(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:4ba74d43
+z406 function f(i, v) { const r = Atomics.add(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:ec46f05
+z407 function f(i, v) { const r = Atomics.add(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:4015ed02
+z408 function f(i, v) { const r = Atomics.sub(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:1d3e5aa7
+z409 function f(i, v) { const r = Atomics.sub(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:f84392d
+z410 function f(i, v) { const r = Atomics.sub(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:a0687ecc
+z411 function f(i, v) { const r = Atomics.and(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:f7b3d9a3
+z412 function f(i, v) { const r = Atomics.and(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:7444d645
+z413 function f(i, v) { const r = Atomics.and(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:b6a4b896
+z414 function f(i, v) { const r = Atomics.or(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:1988f544
+z415 function f(i, v) { const r = Atomics.or(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:1fe2ba55
+z416 function f(i, v) { const r = Atomics.or(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:124ab74f
+z417 function f(i, v) { const r = Atomics.xor(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:4ff9d0dd
+z418 function f(i, v) { const r = Atomics.xor(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:b148d49d
+z419 function f(i, v) { const r = Atomics.xor(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:9fedd237
+z420 function f(i, v) { const r = Atomics.exchange(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:c71cf7db
+z421 function f(i, v) { const r = Atomics.exchange(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:f6f73295
+z422 function f(i, v) { const r = Atomics.exchange(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:f18cd8e3
+z423 function f(i, v) { const r = Atomics.compareExchange(o.BUs, i, o.BUs[i] + BigInt(i & 1), BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:eed9d8ad
+z424 function f(i, v) { const r = Atomics.compareExchange(o.BUs, 3, o.BUs[3] , BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:f6f73295
+z425 function f(i, v) { const r = Atomics.compareExchange(o.BUs, i & 3, o.BUs[i & 3] , BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:f18cd8e3
+z426 function f(i, v) { const r = Atomics.load(o.BUs, i); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:a5bd6f09
+z427 function f(i, v) { const r = Atomics.load(o.BUs, 3); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:ac1e3aed
+z428 function f(i, v) { const r = Atomics.load(o.BUs, i & 3); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:37fbb559
+z429 function f(i, v) { const r = Atomics.store(o.BUs, i, BigInt(v)); return [r, o.BUs[i], o.BUs[1], o.BUs[0]]; } => 72:5f324ed8
+z430 function f(i, v) { const r = Atomics.store(o.BUs, 3, BigInt(v)); return [r, o.BUs[3], o.BUs[1], o.BUs[0]]; } => 72:80362a5d
+z431 function f(i, v) { const r = Atomics.store(o.BUs, i & 3, BigInt(v)); return [r, o.BUs[i & 3], o.BUs[1], o.BUs[0]]; } => 72:c475460a
+z432 function f(i, v) { const r = Atomics.add(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z433 function f(i, v) { const r = Atomics.add(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z434 function f(i, v) { const r = Atomics.add(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z435 function f(i, v) { const r = Atomics.sub(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z436 function f(i, v) { const r = Atomics.sub(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z437 function f(i, v) { const r = Atomics.sub(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z438 function f(i, v) { const r = Atomics.and(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z439 function f(i, v) { const r = Atomics.and(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z440 function f(i, v) { const r = Atomics.and(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z441 function f(i, v) { const r = Atomics.or(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z442 function f(i, v) { const r = Atomics.or(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z443 function f(i, v) { const r = Atomics.or(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z444 function f(i, v) { const r = Atomics.xor(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z445 function f(i, v) { const r = Atomics.xor(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z446 function f(i, v) { const r = Atomics.xor(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z447 function f(i, v) { const r = Atomics.exchange(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z448 function f(i, v) { const r = Atomics.exchange(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z449 function f(i, v) { const r = Atomics.exchange(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z450 function f(i, v) { const r = Atomics.compareExchange(o.F64, i, o.F64[i] + (i & 1), v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z451 function f(i, v) { const r = Atomics.compareExchange(o.F64, 3, o.F64[3] , v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z452 function f(i, v) { const r = Atomics.compareExchange(o.F64, i & 3, o.F64[i & 3] + (i & 1), v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z453 function f(i, v) { const r = Atomics.load(o.F64, i); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z454 function f(i, v) { const r = Atomics.load(o.F64, 3); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z455 function f(i, v) { const r = Atomics.load(o.F64, i & 3); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z456 function f(i, v) { const r = Atomics.store(o.F64, i, v); return [r, o.F64[i], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z457 function f(i, v) { const r = Atomics.store(o.F64, 3, v); return [r, o.F64[3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z458 function f(i, v) { const r = Atomics.store(o.F64, i & 3, v); return [r, o.F64[i & 3], o.F64[1], o.F64[0]]; } => 152:c03facf5
+z459 function f(i, v) { const r = Atomics.add(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z460 function f(i, v) { const r = Atomics.add(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z461 function f(i, v) { const r = Atomics.add(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z462 function f(i, v) { const r = Atomics.sub(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z463 function f(i, v) { const r = Atomics.sub(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z464 function f(i, v) { const r = Atomics.sub(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z465 function f(i, v) { const r = Atomics.and(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z466 function f(i, v) { const r = Atomics.and(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z467 function f(i, v) { const r = Atomics.and(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z468 function f(i, v) { const r = Atomics.or(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z469 function f(i, v) { const r = Atomics.or(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z470 function f(i, v) { const r = Atomics.or(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z471 function f(i, v) { const r = Atomics.xor(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z472 function f(i, v) { const r = Atomics.xor(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z473 function f(i, v) { const r = Atomics.xor(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z474 function f(i, v) { const r = Atomics.exchange(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z475 function f(i, v) { const r = Atomics.exchange(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z476 function f(i, v) { const r = Atomics.exchange(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z477 function f(i, v) { const r = Atomics.compareExchange(o.F64s, i, o.F64s[i] + (i & 1), v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z478 function f(i, v) { const r = Atomics.compareExchange(o.F64s, 3, o.F64s[3] + (i & 1), v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z479 function f(i, v) { const r = Atomics.compareExchange(o.F64s, i & 3, o.F64s[i & 3] + (i & 1), v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z480 function f(i, v) { const r = Atomics.load(o.F64s, i); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z481 function f(i, v) { const r = Atomics.load(o.F64s, 3); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z482 function f(i, v) { const r = Atomics.load(o.F64s, i & 3); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z483 function f(i, v) { const r = Atomics.store(o.F64s, i, v); return [r, o.F64s[i], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z484 function f(i, v) { const r = Atomics.store(o.F64s, 3, v); return [r, o.F64s[3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z485 function f(i, v) { const r = Atomics.store(o.F64s, i & 3, v); return [r, o.F64s[i & 3], o.F64s[1], o.F64s[0]]; } => 152:c03facf5
+z486 function f(i, v) { const r = Atomics.add(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z487 function f(i, v) { const r = Atomics.add(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z488 function f(i, v) { const r = Atomics.add(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z489 function f(i, v) { const r = Atomics.sub(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z490 function f(i, v) { const r = Atomics.sub(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z491 function f(i, v) { const r = Atomics.sub(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z492 function f(i, v) { const r = Atomics.and(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z493 function f(i, v) { const r = Atomics.and(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z494 function f(i, v) { const r = Atomics.and(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z495 function f(i, v) { const r = Atomics.or(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z496 function f(i, v) { const r = Atomics.or(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z497 function f(i, v) { const r = Atomics.or(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z498 function f(i, v) { const r = Atomics.xor(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z499 function f(i, v) { const r = Atomics.xor(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z500 function f(i, v) { const r = Atomics.xor(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z501 function f(i, v) { const r = Atomics.exchange(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z502 function f(i, v) { const r = Atomics.exchange(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z503 function f(i, v) { const r = Atomics.exchange(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z504 function f(i, v) { const r = Atomics.compareExchange(o.C8, i, o.C8[i] + (i & 1), v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z505 function f(i, v) { const r = Atomics.compareExchange(o.C8, 3, o.C8[3] , v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z506 function f(i, v) { const r = Atomics.compareExchange(o.C8, i & 3, o.C8[i & 3] + (i & 1), v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z507 function f(i, v) { const r = Atomics.load(o.C8, i); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z508 function f(i, v) { const r = Atomics.load(o.C8, 3); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z509 function f(i, v) { const r = Atomics.load(o.C8, i & 3); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z510 function f(i, v) { const r = Atomics.store(o.C8, i, v); return [r, o.C8[i], o.C8[1], o.C8[0]]; } => 152:becafedd
+z511 function f(i, v) { const r = Atomics.store(o.C8, 3, v); return [r, o.C8[3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z512 function f(i, v) { const r = Atomics.store(o.C8, i & 3, v); return [r, o.C8[i & 3], o.C8[1], o.C8[0]]; } => 152:becafedd
+z513 function f(i, v) { const r = Atomics.add(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z514 function f(i, v) { const r = Atomics.add(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z515 function f(i, v) { const r = Atomics.add(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z516 function f(i, v) { const r = Atomics.sub(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z517 function f(i, v) { const r = Atomics.sub(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z518 function f(i, v) { const r = Atomics.sub(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z519 function f(i, v) { const r = Atomics.and(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z520 function f(i, v) { const r = Atomics.and(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z521 function f(i, v) { const r = Atomics.and(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z522 function f(i, v) { const r = Atomics.or(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z523 function f(i, v) { const r = Atomics.or(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z524 function f(i, v) { const r = Atomics.or(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z525 function f(i, v) { const r = Atomics.xor(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z526 function f(i, v) { const r = Atomics.xor(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z527 function f(i, v) { const r = Atomics.xor(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z528 function f(i, v) { const r = Atomics.exchange(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z529 function f(i, v) { const r = Atomics.exchange(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z530 function f(i, v) { const r = Atomics.exchange(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z531 function f(i, v) { const r = Atomics.compareExchange(o.C8s, i, o.C8s[i] + (i & 1), v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z532 function f(i, v) { const r = Atomics.compareExchange(o.C8s, 3, o.C8s[3] , v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z533 function f(i, v) { const r = Atomics.compareExchange(o.C8s, i & 3, o.C8s[i & 3] , v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z534 function f(i, v) { const r = Atomics.load(o.C8s, i); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z535 function f(i, v) { const r = Atomics.load(o.C8s, 3); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z536 function f(i, v) { const r = Atomics.load(o.C8s, i & 3); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z537 function f(i, v) { const r = Atomics.store(o.C8s, i, v); return [r, o.C8s[i], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z538 function f(i, v) { const r = Atomics.store(o.C8s, 3, v); return [r, o.C8s[3], o.C8s[1], o.C8s[0]]; } => 152:becafedd
+z539 function f(i, v) { const r = Atomics.store(o.C8s, i & 3, v); return [r, o.C8s[i & 3], o.C8s[1], o.C8s[0]]; } => 152:becafedd

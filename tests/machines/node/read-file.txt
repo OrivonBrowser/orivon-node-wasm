@@ -1,0 +1,6 @@
+hello
+again
+ 12 false
+ENOENT open ENOENT: no such file or directory, open '/tmp/none'
+later 12
+status 0

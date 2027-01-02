@@ -1,0 +1,323 @@
+diff --git a/deps/v8/src/objects/source-text-module.cc b/deps/v8/src/objects/source-text-module.cc
+index 8a9cb6c..ecae86a 100644
+--- a/deps/v8/src/objects/source-text-module.cc
++++ b/deps/v8/src/objects/source-text-module.cc
+@@ -7,6 +7,9 @@
+ #include "src/api/api-inl.h"
+ #include "src/ast/modules.h"
+ #include "src/builtins/accessors.h"
++#if V8_TARGET_ARCH_WASM
++#include "src/codegen/wasm/fresh-stack-wasm.h"
++#endif
+ #include "src/common/assert-scope.h"
+ #include "src/objects/js-generator-inl.h"
+ #include "src/objects/module-inl.h"
+@@ -221,6 +224,24 @@ MaybeHandle<Cell> SourceTextModule::ResolveExport(
+     return Cast<Cell>(object);
+   }
+ 
++#if V8_TARGET_ARCH_WASM
++  // Three functions of the recursion have no other: this one, ResolveImport and
++  // ResolveExportUsingStarExports.
++  HostStackFrame host_stack[3];
++  if (FreshHostStack::IsWanted(isolate)) {
++    MaybeHandle<Cell> cell;
++    if (FreshHostStack::Call([&]() {
++          cell = ResolveExport(isolate, module, module_specifier, export_name,
++                               loc, must_resolve, resolve_set);
++        })) {
++      return cell;
++    }
++  }
++  // Others have the stack of the operating system for a chain that is longer
++  // than what V8 takes for itself.
++  STACK_CHECK(isolate, MaybeHandle<Cell>());
++#endif
++
+   // Check for cycle before recursing.
+   {
+     // Attempt insertion with a null string set.
+@@ -770,93 +791,111 @@ bool SourceTextModule::FinishInstantiate(
+ }
+ 
+ void SourceTextModule::FetchStarExports(Isolate* isolate,
+-                                        Handle<SourceTextModule> module,
++                                        Handle<SourceTextModule> start,
+                                         Zone* zone,
+                                         UnorderedModuleSet* visited) {
+-  DCHECK_GE(module->status(), Module::kLinking);
+-
+-  // Shortcut.
+-  if (module->ExportsFinalized()) {
+-    return;
++  // A module takes the names of those it has star exports of once they have
++  // theirs. This would be recursive, as deep as star exports are, so the order
++  // is found first, with a list of its own for the way from {start}.
++  ZoneVector<std::pair<Handle<SourceTextModule>, uint32_t>> path(zone);
++  ZoneVector<Handle<SourceTextModule>> order(zone);
++  auto visit = [&](Handle<SourceTextModule> module) {
++    DCHECK_GE(module->status(), Module::kLinking);
++    if (module->ExportsFinalized()) return;
++    if (visited->insert(module).second) path.emplace_back(module, 0);
++  };
++  visit(start);
++  while (!path.empty()) {
++    Handle<SourceTextModule> module = path.back().first;
++    const uint32_t i = path.back().second++;
++    Tagged<FixedArray> special_exports = module->info()->special_exports();
++    if (i >= special_exports->ulength().value()) {
++      order.push_back(module);
++      path.pop_back();
++      continue;
++    }
++    Tagged<SourceTextModuleInfoEntry> entry =
++        Cast<SourceTextModuleInfoEntry>(special_exports->get(i));
++    if (!IsUndefined(entry->export_name())) continue;  // Indirect export.
++    Tagged<Object> requested =
++        module->requested_modules()->get(entry->module_request());
++    if (IsSourceTextModule(requested)) {
++      visit(handle(Cast<SourceTextModule>(requested), isolate));
++    }
+   }
+ 
+-  bool cycle = !visited->insert(module).second;
+-  if (cycle) return;
+-  Handle<ObjectHashTable> exports(module->exports(), isolate);
+-  UnorderedStringMap more_exports(zone);
++  for (Handle<SourceTextModule> module : order) {
++    Handle<ObjectHashTable> exports(module->exports(), isolate);
++    UnorderedStringMap more_exports(zone);
+ 
+-  // TODO(neis): Only allocate more_exports if there are star exports.
+-  // Maybe split special_exports into indirect_exports and star_exports.
++    // TODO(neis): Only allocate more_exports if there are star exports.
++    // Maybe split special_exports into indirect_exports and star_exports.
+ 
+-  ReadOnlyRoots roots(isolate);
+-  DirectHandle<FixedArray> special_exports(module->info()->special_exports(),
+-                                           isolate);
+-  const uint32_t special_exports_len = special_exports->ulength().value();
+-  for (uint32_t i = 0; i < special_exports_len; ++i) {
+-    DirectHandle<SourceTextModuleInfoEntry> entry(
+-        Cast<SourceTextModuleInfoEntry>(special_exports->get(i)), isolate);
+-    if (!IsUndefined(entry->export_name())) {
+-      continue;  // Indirect export.
+-    }
+-
+-    // Source phase imports store a JSReceiver (not a Module) in
+-    // requested_modules. Guard against type confusion if a future change
+-    // breaks the invariant that star exports only reference evaluation-phase
+-    // imports.
+-    CHECK_EQ(Cast<ModuleRequest>(module->info()->module_requests()->get(
+-                                     entry->module_request()))
+-                 ->phase(),
+-             ModuleImportPhase::kEvaluation);
+-    Handle<Module> requested_module(
+-        CheckedCast<Module>(
+-            module->requested_modules()->get(entry->module_request())),
+-        isolate);
++    ReadOnlyRoots roots(isolate);
++    DirectHandle<FixedArray> special_exports(module->info()->special_exports(),
++                                             isolate);
++    const uint32_t special_exports_len = special_exports->ulength().value();
++    for (uint32_t i = 0; i < special_exports_len; ++i) {
++      DirectHandle<SourceTextModuleInfoEntry> entry(
++          Cast<SourceTextModuleInfoEntry>(special_exports->get(i)), isolate);
++      if (!IsUndefined(entry->export_name())) {
++        continue;  // Indirect export.
++      }
+ 
+-    // Recurse.
+-    if (IsSourceTextModule(*requested_module)) {
+-      FetchStarExports(isolate, Cast<SourceTextModule>(requested_module), zone,
+-                       visited);
+-    }
++      // Source phase imports store a JSReceiver (not a Module) in
++      // requested_modules. Guard against type confusion if a future change
++      // breaks the invariant that star exports only reference evaluation-phase
++      // imports.
++      CHECK_EQ(Cast<ModuleRequest>(module->info()->module_requests()->get(
++                                       entry->module_request()))
++                   ->phase(),
++               ModuleImportPhase::kEvaluation);
++      Handle<Module> requested_module(
++          CheckedCast<Module>(
++              module->requested_modules()->get(entry->module_request())),
++          isolate);
+ 
+-    // Collect all of [requested_module]'s exports that must be added to
+-    // [module]'s exports (i.e. to [exports]).  We record these in
+-    // [more_exports].  Ambiguities (conflicting exports) are marked by mapping
+-    // the name to undefined instead of a Cell.
+-    DirectHandle<ObjectHashTable> requested_exports(requested_module->exports(),
+-                                                    isolate);
+-    for (InternalIndex index : requested_exports->IterateEntries()) {
+-      Tagged<Object> key;
+-      if (!requested_exports->ToKey(roots, index, &key)) continue;
+-      Handle<String> name(Cast<String>(key), isolate);
+-
+-      if (name->Equals(roots.default_string())) continue;
+-      if (!IsTheHole(exports->Lookup(name))) continue;
+-
+-      Handle<Cell> cell(Cast<Cell>(requested_exports->ValueAt(index)), isolate);
+-      auto insert_result = more_exports.insert(std::make_pair(name, cell));
+-      if (!insert_result.second) {
+-        auto it = insert_result.first;
+-        if (*it->second == *cell || IsUndefined(*it->second)) {
+-          // We already recorded this mapping before, or the name is already
+-          // known to be ambiguous.  In either case, there's nothing to do.
+-        } else {
+-          DCHECK(IsCell(*it->second));
+-          // Different star exports provide different cells for this name, hence
+-          // mark the name as ambiguous.
+-          it->second = isolate->factory()->undefined_value();
++      // Collect all of [requested_module]'s exports that must be added to
++      // [module]'s exports (i.e. to [exports]).  We record these in
++      // [more_exports].  Ambiguities (conflicting exports) are marked by
++      // mapping the name to undefined instead of a Cell.
++      DirectHandle<ObjectHashTable> requested_exports(
++          requested_module->exports(), isolate);
++      for (InternalIndex index : requested_exports->IterateEntries()) {
++        Tagged<Object> key;
++        if (!requested_exports->ToKey(roots, index, &key)) continue;
++        Handle<String> name(Cast<String>(key), isolate);
++
++        if (name->Equals(roots.default_string())) continue;
++        if (!IsTheHole(exports->Lookup(name))) continue;
++
++        Handle<Cell> cell(Cast<Cell>(requested_exports->ValueAt(index)),
++                          isolate);
++        auto insert_result = more_exports.insert(std::make_pair(name, cell));
++        if (!insert_result.second) {
++          auto it = insert_result.first;
++          if (*it->second == *cell || IsUndefined(*it->second)) {
++            // We already recorded this mapping before, or the name is already
++            // known to be ambiguous.  In either case, there's nothing to do.
++          } else {
++            DCHECK(IsCell(*it->second));
++            // Different star exports provide different cells for this name,
++            // hence mark the name as ambiguous.
++            it->second = isolate->factory()->undefined_value();
++          }
+         }
+       }
+     }
+-  }
+ 
+-  // Copy [more_exports] into [exports].
+-  for (const auto& elem : more_exports) {
+-    if (IsUndefined(*elem.second)) continue;  // Ambiguous export.
+-    DCHECK(!elem.first->Equals(ReadOnlyRoots(isolate).default_string()));
+-    DCHECK(IsCell(*elem.second));
+-    exports = ObjectHashTable::Put(isolate, exports, elem.first, elem.second);
++    // Copy [more_exports] into [exports].
++    for (const auto& elem : more_exports) {
++      if (IsUndefined(*elem.second)) continue;  // Ambiguous export.
++      DCHECK(!elem.first->Equals(ReadOnlyRoots(isolate).default_string()));
++      DCHECK(IsCell(*elem.second));
++      exports = ObjectHashTable::Put(isolate, exports, elem.first, elem.second);
++    }
++    module->set_exports(*exports);
+   }
+-  module->set_exports(*exports);
+ }
+ 
+ void SourceTextModule::GatherAvailableAncestors(
+@@ -1162,49 +1201,57 @@ Maybe<bool> SourceTextModule::AsyncModuleExecutionFulfilled(
+ 
+ // https://tc39.es/ecma262/#sec-async-module-execution-rejected
+ void SourceTextModule::AsyncModuleExecutionRejected(
+-    Isolate* isolate, DirectHandle<SourceTextModule> module,
++    Isolate* isolate, DirectHandle<SourceTextModule> rejected,
+     DirectHandle<Object> exception) {
+-  // 1. If module.[[Status]] is EVALUATED, then
+-  if (module->status() == kErrored) {
+-    // a. Assert: module.[[EvaluationError]] is not empty.
+-    DCHECK(!IsTheHole(module->exception()));
+-    // b. Return UNUSED.
+-    return;
+-  }
+-
+-  DCHECK(isolate->is_catchable_by_javascript(*exception));
+-  // 2. Assert: module.[[Status]] is EVALUATING-ASYNC.
+-  CHECK_EQ(module->status(), kEvaluatingAsync);
+-  // 3. Assert: module.[[AsyncEvaluation]] is true.
+-  DCHECK(module->HasAsyncEvaluationOrdinal());
+-  // 4. Assert: module.[[EvaluationError]] is EMPTY.
+-  DCHECK(IsTheHole(module->exception()));
+-
+-  // 5. Set module.[[EvaluationError]] to ThrowCompletion(error).
+-  module->RecordError(isolate, *exception);
+-
+-  // 6. Set module.[[Status]] to EVALUATED.
+-  // (We have a status for kErrored, so don't set to kEvaluated.)
+-  module->set_async_evaluation_ordinal(kAsyncEvaluateDidFinish);
+-
+-  // 7. If module.[[TopLevelCapability]] is not EMPTY, then
+-  if (!IsUndefined(module->top_level_capability())) {
+-    // a. Assert: module.[[CycleRoot]] and module are the same Module Record.
+-    DCHECK_EQ(*module->GetCycleRoot(isolate), *module);
++  // The spec algorithm is recursive, as deep as modules wait for each other. It
++  // is transformed to an equivalent iterative one here.
++  DirectHandleVector<SourceTextModule> worklist(isolate);
++  worklist.push_back(rejected);
++  while (!worklist.empty()) {
++    DirectHandle<SourceTextModule> module = worklist.back();
++    worklist.pop_back();
++
++    // 1. If module.[[Status]] is EVALUATED, then
++    if (module->status() == kErrored) {
++      // a. Assert: module.[[EvaluationError]] is not empty.
++      DCHECK(!IsTheHole(module->exception()));
++      // b. Return UNUSED.
++      continue;
++    }
+ 
+-    //  b. Perform ! Call(module.[[TopLevelCapability]].[[Reject]],
+-    //                    undefined, «error»).
+-    DirectHandle<JSPromise> capability(
+-        Cast<JSPromise>(module->top_level_capability()), isolate);
+-    JSPromise::Reject(capability, exception);
+-  }
++    DCHECK(isolate->is_catchable_by_javascript(*exception));
++    // 2. Assert: module.[[Status]] is EVALUATING-ASYNC.
++    CHECK_EQ(module->status(), kEvaluatingAsync);
++    // 3. Assert: module.[[AsyncEvaluation]] is true.
++    DCHECK(module->HasAsyncEvaluationOrdinal());
++    // 4. Assert: module.[[EvaluationError]] is EMPTY.
++    DCHECK(IsTheHole(module->exception()));
++
++    // 5. Set module.[[EvaluationError]] to ThrowCompletion(error).
++    module->RecordError(isolate, *exception);
++
++    // 6. Set module.[[Status]] to EVALUATED.
++    // (We have a status for kErrored, so don't set to kEvaluated.)
++    module->set_async_evaluation_ordinal(kAsyncEvaluateDidFinish);
++
++    // 7. If module.[[TopLevelCapability]] is not EMPTY, then
++    if (!IsUndefined(module->top_level_capability())) {
++      // a. Assert: module.[[CycleRoot]] and module are the same Module Record.
++      DCHECK_EQ(*module->GetCycleRoot(isolate), *module);
++
++      //  b. Perform ! Call(module.[[TopLevelCapability]].[[Reject]],
++      //                    undefined, «error»).
++      DirectHandle<JSPromise> capability(
++          Cast<JSPromise>(module->top_level_capability()), isolate);
++      JSPromise::Reject(capability, exception);
++    }
+ 
+-  // 8. For each Cyclic Module Record m of module.[[AsyncParentModules]], do
+-  const uint32_t module_count = module->AsyncParentModuleCount();
+-  for (uint32_t i = 0; i < module_count; i++) {
+-    // a. Perform AsyncModuleExecutionRejected(m, error).
+-    DirectHandle<SourceTextModule> m = module->GetAsyncParentModule(isolate, i);
+-    AsyncModuleExecutionRejected(isolate, m, exception);
++    // 8. For each Cyclic Module Record m of module.[[AsyncParentModules]], do
++    // The first is to be the next.
++    for (uint32_t i = module->AsyncParentModuleCount(); i-- > 0;) {
++      // a. Perform AsyncModuleExecutionRejected(m, error).
++      worklist.push_back(module->GetAsyncParentModule(isolate, i));
++    }
+   }
+   // 9. Return UNUSED.
+ }

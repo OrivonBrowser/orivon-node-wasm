@@ -1,0 +1,50 @@
+diff --git a/deps/v8/src/builtins/wasm/builtins-wasm.cc b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+index 1c7e31a..28ce04f 100644
+--- a/deps/v8/src/builtins/wasm/builtins-wasm.cc
++++ b/deps/v8/src/builtins/wasm/builtins-wasm.cc
+@@ -516,13 +516,17 @@ void LoadEntrypointAndParameterCountFromJSDispatchTable(
+           WasmByte::kI32Load16U, 1);
+ }
+ 
+-void InvokePrologue(MacroAssembler* masm, Register formal_parameter_count) {
++// {has_frame}: the frame is that of the builtin this is part of. A frame entered
++// here would take as its place to return to what was published last, which may
++// be the place that this builtin itself returns to.
++void InvokePrologue(MacroAssembler* masm, Register formal_parameter_count,
++                    bool has_frame) {
+   Register extra_argument_count = formal_parameter_count;
+   __ Sub(extra_argument_count, formal_parameter_count,
+          kJavaScriptCallArgCountRegister);
+   TestCondition(masm, extra_argument_count, WasmByte::kI32GtS, 0);
+   __ If(WasmValType::kVoid);
+-  StackOverflowCheck(masm, extra_argument_count);
++  StackOverflowCheck(masm, extra_argument_count, has_frame);
+   AllocateSpaceAndShiftExistingArguments(
+       masm, extra_argument_count, kJavaScriptCallArgCountRegister, w7, w1, w2);
+   __ LoadRoot(w1, RootIndex::kUndefinedValue);
+@@ -562,13 +566,16 @@ void InvokeFunctionCode(MacroAssembler* masm, Register new_target,
+                         InvokeType type) {
+   DCHECK(new_target == no_reg ||
+          new_target == kJavaScriptCallNewTargetRegister);
++  const bool has_frame = type == InvokeType::kCall;
+   __ IndirectLoadExternalReference(
+       w5,
+       ExternalReference::debug_hook_on_function_call_address(masm->isolate()));
+   __ Load(w5, w5, 0, WasmByte::kI32Load8S, 0);
+   __ PushRegisterLocal(w5);
+   __ If(WasmValType::kVoid);
++  const int debug_return_address = has_frame ? __ PublishReturnAddress() : 0;
+   CallDebugOnFunctionCall(masm, new_target);
++  if (has_frame) __ BindReturnAddress(debug_return_address);
+   __ End();
+   if (!new_target.is_valid()) {
+     __ LoadRoot(kJavaScriptCallNewTargetRegister, RootIndex::kUndefinedValue);
+@@ -577,7 +584,7 @@ void InvokeFunctionCode(MacroAssembler* masm, Register new_target,
+               offsetof(JSFunction, dispatch_handle_) - kHeapObjectTag);
+   LoadEntrypointAndParameterCountFromJSDispatchTable(
+       masm, kJavaScriptCallCodeStartRegister, w6, w5);
+-  InvokePrologue(masm, w6);
++  InvokePrologue(masm, w6, has_frame);
+   if (type == InvokeType::kCall) {
+     const int return_address = __ PublishReturnAddress();
+     __ CallEntryFast(kJavaScriptCallCodeStartRegister, /*js_call=*/true);

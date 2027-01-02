@@ -1,0 +1,192 @@
+plain 3 pause 0 4 4 0 | 9  4
+plain 3 restart 1 5 5 0 | 9  3
+plain 3 restart 40 5 4 0 | 9  1
+plain 3 restart 1 5 5 0 | 9  3
+plain 3 restart 1 5 5 0 | 9  3
+plain 3 deopt 0 6 4 0 |  0
+plain 3 gc 0 7 4 0 |  0
+plain 3 trace 0 8 4 0 |  0
+plain 3 throws 0 !E:RangeError:deep 4 0 |  0
+plain 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+plain 1400 pause 0 1401 1401 0 | 1406  4
+plain 1400 restart 1 1402 1402 0 | 1406  3
+plain 1400 restart 40 1402 1441 0 | 1406  3
+plain 1400 restart 700 1402 2101 0 | 1406  3
+plain 1400 restart 1398 1402 2799 0 | 1406  3
+plain 1400 restart 350 1402 1751 0 | 1406  3
+plain 1400 deopt 0 1403 1401 0 |  0
+plain 1400 gc 0 1404 1401 0 |  0
+plain 1400 trace 0 1405 1401 0 |  0
+plain 1400 throws 0 !E:RangeError:deep 1401 0 |  0
+plain 1400 deoptthrow 0 !E:RangeError:deep 1401 0 |  0
+plain 2800 pause 0 2801 2801 0 | 2806  4
+plain 2800 restart 1 2802 2802 0 | 2806  3
+plain 2800 restart 40 2802 2841 0 | 2806  3
+plain 2800 restart 1400 2802 4201 0 | 2806  3
+plain 2800 restart 2798 2802 5599 0 | 2806  3
+plain 2800 restart 700 2802 3501 0 | 2806  3
+plain 2800 deopt 0 2803 2801 0 |  0
+plain 2800 gc 0 2804 2801 0 |  0
+plain 2800 trace 0 2805 2801 0 |  0
+plain 2800 throws 0 !E:RangeError:deep 2801 0 |  0
+plain 2800 deoptthrow 0 !E:RangeError:deep 2801 0 |  0
+args 3 pause 0 5 4 0 | 9  4
+args 3 restart 1 6 5 0 | 9  3
+args 3 restart 40 6 4 0 | 9  1
+args 3 restart 1 6 5 0 | 9  3
+args 3 restart 1 6 5 0 | 9  3
+args 3 deopt 0 7 4 0 |  0
+args 3 gc 0 8 4 0 |  0
+args 3 trace 0 9 4 0 |  0
+args 3 throws 0 !E:RangeError:deep 4 0 |  0
+args 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+args 950 pause 0 1899 951 0 | 956  4
+args 950 restart 1 1900 952 0 | 956  3
+args 950 restart 40 1900 991 0 | 956  3
+args 950 restart 475 1900 1426 0 | 956  3
+args 950 restart 948 1900 1899 0 | 956  3
+args 950 restart 237 1900 1188 0 | 956  3
+args 950 deopt 0 1901 951 0 |  0
+args 950 gc 0 1902 951 0 |  0
+args 950 trace 0 1903 951 0 |  0
+args 950 throws 0 !E:RangeError:deep 951 0 |  0
+args 950 deoptthrow 0 !E:RangeError:deep 951 0 |  0
+args 1900 pause 0 3799 1901 0 | 1906  4
+args 1900 restart 1 3800 1902 0 | 1906  3
+args 1900 restart 40 3800 1941 0 | 1906  3
+args 1900 restart 950 3800 2851 0 | 1906  3
+args 1900 restart 1898 3800 3799 0 | 1906  3
+args 1900 restart 475 3800 2376 0 | 1906  3
+args 1900 deopt 0 3801 1901 0 |  0
+args 1900 gc 0 3802 1901 0 |  0
+args 1900 trace 0 3803 1901 0 |  0
+args 1900 throws 0 !E:RangeError:deep 1901 0 |  0
+args 1900 deoptthrow 0 !E:RangeError:deep 1901 0 |  0
+tries 3 pause 0 4 4 4 | 9  2
+tries 3 restart 1 5 5 4 | 9  3
+tries 3 restart 40 5 4 4 | 9  1
+tries 3 restart 1 5 5 4 | 9  3
+tries 3 restart 1 5 5 4 | 9  3
+tries 3 deopt 0 6 4 4 |  0
+tries 3 gc 0 7 4 4 |  0
+tries 3 trace 0 8 4 4 |  0
+tries 3 throws 0 !E:RangeError:deep 4 4 |  0
+tries 3 deoptthrow 0 !E:RangeError:deep 4 4 |  0
+tries 1250 pause 0 1251 1251 1251 | 1256  2
+tries 1250 restart 1 1252 1252 1251 | 1256  3
+tries 1250 restart 40 1252 1291 1251 | 1256  3
+tries 1250 restart 625 1252 1876 1251 | 1256  3
+tries 1250 restart 1248 1252 2499 1251 | 1256  3
+tries 1250 restart 312 1252 1563 1251 | 1256  3
+tries 1250 deopt 0 1253 1251 1251 |  0
+tries 1250 gc 0 1254 1251 1251 |  0
+tries 1250 trace 0 1255 1251 1251 |  0
+tries 1250 throws 0 !E:RangeError:deep 1251 1251 |  0
+tries 1250 deoptthrow 0 !E:RangeError:deep 1251 1251 |  0
+tries 2500 pause 0 2501 2501 2501 | 2506  2
+tries 2500 restart 1 2502 2502 2501 | 2506  3
+tries 2500 restart 40 2502 2541 2501 | 2506  3
+tries 2500 restart 1250 2502 3751 2501 | 2506  3
+tries 2500 restart 2498 2502 4999 2501 | 2506  3
+tries 2500 restart 625 2502 3126 2501 | 2506  3
+tries 2500 deopt 0 2503 2501 2501 |  0
+tries 2500 gc 0 2504 2501 2501 |  0
+tries 2500 trace 0 2505 2501 2501 |  0
+tries 2500 throws 0 !E:RangeError:deep 2501 2501 |  0
+tries 2500 deoptthrow 0 !E:RangeError:deep 2501 2501 |  0
+neww 3 pause 0 4 4 0 | 9  4
+neww 3 restart 1 5 4 0 | 9  1
+neww 3 restart 40 5 4 0 | 9  1
+neww 3 restart 1 5 4 0 | 9  1
+neww 3 restart 1 5 4 0 | 9  1
+neww 3 deopt 0 6 4 0 |  0
+neww 3 gc 0 7 4 0 |  0
+neww 3 trace 0 8 4 0 |  0
+neww 3 throws 0 !E:RangeError:deep 4 0 |  0
+neww 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+neww 550 pause 0 551 551 0 | 556  4
+neww 550 restart 1 552 551 0 | 556  1
+neww 550 restart 40 552 551 0 | 556  1
+neww 550 restart 275 552 551 0 | 556  1
+neww 550 restart 548 552 551 0 | 556  1
+neww 550 restart 137 552 551 0 | 556  1
+neww 550 deopt 0 553 551 0 |  0
+neww 550 gc 0 554 551 0 |  0
+neww 550 trace 0 555 551 0 |  0
+neww 550 throws 0 !E:RangeError:deep 551 0 |  0
+neww 550 deoptthrow 0 !E:RangeError:deep 551 0 |  0
+neww 1100 pause 0 1101 1101 0 | 1106  4
+neww 1100 restart 1 1102 1101 0 | 1106  1
+neww 1100 restart 40 1102 1101 0 | 1106  1
+neww 1100 restart 550 1102 1101 0 | 1106  1
+neww 1100 restart 1098 1102 1101 0 | 1106  1
+neww 1100 restart 275 1102 1101 0 | 1106  1
+neww 1100 deopt 0 1103 1101 0 |  0
+neww 1100 gc 0 1104 1101 0 |  0
+neww 1100 trace 0 1105 1101 0 |  0
+neww 1100 throws 0 !E:RangeError:deep 1101 0 |  0
+neww 1100 deoptthrow 0 !E:RangeError:deep 1101 0 |  0
+cb 3 pause 0 4 4 0 | 12  4
+cb 3 restart 1 5 5 0 | 12  3
+cb 3 restart 40 5 4 0 | 12  1
+cb 3 restart 1 5 5 0 | 12  3
+cb 3 restart 1 5 5 0 | 12  3
+cb 3 deopt 0 6 4 0 |  0
+cb 3 gc 0 7 4 0 |  0
+cb 3 trace 0 8 4 0 |  0
+cb 3 throws 0 !E:RangeError:deep 4 0 |  0
+cb 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+cb 450 pause 0 451 451 0 | 906  4
+cb 450 restart 1 452 452 0 | 906  3
+cb 450 restart 40 452 472 0 | 906  3
+cb 450 restart 225 452 564 0 | 906  3
+cb 450 restart 448 452 676 0 | 906  3
+cb 450 restart 112 452 508 0 | 906  3
+cb 450 deopt 0 453 451 0 |  0
+cb 450 gc 0 454 451 0 |  0
+cb 450 trace 0 455 451 0 |  0
+cb 450 throws 0 !E:RangeError:deep 451 0 |  0
+cb 450 deoptthrow 0 !E:RangeError:deep 451 0 |  0
+cb 900 pause 0 901 901 0 | 1806  4
+cb 900 restart 1 902 902 0 | 1806  3
+cb 900 restart 40 902 922 0 | 1806  3
+cb 900 restart 450 902 1127 0 | 1806  3
+cb 900 restart 898 902 1351 0 | 1806  3
+cb 900 restart 225 902 1014 0 | 1806  3
+cb 900 deopt 0 903 901 0 |  0
+cb 900 gc 0 904 901 0 |  0
+cb 900 trace 0 905 901 0 |  0
+cb 900 throws 0 !E:RangeError:deep 901 0 |  0
+cb 900 deoptthrow 0 !E:RangeError:deep 901 0 |  0
+gen 3 pause 0 4 4 0 | 12  2
+gen 3 restart 1 5 5 0 | 12  3
+gen 3 restart 40 5 4 0 | 12  1
+gen 3 restart 1 5 5 0 | 12  3
+gen 3 restart 1 5 5 0 | 12  3
+gen 3 deopt 0 6 4 0 |  0
+gen 3 gc 0 7 4 0 |  0
+gen 3 trace 0 8 4 0 |  0
+gen 3 throws 0 !E:RangeError:deep 4 0 |  0
+gen 3 deoptthrow 0 !E:RangeError:deep 4 0 |  0
+gen 250 pause 0 251 251 0 | 506  2
+gen 250 restart 1 252 252 0 | 506  3
+gen 250 restart 40 252 251 0 | 506 Restarting frame failed 1
+gen 250 restart 125 252 251 0 | 506 Restarting frame failed 1
+gen 250 restart 248 252 251 0 | 506 Restarting frame failed 1
+gen 250 restart 62 252 251 0 | 506 Restarting frame failed 1
+gen 250 deopt 0 253 251 0 |  0
+gen 250 gc 0 254 251 0 |  0
+gen 250 trace 0 255 251 0 |  0
+gen 250 throws 0 !E:RangeError:deep 251 0 |  0
+gen 250 deoptthrow 0 !E:RangeError:deep 251 0 |  0
+gen 500 pause 0 501 501 0 | 1006  2
+gen 500 restart 1 502 502 0 | 1006  3
+gen 500 restart 40 502 501 0 | 1006 Restarting frame failed 1
+gen 500 restart 250 502 501 0 | 1006 Restarting frame failed 1
+gen 500 restart 498 502 501 0 | 1006 Restarting frame failed 1
+gen 500 restart 125 502 501 0 | 1006 Restarting frame failed 1
+gen 500 deopt 0 503 501 0 |  0
+gen 500 gc 0 504 501 0 |  0
+gen 500 trace 0 505 501 0 |  0
+gen 500 throws 0 !E:RangeError:deep 501 0 |  0
+gen 500 deoptthrow 0 !E:RangeError:deep 501 0 |  0

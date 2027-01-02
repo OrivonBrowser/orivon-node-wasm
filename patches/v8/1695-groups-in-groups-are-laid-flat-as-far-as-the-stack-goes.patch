@@ -1,0 +1,23 @@
+diff --git a/deps/v8/src/regexp/regexp-compiler-tonode.cc b/deps/v8/src/regexp/regexp-compiler-tonode.cc
+index dff0cf0..f0d958c 100644
+--- a/deps/v8/src/regexp/regexp-compiler-tonode.cc
++++ b/deps/v8/src/regexp/regexp-compiler-tonode.cc
+@@ -1583,6 +1583,18 @@ class AssertionSequenceRewriter final {
+                                      Flags flags, Zone* zone,
+                                      uint32_t* seen_assertions,
+                                      int* sequence_start_idx) {
++#if V8_TARGET_ARCH_WASM
++    HostStackFrame host_stack;
++    // A term that is left as it is means the same. ToNode(), which comes to it
++    // next with a shorter stack, asks for itself.
++    if ((term->IsAlternative() || term->IsGroup()) &&
++        StackLimitCheck{Isolate::Current()}.HasOverflowed()) {
++      *seen_assertions = 0;
++      *sequence_start_idx = -1;
++      list->Add(term, zone);
++      return;
++    }
++#endif
+     if (term->IsAssertion()) {
+       Assertion* assertion = term->AsAssertion();
+       uint32_t bit = 1 << static_cast<int>(assertion->assertion_type());

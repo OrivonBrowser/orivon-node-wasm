@@ -1,0 +1,179 @@
+realm 1 1 1
+realm 1 1 1
+realm "s" 's' 's'
+realm "s" 's' 's'
+realm ({}) !E:TypeError:? is not a function !E:TypeError:? is not a function
+realm ({}) !E:TypeError:? is not a function !E:TypeError:? is not a function
+realm (a, b) => typeof a + typeof b  fn:/2 ['',2,''undefinedundefinedundefined'',''numberstring1'',''functionnumber6'','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:? is not a function','!E:TypeError:WrappedFunction threw (TypeError: WrappedFunction threw (6))',''numbernumber2'']
+realm (a, b) => typeof a + typeof b  fn:/2 ['',2,''undefinedundefinedundefined'',''numberstring1'',''functionnumber6'','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:? is not a function','!E:TypeError:WrappedFunction threw (TypeError: WrappedFunction threw (6))',''numbernumber2'']
+realm (() => { throw new RangeError( !E:TypeError:ShadowRealm evaluate threw (RangeError: in) !E:TypeError:ShadowRealm evaluate threw (RangeError: in)
+realm (() => { throw new RangeError( !E:TypeError:ShadowRealm evaluate threw (RangeError: in) !E:TypeError:ShadowRealm evaluate threw (RangeError: in)
+realm }{ !E:SyntaxError:Unexpected token '}' !E:SyntaxError:Unexpected token '}'
+realm }{ !E:SyntaxError:Unexpected token '}' !E:SyntaxError:Unexpected token '}'
+realm globalThis.k = 5; k 5 5
+realm globalThis.k = 5; k 5 5
+realm function named(a, b, c) {} nam fn:named/3 ['named',3,'undefined','undefined','undefined','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:? is not a function','undefined','undefined']
+realm function named(a, b, c) {} nam fn:named/3 ['named',3,'undefined','undefined','undefined','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:? is not a function','undefined','undefined']
+realm (f) => (x) => f(f(x)) fn:/1 ['',1,'fn:/1','fn:/1','fn:/1','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor',''q!!'','fn:/1','fn:/1']
+realm (f) => (x) => f(f(x)) fn:/1 ['',1,'fn:/1','fn:/1','fn:/1','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor',''q!!'','fn:/1','fn:/1']
+realm () => { throw 5 } fn:/0 ['',0,'!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)']
+realm () => { throw 5 } fn:/0 ['',0,'!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)','!E:TypeError:WrappedFunction threw (5)']
+realm class Q {} Q fn:Q/0 ['Q',0,'!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442']
+realm class Q {} Q fn:Q/0 ['Q',0,'!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442','!E:TypeError:WrappedFunction threw (Type..99#-1311369442']
+realm new Proxy(function () { return fn:/0 ['',0,'0','2','2','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:? is not a function','2','7']
+realm new Proxy(function () { return fn:/0 ['',0,'0','2','2','!E:TypeError:? is not a function','!E:TypeError:? is not a constructor','!E:TypeError:? is not a function','2','7']
+realm Object.assign(() => 1, { get n !E:TypeError:ShadowRealm evaluate threw (1) !E:TypeError:ShadowRealm evaluate threw (1)
+realm Object.assign(() => 1, { get n !E:TypeError:ShadowRealm evaluate threw (1) !E:TypeError:ShadowRealm evaluate threw (1)
+ShadowRealm.prototype.evaluate.0 41 732876928 !E:TypeError:Invalid value used as source text ShadowRealm{} ; 3 ShadowRealm{} ; !E:TypeError:Invalid value used as source text ShadowRealm{}
+ShadowRealm.prototype.evaluate.1 41 -1626302362 !E:TypeError:Method undefined called on incompatible receiver undefined {} ; !E:TypeError:Method undefined called on incompatible receiver undefined {} ; !E:TypeError:Method undefined called on incompatible receiver undefined {}
+ShadowRealm.prototype.evaluate.2 41 -1145416908 !E:TypeError:Method undefined called on incompatible receiver undefined ; !E:TypeError:Method undefined called on incompatible receiver undefined ; !E:TypeError:Method undefined called on incompatible receiver undefined
+!E:TypeError:Constructor ShadowRealm requires 'new' 6
+struct 1 true str undefined !E:TypeError:#<Object> cannot be shared 1.5 ['a','b','elem'] true null{a!c:undefined,b!c:undefined,elem!c:undefined}#fixed !E:TypeError:Object template has duplicate property 'x' true false 1.5 7 7 'z' !E:TypeError:Cannot add property q, object has fixed layout
+array 5 1 true undefined 5 !E:TypeError:[object Array] cannot be shared true 1 2 !E:RangeError:SharedArray length out of range null{0!c:undefined,1!c:undefined,2!c:undefined,3!c:undefined,4!c:undefined,5!c:undefined,6!c:undefined,7!c:undefined,8!c:undefined,9!c:undefined,10!c:undefined,11!c:undefined,12!c:undefined,13!c:undefined}#fixed
+mutex '{value:undefined,success:false}' {value:5,success:true} !'x' {value:6,success:true} !E:TypeError:Method invoked on an object that is not Atomics.Mutex.lock. 0
+c 1 1.5 q 1
+
+console log 'function' undefined undefined
+console.info: c 1 1.5 q 1
+console.info: 
+console info 'function' undefined undefined
+console.debug: c 1 1.5 q 1
+console.debug: 
+console debug 'function' undefined undefined
+console.warn: c 1 1.5 q 1
+console.warn: 
+console warn 'function' undefined undefined
+console error 'function' undefined undefined
+console dir 'function' undefined undefined
+console dirxml 'function' undefined undefined
+console table 'function' undefined undefined
+console group 'function' undefined undefined
+console groupCollapsed 'function' undefined undefined
+console groupEnd 'function' undefined undefined
+console clear 'function' undefined undefined
+console count 'function' undefined undefined
+console countReset 'function' undefined undefined
+console.assert: 
+console assert 'function' undefined !E:Error:console.assert failed
+console trace 'function' 0 0
+sort 0 up 0 7
+sort 0 down 0 7
+sort 0 saw 0 7
+sort 0 runs 0 7
+sort 0 rnd 0 7
+sort 0 dbl 0 7
+sort 0 str 0 7
+sort 0 mix 0 7
+sort 0 objs 0 7
+sort 1 up 0 246210697
+sort 1 down 0 247164041
+sort 1 saw 0 246210697
+sort 1 runs 0 246210697
+sort 1 rnd 0 246210697
+sort 1 dbl 0 246210697
+sort 1 str 0 1897134511
+sort 1 mix 0 1626537865
+sort 1 objs 0 246210697
+sort 2 up 3 807061226
+sort 2 down 3 1433438058
+sort 2 saw 3 807061226
+sort 2 runs 3 807061226
+sort 2 rnd 3 -421327814
+sort 2 dbl 3 -1915884016
+sort 2 str 3 64188488
+sort 2 mix 2 284169040
+sort 2 objs 3 597490308
+sort 31 up 139 -1258452063
+sort 31 down 172 -691641879
+sort 31 saw 247 -2113372891
+sort 31 runs 139 -1258452063
+sort 31 rnd 330 108337833
+sort 31 dbl 334 454206147
+sort 31 str 257 -200671137
+sort 31 mix 199 -1885973021
+sort 31 objs 334 -393164299
+sort 32 up 142 -339386761
+sort 32 down 179 1299725097
+sort 32 saw 257 2073538247
+sort 32 runs 142 -339386761
+sort 32 rnd 345 -677853271
+sort 32 dbl 349 38962882
+sort 32 str 272 122947635
+sort 32 mix 212 1931199241
+sort 32 objs 343 1100876163
+sort 33 up 150 -1123956654
+sort 33 down 182 -1004990392
+sort 33 saw 269 1362154978
+sort 33 runs 150 -1123956654
+sort 33 rnd 360 -1769780662
+sort 33 dbl 364 -569435159
+sort 33 str 283 -1254644648
+sort 33 mix 219 -1963044282
+sort 33 objs 358 2000964216
+sort 64 up 318 1754646907
+sort 64 down 337 -312045173
+sort 64 saw 648 -1600917845
+sort 64 runs 341 780967753
+sort 64 rnd 863 -68520943
+sort 64 dbl 882 1997572727
+sort 64 str 686 -626976913
+sort 64 mix 512 790578127
+sort 64 objs 845 -1103230331
+sort 100 up 554 -1035150147
+sort 100 down 748 789116971
+sort 100 saw 1124 -402586367
+sort 100 runs 843 650116747
+sort 100 rnd 1495 2022805429
+sort 100 dbl 1548 -1684538057
+sort 100 str 1222 2143683403
+sort 100 mix 882 -1529963901
+sort 100 objs 1504 -352484697
+sort 999 up 7037 -1362240698
+sort 999 down 6969 -476834892
+sort 999 saw 15616 522575384
+sort 999 runs 12754 320217790
+sort 999 rnd 22146 33138078
+sort 999 dbl 22800 1416500975
+sort 999 str 18172 -725029816
+sort 999 mix 11530 574111338
+sort 999 objs 21946 462113032
+sort 5000 up 42002 -1817677933
+sort 5000 down 39883 -668546909
+sort 5000 saw 90248 -653297245
+sort 5000 runs 69951 -580958563
+sort 5000 rnd 131918 -1741204711
+sort 5000 dbl 137374 -1178610179
+sort 5000 str 101235 -462017929
+sort 5000 mix 62633 -1076821693
+sort 5000 objs 125085 1105845105
+derive [Object{x:1},Object{x:1,y:2},[~,~,~,z:3],[1,2,z:2],{odd:'E5',p:5},Object{x:1,y:2}]
+derive [Object{x:1},Object{x:1,y:2},[~,~,~,z:3],[1,2,z:2],{odd:'E5',p:5},Object{x:1,y:2}]
+Object{changed:2} !E:TypeError:? is not a constructor
+clone prim [1,-0,NaN,1e+300,1180591620717411303424n,-5n,'a\20ac;',undefined,null,true]
+clone holes [1,~,3]
+clone dbl [1.5,~,NaN]
+clone sparse [~,~,~,~,~,~,~,~,~,~,~,~,~,~,~,~,~,~,~,~,50:1..51]
+clone extra [1,k:2]
+clone date Date(5)
+clone boxed [Number{},String{0!rc:'s',length!rhc:1},BigInt{},Boolean{}]
+clone re RegExp{lastIndex!hc:0}
+clone map Map{{}=>1,NaN=>[2]}
+clone set Set{1,'x'}
+clone ab AB3Uint8Array(3@0)[1,2,3]
+clone views [Uint8Array(2@1)[0,0],Float64Array(1@8)[0],DataView{}]
+clone rab Uint8Array(4@0)[0,0,0,0]
+clone err E:RangeError:q<1
+clone acc {g:7}
+clone cls {x:1,y:2}
+clone deep [[[Array{}]]]
+clone big [{i:0,s:'s0'},{i:1,s:'s1'},{i:2,s:'s2'},{i:3,s:'s3'},{i:4,s:'s4'},{i:5,s:'s5'},{i:6,s:'s6'},{i:7,s:'s7'},{i:8,s:'s8'},{i:9,s:'s0'},{i:10,s:'s1'},{i:11,s:'s2'},{i:12,s:'s3'},{i:13,s:'s4'},{i:14,s:'s5'},{i:15,s:'s6'},{i:16,s:'s7'},{i:17,s:'s8'},{i:18,s:'s0'},{i:19,s:'s1'},20:{i:20,s:'s2'},21:{i:21,s:'s3'},22:{i:22,s:'s4'},23:{i:23,s:'s5'},24:{i:24,s:'s6'},25:{i:25,s:'s7'},26:{i:26,s:'s8'},27:{i:27,s:'s0'},28:{i:28,s:'s1'},29:{i:29,s:'s2'},30:{i:30,s:'s3'},31:{i:31,s:'s4'},32:{i:32,s:'s5'},33:{i:33,s:'s6'}..3000]
+clone fn !E:Error:() => 1 could not be cloned.
+clone sym !E:Error:Symbol() could not be cloned.
+clone wm !E:Error:#<WeakMap> could not be cloned.
+clone f16 Float16Array(1@0)[1.099609375]
+clone str String{0!rc:'q',length!rhc:1}
+clone long 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..70000#1107715591'
+true true true
+coverage 2,3,1,1 1
+2,3,1
+import TypeError

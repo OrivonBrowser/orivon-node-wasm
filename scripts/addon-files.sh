@@ -5,4 +5,5 @@ set -euo pipefail
 . "$(dirname "$0")/env.sh"; to=$(realpath -m "${1:?a folder}"); mkdir -p "$to"
 rm -rf "$to/include"; (cd "$SRC"; python3 tools/install.py install --silent --headers-only --prefix / --dest-dir "$to")
 cp "$SRC/out/Release/addon-symbols.txt" "$to/symbols.txt"
-"$NW_HOST/node_modules/.bin/esbuild" "$NW_HOST/src/shim/wasix/kernel/programs/prepare.ts" --bundle --platform=node --format=esm --log-level=error --outfile="$to/runnable.mjs"
+# From the folder of the host: esbuild writes the paths of its sources as they are from where it runs.
+cd "$NW_HOST"; node_modules/.bin/esbuild src/shim/wasix/kernel/programs/prepare.ts --bundle --platform=node --format=esm --log-level=error --outfile="$to/runnable.mjs"

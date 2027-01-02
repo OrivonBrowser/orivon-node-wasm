@@ -1,0 +1,794 @@
+s4 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a + b)); } => 490:d54014f5
+s5 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a + b)); } => 490:900ffb19
+s9 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a + b); } => 490:7e093aac
+s14 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a + b)); } => 490:900ffb19
+s15 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a + b) < b ? a : 5n); } => 490:61f97cb9
+s20 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a + b); } => 490:4885c292
+s21 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a + b); } => 490:249f691a
+s26 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a + b) ? 1 : 2); } => 490:1cf79109
+s28 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a + b); } => 490:78f3bf03
+s29 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a + b); } => 490:4885c292
+s34 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a + b) === 0n ? 1 : 2); } => 490:4ecd6db5
+s35 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a + b) ? 1 : 2); } => 490:1cf79109
+s36 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a - b); } => 490:3764a226
+s37 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a - b); } => 490:391e14b7
+s42 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a - b) < b ? a : 5n); } => 490:509d22ed
+s43 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a - b) === 0n ? 1 : 2); } => 490:b72c0b21
+s46 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a - b); } => 490:391e14b7
+s47 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a - b); } => 490:de6ec74
+s52 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a - b) === 0n ? 1 : 2); } => 490:b72c0b21
+s53 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a - b) ? 1 : 2); } => 490:5e00523d
+s58 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a - b)); } => 490:26043c6f
+s59 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a - b)); } => 490:c9189ab7
+s66 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a - b); } => 490:7555f948
+s67 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a - b)); } => 490:26043c6f
+s74 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a * b); } => 490:86d98361
+s75 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a * b); } => 490:2a763d95
+s80 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a * b) ? 1 : 2); } => 490:7e57567d
+s84 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a * b); } => 490:2a763d95
+s85 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a * b)); } => 490:178729f1
+s90 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a * b); } => 490:4cc1a3e7
+s91 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a * b); } => 490:d49ad89d
+s96 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a * b) < b ? a : 5n); } => 490:fa4b5246
+s97 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a * b) === 0n ? 1 : 2); } => 490:95db3c49
+s99 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a * b); } => 490:4cc1a3e7
+s104 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a * b)); } => 490:751e91ad
+s105 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a * b) < b ? a : 5n); } => 490:c10a9176
+s112 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a / b)); } => 490:53f8a498
+s113 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a / b)); } => 490:668b8b7e
+s117 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a / b); } => 490:5bd0f76c
+s122 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a / b)); } => 490:e9661f48
+s123 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / b) < b ? a : 5n); } => 490:d33a4a7a
+s128 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a / b); } => 490:90cf039e
+s129 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a / b); } => 490:71a8ea2a
+s134 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / b) ? 1 : 2); } => 490:1442ff1c
+s136 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a / b); } => 490:bafd01c
+s137 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a / b); } => 490:e242213e
+s142 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a / b) === 0n ? 1 : 2); } => 490:c935f17
+s143 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / b) ? 1 : 2); } => 490:286d5f4
+s144 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a % b); } => 490:ef44c6f6
+s145 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a % b); } => 490:a568c73e
+s150 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % b) < b ? a : 5n); } => 490:51d73a7c
+s151 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a % b) === 0n ? 1 : 2); } => 490:9d667d3f
+s154 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a % b); } => 490:376914a4
+s155 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a % b); } => 490:6ceeea88
+s160 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a % b) === 0n ? 1 : 2); } => 490:689757af
+s161 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a % b) ? 1 : 2); } => 490:a75bcdcc
+s166 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a % b)); } => 490:1f0d3972
+s167 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a % b)); } => 490:1f0d3972
+s174 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a % b); } => 490:73c6d94e
+s175 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a % b)); } => 490:a759488c
+s182 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a & b); } => 490:830bb6fd
+s183 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a & b); } => 490:61df11c9
+s188 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a & b) ? 1 : 2); } => 490:e8280445
+s192 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a & b); } => 490:61df11c9
+s193 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a & b)); } => 490:fd5ac8c9
+s198 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a & b); } => 490:24abc711
+s199 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a & b); } => 490:1cdfd1d9
+s204 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a & b) < b ? a : 5n); } => 490:5befc674
+s205 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a & b) === 0n ? 1 : 2); } => 490:2cdac91
+s207 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a & b); } => 490:24abc711
+s212 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a & b)); } => 490:66a41ff9
+s213 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a & b) < b ? a : 5n); } => 490:965bc920
+s220 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a | b)); } => 490:453a65e5
+s221 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a | b)); } => 490:b279410d
+s225 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a | b); } => 490:1d401874
+s230 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a | b)); } => 490:b279410d
+s231 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a | b) < b ? a : 5n); } => 490:dbfedce3
+s236 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a | b); } => 490:824d3f4a
+s237 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a | b); } => 490:b0bc8ef2
+s242 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a | b) ? 1 : 2); } => 490:3bf29609
+s244 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a | b); } => 490:4283ef85
+s245 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a | b); } => 490:824d3f4a
+s250 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a | b) === 0n ? 1 : 2); } => 490:1cd4c9e5
+s251 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a | b) ? 1 : 2); } => 490:3bf29609
+s252 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a ^ b); } => 490:a2bcfc9c
+s253 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a ^ b); } => 490:4c0531f
+s258 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a ^ b) < b ? a : 5n); } => 490:6418285d
+s259 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a ^ b) === 0n ? 1 : 2); } => 490:b72c0b21
+s262 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a ^ b); } => 490:4c0531f
+s263 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a ^ b); } => 490:24158cb0
+s268 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a ^ b) === 0n ? 1 : 2); } => 490:b72c0b21
+s269 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a ^ b) ? 1 : 2); } => 490:5e00523d
+s274 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a ^ b)); } => 490:115f930b
+s275 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a ^ b)); } => 490:75fb2017
+s282 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a ^ b); } => 490:f2a122ae
+s283 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a ^ b)); } => 490:115f930b
+s290 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a << (b & 63n)); } => 490:2d329aab
+s291 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a << (b & 63n)); } => 490:da205881
+s296 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a << (b & 63n)) ? 1 : 2); } => 490:f1896442
+s300 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a << (b & 63n)); } => 490:da205881
+s301 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a << (b & 63n))); } => 490:527afe0d
+s306 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a << (b & 63n)); } => 490:4caa4b48
+s307 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a << (b & 63n)); } => 490:7bbef5cf
+s312 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a << (b & 63n)) < b ? a : 5n); } => 490:3c568004
+s313 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a << (b & 63n)) === 0n ? 1 : 2); } => 490:af88a2ae
+s315 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a << (b & 63n)); } => 490:4caa4b48
+s320 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a << (b & 63n))); } => 490:c0286672
+s321 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a << (b & 63n)) < b ? a : 5n); } => 490:bdd4bcc8
+s328 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a >> (b & 63n))); } => 490:76a17301
+s329 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a >> (b & 63n))); } => 490:eb42c4d2
+s333 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a >> (b & 63n)); } => 490:f4ff1628
+s338 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a >> (b & 63n))); } => 490:eb42c4d2
+s339 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a >> (b & 63n)) < b ? a : 5n); } => 490:4731c39a
+s344 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a >> (b & 63n)); } => 490:c64bba19
+s345 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a >> (b & 63n)); } => 490:84ab397
+s350 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a >> (b & 63n)) ? 1 : 2); } => 490:5ddb9dba
+s352 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a >> (b & 63n)); } => 490:63ea6369
+s353 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a >> (b & 63n)); } => 490:c64bba19
+s358 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a >> (b & 63n)) === 0n ? 1 : 2); } => 490:1a6b62de
+s359 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a >> (b & 63n)) ? 1 : 2); } => 490:5ddb9dba
+s360 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a << 64n); } => 490:eccbe585
+s361 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a << 64n); } => 490:eccbe585
+s366 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a << 64n) < b ? a : 5n); } => 490:1350a476
+s367 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a << 64n) === 0n ? 1 : 2); } => 490:3bf29609
+s370 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a << 64n); } => 490:eccbe585
+s371 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a << 64n); } => 490:eccbe585
+s376 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a << 64n) === 0n ? 1 : 2); } => 490:3bf29609
+s377 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a << 64n) ? 1 : 2); } => 490:1cd4c9e5
+s382 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a << 64n)); } => 490:950e0cf5
+s383 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a << 64n)); } => 490:950e0cf5
+s390 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a << 64n); } => 490:eccbe585
+s391 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a << 64n)); } => 490:950e0cf5
+s398 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a >> 64n); } => 490:1f2533a3
+s399 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a >> 64n); } => 490:5c2b5729
+s404 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a >> 64n) ? 1 : 2); } => 490:279b5949
+s408 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a >> 64n); } => 490:5c2b5729
+s409 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a >> 64n)); } => 490:f99b0d79
+s414 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a >> 64n); } => 490:eccbe585
+s415 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a >> 64n); } => 490:eccbe585
+s420 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a >> 64n) < b ? a : 5n); } => 490:8ddd7464
+s421 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a >> 64n) === 0n ? 1 : 2); } => 490:3bf29609
+s423 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a >> 64n); } => 490:eccbe585
+s428 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a >> 64n)); } => 490:950e0cf5
+s429 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a >> 64n) < b ? a : 5n); } => 490:5aee1e8a
+s436 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a >> 70n)); } => 490:f99b0d79
+s437 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a >> 70n)); } => 490:ae0fcc09
+s441 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a >> 70n); } => 490:5c2b5729
+s446 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a >> 70n)); } => 490:ae0fcc09
+s447 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a >> 70n) < b ? a : 5n); } => 490:20607930
+s452 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a >> 70n); } => 490:eccbe585
+s453 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a >> 70n); } => 490:eccbe585
+s458 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a >> 70n) ? 1 : 2); } => 490:1cd4c9e5
+s460 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a >> 70n); } => 490:eccbe585
+s461 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a >> 70n); } => 490:eccbe585
+s466 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a >> 70n) === 0n ? 1 : 2); } => 490:3bf29609
+s467 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a >> 70n) ? 1 : 2); } => 490:1cd4c9e5
+s468 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a << 33n); } => 490:68ad7ede
+s469 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a << 33n); } => 490:771b7685
+s474 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a << 33n) < b ? a : 5n); } => 490:f057b75e
+s475 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a << 33n) === 0n ? 1 : 2); } => 490:15322352
+s478 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a << 33n); } => 490:771b7685
+s479 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a << 33n); } => 490:eccbe585
+s484 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a << 33n) === 0n ? 1 : 2); } => 490:15322352
+s485 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a << 33n) ? 1 : 2); } => 490:d671b2fe
+s490 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a << 33n)); } => 490:c1497d54
+s491 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a << 33n)); } => 490:a6c5d91c
+s498 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a << 33n); } => 490:eccbe585
+s499 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a << 33n)); } => 490:c1497d54
+s506 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a >> 31n); } => 490:279d0d5
+s507 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a >> 31n); } => 490:d0c011bf
+s512 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a >> 31n) ? 1 : 2); } => 490:6e7c7ba
+s516 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a >> 31n); } => 490:d0c011bf
+s517 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a >> 31n)); } => 490:2da511f1
+s522 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a >> 31n); } => 490:9f87118d
+s523 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a >> 31n); } => 490:9f87118d
+s528 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a >> 31n) < b ? a : 5n); } => 490:93f953b6
+s529 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a >> 31n) === 0n ? 1 : 2); } => 490:819f27ee
+s531 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a >> 31n); } => 490:9f87118d
+s536 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a >> 31n)); } => 490:79e82f77
+s537 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a >> 31n) < b ? a : 5n); } => 490:ee9e26a
+s544 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, -a)); } => 490:8ec33748
+s545 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, -a)); } => 490:3038c807
+s549 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, -a); } => 490:d285a2f
+s554 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, -a)); } => 490:3038c807
+s555 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, -a) < b ? a : 5n); } => 490:37ff544a
+s560 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, -a); } => 490:a86bdcc
+s561 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, -a); } => 490:915f5a7a
+s566 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, -a) ? 1 : 2); } => 490:4f14bd5e
+s568 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, -a); } => 490:9fe2acb9
+s569 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, -a); } => 490:a86bdcc
+s574 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, -a) === 0n ? 1 : 2); } => 490:bec0c81a
+s575 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, -a) ? 1 : 2); } => 490:4f14bd5e
+s576 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, ~a); } => 490:3ba42f10
+s577 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, ~a); } => 490:25e98ad1
+s582 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, ~a) < b ? a : 5n); } => 490:5c903e4d
+s583 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, ~a) === 0n ? 1 : 2); } => 490:221bba5d
+s586 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, ~a); } => 490:25e98ad1
+s587 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, ~a); } => 490:861bad04
+s592 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, ~a) === 0n ? 1 : 2); } => 490:221bba5d
+s593 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, ~a) ? 1 : 2); } => 490:eccdc0d9
+s598 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, ~a)); } => 490:8c196813
+s599 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, ~a)); } => 490:a2df4d00
+s606 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, ~a); } => 490:81a8f19
+s607 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, ~a)); } => 490:8c196813
+s630 function f(i, j) { const a = BU[i], b = BI[j]; return a < b; } => 490:606da692
+s639 function f(i, j) { const a = BU[i], b = BU[j]; return a < b; } => 490:d7962bfa
+s657 function f(i, j) { const a = BI[i], b = BU[j]; return a <= b; } => 490:317862d2
+s684 function f(i, j) { const a = BI[i], b = BI[j]; return a > b; } => 490:c9b1ed3c
+s738 function f(i, j) { const a = BU[i], b = BI[j]; return a >= b; } => 490:8c57088c
+s747 function f(i, j) { const a = BU[i], b = BU[j]; return a >= b; } => 490:c931c98c
+s765 function f(i, j) { const a = BI[i], b = BU[j]; return a == b; } => 490:4821e3
+s792 function f(i, j) { const a = BI[i], b = BI[j]; return a === b; } => 490:6d0e1583
+s846 function f(i, j) { const a = BU[i], b = BI[j]; return a !== b; } => 490:8529de57
+s855 function f(i, j) { const a = BU[i], b = BU[j]; return a !== b; } => 490:c145bac7
+s868 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, (a + b) * b)); } => 490:ce61144c
+s869 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, (a + b) * b)); } => 490:5221b845
+s873 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, (a + b) * b); } => 490:1ae4c6ae
+s878 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, (a + b) * b)); } => 490:5221b845
+s879 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, (a + b) * b) < b ? a : 5n); } => 490:966ea69b
+s884 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, (a + b) * b); } => 490:49084078
+s885 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, (a + b) * b); } => 490:27a09841
+s890 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (a + b) * b) ? 1 : 2); } => 490:c0193075
+s892 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, (a + b) * b); } => 490:41e0c854
+s893 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, (a + b) * b); } => 490:49084078
+s898 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, (a + b) * b) === 0n ? 1 : 2); } => 490:b4462731
+s899 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (a + b) * b) ? 1 : 2); } => 490:c0193075
+s900 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a * b + a); } => 490:1899c2b0
+s901 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a * b + a); } => 490:294c46ef
+s906 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a * b + a) < b ? a : 5n); } => 490:c0ab422a
+s907 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a * b + a) === 0n ? 1 : 2); } => 490:64bff4f6
+s910 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a * b + a); } => 490:294c46ef
+s911 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a * b + a); } => 490:4eec0739
+s916 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a * b + a) === 0n ? 1 : 2); } => 490:64bff4f6
+s917 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a * b + a) ? 1 : 2); } => 490:1eef72c2
+s922 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a * b + a)); } => 490:650a0db5
+s923 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a * b + a)); } => 490:eb40b712
+s930 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a * b + a); } => 490:c1b4d791
+s931 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a * b + a)); } => 490:650a0db5
+s938 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, (a ^ b) - 1n); } => 490:43965970
+s939 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, (a ^ b) - 1n); } => 490:289c964b
+s944 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, (a ^ b) - 1n) ? 1 : 2); } => 490:7a6b2719
+s948 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, (a ^ b) - 1n); } => 490:289c964b
+s949 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, (a ^ b) - 1n)); } => 490:80d91d30
+s954 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, (a ^ b) - 1n); } => 490:ffb17fc8
+s955 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, (a ^ b) - 1n); } => 490:b22bdcf6
+s960 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (a ^ b) - 1n) < b ? a : 5n); } => 490:8e1bd11a
+s961 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, (a ^ b) - 1n) === 0n ? 1 : 2); } => 490:5a54a1ad
+s963 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, (a ^ b) - 1n); } => 490:ffb17fc8
+s968 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, (a ^ b) - 1n)); } => 490:79844556
+s969 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (a ^ b) - 1n) < b ? a : 5n); } => 490:105793d6
+s976 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, (a & 0xffffffffn) * (b & 0xffffffffn))); } => 490:a1a3dde9
+s977 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, (a & 0xffffffffn) * (b & 0xffffffffn))); } => 490:41dec01f
+s981 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, (a & 0xffffffffn) * (b & 0xffffffffn)); } => 490:6c4dfcc5
+s986 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, (a & 0xffffffffn) * (b & 0xffffffffn))); } => 490:41dec01f
+s987 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, (a & 0xffffffffn) * (b & 0xffffffffn)) < b ? a : 5n); } => 490:ed986558
+s992 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, (a & 0xffffffffn) * (b & 0xffffffffn)); } => 490:86d98361
+s993 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, (a & 0xffffffffn) * (b & 0xffffffffn)); } => 490:2a763d95
+s998 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (a & 0xffffffffn) * (b & 0xffffffffn)) ? 1 : 2); } => 490:13012a2d
+s1000 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, (a & 0xffffffffn) * (b & 0xffffffffn)); } => 490:94f496a7
+s1001 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, (a & 0xffffffffn) * (b & 0xffffffffn)); } => 490:86d98361
+s1006 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, (a & 0xffffffffn) * (b & 0xffffffffn)) === 0n ? 1 : 2); } => 490:1b647771
+s1007 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (a & 0xffffffffn) * (b & 0xffffffffn)) ? 1 : 2); } => 490:13012a2d
+s1008 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, ((a << 13n) | (I64(a) >> 51n))); } => 490:22d09b50
+s1009 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, ((a << 13n) | (I64(a) >> 51n))); } => 490:f22dc1d6
+s1014 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, ((a << 13n) | (I64(a) >> 51n))) < b ? a : 5n); } => 490:63dc3cd8
+s1015 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, ((a << 13n) | (I64(a) >> 51n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1018 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, ((a << 13n) | (I64(a) >> 51n))); } => 490:f22dc1d6
+s1019 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, ((a << 13n) | (I64(a) >> 51n))); } => 490:cd1b17a2
+s1024 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, ((a << 13n) | (I64(a) >> 51n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1025 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, ((a << 13n) | (I64(a) >> 51n))) ? 1 : 2); } => 490:4f14bd5e
+s1030 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, ((a << 13n) | (I64(a) >> 51n)))); } => 490:5e68bfc9
+s1031 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, ((a << 13n) | (I64(a) >> 51n)))); } => 490:76c54ad6
+s1038 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, ((a << 13n) | (I64(a) >> 51n))); } => 490:3709e325
+s1039 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, ((a << 13n) | (I64(a) >> 51n)))); } => 490:5e68bfc9
+s1062 function f(i, j) { const a = BU[i], b = BI[j]; return Number(a) + 1; } => 490:c4a5ae5a
+s1071 function f(i, j) { const a = BU[i], b = BU[j]; return Number(a) + 1; } => 490:c4a5ae5a
+s1089 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt(Number(I64(a)) | 0) + b; } => 490:9ca82d34
+s1116 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a / 7n); } => 490:a1969de5
+s1117 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a / 7n); } => 490:ef56b651
+s1122 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a / 7n) < b ? a : 5n); } => 490:5db11142
+s1123 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a / 7n) === 0n ? 1 : 2); } => 490:d1b866f5
+s1126 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a / 7n); } => 490:ef56b651
+s1127 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a / 7n); } => 490:920dd209
+s1132 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a / 7n) === 0n ? 1 : 2); } => 490:d1b866f5
+s1133 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / 7n) ? 1 : 2); } => 490:d06ea5f9
+s1138 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a / 7n)); } => 490:99165f2
+s1139 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a / 7n)); } => 490:99165f2
+s1146 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a / 7n); } => 490:27a5fddb
+s1147 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a / 7n)); } => 490:99165f2
+s1154 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a % 10n); } => 490:910cb03e
+s1155 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a % 10n); } => 490:478cb537
+s1160 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % 10n) ? 1 : 2); } => 490:b3a7ab2
+s1164 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a % 10n); } => 490:478cb537
+s1165 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a % 10n)); } => 490:c6dfe65a
+s1170 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a % 10n); } => 490:fe18c79d
+s1171 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a % 10n); } => 490:fe18c79d
+s1176 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a % 10n) < b ? a : 5n); } => 490:43ba63d0
+s1177 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a % 10n) === 0n ? 1 : 2); } => 490:101d5bfd
+s1179 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a % 10n); } => 490:fe18c79d
+s1184 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a % 10n)); } => 490:612e8fa7
+s1185 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a % 10n) < b ? a : 5n); } => 490:42572352
+s1192 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a / -8n)); } => 490:4c4b35b
+s1193 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a / -8n)); } => 490:70a57926
+s1197 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a / -8n); } => 490:90e7c471
+s1202 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a / -8n)); } => 490:70a57926
+s1203 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / -8n) < b ? a : 5n); } => 490:b8565f9e
+s1208 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a / -8n); } => 490:1589ce34
+s1209 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a / -8n); } => 490:2a244b22
+s1214 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / -8n) ? 1 : 2); } => 490:a36ed569
+s1216 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a / -8n); } => 490:fb76a5a7
+s1217 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a / -8n); } => 490:1589ce34
+s1222 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a / -8n) === 0n ? 1 : 2); } => 490:8ef8c0bd
+s1223 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / -8n) ? 1 : 2); } => 490:a36ed569
+s1224 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a % 8n); } => 490:b96b606c
+s1225 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a % 8n); } => 490:8e442f91
+s1230 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % 8n) < b ? a : 5n); } => 490:775a769a
+s1231 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a % 8n) === 0n ? 1 : 2); } => 490:9b78c79d
+s1234 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a % 8n); } => 490:8e442f91
+s1235 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a % 8n); } => 490:6d66b287
+s1240 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a % 8n) === 0n ? 1 : 2); } => 490:9b78c79d
+s1241 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a % 8n) ? 1 : 2); } => 490:1f703aa9
+s1246 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a % 8n)); } => 490:af2291ff
+s1247 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a % 8n)); } => 490:af2291ff
+s1254 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a % 8n); } => 490:165ac4c1
+s1255 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a % 8n)); } => 490:af2291ff
+s1262 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a * 0x100000001n); } => 490:8435745f
+s1263 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a * 0x100000001n); } => 490:cae62fa5
+s1268 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a * 0x100000001n) ? 1 : 2); } => 490:4f14bd5e
+s1272 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a * 0x100000001n); } => 490:cae62fa5
+s1273 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a * 0x100000001n)); } => 490:55a75590
+s1278 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a * 0x100000001n); } => 490:59d02d28
+s1279 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a * 0x100000001n); } => 490:1918f9b2
+s1284 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a * 0x100000001n) < b ? a : 5n); } => 490:3f112f2
+s1285 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a * 0x100000001n) === 0n ? 1 : 2); } => 490:bec0c81a
+s1287 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a * 0x100000001n); } => 490:59d02d28
+s1292 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a * 0x100000001n)); } => 490:ddef1f1c
+s1293 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a * 0x100000001n) < b ? a : 5n); } => 490:f012939c
+s1305 function f(i, j) { const a = BI[i], b = BU[j]; return a == 0n; } => 490:2a99514e
+s1332 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a / 1n); } => 490:ccc882da
+s1333 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a / 1n); } => 490:455168cf
+s1338 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a / 1n) < b ? a : 5n); } => 490:8f20ca4
+s1339 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a / 1n) === 0n ? 1 : 2); } => 490:bec0c81a
+s1342 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a / 1n); } => 490:455168cf
+s1343 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a / 1n); } => 490:8435745f
+s1348 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a / 1n) === 0n ? 1 : 2); } => 490:bec0c81a
+s1349 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / 1n) ? 1 : 2); } => 490:4f14bd5e
+s1354 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a / 1n)); } => 490:f3725029
+s1355 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a / 1n)); } => 490:cf896388
+s1362 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a / 1n); } => 490:cae62fa5
+s1363 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a / 1n)); } => 490:f3725029
+s1370 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a % -1n); } => 490:eccbe585
+s1371 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a % -1n); } => 490:eccbe585
+s1376 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % -1n) ? 1 : 2); } => 490:1cd4c9e5
+s1380 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a % -1n); } => 490:eccbe585
+s1381 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a % -1n)); } => 490:950e0cf5
+s1386 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a % -1n); } => 490:eccbe585
+s1387 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a % -1n); } => 490:eccbe585
+s1392 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a % -1n) < b ? a : 5n); } => 490:8ddd7464
+s1393 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a % -1n) === 0n ? 1 : 2); } => 490:3bf29609
+s1395 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a % -1n); } => 490:eccbe585
+s1400 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a % -1n)); } => 490:950e0cf5
+s1401 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a % -1n) < b ? a : 5n); } => 490:5aee1e8a
+s1408 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a / -1n)); } => 490:8ec33748
+s1409 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a / -1n)); } => 490:3038c807
+s1413 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a / -1n); } => 490:d285a2f
+s1418 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a / -1n)); } => 490:3038c807
+s1419 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / -1n) < b ? a : 5n); } => 490:37ff544a
+s1424 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a / -1n); } => 490:a86bdcc
+s1425 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a / -1n); } => 490:915f5a7a
+s1430 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / -1n) ? 1 : 2); } => 490:4f14bd5e
+s1432 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a / -1n); } => 490:9fe2acb9
+s1433 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a / -1n); } => 490:a86bdcc
+s1438 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a / -1n) === 0n ? 1 : 2); } => 490:bec0c81a
+s1439 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / -1n) ? 1 : 2); } => 490:4f14bd5e
+s1440 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a + 1n); } => 490:a7507cc0
+s1441 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a + 1n); } => 490:ce6a39df
+s1446 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a + 1n) < b ? a : 5n); } => 490:c4a3786b
+s1447 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a + 1n) === 0n ? 1 : 2); } => 490:221bba5d
+s1450 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a + 1n); } => 490:ce6a39df
+s1451 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a + 1n); } => 490:3a6400a2
+s1456 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a + 1n) === 0n ? 1 : 2); } => 490:221bba5d
+s1457 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a + 1n) ? 1 : 2); } => 490:eccdc0d9
+s1462 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a + 1n)); } => 490:3757a6ee
+s1463 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a + 1n)); } => 490:afe27f52
+s1470 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a + 1n); } => 490:261fb118
+s1471 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a + 1n)); } => 490:3757a6ee
+s1478 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a - 1n); } => 490:201ad865
+s1479 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a - 1n); } => 490:3745a0d6
+s1484 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a - 1n) ? 1 : 2); } => 490:788d074e
+s1488 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a - 1n); } => 490:3745a0d6
+s1489 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a - 1n)); } => 490:5047e367
+s1494 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a - 1n); } => 490:e6ef99d6
+s1495 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a - 1n); } => 490:1f5e538
+s1500 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a - 1n) < b ? a : 5n); } => 490:54489337
+s1501 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a - 1n) === 0n ? 1 : 2); } => 490:9ce17d2a
+s1503 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a - 1n); } => 490:e6ef99d6
+s1508 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a - 1n)); } => 490:5244fc10
+s1509 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a - 1n) < b ? a : 5n); } => 490:5c40ff8d
+s1516 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n)))); } => 490:d9c5d3f4
+s1517 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n)))); } => 490:b0d7e7bd
+s1521 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))); } => 490:3e8d11f7
+s1526 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n)))); } => 490:b0d7e7bd
+s1527 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))) < b ? a : 5n); } => 490:21264d22
+s1532 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))); } => 490:78187e3c
+s1533 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))); } => 490:3709e325
+s1538 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))) ? 1 : 2); } => 490:4f14bd5e
+s1540 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))); } => 490:a0c7416b
+s1541 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))); } => 490:78187e3c
+s1546 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1547 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) << 13n) | (BigInt.asUintN(64, a) >> 51n))) ? 1 : 2); } => 490:4f14bd5e
+s1548 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))); } => 490:a0d2b667
+s1549 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))); } => 490:84563d20
+s1554 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))) < b ? a : 5n); } => 490:41753742
+s1555 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1558 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))); } => 490:84563d20
+s1559 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))); } => 490:7fbcd6bf
+s1564 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1565 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))) ? 1 : 2); } => 490:4f14bd5e
+s1570 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n)))); } => 490:1e96832d
+s1571 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n)))); } => 490:f9e0d0e3
+s1578 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n))); } => 490:42446ccd
+s1579 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> 7n) | (BigInt.asUintN(64, a) << 57n)))); } => 490:1e96832d
+s1586 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))); } => 490:5e1a7c5a
+s1587 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))); } => 490:56771869
+s1592 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))) ? 1 : 2); } => 490:4f14bd5e
+s1596 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))); } => 490:56771869
+s1597 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n)))); } => 490:ba94cf95
+s1602 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))); } => 490:da48917e
+s1603 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))); } => 490:64a5b7cc
+s1608 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))) < b ? a : 5n); } => 490:1376f590
+s1609 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1611 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))); } => 490:da48917e
+s1616 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n)))); } => 490:5cfab898
+s1617 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 32n) | (BigInt.asUintN(64, a) >> 32n))) < b ? a : 5n); } => 490:2d34e428
+s1624 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n)))); } => 490:fb7d0e42
+s1625 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n)))); } => 490:8ac71055
+s1629 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))); } => 490:a44775a0
+s1634 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n)))); } => 490:8ac71055
+s1635 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))) < b ? a : 5n); } => 490:302a3b7c
+s1640 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))); } => 490:1a9b70b1
+s1641 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))); } => 490:f6b765f2
+s1646 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))) ? 1 : 2); } => 490:4f14bd5e
+s1648 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))); } => 490:f37af8d9
+s1649 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))); } => 490:1a9b70b1
+s1654 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1655 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, BigInt.asUintN(64, a) << 1n) ^ (BigInt.asUintN(64, a) >> 63n))) ? 1 : 2); } => 490:4f14bd5e
+s1656 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))); } => 490:3a2a428c
+s1657 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))); } => 490:2835e561
+s1662 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))) < b ? a : 5n); } => 490:9081cc96
+s1663 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1666 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))); } => 490:2835e561
+s1667 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))); } => 490:ce119f7f
+s1672 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1673 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))) ? 1 : 2); } => 490:4f14bd5e
+s1678 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n)))))); } => 490:4fd31f0b
+s1679 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n)))))); } => 490:f1011ab2
+s1686 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n))))); } => 490:26456ef3
+s1687 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, ((BigInt.asUintN(64, a) << (b & 63n)) | (BigInt.asUintN(64, a) >> (64n - (b & 63n)))))); } => 490:4fd31f0b
+s1694 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))); } => 490:d2b290bf
+s1695 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))); } => 490:8f74f0a9
+s1700 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))) ? 1 : 2); } => 490:4f14bd5e
+s1704 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))); } => 490:8f74f0a9
+s1705 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n))))); } => 490:50129a6d
+s1710 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))); } => 490:bfea2bea
+s1711 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))); } => 490:a1559517
+s1716 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))) < b ? a : 5n); } => 490:bea2db0a
+s1717 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))) === 0n ? 1 : 2); } => 490:bec0c81a
+s1719 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))); } => 490:bfea2bea
+s1724 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n))))); } => 490:b86be798
+s1725 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, ((BigInt.asUintN(64, a) >> (b & 63n)) | (BigInt.asUintN(64, a) << ((64n - (b & 63n)) & 63n)))) < b ? a : 5n); } => 490:452cb898
+s1732 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, (BigInt.asUintN(64, a) << 24n >> 24n))); } => 490:f3725029
+s1733 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, (BigInt.asUintN(64, a) << 24n >> 24n))); } => 490:cf896388
+s1737 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, (BigInt.asUintN(64, a) << 24n >> 24n)); } => 490:ccc882da
+s1742 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, (BigInt.asUintN(64, a) << 24n >> 24n))); } => 490:cf896388
+s1743 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, a) << 24n >> 24n)) < b ? a : 5n); } => 490:af5fb908
+s1748 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, (BigInt.asUintN(64, a) << 24n >> 24n)); } => 490:8435745f
+s1749 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, (BigInt.asUintN(64, a) << 24n >> 24n)); } => 490:cae62fa5
+s1754 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, a) << 24n >> 24n)) ? 1 : 2); } => 490:4f14bd5e
+s1756 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, (BigInt.asUintN(64, a) << 24n >> 24n)); } => 490:455168cf
+s1757 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, (BigInt.asUintN(64, a) << 24n >> 24n)); } => 490:8435745f
+s1762 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, (BigInt.asUintN(64, a) << 24n >> 24n)) === 0n ? 1 : 2); } => 490:bec0c81a
+s1763 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, a) << 24n >> 24n)) ? 1 : 2); } => 490:4f14bd5e
+s1764 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, BigInt.asIntN(64, a << 56n) >> 56n); } => 490:cae62fa5
+s1765 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, BigInt.asIntN(64, a << 56n) >> 56n); } => 490:d3dc00f4
+s1770 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 56n) >> 56n) < b ? a : 5n); } => 490:550d4bac
+s1771 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, BigInt.asIntN(64, a << 56n) >> 56n) === 0n ? 1 : 2); } => 490:15322352
+s1774 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, BigInt.asIntN(64, a << 56n) >> 56n); } => 490:d3dc00f4
+s1775 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, BigInt.asIntN(64, a << 56n) >> 56n); } => 490:915c94a4
+s1780 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, BigInt.asIntN(64, a << 56n) >> 56n) === 0n ? 1 : 2); } => 490:15322352
+s1781 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 56n) >> 56n) ? 1 : 2); } => 490:d671b2fe
+s1786 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, BigInt.asIntN(64, a << 56n) >> 56n)); } => 490:c9b0e8bb
+s1787 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, BigInt.asIntN(64, a << 56n) >> 56n)); } => 490:d97d61c3
+s1794 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, BigInt.asIntN(64, a << 56n) >> 56n); } => 490:cae62fa5
+s1795 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, BigInt.asIntN(64, a << 56n) >> 56n)); } => 490:c9b0e8bb
+s1802 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, BigInt.asIntN(64, a << 48n) >> 48n); } => 490:400fdc5c
+s1803 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, BigInt.asIntN(64, a << 48n) >> 48n); } => 490:cae62fa5
+s1808 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 48n) >> 48n) ? 1 : 2); } => 490:d671b2fe
+s1812 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, BigInt.asIntN(64, a << 48n) >> 48n); } => 490:cae62fa5
+s1813 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, BigInt.asIntN(64, a << 48n) >> 48n)); } => 490:f8e61a2b
+s1818 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, BigInt.asIntN(64, a << 48n) >> 48n); } => 490:e1832465
+s1819 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, BigInt.asIntN(64, a << 48n) >> 48n); } => 490:315bc43c
+s1824 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 48n) >> 48n) < b ? a : 5n); } => 490:46f5a33c
+s1825 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, BigInt.asIntN(64, a << 48n) >> 48n) === 0n ? 1 : 2); } => 490:15322352
+s1827 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, BigInt.asIntN(64, a << 48n) >> 48n); } => 490:e1832465
+s1832 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, BigInt.asIntN(64, a << 48n) >> 48n)); } => 490:3138e933
+s1833 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 48n) >> 48n) < b ? a : 5n); } => 490:42960b2e
+s1840 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, BigInt.asIntN(64, a << 32n) >> 32n)); } => 490:7de80b05
+s1841 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, BigInt.asIntN(64, a << 32n) >> 32n)); } => 490:cc67ec9
+s1845 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, BigInt.asIntN(64, a << 32n) >> 32n); } => 490:2eaf1f
+s1850 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, BigInt.asIntN(64, a << 32n) >> 32n)); } => 490:cc67ec9
+s1851 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 32n) >> 32n) < b ? a : 5n); } => 490:cebe0dcc
+s1856 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, BigInt.asIntN(64, a << 32n) >> 32n); } => 490:8435745f
+s1857 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, BigInt.asIntN(64, a << 32n) >> 32n); } => 490:cae62fa5
+s1862 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 32n) >> 32n) ? 1 : 2); } => 490:f8353526
+s1864 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, BigInt.asIntN(64, a << 32n) >> 32n); } => 490:26457219
+s1865 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, BigInt.asIntN(64, a << 32n) >> 32n); } => 490:8435745f
+s1870 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, BigInt.asIntN(64, a << 32n) >> 32n) === 0n ? 1 : 2); } => 490:8a12d29a
+s1871 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 32n) >> 32n) ? 1 : 2); } => 490:f8353526
+s1872 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, BigInt.asIntN(64, a << 1n) >> 1n); } => 490:fdc417fd
+s1873 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, BigInt.asIntN(64, a << 1n) >> 1n); } => 490:3758d4f2
+s1878 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 1n) >> 1n) < b ? a : 5n); } => 490:23f6b012
+s1879 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, BigInt.asIntN(64, a << 1n) >> 1n) === 0n ? 1 : 2); } => 490:a1b1f026
+s1882 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, BigInt.asIntN(64, a << 1n) >> 1n); } => 490:3758d4f2
+s1883 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, BigInt.asIntN(64, a << 1n) >> 1n); } => 490:8435745f
+s1888 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, BigInt.asIntN(64, a << 1n) >> 1n) === 0n ? 1 : 2); } => 490:a1b1f026
+s1889 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, BigInt.asIntN(64, a << 1n) >> 1n) ? 1 : 2); } => 490:9fca3172
+s1894 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, BigInt.asIntN(64, a << 1n) >> 1n)); } => 490:3eccda6d
+s1895 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, BigInt.asIntN(64, a << 1n) >> 1n)); } => 490:acdd885d
+s1902 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, BigInt.asIntN(64, a << 1n) >> 1n); } => 490:cae62fa5
+s1903 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, BigInt.asIntN(64, a << 1n) >> 1n)); } => 490:3eccda6d
+s1910 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, (BigInt.asUintN(64, a) >> 40n) & 255n); } => 490:fb29ea31
+s1911 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, (BigInt.asUintN(64, a) >> 40n) & 255n); } => 490:bff67925
+s1916 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, a) >> 40n) & 255n) ? 1 : 2); } => 490:65f0e892
+s1920 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, (BigInt.asUintN(64, a) >> 40n) & 255n); } => 490:bff67925
+s1921 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, (BigInt.asUintN(64, a) >> 40n) & 255n)); } => 490:475a4fd1
+s1926 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, (BigInt.asUintN(64, a) >> 40n) & 255n); } => 490:fb29ea31
+s1927 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, (BigInt.asUintN(64, a) >> 40n) & 255n); } => 490:fb29ea31
+s1932 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, a) >> 40n) & 255n) < b ? a : 5n); } => 490:61a1dec0
+s1933 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, (BigInt.asUintN(64, a) >> 40n) & 255n) === 0n ? 1 : 2); } => 490:76cb9a16
+s1935 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, (BigInt.asUintN(64, a) >> 40n) & 255n); } => 490:fb29ea31
+s1940 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, (BigInt.asUintN(64, a) >> 40n) & 255n)); } => 490:475a4fd1
+s1941 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, (BigInt.asUintN(64, a) >> 40n) & 255n) < b ? a : 5n); } => 490:1465a12a
+s1948 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a & -2n)); } => 490:a7d3e2a6
+s1949 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a & -2n)); } => 490:b6084cc4
+s1953 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a & -2n); } => 490:a06dcbb7
+s1958 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a & -2n)); } => 490:b6084cc4
+s1959 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a & -2n) < b ? a : 5n); } => 490:70ba4ba0
+s1964 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a & -2n); } => 490:494633bf
+s1965 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a & -2n); } => 490:e97c7f4d
+s1970 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a & -2n) ? 1 : 2); } => 490:80c62e51
+s1972 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a & -2n); } => 490:62d71373
+s1973 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a & -2n); } => 490:494633bf
+s1978 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a & -2n) === 0n ? 1 : 2); } => 490:80df011d
+s1979 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a & -2n) ? 1 : 2); } => 490:80c62e51
+s1980 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, (a | b) & ~b); } => 490:a5f184ba
+s1981 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, (a | b) & ~b); } => 490:6e2e51f9
+s1986 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, (a | b) & ~b) < b ? a : 5n); } => 490:ab01e400
+s1987 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, (a | b) & ~b) === 0n ? 1 : 2); } => 490:61aa8f6
+s1990 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, (a | b) & ~b); } => 490:6e2e51f9
+s1991 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, (a | b) & ~b); } => 490:ffd1bef3
+s1996 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, (a | b) & ~b) === 0n ? 1 : 2); } => 490:61aa8f6
+s1997 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, (a | b) & ~b) ? 1 : 2); } => 490:a7860342
+s2002 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, (a | b) & ~b)); } => 490:8f3c4bc9
+s2003 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, (a | b) & ~b)); } => 490:1b48cf70
+s2010 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, (a | b) & ~b); } => 490:598b46d1
+s2011 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, (a | b) & ~b)); } => 490:8f3c4bc9
+s2018 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a * -1n); } => 490:a86bdcc
+s2019 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a * -1n); } => 490:915f5a7a
+s2024 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a * -1n) ? 1 : 2); } => 490:4f14bd5e
+s2028 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a * -1n); } => 490:915f5a7a
+s2029 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a * -1n)); } => 490:8ec33748
+s2034 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a * -1n); } => 490:d285a2f
+s2035 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a * -1n); } => 490:9fe2acb9
+s2040 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a * -1n) < b ? a : 5n); } => 490:b769b3a
+s2041 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a * -1n) === 0n ? 1 : 2); } => 490:bec0c81a
+s2043 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a * -1n); } => 490:d285a2f
+s2048 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a * -1n)); } => 490:3038c807
+s2049 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a * -1n) < b ? a : 5n); } => 490:4c3b5500
+s2056 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a * 8n)); } => 490:2ca36a84
+s2057 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a * 8n)); } => 490:9419eaa
+s2061 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a * 8n); } => 490:b202f90a
+s2066 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a * 8n)); } => 490:9419eaa
+s2067 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a * 8n) < b ? a : 5n); } => 490:565d27e6
+s2072 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a * 8n); } => 490:d2918465
+s2073 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a * 8n); } => 490:d59792d2
+s2078 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a * 8n) ? 1 : 2); } => 490:d172ce49
+s2080 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a * 8n); } => 490:6cb76f68
+s2081 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a * 8n); } => 490:d2918465
+s2086 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a * 8n) === 0n ? 1 : 2); } => 490:89ba01d
+s2087 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a * 8n) ? 1 : 2); } => 490:d172ce49
+s2088 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a * 3n); } => 490:9d516d5
+s2089 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a * 3n); } => 490:7b9a9b8a
+s2094 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a * 3n) < b ? a : 5n); } => 490:a972db74
+s2095 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a * 3n) === 0n ? 1 : 2); } => 490:bec0c81a
+s2098 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a * 3n); } => 490:7b9a9b8a
+s2099 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a * 3n); } => 490:d379bde8
+s2104 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a * 3n) === 0n ? 1 : 2); } => 490:bec0c81a
+s2105 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a * 3n) ? 1 : 2); } => 490:4f14bd5e
+s2110 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a * 3n)); } => 490:f3833ebe
+s2111 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a * 3n)); } => 490:72ac72ef
+s2118 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a * 3n); } => 490:2af2d520
+s2119 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a * 3n)); } => 490:f3833ebe
+s2126 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a / 2n); } => 490:19116803
+s2127 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a / 2n); } => 490:8a6f82c1
+s2132 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a / 2n) ? 1 : 2); } => 490:f5e09e91
+s2136 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a / 2n); } => 490:8a6f82c1
+s2137 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a / 2n)); } => 490:c36bfd2e
+s2142 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a / 2n); } => 490:a9f91c63
+s2143 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a / 2n); } => 490:a9f91c63
+s2148 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / 2n) < b ? a : 5n); } => 490:e9a89a40
+s2149 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a / 2n) === 0n ? 1 : 2); } => 490:80df011d
+s2151 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a / 2n); } => 490:a9f91c63
+s2156 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a / 2n)); } => 490:7a553137
+s2157 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / 2n) < b ? a : 5n); } => 490:a74c4866
+s2164 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a / 4294967296n)); } => 490:8ff62c39
+s2165 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a / 4294967296n)); } => 490:6a42787
+s2169 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a / 4294967296n); } => 490:77573519
+s2174 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a / 4294967296n)); } => 490:6a42787
+s2175 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / 4294967296n) < b ? a : 5n); } => 490:420a955e
+s2180 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a / 4294967296n); } => 490:5e1a7c5a
+s2181 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a / 4294967296n); } => 490:56771869
+s2186 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / 4294967296n) ? 1 : 2); } => 490:bf248c06
+s2188 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a / 4294967296n); } => 490:5e1a7c5a
+s2189 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a / 4294967296n); } => 490:5e1a7c5a
+s2194 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a / 4294967296n) === 0n ? 1 : 2); } => 490:3c5b40ea
+s2195 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / 4294967296n) ? 1 : 2); } => 490:bf248c06
+s2196 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a % 3n); } => 490:5079a86a
+s2197 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a % 3n); } => 490:4c50ecfb
+s2202 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % 3n) < b ? a : 5n); } => 490:143bc1c4
+s2203 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a % 3n) === 0n ? 1 : 2); } => 490:c8b5da4d
+s2206 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a % 3n); } => 490:4c50ecfb
+s2207 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a % 3n); } => 490:370b1da1
+s2212 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a % 3n) === 0n ? 1 : 2); } => 490:c8b5da4d
+s2213 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a % 3n) ? 1 : 2); } => 490:f89eae31
+s2218 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a % 3n)); } => 490:7a0b724d
+s2219 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a % 3n)); } => 490:7a0b724d
+s2226 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a % 3n); } => 490:78315d41
+s2227 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a % 3n)); } => 490:7a0b724d
+s2234 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a % 4294967296n); } => 490:8435745f
+s2235 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a % 4294967296n); } => 490:cae62fa5
+s2240 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % 4294967296n) ? 1 : 2); } => 490:f8353526
+s2244 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a % 4294967296n); } => 490:cae62fa5
+s2245 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a % 4294967296n)); } => 490:5c63048
+s2250 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a % 4294967296n); } => 490:8435745f
+s2251 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a % 4294967296n); } => 490:8435745f
+s2256 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a % 4294967296n) < b ? a : 5n); } => 490:87769ae8
+s2257 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a % 4294967296n) === 0n ? 1 : 2); } => 490:8a12d29a
+s2259 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a % 4294967296n); } => 490:8435745f
+s2264 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a % 4294967296n)); } => 490:77ad8793
+s2265 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a % 4294967296n) < b ? a : 5n); } => 490:3d2e311c
+s2272 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a / -9223372036854775808n)); } => 490:6b138c21
+s2273 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a / -9223372036854775808n)); } => 490:6b138c21
+s2277 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a / -9223372036854775808n); } => 490:29ad58b7
+s2282 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a / -9223372036854775808n)); } => 490:6b138c21
+s2283 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a / -9223372036854775808n) < b ? a : 5n); } => 490:9fc844a4
+s2288 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a / -9223372036854775808n); } => 490:1f2533a3
+s2289 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a / -9223372036854775808n); } => 490:5c2b5729
+s2294 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / -9223372036854775808n) ? 1 : 2); } => 490:279b5949
+s2296 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a / -9223372036854775808n); } => 490:40f847bf
+s2297 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a / -9223372036854775808n); } => 490:1f2533a3
+s2302 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a / -9223372036854775808n) === 0n ? 1 : 2); } => 490:4f966dbd
+s2303 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / -9223372036854775808n) ? 1 : 2); } => 490:279b5949
+s2304 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a % -9223372036854775808n); } => 490:16a51534
+s2305 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a % -9223372036854775808n); } => 490:2a482129
+s2310 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a % -9223372036854775808n) < b ? a : 5n); } => 490:925d7ebc
+s2311 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a % -9223372036854775808n) === 0n ? 1 : 2); } => 490:a1b1f026
+s2314 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a % -9223372036854775808n); } => 490:2a482129
+s2315 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a % -9223372036854775808n); } => 490:8435745f
+s2320 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a % -9223372036854775808n) === 0n ? 1 : 2); } => 490:a1b1f026
+s2321 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a % -9223372036854775808n) ? 1 : 2); } => 490:9fca3172
+s2326 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a % -9223372036854775808n)); } => 490:db7a9621
+s2327 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a % -9223372036854775808n)); } => 490:db7a9621
+s2334 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a % -9223372036854775808n); } => 490:cae62fa5
+s2335 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a % -9223372036854775808n)); } => 490:db7a9621
+s2342 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a / 9223372036854775807n); } => 490:e51fb0b2
+s2343 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a / 9223372036854775807n); } => 490:fa4cf4bf
+s2348 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a / 9223372036854775807n) ? 1 : 2); } => 490:f23f98e
+s2352 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a / 9223372036854775807n); } => 490:fa4cf4bf
+s2353 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a / 9223372036854775807n)); } => 490:1d82bc71
+s2358 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a / 9223372036854775807n); } => 490:e5758ca1
+s2359 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a / 9223372036854775807n); } => 490:e5758ca1
+s2364 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a / 9223372036854775807n) < b ? a : 5n); } => 490:3d36e1b0
+s2365 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a / 9223372036854775807n) === 0n ? 1 : 2); } => 490:bd2bcab9
+s2367 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a / 9223372036854775807n); } => 490:e5758ca1
+s2372 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a / 9223372036854775807n)); } => 490:37e0d5d
+s2373 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a / 9223372036854775807n) < b ? a : 5n); } => 490:ad72f66e
+s2380 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, b / a)); } => 490:3b48b3fe
+s2381 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, b / a)); } => 490:beead6e
+s2385 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, b / a); } => 490:28489bc4
+s2390 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, b / a)); } => 490:8f80f94e
+s2391 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, b / a) < b ? a : 5n); } => 490:8b693a91
+s2396 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, b / a); } => 490:ffabe706
+s2397 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, b / a); } => 490:b8a6a3e4
+s2402 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, b / a) ? 1 : 2); } => 490:bb2aeb88
+s2404 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, b / a); } => 490:72253378
+s2405 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, b / a); } => 490:75b8d80e
+s2410 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, b / a) === 0n ? 1 : 2); } => 490:fb1cab6f
+s2411 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, b / a) ? 1 : 2); } => 490:fbe5325c
+s2412 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, b % a); } => 490:b72cc324
+s2413 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, b % a); } => 490:5ed0a782
+s2418 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, b % a) < b ? a : 5n); } => 490:48067b27
+s2419 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, b % a) === 0n ? 1 : 2); } => 490:fa6f2ff3
+s2422 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, b % a); } => 490:99e58338
+s2423 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, b % a); } => 490:88f6634a
+s2428 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, b % a) === 0n ? 1 : 2); } => 490:fb96bc93
+s2429 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, b % a) ? 1 : 2); } => 490:43f45998
+s2434 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, b % a)); } => 490:9d41b8c6
+s2435 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, b % a)); } => 490:8c476b2c
+s2442 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, b % a); } => 490:bec04b60
+s2443 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, b % a)); } => 490:bd4d3570
+s2450 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a - a); } => 490:eccbe585
+s2451 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a - a); } => 490:eccbe585
+s2456 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a - a) ? 1 : 2); } => 490:1cd4c9e5
+s2460 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a - a); } => 490:eccbe585
+s2461 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a - a)); } => 490:950e0cf5
+s2466 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a - a); } => 490:eccbe585
+s2467 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a - a); } => 490:eccbe585
+s2472 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a - a) < b ? a : 5n); } => 490:8ddd7464
+s2473 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a - a) === 0n ? 1 : 2); } => 490:3bf29609
+s2475 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a - a); } => 490:eccbe585
+s2480 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a - a)); } => 490:950e0cf5
+s2481 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a - a) < b ? a : 5n); } => 490:5aee1e8a
+s2488 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a ^ a)); } => 490:950e0cf5
+s2489 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a ^ a)); } => 490:950e0cf5
+s2493 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a ^ a); } => 490:eccbe585
+s2498 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a ^ a)); } => 490:950e0cf5
+s2499 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a ^ a) < b ? a : 5n); } => 490:9fc844a4
+s2504 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a ^ a); } => 490:eccbe585
+s2505 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a ^ a); } => 490:eccbe585
+s2510 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a ^ a) ? 1 : 2); } => 490:1cd4c9e5
+s2512 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a ^ a); } => 490:eccbe585
+s2513 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a ^ a); } => 490:eccbe585
+s2518 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a ^ a) === 0n ? 1 : 2); } => 490:3bf29609
+s2519 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a ^ a) ? 1 : 2); } => 490:1cd4c9e5
+s2520 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a << 0n); } => 490:ccc882da
+s2521 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a << 0n); } => 490:455168cf
+s2526 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a << 0n) < b ? a : 5n); } => 490:8f20ca4
+s2527 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a << 0n) === 0n ? 1 : 2); } => 490:bec0c81a
+s2530 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a << 0n); } => 490:455168cf
+s2531 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a << 0n); } => 490:8435745f
+s2536 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a << 0n) === 0n ? 1 : 2); } => 490:bec0c81a
+s2537 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a << 0n) ? 1 : 2); } => 490:4f14bd5e
+s2542 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a << 0n)); } => 490:f3725029
+s2543 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a << 0n)); } => 490:cf896388
+s2550 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a << 0n); } => 490:cae62fa5
+s2551 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a << 0n)); } => 490:f3725029
+s2558 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a >> 63n); } => 490:1f2533a3
+s2559 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a >> 63n); } => 490:5c2b5729
+s2564 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a >> 63n) ? 1 : 2); } => 490:279b5949
+s2568 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a >> 63n); } => 490:5c2b5729
+s2569 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a >> 63n)); } => 490:f99b0d79
+s2574 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a >> 63n); } => 490:3adf477f
+s2575 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a >> 63n); } => 490:3adf477f
+s2580 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a >> 63n) < b ? a : 5n); } => 490:8ddd7464
+s2581 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a >> 63n) === 0n ? 1 : 2); } => 490:4f966dbd
+s2583 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a >> 63n); } => 490:3adf477f
+s2588 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a >> 63n)); } => 490:fee51011
+s2589 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a >> 63n) < b ? a : 5n); } => 490:5aee1e8a
+s2596 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asUintN(64, a << 63n)); } => 490:3a879685
+s2597 function f(i, j) { const a = BI[i], b = BI[j]; return Number(BigInt.asIntN(64, a << 63n)); } => 490:d2840f2f
+s2601 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(64, a << 63n); } => 490:a683a5f5
+s2606 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asIntN(64, a << 63n)); } => 490:d2840f2f
+s2607 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a << 63n) < b ? a : 5n); } => 490:29283eb2
+s2612 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(32, a << 63n); } => 490:eccbe585
+s2613 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(8, a << 63n); } => 490:eccbe585
+s2618 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a << 63n) ? 1 : 2); } => 490:7ea897c9
+s2620 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(64, a << 63n); } => 490:2e66564b
+s2621 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asUintN(32, a << 63n); } => 490:eccbe585
+s2626 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asIntN(64, a << 63n) === 0n ? 1 : 2); } => 490:cc6cf0a5
+s2627 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a << 63n) ? 1 : 2); } => 490:7ea897c9
+s2628 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(64, a >> (b & 127n)); } => 490:6ff19972
+s2629 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(64, a >> (b & 127n)); } => 490:7379f861
+s2634 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a >> (b & 127n)) < b ? a : 5n); } => 490:965e98a8
+s2635 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asIntN(64, a >> (b & 127n)) === 0n ? 1 : 2); } => 490:c57a0602
+s2638 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(64, a >> (b & 127n)); } => 490:7379f861
+s2639 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asUintN(32, a >> (b & 127n)); } => 490:9822dc03
+s2644 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asIntN(64, a >> (b & 127n)) === 0n ? 1 : 2); } => 490:c57a0602
+s2645 function f(i, j) { const a = BI[i], b = BU[j]; return (BigInt.asUintN(64, a >> (b & 127n)) ? 1 : 2); } => 490:46ff7f5e
+s2650 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asUintN(64, a >> (b & 127n))); } => 490:89e816b7
+s2651 function f(i, j) { const a = BU[i], b = BI[j]; return Number(BigInt.asIntN(64, a >> (b & 127n))); } => 490:e815a036
+s2658 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(8, a >> (b & 127n)); } => 490:d4c0bf61
+s2659 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asUintN(64, a >> (b & 127n))); } => 490:89e816b7
+s2666 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asUintN(32, a << (b & 7n) >> 3n); } => 490:b521773e
+s2667 function f(i, j) { const a = BI[i], b = BI[j]; return BigInt.asIntN(8, a << (b & 7n) >> 3n); } => 490:9c966213
+s2672 function f(i, j) { const a = BI[i], b = BI[j]; return (BigInt.asUintN(64, a << (b & 7n) >> 3n) ? 1 : 2); } => 490:3c2a3fed
+s2676 function f(i, j) { const a = BI[i], b = BU[j]; return BigInt.asIntN(8, a << (b & 7n) >> 3n); } => 490:9c966213
+s2677 function f(i, j) { const a = BI[i], b = BU[j]; return Number(BigInt.asUintN(64, a << (b & 7n) >> 3n)); } => 490:f33c0eeb
+s2682 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asIntN(64, a << (b & 7n) >> 3n); } => 490:3364842e
+s2683 function f(i, j) { const a = BU[i], b = BI[j]; return BigInt.asUintN(64, a << (b & 7n) >> 3n); } => 490:a831c3d8
+s2688 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asUintN(64, a << (b & 7n) >> 3n) < b ? a : 5n); } => 490:a4c500a
+s2689 function f(i, j) { const a = BU[i], b = BI[j]; return (BigInt.asIntN(64, a << (b & 7n) >> 3n) === 0n ? 1 : 2); } => 490:3558b161
+s2691 function f(i, j) { const a = BU[i], b = BU[j]; return BigInt.asIntN(64, a << (b & 7n) >> 3n); } => 490:3364842e
+s2696 function f(i, j) { const a = BU[i], b = BU[j]; return Number(BigInt.asIntN(64, a << (b & 7n) >> 3n)); } => 490:f50390f7
+s2697 function f(i, j) { const a = BU[i], b = BU[j]; return (BigInt.asUintN(64, a << (b & 7n) >> 3n) < b ? a : 5n); } => 490:1407fdec

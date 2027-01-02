@@ -1,0 +1,13 @@
+new C(i).y+new C(d).x: 4074693550 of 92
+b*i: 3163785874 of 92
+++o.i+b: 3272112988 of 92
+va(...it): 1618124072 of 92
+obj.f(...smis): 2799970888 of 92
+-obj.n: 3995071196 of 92
+Math.floor(obj.v): 1633080032 of 92
+Math.fround(obj.v): 1633080032 of 92
+String.fromCharCode(obj.v): 2515802356 of 92
+smis.findLast((x)=>hit(x)===2): 3851587832 of 92
+JSON.stringify({toJSON(){return hit(5)}}): 3947190452 of 92
+({a:hit(1),b:hit(2.5),c:d}).b: 3092359330 of 92
+(o.i=hit(5),o.i): 859180132 of 92

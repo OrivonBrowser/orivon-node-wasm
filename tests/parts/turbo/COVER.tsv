@@ -1,0 +1,249 @@
+# Each instruction of the optimizer's backend, the tests of this folder that asked what it computes, and the uses the flag had; `-`: none, and why. Read from what the code generator wrote in tier turbofan (nodirectturbo for wasm-*).
+# instruction	kind	tests	uses or reason
+AtomicExchangeInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicExchangeUint8	backend	wasm-atomics	
+AtomicExchangeInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicExchangeUint16	backend	wasm-atomics	
+AtomicExchangeWord32	backend	wasm-atomics	
+AtomicExchangeWithWriteBarrier	backend	-	shared structs (--shared-heap) and builtins: not asked here
+AtomicCompareExchangeInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicCompareExchangeUint8	backend	wasm-atomics	
+AtomicCompareExchangeInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicCompareExchangeUint16	backend	wasm-atomics	
+AtomicCompareExchangeWord32	backend	js-wasm wasm-atomics	
+AtomicCompareExchangeWithWriteBarrier	backend	-	shared structs (--shared-heap) and builtins: not asked here
+AtomicAddInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicAddUint8	backend	wasm-atomics	
+AtomicAddInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicAddUint16	backend	wasm-atomics	
+AtomicAddWord32	backend	wasm-atomics	
+AtomicSubInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicSubUint8	backend	wasm-atomics	
+AtomicSubInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicSubUint16	backend	wasm-atomics	
+AtomicSubWord32	backend	wasm-atomics	
+AtomicAndInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicAndUint8	backend	wasm-atomics	
+AtomicAndInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicAndUint16	backend	wasm-atomics	
+AtomicAndWord32	backend	wasm-atomics	
+AtomicOrInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicOrUint8	backend	wasm-atomics	
+AtomicOrInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicOrUint16	backend	wasm-atomics	
+AtomicOrWord32	backend	wasm-atomics	
+AtomicXorInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicXorUint8	backend	wasm-atomics	
+AtomicXorInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicXorUint16	backend	wasm-atomics	
+AtomicXorWord32	backend	wasm-atomics	
+ArchStoreWithWriteBarrier	backend	big big-signs exits fed flow js-wasm math moves switches typed wasm-calls wasm-i32 wasm-i64 wasm-memory yields	
+ArchAtomicStoreWithWriteBarrier	backend	-	shared structs (--shared-heap) and builtins: not asked here
+ArchStoreIndirectWithWriteBarrier	backend	-	needs the sandbox, which this processor has not
+ArchStoreSkippedWriteBarrier	backend	-	with --verify-write-barriers alone
+ArchAtomicStoreSkippedWriteBarrier	backend	-	with --verify-write-barriers alone
+ArchStoreIndirectSkippedWriteBarrier	backend	-	needs the sandbox, which this processor has not
+AtomicLoadInt8	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicLoadUint8	backend	wasm-atomics	
+AtomicLoadInt16	backend	-	builtins of Atomics alone: WebAssembly has no signed form
+AtomicLoadUint16	backend	wasm-atomics	
+AtomicLoadWord32	backend	wasm-atomics	
+AtomicStoreWord8	backend	wasm-atomics	
+AtomicStoreWord16	backend	wasm-atomics	
+AtomicStoreWord32	backend	wasm-atomics	
+ArchTailCallCodeObject	backend	-	builtins and handlers of bytecodes alone, made by mksnapshot: every program runs them
+ArchTailCallAddress	backend	-	builtins and handlers of bytecodes alone, made by mksnapshot: every program runs them
+ArchCallCodeObject	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchCallJSFunction	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchCallCFunction	backend	big big-signs exits js-wasm math moves typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-simd	
+ArchCallBuiltinPointer	backend	js-wasm wasm-float	
+ArchPrepareCallCFunction	backend	-	makes no code here
+ArchSaveCallerRegisters	backend	-	makes no code here
+ArchRestoreCallerRegisters	backend	-	makes no code here
+ArchPrepareTailCall	backend	wasm-calls	
+ArchJmp	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchBinarySearchSwitch	backend	exits flow switches yields	
+ArchTableSwitch	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchNop	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchPause	backend	-	makes no code here
+ArchAbortCSADcheck	backend	-	ends the program
+ArchDebugBreak	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchComment	backend	-	makes no code here
+ArchDeoptimize	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchRet	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchFramePointer	backend	js-wasm	
+ArchRootPointer	backend	js-wasm moves wasm-calls wasm-float wasm-i64	
+ArchParentFramePointer	backend	-	an address, not a value a program sees; builtins use it
+ArchTruncateDoubleToI	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+ArchStackSlot	backend	wasm-float wasm-i64	
+ArchStackPointerGreaterThan	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	as branch
+ArchStackCheckOffset	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+Ieee754Float64Acos	backend	math	
+Ieee754Float64Acosh	backend	math	
+Ieee754Float64Asin	backend	math	
+Ieee754Float64Asinh	backend	math	
+Ieee754Float64Atan	backend	math	
+Ieee754Float64Atanh	backend	math	
+Ieee754Float64Atan2	backend	math	
+Ieee754Float64Cbrt	backend	math	
+Ieee754Float64Cos	backend	math	
+Ieee754Float64Cosh	backend	math	
+Ieee754Float64Exp	backend	math	
+Ieee754Float64Expm1	backend	math	
+Ieee754Float64Log	backend	math	
+Ieee754Float64Log1p	backend	math	
+Ieee754Float64Log10	backend	math	
+Ieee754Float64Log2	backend	math	
+Ieee754Float64Pow	backend	math	
+Ieee754Float64Sin	backend	math	
+Ieee754Float64Sinh	backend	math	
+Ieee754Float64Tan	backend	math	
+Ieee754Float64Tanh	backend	math	
+WasmSimd	backend	wasm-calls wasm-simd	
+WasmSimdLane	backend	wasm-calls wasm-simd	
+WasmS128Const	backend	wasm-calls wasm-simd	
+WasmI8x16Shuffle	backend	wasm-simd	
+WasmS128MemOp	backend	wasm-simd	
+WasmS128MemLaneOp	backend	wasm-simd	
+WasmI32Add	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Sub	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-float wasm-i32 wasm-i64 yields	
+WasmI32Mul	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32DivS	backend	exits fed math typed wasm-i32	
+WasmI32DivU	backend	typed wasm-i32	
+WasmI32RemS	backend	typed wasm-i32	
+WasmI32RemU	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-i32 yields	
+WasmI32And	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Or	backend	big big-signs exits fed flow js-wasm moves switches typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmI32Xor	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Shl	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32ShrS	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32ShrU	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-calls wasm-i32 wasm-i64 wasm-memory yields	
+WasmI32Rotl	backend	wasm-i32	
+WasmI32Rotr	backend	typed wasm-i32 wasm-i64	
+WasmI32Clz	backend	math typed wasm-i32 wasm-i64	
+WasmI32Ctz	backend	wasm-i32 wasm-i64	
+WasmI32Popcnt	backend	wasm-i32 wasm-i64	
+WasmI32Extend8S	backend	wasm-i32 wasm-i64	
+WasmI32Extend16S	backend	wasm-i32 wasm-i64	
+WasmI32ReverseBytes	backend	big	
+WasmI32MulHighS	backend	big-signs exits fed flow switches-large typed wasm-i32 yields	
+WasmI32MulHighU	backend	big exits fed flow math moves switches switches-large typed wasm-i32 yields	
+WasmI32AddOvf	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	as branch, deoptimize, set
+WasmI32SubOvf	backend	big big-signs fed flow js-wasm moves switches switches-large typed yields	as deoptimize
+WasmI32MulOvf	backend	big big-signs exits fed flow js-wasm math moves switches typed wasm-calls wasm-memory yields	as deoptimize
+WasmI32PairAdd	backend	wasm-calls wasm-i64	
+WasmI32PairSub	backend	wasm-i64	
+WasmI32PairMul	backend	wasm-calls wasm-i64	
+WasmI32PairShl	backend	wasm-i64	
+WasmI32PairShr	backend	js-wasm wasm-i64 wasm-simd	
+WasmI32PairSar	backend	wasm-i64	
+WasmI64Add	backend	big big-signs exits fed flow moves typed yields	
+WasmI64Sub	backend	big big-signs exits flow js-wasm moves typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmI64Mul	backend	big big-signs exits flow moves wasm-calls yields	
+WasmI64DivS	backend	big big-signs	
+WasmI64DivU	backend	-	no JavaScript reaches it: V8 divides BigInts of 64 bits as signed words alone, and WebAssembly's own i64 is lowered to pairs
+WasmI64RemS	backend	big big-signs	
+WasmI64RemU	backend	-	no JavaScript reaches it: V8 divides BigInts of 64 bits as signed words alone, and WebAssembly's own i64 is lowered to pairs
+WasmI64And	backend	big big-signs	
+WasmI64Or	backend	big big-signs	
+WasmI64Xor	backend	big big-signs exits flow js-wasm moves wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmI64Shl	backend	big big-signs moves	
+WasmI64ShrS	backend	big big-signs exits flow js-wasm moves wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmI64ShrU	backend	big big-signs exits flow js-wasm moves wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmI64Rotl	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64Rotr	backend	big-signs	
+WasmI64Clz	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64Ctz	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64Popcnt	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64Extend8S	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64Extend16S	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64Extend32S	backend	-	no JavaScript reaches it: the optimizer makes shifts or a rotation to the right of it, and WebAssembly's own i64 is lowered to pairs
+WasmI64ReverseBytes	backend	big	
+WasmI64AddOvf	backend	big exits	as deoptimize
+WasmI64SubOvf	backend	big big-signs exits	as deoptimize
+WasmI64MulOvf	backend	big exits	as deoptimize
+WasmI64Cmp	backend	big big-signs exits flow js-wasm math moves typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	as branch, deoptimize, set
+WasmI64CmpZero	backend	big big-signs exits flow js-wasm moves wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	as branch, deoptimize, set
+WasmI64ExtendI32S	backend	big big-signs exits fed flow js-wasm math typed yields	
+WasmI64ExtendI32U	backend	big big-signs exits fed flow js-wasm math moves typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmI32WrapI64	backend	big big-signs exits flow js-wasm math moves typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmF64ConvertI64S	backend	exits fed math typed	
+WasmF64ConvertI64U	backend	-	no JavaScript reached it in 6,000 functions; WebAssembly's own i64 goes through pairs or C
+WasmI64TruncF64S	backend	exits typed	
+WasmI64ReinterpretF64	backend	-	no JavaScript reached it in 6,000 functions; WebAssembly's own i64 goes through pairs or C
+WasmF64ReinterpretI64	backend	-	no JavaScript reached it in 6,000 functions; WebAssembly's own i64 goes through pairs or C
+WasmI64Load	backend	big big-signs exits flow js-wasm moves wasm-calls yields	
+WasmI64Store	backend	big big-signs exits flow js-wasm moves wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmCmp	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	as branch, deoptimize, select, set, trap
+WasmCmpZero	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	as branch, deoptimize, select, set, trap
+WasmTst	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	as branch, deoptimize, select, set, trap
+WasmF32Cmp	backend	flow js-wasm math typed wasm-float wasm-i32 wasm-simd yields	as branch, select, set, trap
+WasmF64Cmp	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	as branch, deoptimize, select, set, trap
+WasmF32Add	backend	wasm-calls wasm-float	
+WasmF32Sub	backend	wasm-float	
+WasmF32Mul	backend	wasm-float	
+WasmF32Div	backend	wasm-float	
+WasmF32Min	backend	wasm-float	
+WasmF32Max	backend	wasm-float	
+WasmF32Abs	backend	wasm-float	
+WasmF32Neg	backend	wasm-float	
+WasmF32Sqrt	backend	wasm-float	
+WasmF32Ceil	backend	wasm-float	
+WasmF32Floor	backend	wasm-float	
+WasmF32Trunc	backend	wasm-float wasm-i32	
+WasmF32Nearest	backend	wasm-float	
+WasmF64Add	backend	big big-signs exits fed flow math moves switches typed wasm-calls wasm-float yields	
+WasmF64Sub	backend	exits fed flow math switches typed wasm-float yields	
+WasmF64Mul	backend	exits fed flow moves switches typed wasm-calls wasm-float yields	
+WasmF64Div	backend	exits fed math typed wasm-float	
+WasmF64Min	backend	fed math typed wasm-float	
+WasmF64Max	backend	fed flow math typed wasm-float yields	
+WasmF64Abs	backend	big big-signs fed flow js-wasm math moves switches switches-large typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmF64Neg	backend	fed flow switches typed wasm-float yields	
+WasmF64Sqrt	backend	math wasm-float	
+WasmF64Ceil	backend	fed math wasm-float	
+WasmF64Floor	backend	fed math wasm-float	
+WasmF64Trunc	backend	fed math typed wasm-float wasm-i32 wasm-simd	
+WasmF64Nearest	backend	typed wasm-float	
+WasmF64Mod	backend	fed flow math typed	
+WasmF64SilenceNaN	backend	exits fed js-wasm math moves switches typed wasm-float wasm-i32 wasm-memory	
+WasmF32DemoteF64	backend	exits flow js-wasm math moves typed wasm-float yields	
+WasmF64PromoteF32	backend	exits flow js-wasm math moves typed wasm-float yields	
+WasmF32ConvertI32S	backend	js-wasm wasm-float wasm-i32 wasm-simd	
+WasmF32ConvertI32U	backend	wasm-float wasm-i32	
+WasmF64ConvertI32S	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmF64ConvertI32U	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32TruncF32S	backend	wasm-float wasm-i32	
+WasmI32TruncF32U	backend	wasm-float wasm-i32	
+WasmI32TruncF64S	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32TruncF64U	backend	big-signs fed js-wasm wasm-calls wasm-float wasm-i32 wasm-i64	
+WasmI32ReinterpretF32	backend	wasm-calls wasm-float wasm-i32 wasm-simd	
+WasmF32ReinterpretI32	backend	wasm-float	
+WasmF64ExtractLowWord32	backend	fed wasm-calls wasm-float wasm-i64	
+WasmF64ExtractHighWord32	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory yields	
+WasmF64FromWord32Pair	backend	wasm-float	
+WasmI32Load	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Load8S	backend	typed wasm-memory	
+WasmI32Load8U	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Load16S	backend	typed wasm-memory	
+WasmI32Load16U	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmF32Load	backend	exits math moves typed wasm-float wasm-memory	
+WasmF64Load	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Store	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmI32Store8	backend	js-wasm typed wasm-memory	
+WasmI32Store16	backend	moves typed wasm-memory	
+WasmF32Store	backend	typed wasm-i64 wasm-memory	
+WasmF64Store	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmAtomicFence	backend	-	atomic.fence computes nothing
+WasmI32AtomicPairLoad	backend	wasm-atomics	
+WasmI32AtomicPairStore	backend	wasm-atomics	
+WasmI32AtomicPairAdd	backend	wasm-atomics	
+WasmI32AtomicPairSub	backend	wasm-atomics	
+WasmI32AtomicPairAnd	backend	wasm-atomics	
+WasmI32AtomicPairOr	backend	wasm-atomics	
+WasmI32AtomicPairXor	backend	wasm-atomics	
+WasmI32AtomicPairExchange	backend	wasm-atomics	
+WasmI32AtomicPairCompareExchange	backend	wasm-atomics	
+WasmClaim	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmPoke	backend	big big-signs exits fed flow js-wasm math moves switches switches-large typed wasm-atomics wasm-calls wasm-float wasm-i32 wasm-i64 wasm-memory wasm-simd yields	
+WasmPeek	backend	js-wasm wasm-calls	

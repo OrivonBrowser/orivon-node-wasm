@@ -1,0 +1,8 @@
+// A regexp asked at every depth of a recursion up to the end of the stack: it answers right or throws the RangeError, and answers right after it. Only that is printed, since how deep the end lies is each engine's own.
+const ended = (e) => e instanceof RangeError || (e instanceof SyntaxError && /Stack overflow$/.test(e.message));
+const kinds = { exec: () => /(b)(c)\1/.exec('abcbd')?.index === 1, small: () => /(?:a|b)*c/.test('ababababc'), many: () => /()()()()()()()()()()()()()()()()()()()()(a)\21/.exec('xaa')?.length === 22, replace: () => 'aXbXc'.replace(/X/g, () => '-') === 'a-b-c', inner: () => 'ab'.replace(/a|b/g, (m) => /(.)$/.exec('q' + m)[1] + m) === 'aabb', match: () => 'a1b2'.match(/\d/g).join() === '1,2', split: () => 'a,b'.split(/,/).length === 2, make: () => new RegExp('(x' + (made++ % 50) + ')').test('x7') === ((made - 1) % 50 === 7), two: () => /[\u4e00-\u9fff]+$/.exec('ab\u4e2d\u4e2d')?.index === 2, fold: () => /(\u03c3)\1/iu.test('\u03c3\u03c2') };
+let made = 0;
+for (const [name, f] of Object.entries(kinds)) { let wrong = 0, right = 0, ends = 0; const down = () => { try { if (f()) right++; else wrong++; } catch (e) { if (ended(e)) ends++; else wrong++; throw e; } down(); };
+  for (let i = 0; i < 3; i++) { try { down(); } catch (e) { if (!(ended(e))) print(name, e); } if (!f()) wrong++; } print(name, wrong, right > 100); }
+// Each frame gives up its own error and asks again.
+let asked = 0, bad = 0; const up = (d) => { let r; try { up(d + 1); } catch (e) { if (!(ended(e))) bad++; } try { r = /(?:(a)|(b))*(c)/.exec('ababc'); if (r[0] !== 'ababc' || r[2] !== 'b' || r[1] !== undefined) bad++; asked++; } catch (e) { if (!(ended(e))) bad++; } }; up(0); print(bad, asked > 100);

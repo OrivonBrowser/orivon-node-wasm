@@ -1,0 +1,406 @@
+arith n 5 12 -2 35 0.7142857142857143 5 25 7 5 2 40 2 2 6 4 15 2.5 0 13 4 0 -5 -6 5 7 7 5 false 'number' 20 7
+arith n 5 -1384321427
+arith n 5 -1384321427
+arith n 5 12 -2 35 0.7142857142857143 5 25 7 5 2 40 2 2 6 4 15 2.5 0 13 4 0 -5 -6 5 7 7 5 false 'number' 20 7
+arith n -3 -835864728
+arith n 1.25 -1857615132
+arith n 1073741824 1073741831 1073741817 7516192768 153391689.14285713 1 1152921504606847000 1073741831 0 1073741831 0 536870912 536870912 1073741825 1073741823 3221225472 536870912 4 1073741832 0 1073741829 -1073741824 -1073741825 1073741824 1073741826 1073741826 1073741824 false 'number' 2147483658 7
+arith w 5 -51409799
+arith w 5 -51409799
+arith w 5 -51409799
+arith w 5 -51409799
+arith w -3 154339572
+arith w 1.25 1337594480
+arith w 1073741824 1885627690
+arith x 5 -1384321427
+arith x 5 -1384321427
+arith x 1073741824 -1239315298
+bigops n 5 12n -2n 35n 0n 5n 25n 7n 5n 2n 40n 2n -5n -6n 5n 7n false false 'bigint'
+bigops n 5 -1337070703
+bigops n 5 -1337070703
+bigops n 5 12n -2n 35n 0n 5n 25n 7n 5n 2n 40n 2n -5n -6n 5n 7n false false 'bigint'
+bigops n -3 -1611372681
+bigops n 1.25 -2129891706
+bigops n 1073741824 1073741831n 1073741817n 7516192768n 153391689n 1n 1152921504606846976n 1073741831n 0n 1073741831n 8589934592n 536870912n -1073741824n -1073741825n 1073741824n 1073741826n false false 'bigint'
+bigops w 5 -1500224611
+bigops w 5 -1500224611
+bigops w 5 -1500224611
+bigops w 5 -1500224611
+bigops w -3 1595743875
+bigops w 1.25 -2129891706
+bigops w 1073741824 965356276
+bigops x 5 -1337070703
+bigops x 5 -1337070703
+bigops x 1073741824 1605359976
+cmp n 5 false false true true true false false true true false true true false true true true false true
+cmp n 5 -1034172040
+cmp n 5 -1034172040
+cmp n 5 false false true true true false false true true false true true false true true true false true
+cmp n -3 -1389659848
+cmp n 1.25 -1389659848
+cmp n 1073741824 false true false true false true false true true false true true false true true true false true
+cmp w 5 -400932092
+cmp w 5 -400932092
+cmp w 5 -400932092
+cmp w 5 -400932092
+cmp w -3 -168734012
+cmp w 1.25 -168734012
+cmp w 1073741824 142096132
+cmp x 5 -1034172040
+cmp x 5 -1034172040
+cmp x 1073741824 -1244152456
+logic n 5 1 2 0 4 5 undefined undefined undefined undefined 7 8 9
+logic n 5 -1539258467
+logic n 5 -1539258467
+logic n 5 1 2 0 4 5 undefined undefined undefined undefined 7 8 9
+logic n -3 -1539258467
+logic n 1.25 -1539258467
+logic n 1073741824 1 2 0 4 5 undefined undefined undefined undefined 7 8 9
+logic w 5 1580621225
+logic w 5 1580621225
+logic w 5 1580621225
+logic w 5 1580621225
+logic w -3 1580621225
+logic w 1.25 1580621225
+logic w 1073741824 1580621225
+logic x E:SyntaxError:Identifier 'z' has already been declared
+str n 5 'q5t5unullq5t5unull' 18 '5' 116 '5t'
+str n 5 992125746
+str n 5 992125746
+str n 5 'q5t5unullq5t5unull' 18 '5' 116 '5t'
+str n -3 -2053887432
+str n 1.25 -1062562284
+str n 1073741824 'q1073741824t1073741824unullq1073741824t1073741824unull' 54 '1' 48 '10'
+str w 5 1837952446
+str w 5 1837952446
+str w 5 1837952446
+str w 5 1837952446
+str w -3 -120290364
+str w 1.25 2120062368
+str w 1073741824 -1875691298
+str x 5 992125746
+str x 5 992125746
+str x 1073741824 188554834
+lits n 5 [1,2,5] [1.5,5] [~,5,~] {a:5,b:{c:[5]}} RegExp{lastIndex!hc:0} 4 {p:1,q:5} [5,1,2] null{w:5}
+lits n 5 552932726
+lits n 5 552932726
+lits n 5 [1,2,5] [1.5,5] [~,5,~] {a:5,b:{c:[5]}} RegExp{lastIndex!hc:0} 4 {p:1,q:5} [5,1,2] null{w:5}
+lits n -3 1493938138
+lits n 1.25 898001126
+lits n 1073741824 [1,2,1073741824] [1.5,1073741824] [~,1073741824,~] {a:1073741824,b:{c:[1073741824]}} RegExp{lastIndex!hc:0} 4 {p:1,q:1073741824} [1073741824,1,2] null{w:1073741824}
+lits w 5 162531842
+lits w 5 162531842
+lits w 5 162531842
+lits w 5 162531842
+lits w -3 345218662
+lits w 1.25 237368690
+lits w 1073741824 -1927371312
+lits x 5 552932726
+lits x 5 552932726
+lits x 1073741824 -1916064188
+props n 5 {b:[5,6,~,~,~,6],c:5,d1:3} 5 3 6 false 6 5 {b:[5,6,~,~,~,6],d1:3} 5 8 [undefined,undefined,6]
+props n 5 -1256095550
+props n 5 -1256095550
+props n 5 {b:[5,6,~,~,~,6],c:5,d1:3} 5 3 6 false 6 5 {b:[5,6,~,~,~,6],d1:3} 5 8 [undefined,undefined,6]
+props n -3 845448212
+props n 1.25 988816724
+props n 1073741824 {b:[1073741824,6,~,~,~,6],c:1073741824,d1:3} 1073741824 3 6 false 6 1073741824 {b:[1073741824,6,~,~,~,6],d1:3} 1073741824 8 [undefined,undefined,6]
+props w 5 618771278
+props w 5 618771278
+props w 5 618771278
+props w 5 618771278
+props w -3 1936360352
+props w 1.25 -637975328
+props w 1073741824 801552576
+props x 5 -1256095550
+props x 5 -1256095550
+props x 1073741824 -596907724
+sw n 5 '3-6' 'zeroone' 'one' 'two3-6' '3-6' 'seven' 'dfltseven' 'big' 'str' 'dfltseven' 'dfltseven'
+sw n 5 -2047502260
+sw n 5 -2047502260
+sw n 5 '3-6' 'zeroone' 'one' 'two3-6' '3-6' 'seven' 'dfltseven' 'big' 'str' 'dfltseven' 'dfltseven'
+sw n -3 -1335313677
+sw n 1.25 -1335313677
+sw n 1073741824 'dfltseven' 'zeroone' 'one' 'two3-6' '3-6' 'seven' 'dfltseven' 'big' 'str' 'dfltseven' 'dfltseven'
+sw w 5 -740809768
+sw w 5 -740809768
+sw w 5 -740809768
+sw w 5 -740809768
+sw w -3 -1770051585
+sw w 1.25 -1770051585
+sw w 1073741824 -1770051585
+sw x 5 -2047502260
+sw x 5 -2047502260
+sw x 1073741824 -1335313677
+tryf n 5 'abcf' 'abcfend' 'abdabf' 'abdab' 'abf' 'abret' 'abcf' 'finabcf'
+tryf n 5 104613494
+tryf n 5 104613494
+tryf n 5 'abcf' 'abcfend' 'abdabf' 'abdab' 'abf' 'abret' 'abcf' 'finabcf'
+tryf n -3 104613494
+tryf n 1.25 104613494
+tryf n 1073741824 'abcf' 'abcfend' 'abdabf' 'abdab' 'abf' 'abret' 'abcf' 'finabcf'
+tryf w 5 632404738
+tryf w 5 632404738
+tryf w 5 632404738
+tryf w 5 632404738
+tryf w -3 632404738
+tryf w 1.25 632404738
+tryf w 1073741824 632404738
+tryf x 5 104613494
+tryf x 5 104613494
+tryf x 1073741824 104613494
+acc n 5 7 [1,3,1] '1TypeError'
+acc n 5 -1675436680
+acc n 5 -1675436680
+acc n 5 7 [1,3,1] '1TypeError'
+acc n -3 1550329213
+acc n 1.25 -1337692349
+acc n 1073741824 1073741826 [1,3,1] '1TypeError'
+acc w 5 43210500
+acc w 5 43210500
+acc w 5 43210500
+acc w 5 43210500
+acc w -3 1798335369
+acc w 1.25 -723934129
+acc w 1073741824 -1491192822
+acc x 5 -1675436680
+acc x 5 -1675436680
+acc x 1073741824 1579559806
+loops n 5 46 [1,3,5]
+loops n 5 398020416
+loops n 5 398020416
+loops n 5 46 [1,3,5]
+loops n -3 -2089492417
+loops n 1.25 398020416
+loops n 1073741824 46 [1,3,5]
+loops w 5 -1197720372
+loops w 5 -1197720372
+loops w 5 -1197720372
+loops w 5 -1197720372
+loops w -3 727812939
+loops w 1.25 -1197720372
+loops w 1073741824 -1197720372
+loops x 5 398020416
+loops x 5 398020416
+loops x 1073741824 398020416
+forin n 5 ['1','2','z','p','0','1','0','2']
+forin n 5 -1179178267
+forin n 5 -1179178267
+forin n 5 ['1','2','z','p','0','1','0','2']
+forin n -3 -1179178267
+forin n 1.25 -1179178267
+forin n 1073741824 ['1','2','z','p','0','1','0','2']
+forin w 5 1125840113
+forin w 5 1125840113
+forin w 5 1125840113
+forin w 5 1125840113
+forin w -3 1125840113
+forin w 1.25 1125840113
+forin w 1073741824 1125840113
+forin x 5 -1179178267
+forin x 5 -1179178267
+forin x 1073741824 -1179178267
+forof n 5 [0,2,3,'return','return','0t','return',0,1,'return']
+forof n 5 2116433511
+forof n 5 2116433511
+forof n 5 [0,2,3,'return','return','0t','return',0,1,'return']
+forof n -3 2116433511
+forof n 1.25 2116433511
+forof n 1073741824 [0,2,3,'return','return','0t','return',0,1,'return']
+forof w 5 -888650381
+forof w 5 -888650381
+forof w 5 -888650381
+forof w 5 -888650381
+forof w -3 -888650381
+forof w 1.25 -888650381
+forof w 1073741824 -888650381
+forof x 5 2116433511
+forof x 5 2116433511
+forof x 1073741824 2116433511
+gen n 5 [{value:5,done:false},{value:10,done:false},{value:7,done:false},{value:8,done:false},{value:'cTypeError: The iterator does not provide a 'throw' method.',done:false},{value:'f',done:false},{value:9,done:true},{value:undefined,done:true},{value:1,done:false},{value:4,done:true},{value:undefined,done:true},{value:'f',done:false},{value:3,done:true},{value:undefined,done:true}]
+gen n 5 -370632128
+gen n 5 -370632128
+gen n 5 [{value:5,done:false},{value:10,done:false},{value:7,done:false},{value:8,done:false},{value:'cTypeError: The iterator does not provide a 'throw' method.',done:false},{value:'f',done:false},{value:9,done:true},{value:undefined,done:true},{value:1,done:false},{value:4,done:true},{value:undefined,done:true},{value:'f',done:false},{value:3,done:true},{value:undefined,done:true}]
+gen n -3 1401730063
+gen n 1.25 1571125205
+gen n 1073741824 [{value:1073741824,done:false},{value:10,done:false},{value:7,done:false},{value:8,done:false},{value:'cTypeError: The iterator does not provide a 'throw' method.',done:false},{value:'f',done:false},{value:9,done:true},{value:undefined,done:true},{value:1,done:false},{value:4,done:true},{value:undefined,done:true},{value:'f',done:false},{value:3,done:true},{value:undefined,done:true}]
+gen w 5 1497827276
+gen w 5 1497827276
+gen w 5 1497827276
+gen w 5 1497827276
+gen w -3 -1746475237
+gen w 1.25 -360867359
+gen w 1073741824 1423398560
+gen x 5 -370632128
+gen x 5 -370632128
+gen x 1073741824 -1941842156
+cls n 5 Object{c5:1,y:6} 12 -5 13 9 true false 5 'TypeError'
+cls n 5 1503304104
+cls n 5 1503304104
+cls n 5 Object{c5:1,y:6} 12 -5 13 9 true false 5 'TypeError'
+cls n -3 -500045201
+cls n 1.25 -108281111
+cls n 1073741824 Object{c1073741824:1,y:1073741825} 2147483650 -1073741824 13 9 true false 5 'TypeError'
+cls w 5 -1232762060
+cls w 5 -1232762060
+cls w 5 -1232762060
+cls w 5 -1232762060
+cls w -3 1750863227
+cls w 1.25 -219244811
+cls w 1073741824 -423733963
+cls x 5 1503304104
+cls x 5 1503304104
+cls x 1073741824 1549787433
+ctx n 5 5 6 9 5 'ReferenceError' 'undefined' 'undeclared is not defined'
+ctx n 5 -1651859414
+ctx n 5 -1651859414
+ctx n 5 5 6 9 5 'ReferenceError' 'undefined' 'undeclared is not defined'
+ctx n -3 643095710
+ctx n 1.25 -410587357
+ctx n 1073741824 1073741824 1073741825 1073741828 5 'ReferenceError' 'undefined' 'undeclared is not defined'
+ctx w 5 480728758
+ctx w 5 480728758
+ctx w 5 480728758
+ctx w 5 480728758
+ctx w -3 -589318870
+ctx w 1.25 -1102851025
+ctx w 1073741824 1636590504
+ctx x 5 -1651859414
+ctx x 5 -1651859414
+ctx x 1073741824 1744982044
+calls n 5 0 1 9 [true,5,undefined,1] [true,1,2,3] 3 5 [1,2] [true,4,undefined,1] [true,1,undefined,1]
+calls n 5 932139711
+calls n 5 932139711
+calls n 5 0 1 9 [true,5,undefined,1] [true,1,2,3] 3 5 [1,2] [true,4,undefined,1] [true,1,undefined,1]
+calls n -3 1496252112
+calls n 1.25 538245322
+calls n 1073741824 0 1 9 [true,1073741824,undefined,1] [true,1,2,3] 3 5 [1,2] [true,4,undefined,1] [true,1,undefined,1]
+calls w 5 -2022031925
+calls w 5 -2022031925
+calls w 5 -2022031925
+calls w 5 -2022031925
+calls w -3 1039455324
+calls w 1.25 1602699094
+calls w 1073741824 -751573257
+calls x 5 932139711
+calls x 5 932139711
+calls x 1073741824 2006191595
+dbl n 5 [1.5,8,Infinity,-0,NaN] 5 0.30000000000000004 0 -Infinity -2147483648 0 -0
+dbl n 5 -168125405
+dbl n 5 -168125405
+dbl n 5 [1.5,8,Infinity,-0,NaN] 5 0.30000000000000004 0 -Infinity -2147483648 0 -0
+dbl n -3 528610799
+dbl n 1.25 915920764
+dbl n 1073741824 [1.5,1073741827,Infinity,-0,NaN] 1073741824 0.30000000000000004 0 -Infinity -2147483648 0 -0
+dbl w 5 -811073233
+dbl w 5 -811073233
+dbl w 5 -811073233
+dbl w 5 -811073233
+dbl w -3 644405499
+dbl w 1.25 662461192
+dbl w 1073741824 1735546477
+dbl x 5 -168125405
+dbl x 5 -168125405
+dbl x 1073741824 -1245391263
+smi n 5 1073741824 -1073741825 2147483646 2147483646 1073741824 2147483646 1073741823 1073741824 1073741823 1073741824 -1073741824 -1073741825 2147488281 4294967296 -0 -0 3 -2147483648 4294967295 1073741824
+smi n 5 -1801177578
+smi n 5 -1801177578
+smi n 5 1073741824 -1073741825 2147483646 2147483646 1073741824 2147483646 1073741823 1073741824 1073741823 1073741824 -1073741824 -1073741825 2147488281 4294967296 -0 -0 3 -2147483648 4294967295 1073741824
+smi n -3 -1801177578
+smi n 1.25 -1801177578
+smi n 1073741824 1073741824 -1073741825 2147483646 2147483646 1073741824 2147483646 1073741823 1073741824 1073741823 1073741824 -1073741824 -1073741825 2147488281 4294967296 -0 -0 3 -2147483648 4294967295 1073741824
+smi w 5 -1347896670
+smi w 5 -1347896670
+smi w 5 -1347896670
+smi w 5 -1347896670
+smi w -3 -1347896670
+smi w 1.25 -1347896670
+smi w 1073741824 -1347896670
+smi x 5 -1801177578
+smi x 5 -1801177578
+smi x 1073741824 -1801177578
+asy n 5 
+asy n 5 7
+asy n 5 7
+asy n 5 
+asy n -3 7
+asy n 1.25 7
+asy n 1073741824 
+asy w 5 1159103301
+asy w 5 1159103301
+asy w 5 1159103301
+asy w 5 1159103301
+asy w -3 1159103301
+asy w 1.25 1159103301
+asy w 1073741824 1159103301
+asy x 5 7
+asy x 5 7
+asy x 1073741824 7
+agen n 5 
+agen n 5 7
+agen n 5 7
+agen n 5 
+agen n -3 7
+agen n 1.25 7
+agen n 1073741824 
+agen w 5 1159103301
+agen w 5 1159103301
+agen w 5 1159103301
+agen w 5 1159103301
+agen w -3 1159103301
+agen w 1.25 1159103301
+agen w 1073741824 1159103301
+agen x 5 7
+agen x 5 7
+agen x 1073741824 7
+using n 5 ['body','TypeError','b','a']
+using n 5 1369469142
+using n 5 1369469142
+using n 5 ['body','TypeError','b','a']
+using n -3 1369469142
+using n 1.25 1369469142
+using n 1073741824 ['body','TypeError','b','a']
+using w 5 1195890018
+using w 5 1195890018
+using w 5 1195890018
+using w 5 1195890018
+using w -3 1195890018
+using w 1.25 1195890018
+using w 1073741824 1195890018
+using x 5 1369469142
+using x 5 1369469142
+using x 1073741824 1369469142
+asy n 5 [5,'then6',6,'e5','fin',5]
+asy n 5 [5,'then6',6,'e5','fin',5]
+asy n 5 [5,'then6',6,'e5','fin',5]
+asy n 5 [5,'then6',6,'e5','fin',5]
+asy n -3 [-3,'then-2',-2,'e5','fin',-3]
+asy n 1.25 [1.25,'then2.25',2.25,'e5','fin',1.25]
+asy n 1073741824 [1073741824,'then1073741825',1073741825,'e5','fin',1073741824]
+asy w 5 [5,'then6',6,'e5','fin',5]
+asy w 5 [5,'then6',6,'e5','fin',5]
+asy w 5 [5,'then6',6,'e5','fin',5]
+asy w 5 [5,'then6',6,'e5','fin',5]
+asy w -3 [-3,'then-2',-2,'e5','fin',-3]
+asy w 1.25 [1.25,'then2.25',2.25,'e5','fin',1.25]
+asy w 1073741824 [1073741824,'then1073741825',1073741825,'e5','fin',1073741824]
+asy x 5 [5,'then6',6,'e5','fin',5]
+asy x 5 [5,'then6',6,'e5','fin',5]
+asy x 1073741824 [1073741824,'then1073741825',1073741825,'e5','fin',1073741824]
+agen n 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen n 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen n 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen n 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen n -3 [{value:1,done:false},{value:7,done:false},3,4,{value:undefined,done:true},1,2]
+agen n 1.25 [{value:1,done:false},{value:11.25,done:false},3,4,{value:undefined,done:true},1,2]
+agen n 1073741824 [{value:1,done:false},{value:1073741834,done:false},3,4,{value:undefined,done:true},1,2]
+agen w 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen w 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen w 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen w 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen w -3 [{value:1,done:false},{value:7,done:false},3,4,{value:undefined,done:true},1,2]
+agen w 1.25 [{value:1,done:false},{value:11.25,done:false},3,4,{value:undefined,done:true},1,2]
+agen w 1073741824 [{value:1,done:false},{value:1073741834,done:false},3,4,{value:undefined,done:true},1,2]
+agen x 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen x 5 [{value:1,done:false},{value:15,done:false},3,4,{value:undefined,done:true},1,2]
+agen x 1073741824 [{value:1,done:false},{value:1073741834,done:false},3,4,{value:undefined,done:true},1,2]

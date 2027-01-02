@@ -1,0 +1,48 @@
+diff --git a/deps/v8/src/codegen/wasm/code-host-wasm.cc b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+index 730b998..699ed9b 100644
+--- a/deps/v8/src/codegen/wasm/code-host-wasm.cc
++++ b/deps/v8/src/codegen/wasm/code-host-wasm.cc
+@@ -408,9 +408,15 @@ struct FreshStack {
+ // They are kept: a recursion that comes and goes would make them each time, and
+ // Chromium 152 loses 32 bytes of the thread's own stack for each one that ends,
+ // until the event loop has its turn: after some 31,000 the program stops. A
+-// recursion to the end of a stack of 1 MB takes some 30, of 4 MB, which a Worker
+-// of Node.js has, some 100.
++// recursion of JavaScript to the end of a stack of 1 MB takes some 30, of 4 MB,
++// which a Worker of Node.js has, some 100; one of WebAssembly takes hundreds, if
++// its frames are large with the engine and small in memory. So what goes over
++// kFreshStacksKept goes at first, since it may never be wanted again; once
++// kFreshStacksEnded went, a thread keeps as many as it was ever in need of.
+ constexpr size_t kFreshStacksKept = 128;
++constexpr size_t kFreshStacksEnded = 1024;
++thread_local size_t fresh_stacks_kept = kFreshStacksKept;
++thread_local size_t fresh_stacks_ended = 0;
+ #if __clang__
+ #pragma clang diagnostic push
+ #pragma clang diagnostic ignored "-Wexit-time-destructors"
+@@ -447,12 +453,13 @@ const uint64_t* LeaveFreshStack(FreshStack* stack) {
+   // before the engine's frames of the others are gone.
+   if (HostStack::Current() == stack->id) HostStack::SetCurrent(stack->caller);
+   fresh_stacks_in_use.erase(stack->id);
+-  if (idle_fresh_stacks.size() >= kFreshStacksKept) {
++  if (idle_fresh_stacks.size() >= fresh_stacks_kept) {
+     // Not this one: it still runs.
+     FreshStack* oldest = idle_fresh_stacks.front();
+     idle_fresh_stacks.erase(idle_fresh_stacks.begin());
+     HostStack::Destroy(oldest->id);
+     delete oldest;
++    ++fresh_stacks_ended;
+   }
+   idle_fresh_stacks.push_back(stack);
+   return &stack->caller;
+@@ -573,6 +580,10 @@ const uint64_t* v8_wasm_enter_fresh_stack() {
+   }
+   stack->caller = HostStack::Current();
+   fresh_stacks_in_use.emplace(stack->id, stack);
++  if (V8_UNLIKELY(fresh_stacks_ended >= kFreshStacksEnded)) {
++    fresh_stacks_kept =
++        std::max(fresh_stacks_kept, fresh_stacks_in_use.size());
++  }
+   HostStack::SetCurrent(stack->id);
+   return &stack->id;
+ }

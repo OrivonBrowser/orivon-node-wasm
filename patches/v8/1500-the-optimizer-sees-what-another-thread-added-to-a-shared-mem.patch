@@ -1,0 +1,163 @@
+diff --git a/deps/v8/src/wasm/module-compiler.cc b/deps/v8/src/wasm/module-compiler.cc
+index eb4fcf9..eca1419 100644
+--- a/deps/v8/src/wasm/module-compiler.cc
++++ b/deps/v8/src/wasm/module-compiler.cc
+@@ -1556,11 +1556,6 @@ void TriggerTierUp(Isolate* isolate,
+   if (module->functions[func_index].code.length() > kMaxOptimizedBodySize) {
+     return;
+   }
+-  // Liftoff looks whether another thread made the memory larger before each
+-  // access (LiftoffCompiler::NextInstruction), and the optimizer does not.
+-  for (const WasmMemory& memory : module->memories) {
+-    if (memory.is_shared && memory.can_grow()) return;
+-  }
+ #endif
+ 
+   // Before adding the tier-up unit or increasing priority, process type
+diff --git a/deps/v8/src/wasm/turboshaft-graph-interface.cc b/deps/v8/src/wasm/turboshaft-graph-interface.cc
+index f3029b5..6694620 100644
+--- a/deps/v8/src/wasm/turboshaft-graph-interface.cc
++++ b/deps/v8/src/wasm/turboshaft-graph-interface.cc
+@@ -4829,12 +4829,13 @@ class TurboshaftGraphBuildingInterface
+                            MachineType::UintPtr(), MachineType::Uint32(),
+                            MachineType::Uint32(), MachineType::Uint32());
+     // TODO(14616): Fix sharedness.
+-    V<Word32> result = CallC(
+-        &sig, ExternalReference::wasm_memory_init(),
+-        {__ BitcastHeapObjectToWordPtr(instance_cache_.trusted_instance_data()),
+-         __ Word32Constant(imm.memory.index), dst_uintptr, src.op,
+-         __ Word32Constant(imm.data_segment.index), size.op});
+-    __ TrapIfNot(result, TrapId::kTrapMemOutOfBounds);
++    TrapUnlessInMemory({imm.memory.memory}, [&]() -> V<Word32> {
++      return CallC(&sig, ExternalReference::wasm_memory_init(),
++                   {__ BitcastHeapObjectToWordPtr(
++                        instance_cache_.trusted_instance_data()),
++                    __ Word32Constant(imm.memory.index), dst_uintptr, src.op,
++                    __ Word32Constant(imm.data_segment.index), size.op});
++    });
+   }
+ 
+   void MemCopyBoundsCheck(const WasmMemory* dst_memory,
+@@ -4842,24 +4843,26 @@ class TurboshaftGraphBuildingInterface
+                           V<WordPtr> src_offset, V<WordPtr> size_op) {
+     if (dst_memory->index == src_memory->index) {
+       // Bounds check the read and write from the same memory.
+-      V<WordPtr> mem_size = MemSize(src_memory->index);
+-      V<WordPtr> offset_limit = __ WordPtrSub(mem_size, size_op);
+-      __ TrapIfNot(__ Word32BitwiseAnd(
+-                       __ Word32BitwiseAnd(
+-                           __ UintPtrLessThanOrEqual(src_offset, offset_limit),
+-                           __ UintPtrLessThanOrEqual(dst_offset, offset_limit)),
+-                       __ UintPtrLessThanOrEqual(size_op, mem_size)),
+-                   TrapId::kTrapMemOutOfBounds);
++      TrapUnlessInMemory({src_memory}, [&]() -> V<Word32> {
++        V<WordPtr> mem_size = MemSize(src_memory->index);
++        V<WordPtr> offset_limit = __ WordPtrSub(mem_size, size_op);
++        return __ Word32BitwiseAnd(
++            __ Word32BitwiseAnd(
++                __ UintPtrLessThanOrEqual(src_offset, offset_limit),
++                __ UintPtrLessThanOrEqual(dst_offset, offset_limit)),
++            __ UintPtrLessThanOrEqual(size_op, mem_size));
++      });
+     } else {
+       // Insert bounds checks for src and dst memories.
+       auto BoundsCheck = [this](const WasmMemory* memory, V<WordPtr> offset,
+                                 V<WordPtr> size_op) {
+-        V<WordPtr> mem_size = MemSize(memory->index);
+-        V<WordPtr> offset_limit = __ WordPtrSub(mem_size, size_op);
+-        __ TrapIfNot(__ Word32BitwiseAnd(
+-                         __ UintPtrLessThanOrEqual(size_op, mem_size),
+-                         __ UintPtrLessThanOrEqual(offset, offset_limit)),
+-                     TrapId::kTrapMemOutOfBounds);
++        TrapUnlessInMemory({memory}, [&]() -> V<Word32> {
++          V<WordPtr> mem_size = MemSize(memory->index);
++          V<WordPtr> offset_limit = __ WordPtrSub(mem_size, size_op);
++          return __ Word32BitwiseAnd(
++              __ UintPtrLessThanOrEqual(size_op, mem_size),
++              __ UintPtrLessThanOrEqual(offset, offset_limit));
++        });
+       };
+       BoundsCheck(src_memory, src_offset, size_op);
+       BoundsCheck(dst_memory, dst_offset, size_op);
+@@ -4999,12 +5002,13 @@ class TurboshaftGraphBuildingInterface
+   void MemFillBoundsCheck(const WasmMemory* memory, V<WordPtr> offset,
+                           V<WordPtr> size_op) {
+     // Bounds check the write to memory.
+-    V<WordPtr> mem_size = MemSize(memory->index);
+-    V<WordPtr> offset_limit = __ WordPtrSub(mem_size, size_op);
+-    __ TrapIfNot(
+-        __ Word32BitwiseAnd(__ UintPtrLessThanOrEqual(offset, offset_limit),
+-                            __ UintPtrLessThanOrEqual(size_op, mem_size)),
+-        TrapId::kTrapMemOutOfBounds);
++    TrapUnlessInMemory({memory}, [&]() -> V<Word32> {
++      V<WordPtr> mem_size = MemSize(memory->index);
++      V<WordPtr> offset_limit = __ WordPtrSub(mem_size, size_op);
++      return __ Word32BitwiseAnd(
++          __ UintPtrLessThanOrEqual(offset, offset_limit),
++          __ UintPtrLessThanOrEqual(size_op, mem_size));
++    });
+   }
+ 
+   void InlineMemFill(const WasmMemory* memory, V<WordPtr> offset,
+@@ -8156,6 +8160,40 @@ class TurboshaftGraphBuildingInterface
+     }
+   }
+ 
++  // Traps unless {is_in_bounds} answers so. It looks at the size of {memories}
++  // each time.
++  template <typename Check>
++  void TrapUnlessInMemory(std::initializer_list<const WasmMemory*> memories,
++                          Check is_in_bounds) {
++    V<Word32> in_bounds = is_in_bounds();
++#if V8_TARGET_ARCH_WASM
++    // Another thread may have made the memory larger and said so in a word of it
++    // that this one has read. How large it is comes to this thread as an
++    // interrupt, which waits by then: elsewhere the access itself would show it.
++    const bool grows_elsewhere =
++        std::any_of(memories.begin(), memories.end(), [](const auto* memory) {
++          return memory->is_shared && memory->can_grow();
++        });
++    if (grows_elsewhere && !__ generating_unreachable_operations()) {
++      IF_NOT (LIKELY(in_bounds)) {
++        const TSCallDescriptor* descriptor = TSCallDescriptor::Create(
++            compiler::Linkage::GetStubCallDescriptor(
++                __ graph_zone(), NoContextDescriptor{}, 0,
++                CallDescriptor::kNoFlags, Operator::kNoProperties,
++                StubCallMode::kCallWasmRuntimeStub),
++            compiler::CanThrow{false}, compiler::LazyDeoptOnThrow{false},
++            __ graph_zone());
++        __ Call(
++            __ RelocatableWasmBuiltinCallTarget(Builtin::kWasmStackGuardLoop),
++            {}, descriptor);
++        __ TrapIfNot(is_in_bounds(), TrapId::kTrapMemOutOfBounds);
++      }
++      return;
++    }
++#endif
++    __ TrapIfNot(in_bounds, TrapId::kTrapMemOutOfBounds);
++  }
++
+   std::pair<V<WordPtr>, compiler::BoundsCheckResult> BoundsCheckMem(
+       const wasm::WasmMemory* memory, MemoryRepresentation repr, OpIndex index,
+       uintptr_t offset, compiler::EnforceBoundsCheck enforce_bounds_check,
+@@ -8264,6 +8302,20 @@ class TurboshaftGraphBuildingInterface
+     CHECK_NE(bounds_checks, kTrapHandler);
+ #endif  // V8_TRAP_HANDLER_SUPPORTED
+ 
++#if V8_TARGET_ARCH_WASM
++    if (memory->is_shared && memory->can_grow()) {
++      TrapUnlessInMemory({memory}, [&] {
++        V<WordPtr> size = MemSize(memory->index);
++        V<Word32> in_bounds =
++            __ UintPtrLessThan(converted_index, __ WordPtrSub(size, end_offset));
++        if (end_offset <= memory->min_memory_size) return in_bounds;
++        return __ Word32BitwiseAnd(
++            __ UintPtrLessThan(__ UintPtrConstant(end_offset), size), in_bounds);
++      });
++      return {converted_index,
++              compiler::BoundsCheckResult::kDynamicallyChecked};
++    }
++#endif
+     V<WordPtr> memory_size = MemSize(memory->index);
+     if (end_offset > memory->min_memory_size) {
+       // The end offset is larger than the smallest memory.

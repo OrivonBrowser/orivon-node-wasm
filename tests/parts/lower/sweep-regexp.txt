@@ -1,0 +1,1098 @@
+a  410 2059344030 ['a',index:0,input:'ab',groups:undefined]@-1
+a g 410 1153363598 ['a',index:0,input:'ab',groups:undefined]@1
+a y 410 127163183 ['a',index:0,input:'ab',groups:undefined]@1
+a gi 410 967582246 ['a',index:0,input:'ab',groups:undefined]@1
+a u 410 -1852359714 ['a',index:0,input:'ab',groups:undefined]@-1
+a gu 410 -808704818 ['a',index:0,input:'ab',groups:undefined]@1
+a gy 410 -3818968 ['a',index:0,input:'ab',groups:undefined]@1
+a m 410 -28566562 ['a',index:0,input:'ab',groups:undefined]@-1
+a gsd 410 2115782168 ['a',index:0,input:'ab',groups:undefined,indices:[[0,1],groups:undefined]]@1
+a v 410 -1006592034 ['a',index:0,input:'ab',groups:undefined]@-1
+a dy 410 1153143065 ['a',index:0,input:'ab',groups:undefined,indices:[[0,1],groups:undefined]]@1
+a(b)?  410 -1857332657 ['ab','b',index:0,input:'ab',groups:undefined]@-1
+a(b)? g 410 2036563191 ['ab','b',index:0,input:'ab',groups:undefined]@2
+a(b)? y 410 -18882900 ['ab','b',index:0,input:'ab',groups:undefined]@2
+a(b)? gi 410 1780151806 ['ab','b',index:0,input:'ab',groups:undefined]@2
+a(b)? u 410 354744847 ['ab','b',index:0,input:'ab',groups:undefined]@-1
+a(b)? gu 410 -566953161 ['ab','b',index:0,input:'ab',groups:undefined]@2
+a(b)? gy 410 -1740720613 ['ab','b',index:0,input:'ab',groups:undefined]@2
+a(b)? m 410 1195072015 ['ab','b',index:0,input:'ab',groups:undefined]@-1
+a(b)? gsd 410 -1808195961 ['ab','b',index:0,input:'ab',groups:undefined,indices:[[0,2],[1,2],groups:undefined]]@2
+a(b)? v 410 -1360908785 ['ab','b',index:0,input:'ab',groups:undefined]@-1
+a(b)? dy 410 -1829442186 ['ab','b',index:0,input:'ab',groups:undefined,indices:[[0,2],[1,2],groups:undefined]]@2
+(?<y>\d+)-(?<m>\d+)  410 -1292850480 null@-1
+(?<y>\d+)-(?<m>\d+) g 410 -1723307425 null@0
+(?<y>\d+)-(?<m>\d+) y 410 441090031 null@0
+(?<y>\d+)-(?<m>\d+) gi 410 -534151649 null@0
+(?<y>\d+)-(?<m>\d+) u 410 1524796304 null@-1
+(?<y>\d+)-(?<m>\d+) gu 410 969864479 null@0
+(?<y>\d+)-(?<m>\d+) gy 410 1414764240 null@0
+(?<y>\d+)-(?<m>\d+) m 410 -1377096816 null@-1
+(?<y>\d+)-(?<m>\d+) gsd 410 -456122281 null@0
+(?<y>\d+)-(?<m>\d+) v 410 -796821616 null@-1
+(?<y>\d+)-(?<m>\d+) dy 410 1039794 null@0
+  410 -1548373187 ['',index:0,input:'ab',groups:undefined]@-1
+ g 410 1944074423 ['',index:0,input:'ab',groups:undefined]@0
+ y 410 1285201836 ['',index:0,input:'ab',groups:undefined]@0
+ gi 410 847565303 ['',index:0,input:'ab',groups:undefined]@0
+ u 410 -858095782 ['',index:0,input:'ab',groups:undefined]@-1
+ gu 410 -1593767223 ['',index:0,input:'ab',groups:undefined]@0
+ gy 410 1945637367 ['',index:0,input:'ab',groups:undefined]@0
+ m 410 1699913853 ['',index:0,input:'ab',groups:undefined]@-1
+ gsd 410 -501075736 ['',index:0,input:'ab',groups:undefined,indices:[[0,0],groups:undefined]]@0
+ v 410 -1769126246 ['',index:0,input:'ab',groups:undefined]@-1
+ dy 410 -2083531107 ['',index:0,input:'ab',groups:undefined,indices:[[0,0],groups:undefined]]@0
+^x  410 1585099160 null@-1
+^x g 410 1634217433 null@0
+^x y 410 -1154441394 null@0
+^x gi 410 2036840857 null@0
+^x u 410 689832024 null@-1
+^x gu 410 -525612647 null@0
+^x gy 410 -1379763815 null@0
+^x m 410 1792179548 null@-1
+^x gsd 410 60381309 null@0
+^x v 410 225372824 null@-1
+^x dy 410 -1572148038 null@0
+$  410 -1204476277 ['',index:2,input:'ab',groups:undefined]@-1
+$ g 410 -617970762 ['',index:2,input:'ab',groups:undefined]@2
+$ y 410 -1830874498 null@0
+$ gi 410 -2066591178 ['',index:2,input:'ab',groups:undefined]@2
+$ u 410 1097897995 ['',index:2,input:'ab',groups:undefined]@-1
+$ gu 410 -1675053258 ['',index:2,input:'ab',groups:undefined]@2
+$ gy 410 1887309616 null@0
+$ m 410 1457246687 ['',index:2,input:'ab',groups:undefined]@-1
+$ gsd 410 -1782137793 ['',index:2,input:'ab',groups:undefined,indices:[[2,2],groups:undefined]]@2
+$ v 410 -1823081461 ['',index:2,input:'ab',groups:undefined]@-1
+$ dy 410 -306238003 null@0
+(?=b)  410 -746638625 ['',index:1,input:'ab',groups:undefined]@-1
+(?=b) g 410 -985732113 ['',index:1,input:'ab',groups:undefined]@1
+(?=b) y 410 -893473089 null@0
+(?=b) gi 410 -1163753425 ['',index:1,input:'ab',groups:undefined]@1
+(?=b) u 410 -648367457 ['',index:1,input:'ab',groups:undefined]@-1
+(?=b) gu 410 -1684358353 ['',index:1,input:'ab',groups:undefined]@1
+(?=b) gy 410 1500863404 null@0
+(?=b) m 410 -211217761 ['',index:1,input:'ab',groups:undefined]@-1
+(?=b) gsd 410 -1189248728 ['',index:1,input:'ab',groups:undefined,indices:[[1,1],groups:undefined]]@1
+(?=b) v 410 -166140257 ['',index:1,input:'ab',groups:undefined]@-1
+(?=b) dy 410 405936327 null@0
+(?<=a)b  410 -1715285907 ['b',index:1,input:'ab',groups:undefined]@-1
+(?<=a)b g 410 449375700 ['b',index:1,input:'ab',groups:undefined]@2
+(?<=a)b y 410 1444382215 null@0
+(?<=a)b gi 410 -683417020 ['b',index:1,input:'ab',groups:undefined]@2
+(?<=a)b u 410 1387037037 ['b',index:1,input:'ab',groups:undefined]@-1
+(?<=a)b gu 410 1960620756 ['b',index:1,input:'ab',groups:undefined]@2
+(?<=a)b gy 410 -1985658874 null@0
+(?<=a)b m 410 -722689683 ['b',index:1,input:'ab',groups:undefined]@-1
+(?<=a)b gsd 410 2002552224 ['b',index:1,input:'ab',groups:undefined,indices:[[1,2],groups:undefined]]@2
+(?<=a)b v 410 -496730771 ['b',index:1,input:'ab',groups:undefined]@-1
+(?<=a)b dy 410 -689845325 null@0
+[^a]  410 -563028588 ['b',index:1,input:'ab',groups:undefined]@-1
+[^a] g 410 790353273 ['b',index:1,input:'ab',groups:undefined]@2
+[^a] y 410 1668348456 null@0
+[^a] gi 410 -1654313461 ['b',index:1,input:'ab',groups:undefined]@2
+[^a] u 410 -586208105 ['b',index:1,input:'ab',groups:undefined]@-1
+[^a] gu 410 106128816 ['b',index:1,input:'ab',groups:undefined]@2
+[^a] gy 410 -649476385 null@0
+[^a] m 410 -487218796 ['b',index:1,input:'ab',groups:undefined]@-1
+[^a] gsd 410 -2108177321 ['b',index:1,input:'ab',groups:undefined,indices:[[1,2],groups:undefined]]@2
+[^a] v 410 234607575 ['b',index:1,input:'ab',groups:undefined]@-1
+[^a] dy 410 729794876 null@0
+\u{1f600}|.  410 -567314707 ['a',index:0,input:'ab',groups:undefined]@-1
+\u{1f600}|. g 410 -1767094821 ['a',index:0,input:'ab',groups:undefined]@1
+\u{1f600}|. y 410 1388441513 ['a',index:0,input:'ab',groups:undefined]@1
+\u{1f600}|. gi 410 -1702313637 ['a',index:0,input:'ab',groups:undefined]@1
+\u{1f600}|. u 410 -715170193 ['a',index:0,input:'ab',groups:undefined]@-1
+\u{1f600}|. gu 410 162251545 ['a',index:0,input:'ab',groups:undefined]@1
+\u{1f600}|. gy 410 -1351819338 ['a',index:0,input:'ab',groups:undefined]@1
+\u{1f600}|. m 410 164853357 ['a',index:0,input:'ab',groups:undefined]@-1
+\u{1f600}|. gsd 410 669849267 ['a',index:0,input:'ab',groups:undefined,indices:[[0,1],groups:undefined]]@1
+\u{1f600}|. v 410 180857455 ['a',index:0,input:'ab',groups:undefined]@-1
+\u{1f600}|. dy 410 -1300201227 ['a',index:0,input:'ab',groups:undefined,indices:[[0,1],groups:undefined]]@1
+(a)|(b)|(c)  410 1685976561 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@-1
+(a)|(b)|(c) g 410 -857918173 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@1
+(a)|(b)|(c) y 410 1334283716 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@1
+(a)|(b)|(c) gi 410 -997389828 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@1
+(a)|(b)|(c) u 410 -1300586831 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@-1
+(a)|(b)|(c) gu 410 -602577565 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@1
+(a)|(b)|(c) gy 410 2006266295 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@1
+(a)|(b)|(c) m 410 212401841 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@-1
+(a)|(b)|(c) gsd 410 525011232 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined,indices:[[0,1],[0,1],undefined,undefined,groups:undefined]]@1
+(a)|(b)|(c) v 410 -2026581327 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined]@-1
+(a)|(b)|(c) dy 410 -913736860 ['a','a',undefined,undefined,index:0,input:'ab',groups:undefined,indices:[[0,1],[0,1],undefined,undefined,groups:undefined]]@1
+A  410 -891458401 null@-1
+A g 410 187882541 null@0
+A y 410 276390488 null@0
+A gi 410 -136455642 ['a',index:0,input:'ab',groups:undefined]@1
+A u 410 -1052351905 null@-1
+A gu 410 -409947283 null@0
+A gy 410 45285127 null@0
+A m 410 1167278687 null@-1
+A gsd 410 -993645153 null@0
+A v 410 -256063905 null@-1
+A dy 410 -208012872 null@0
+\s+  410 -1231443080 null@-1
+\s+ g 410 64131005 null@0
+\s+ y 410 -1473142635 null@0
+\s+ gi 410 -400296003 null@0
+\s+ u 410 -1830947208 null@-1
+\s+ gu 410 -175190339 null@0
+\s+ gy 410 -97320204 null@0
+\s+ m 410 -978807176 null@-1
+\s+ gsd 410 1479870152 null@0
+\s+ v 410 210018936 null@-1
+\s+ dy 410 -1594660311 null@0
+(?:)  410 -1548373187 ['',index:0,input:'ab',groups:undefined]@-1
+(?:) g 410 1944074423 ['',index:0,input:'ab',groups:undefined]@0
+(?:) y 410 1285201836 ['',index:0,input:'ab',groups:undefined]@0
+(?:) gi 410 847565303 ['',index:0,input:'ab',groups:undefined]@0
+(?:) u 410 -858095782 ['',index:0,input:'ab',groups:undefined]@-1
+(?:) gu 410 -1593767223 ['',index:0,input:'ab',groups:undefined]@0
+(?:) gy 410 1945637367 ['',index:0,input:'ab',groups:undefined]@0
+(?:) m 410 1699913853 ['',index:0,input:'ab',groups:undefined]@-1
+(?:) gsd 410 -501075736 ['',index:0,input:'ab',groups:undefined,indices:[[0,0],groups:undefined]]@0
+(?:) v 410 -1769126246 ['',index:0,input:'ab',groups:undefined]@-1
+(?:) dy 410 -2083531107 ['',index:0,input:'ab',groups:undefined,indices:[[0,0],groups:undefined]]@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)  410 423284784 null@-1
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) g 410 904735635 null@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) y 410 -210575084 null@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) gi 410 -1672314733 null@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) u 410 -804739792 null@-1
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) gu 410 -1341615981 null@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) gy 410 1631928467 null@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) m 410 1384565552 null@-1
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) gsd 410 -2139576226 null@0
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) v 410 2142822512 null@-1
+(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d) dy 410 -1879269311 null@0
+[\q{ab|c}&&[a-c]]  410 510859370 null@-1
+[\q{ab|c}&&[a-c]] g 410 837537421 null@0
+[\q{ab|c}&&[a-c]] y 410 -329490952 null@0
+[\q{ab|c}&&[a-c]] gi 410 1443964173 null@0
+[\q{ab|c}&&[a-c]] u none
+[\q{ab|c}&&[a-c]] gu none
+[\q{ab|c}&&[a-c]] gy 410 -293975795 null@0
+[\q{ab|c}&&[a-c]] m 410 1945378026 null@-1
+[\q{ab|c}&&[a-c]] gsd 410 -1398940787 null@0
+[\q{ab|c}&&[a-c]] v 410 1875136913 null@-1
+[\q{ab|c}&&[a-c]] dy 410 -1514574236 null@0
+exec  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec  test true true false false
+exec  match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+exec  replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec  fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec  empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec  one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec  search 0 0 -1 -1
+exec  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+exec  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+exec  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+exec g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec g test true true false false
+exec g match ['a','b'] ['a','b','a','b'] null null
+exec g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+exec g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+exec g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+exec g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+exec g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+exec g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec g search 0 0 -1 -1
+exec g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+exec g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+exec g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+exec y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec y test true true false false
+exec y match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+exec y replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec y fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec y empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec y one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec y search 0 0 -1 -1
+exec y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+exec y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+exec y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+exec u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec u test true true false false
+exec u match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+exec u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+exec u replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec u fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec u empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec u one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+exec u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+exec u search 0 0 -1 -1
+exec u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+exec u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+exec u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+fake  exec {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake  test true true true true
+fake  match {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+fake  replace 'a[q1|w|G|$|a||w1|$0]' 'a[q1|w|G|$|a|abc|w1|$0]abc' '2[q1|w|G|$|2|4-05 1-2|w1|$0]4-05 1-2' 'x[q1|w|G|$|x|\a;x|w1|$0]\a;x'
+fake  fn 'a<5:q1,w,1,ab,g>' 'a<5:q1,w,1,abcabc,g>abc' '2<5:q1,w,1,2024-05 1-2,g>4-05 1-2' 'x<5:q1,w,1,x\a;y\a;x,g>\a;x'
+fake  empty 'a' 'aabc' '24-05 1-2' 'x\a;x'
+fake  one 'az' 'azabc' '2z4-05 1-2' 'xz\a;x'
+fake  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake  search 1 1 1 1
+fake  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+fake  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+fake  legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+fake g exec {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake g test true true true true
+fake g match ['q1','q2'] ['q1','q2'] ['q1','q2'] ['q1','q2']
+fake g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+fake g replace 'a[q1|w|G|$|a||w1|$0]' 'a[q1|w|G|$|a|abc|w1|$0]abc' '2[q1|w|G|$|2|4-05 1-2|w1|$0]4-05 1-2' 'x[q1|w|G|$|x|\a;x|w1|$0]\a;x'
+fake g fn 'a<5:q1,w,1,ab,g>' 'a<5:q1,w,1,abcabc,g>abc' '2<5:q1,w,1,2024-05 1-2,g>4-05 1-2' 'x<5:q1,w,1,x\a;y\a;x,g>\a;x'
+fake g empty 'a' 'aabc' '24-05 1-2' 'x\a;x'
+fake g one 'az' 'azabc' '2z4-05 1-2' 'xz\a;x'
+fake g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake g search 1 1 1 1
+fake g all 'aq1q1' 'aq1q1abc' '2q1q14-05 1-2' 'xq1q1\a;x'
+fake g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+fake g legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+fake y exec {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake y test true true true true
+fake y match {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+fake y replace 'a[q1|w|G|$|a||w1|$0]' 'a[q1|w|G|$|a|abc|w1|$0]abc' '2[q1|w|G|$|2|4-05 1-2|w1|$0]4-05 1-2' 'x[q1|w|G|$|x|\a;x|w1|$0]\a;x'
+fake y fn 'a<5:q1,w,1,ab,g>' 'a<5:q1,w,1,abcabc,g>abc' '2<5:q1,w,1,2024-05 1-2,g>4-05 1-2' 'x<5:q1,w,1,x\a;y\a;x,g>\a;x'
+fake y empty 'a' 'aabc' '24-05 1-2' 'x\a;x'
+fake y one 'az' 'azabc' '2z4-05 1-2' 'xz\a;x'
+fake y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake y search 1 1 1 1
+fake y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+fake y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+fake y legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+fake u exec {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake u test true true true true
+fake u match {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}} {0:'q1',1:'w',index:1,length:2,groups:{y:'G'}}
+fake u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+fake u replace 'a[q1|w|G|$|a||w1|$0]' 'a[q1|w|G|$|a|abc|w1|$0]abc' '2[q1|w|G|$|2|4-05 1-2|w1|$0]4-05 1-2' 'x[q1|w|G|$|x|\a;x|w1|$0]\a;x'
+fake u fn 'a<5:q1,w,1,ab,g>' 'a<5:q1,w,1,abcabc,g>abc' '2<5:q1,w,1,2024-05 1-2,g>4-05 1-2' 'x<5:q1,w,1,x\a;y\a;x,g>\a;x'
+fake u empty 'a' 'aabc' '24-05 1-2' 'x\a;x'
+fake u one 'az' 'azabc' '2z4-05 1-2' 'xz\a;x'
+fake u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+fake u search 1 1 1 1
+fake u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+fake u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+fake u legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+bad  exec 5 5 5 5
+bad  test !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  match !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+bad  replace !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  fn !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  empty !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  one !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad  search !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+bad  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+bad  legacy !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g exec 5 5 5 5
+bad g test !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g match !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+bad g replace !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g fn !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g empty !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g one !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad g search !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g all !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+bad g legacy !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y exec 5 5 5 5
+bad y test !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y match !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+bad y replace !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y fn !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y empty !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y one !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad y search !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+bad y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+bad y legacy !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u exec 5 5 5 5
+bad u test !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u match !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+bad u replace !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u fn !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u empty !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u one !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+bad u search !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+bad u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+bad u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+bad u legacy !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null !E:TypeError:RegExp exec method returned something other than an Object or null
+nul  exec null null null null
+nul  test false false false false
+nul  match null null null null
+nul  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+nul  replace 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul  fn 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul  empty 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul  one 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul  search -1 -1 -1 -1
+nul  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+nul  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+nul  legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+nul g exec null null null null
+nul g test false false false false
+nul g match null null null null
+nul g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+nul g replace 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul g fn 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul g empty 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul g one 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul g search -1 -1 -1 -1
+nul g all 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+nul g legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+nul y exec null null null null
+nul y test false false false false
+nul y match null null null null
+nul y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+nul y replace 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul y fn 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul y empty 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul y one 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul y search -1 -1 -1 -1
+nul y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+nul y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+nul y legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+nul u exec null null null null
+nul u test false false false false
+nul u match null null null null
+nul u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+nul u replace 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul u fn 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul u empty 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul u one 'ab' 'abcabc' '2024-05 1-2' 'x\a;y\a;x'
+nul u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nul u search -1 -1 -1 -1
+nul u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+nul u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+nul u legacy ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+flagsG  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+flagsG  test true true false false
+flagsG  match !E:RangeError:enough !E:RangeError:enough null null
+flagsG  matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+flagsG  replace !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG  fn !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG  empty !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG  one !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG  search 0 0 -1 -1
+flagsG  all !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG  source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+flagsG  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','flagsG','','','','flagsG'] ['','flagsG','','','','flagsG']
+flagsG g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+flagsG g test true true false false
+flagsG g match ['a','b'] ['a','b','a','b'] null null
+flagsG g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+flagsG g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+flagsG g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+flagsG g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG g search 0 0 -1 -1
+flagsG g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+flagsG g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','flagsG','','','','flagsG'] ['','flagsG','','','','flagsG']
+flagsG y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+flagsG y test true true false false
+flagsG y match ['a','b'] ['a','b'] null null
+flagsG y matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+flagsG y replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|cabc|1|$0]cabc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG y fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>cabc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG y empty '' 'cabc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG y one 'zz' 'zzcabc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG y search 0 0 -1 -1
+flagsG y all 'aabb' 'aabbcabc' '2024-05 1-2' 'x\a;y\a;x'
+flagsG y source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+flagsG y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','flagsG','','','','flagsG'] ['','flagsG','','','','flagsG']
+flagsG u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+flagsG u test true true false false
+flagsG u match !E:RangeError:enough !E:RangeError:enough null null
+flagsG u matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+flagsG u replace !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG u fn !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG u empty !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG u one !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+flagsG u search 0 0 -1 -1
+flagsG u all !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+flagsG u source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+flagsG u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','flagsG','','','','flagsG'] ['','flagsG','','','','flagsG']
+global  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+global  test true true false false
+global  match !E:RangeError:enough !E:RangeError:enough null null
+global  matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+global  replace !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global  fn !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global  empty !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global  one !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+global  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+global  search 0 0 -1 -1
+global  all !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global  source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+global  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','global','','','','global'] ['','global','','','','global']
+global g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+global g test true true false false
+global g match ['a','b'] ['a','b','a','b'] null null
+global g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+global g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+global g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+global g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+global g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+global g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+global g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+global g search 0 0 -1 -1
+global g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+global g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+global g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','global','','','','global'] ['','global','','','','global']
+global y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+global y test true true false false
+global y match ['a','b'] ['a','b'] null null
+global y matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined]] [] []
+global y replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|cabc|1|$0]cabc' '2024-05 1-2' 'x\a;y\a;x'
+global y fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>cabc' '2024-05 1-2' 'x\a;y\a;x'
+global y empty '' 'cabc' '2024-05 1-2' 'x\a;y\a;x'
+global y one 'zz' 'zzcabc' '2024-05 1-2' 'x\a;y\a;x'
+global y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+global y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+global y search 0 0 -1 -1
+global y all 'aabb' 'aabbcabc' '2024-05 1-2' 'x\a;y\a;x'
+global y source ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy']
+global y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','global','','','','global'] ['','global','','','','global']
+global u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+global u test true true false false
+global u match !E:RangeError:enough !E:RangeError:enough null null
+global u matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+global u replace !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global u fn !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global u empty !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global u one !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+global u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+global u search 0 0 -1 -1
+global u all !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+global u source ['(a)|b','gu','/(a)|b/gu'] ['(a)|b','gu','/(a)|b/gu'] ['(a)|b','gu','/(a)|b/gu'] ['(a)|b','gu','/(a)|b/gu']
+global u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','global','','','','global'] ['','global','','','','global']
+sticky  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky  test true true false false
+sticky  match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+sticky  replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky  fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky  empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky  one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky  search 0 0 -1 -1
+sticky  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+sticky  source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+sticky  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+sticky g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky g test true true false false
+sticky g match ['a','b'] ['a','b','a','b'] null null
+sticky g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined]] [] []
+sticky g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+sticky g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+sticky g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+sticky g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+sticky g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky g search 0 0 -1 -1
+sticky g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+sticky g source ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy']
+sticky g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+sticky y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky y test true true false false
+sticky y match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+sticky y replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky y fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky y empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky y one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky y search 0 0 -1 -1
+sticky y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+sticky y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+sticky y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+sticky u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky u test true true false false
+sticky u match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+sticky u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+sticky u replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky u fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky u empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky u one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+sticky u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+sticky u search 0 0 -1 -1
+sticky u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+sticky u source ['(a)|b','uy','/(a)|b/uy'] ['(a)|b','uy','/(a)|b/uy'] ['(a)|b','uy','/(a)|b/uy'] ['(a)|b','uy','/(a)|b/uy']
+sticky u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+frozen  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+frozen  test true true false false
+frozen  match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+frozen  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+frozen  replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen  fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen  empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen  one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen  search 0 0 -1 -1
+frozen  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+frozen  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+frozen  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+frozen g exec !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g test !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g match !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+frozen g replace !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g fn !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g empty !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g one !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen g search !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g all !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+frozen g legacy !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y exec !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y test !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y match !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+frozen y replace !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y fn !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y empty !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y one !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen y search !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+frozen y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+frozen y legacy !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]' !E:TypeError:Cannot assign to read only property 'lastIndex' of object '[object RegExp]'
+frozen u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+frozen u test true true false false
+frozen u match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+frozen u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+frozen u replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen u fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen u empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen u one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+frozen u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+frozen u search 0 0 -1 -1
+frozen u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+frozen u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+frozen u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+species  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species  test true true false false
+species  match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+species  replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species  fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species  empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species  one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+species  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+species  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+species  search 0 0 -1 -1
+species  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+species  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+species  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+species g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species g test true true false false
+species g match ['a','b'] ['a','b','a','b'] null null
+species g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+species g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+species g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+species g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+species g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+species g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+species g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+species g search 0 0 -1 -1
+species g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+species g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+species g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+species y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species y test true true false false
+species y match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+species y replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species y fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species y empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species y one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+species y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+species y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+species y search 0 0 -1 -1
+species y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+species y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+species y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+species u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species u test true true false false
+species u match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+species u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+species u replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species u fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species u empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+species u one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+species u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+species u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+species u search 0 0 -1 -1
+species u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+species u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+species u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+nospecies  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies  test true true false false
+nospecies  match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+nospecies  replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies  fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies  empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies  one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies  search 0 0 -1 -1
+nospecies  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+nospecies  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+nospecies  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','nospecies','','','','nospecies'] ['','nospecies','','','','nospecies']
+nospecies g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies g test true true false false
+nospecies g match ['a','b'] ['a','b','a','b'] null null
+nospecies g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+nospecies g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+nospecies g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+nospecies g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies g search 0 0 -1 -1
+nospecies g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+nospecies g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','nospecies','','','','nospecies'] ['','nospecies','','','','nospecies']
+nospecies y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies y test true true false false
+nospecies y match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+nospecies y replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies y fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies y empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies y one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies y search 0 0 -1 -1
+nospecies y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+nospecies y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+nospecies y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','nospecies','','','','nospecies'] ['','nospecies','','','','nospecies']
+nospecies u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies u test true true false false
+nospecies u match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+nospecies u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+nospecies u replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies u fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies u empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies u one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+nospecies u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+nospecies u search 0 0 -1 -1
+nospecies u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+nospecies u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+nospecies u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','nospecies','','','','nospecies'] ['','nospecies','','','','nospecies']
+extra  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra  test true true false false
+extra  match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+extra  replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra  fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra  empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra  one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra  search 0 0 -1 -1
+extra  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+extra  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+extra  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+extra g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra g test true true false false
+extra g match ['a','b'] ['a','b','a','b'] null null
+extra g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+extra g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+extra g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+extra g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+extra g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+extra g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra g search 0 0 -1 -1
+extra g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+extra g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+extra g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+extra y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra y test true true false false
+extra y match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+extra y replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra y fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra y empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra y one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra y search 0 0 -1 -1
+extra y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+extra y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+extra y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+extra u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra u test true true false false
+extra u match ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+extra u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+extra u replace '[a|a|$<y>|$||b|a1|$0]b' '[a|a|$<y>|$||bcabc|a1|$0]bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra u fn '<4:a,a,0,ab>b' '<4:a,a,0,abcabc>bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra u empty 'b' 'bcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra u one 'zb' 'zbcabc' '2024-05 1-2' 'x\a;y\a;x'
+extra u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+extra u search 0 0 -1 -1
+extra u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+extra u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+extra u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc'] ['a','a','','bcabc','a','abcabc']
+compile  exec ['b',index:1,input:'ab',groups:undefined] ['b',index:1,input:'abcabc',groups:undefined] null null
+compile  test true true false false
+compile  match ['b'] ['b','b'] null null
+compile  matchAll [['b',index:1,input:'ab',groups:undefined]] [['b',index:1,input:'abcabc',groups:undefined],['b',index:4,input:'abcabc',groups:undefined]] [] []
+compile  replace 'a[b|$1|$<y>|$|a||$11|$0]' 'a[b|$1|$<y>|$|a|cabc|$11|$0]ca[b|$1|$<y>|$|abca|c|$11|$0]c' '2024-05 1-2' 'x\a;y\a;x'
+compile  fn 'a<3:b,1,ab>' 'a<3:b,1,abcabc>ca<3:b,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+compile  empty 'a' 'acac' '2024-05 1-2' 'x\a;y\a;x'
+compile  one 'az' 'azcazc' '2024-05 1-2' 'x\a;y\a;x'
+compile  split ['a',''] ['a','ca','c'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile  split2 ['a',''] ['a','ca'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile  search 1 1 -1 -1
+compile  all 'abb' 'abbcabbc' '2024-05 1-2' 'x\a;y\a;x'
+compile  source ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g']
+compile  legacy ['','b','a','','','ab'] ['','b','a','cabc','','abcabc'] ['','compile','','','','compile'] ['','compile','','','','compile']
+compile g exec ['b',index:1,input:'ab',groups:undefined] ['b',index:1,input:'abcabc',groups:undefined] null null
+compile g test true true false false
+compile g match ['b'] ['b','b'] null null
+compile g matchAll [['b',index:1,input:'ab',groups:undefined]] [['b',index:1,input:'abcabc',groups:undefined],['b',index:4,input:'abcabc',groups:undefined]] [] []
+compile g replace 'a[b|$1|$<y>|$|a||$11|$0]' 'a[b|$1|$<y>|$|a|cabc|$11|$0]ca[b|$1|$<y>|$|abca|c|$11|$0]c' '2024-05 1-2' 'x\a;y\a;x'
+compile g fn 'a<3:b,1,ab>' 'a<3:b,1,abcabc>ca<3:b,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+compile g empty 'a' 'acac' '2024-05 1-2' 'x\a;y\a;x'
+compile g one 'az' 'azcazc' '2024-05 1-2' 'x\a;y\a;x'
+compile g split ['a',''] ['a','ca','c'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile g split2 ['a',''] ['a','ca'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile g search 1 1 -1 -1
+compile g all 'abb' 'abbcabbc' '2024-05 1-2' 'x\a;y\a;x'
+compile g source ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g']
+compile g legacy ['','b','a','','','ab'] ['','b','a','cabc','','abcabc'] ['','compile','','','','compile'] ['','compile','','','','compile']
+compile y exec ['b',index:1,input:'ab',groups:undefined] ['b',index:1,input:'abcabc',groups:undefined] null null
+compile y test true true false false
+compile y match ['b'] ['b','b'] null null
+compile y matchAll [['b',index:1,input:'ab',groups:undefined]] [['b',index:1,input:'abcabc',groups:undefined],['b',index:4,input:'abcabc',groups:undefined]] [] []
+compile y replace 'a[b|$1|$<y>|$|a||$11|$0]' 'a[b|$1|$<y>|$|a|cabc|$11|$0]ca[b|$1|$<y>|$|abca|c|$11|$0]c' '2024-05 1-2' 'x\a;y\a;x'
+compile y fn 'a<3:b,1,ab>' 'a<3:b,1,abcabc>ca<3:b,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+compile y empty 'a' 'acac' '2024-05 1-2' 'x\a;y\a;x'
+compile y one 'az' 'azcazc' '2024-05 1-2' 'x\a;y\a;x'
+compile y split ['a',''] ['a','ca','c'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile y split2 ['a',''] ['a','ca'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile y search 1 1 -1 -1
+compile y all 'abb' 'abbcabbc' '2024-05 1-2' 'x\a;y\a;x'
+compile y source ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g']
+compile y legacy ['','b','a','','','ab'] ['','b','a','cabc','','abcabc'] ['','compile','','','','compile'] ['','compile','','','','compile']
+compile u exec ['b',index:1,input:'ab',groups:undefined] ['b',index:1,input:'abcabc',groups:undefined] null null
+compile u test true true false false
+compile u match ['b'] ['b','b'] null null
+compile u matchAll [['b',index:1,input:'ab',groups:undefined]] [['b',index:1,input:'abcabc',groups:undefined],['b',index:4,input:'abcabc',groups:undefined]] [] []
+compile u replace 'a[b|$1|$<y>|$|a||$11|$0]' 'a[b|$1|$<y>|$|a|cabc|$11|$0]ca[b|$1|$<y>|$|abca|c|$11|$0]c' '2024-05 1-2' 'x\a;y\a;x'
+compile u fn 'a<3:b,1,ab>' 'a<3:b,1,abcabc>ca<3:b,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+compile u empty 'a' 'acac' '2024-05 1-2' 'x\a;y\a;x'
+compile u one 'az' 'azcazc' '2024-05 1-2' 'x\a;y\a;x'
+compile u split ['a',''] ['a','ca','c'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile u split2 ['a',''] ['a','ca'] ['2024-05 1-2'] ['x\a;y\a;x']
+compile u search 1 1 -1 -1
+compile u all 'abb' 'abbcabbc' '2024-05 1-2' 'x\a;y\a;x'
+compile u source ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g'] ['b','g','/b/g']
+compile u legacy ['','b','a','','','ab'] ['','b','a','cabc','','abcabc'] ['','compile','','','','compile'] ['','compile','','','','compile']
+proto  exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+proto  test true true false false
+proto  match !E:RangeError:enough !E:RangeError:enough null null
+proto  matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined]] [] []
+proto  replace !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto  fn !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto  empty !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto  one !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto  search 0 0 -1 -1
+proto  all !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto  source ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy']
+proto  legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','proto','','','','proto'] ['','proto','','','','proto']
+proto g exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+proto g test true true false false
+proto g match ['a','b'] ['a','b','a','b'] null null
+proto g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined]] [] []
+proto g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+proto g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+proto g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+proto g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+proto g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto g search 0 0 -1 -1
+proto g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+proto g source ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy']
+proto g legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','proto','','','','proto'] ['','proto','','','','proto']
+proto y exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+proto y test true true false false
+proto y match ['a','b'] ['a','b'] null null
+proto y matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined]] [] []
+proto y replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|cabc|1|$0]cabc' '2024-05 1-2' 'x\a;y\a;x'
+proto y fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>cabc' '2024-05 1-2' 'x\a;y\a;x'
+proto y empty '' 'cabc' '2024-05 1-2' 'x\a;y\a;x'
+proto y one 'zz' 'zzcabc' '2024-05 1-2' 'x\a;y\a;x'
+proto y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto y search 0 0 -1 -1
+proto y all 'aabb' 'aabbcabc' '2024-05 1-2' 'x\a;y\a;x'
+proto y source ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy']
+proto y legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','proto','','','','proto'] ['','proto','','','','proto']
+proto u exec ['a','a',index:0,input:'ab',groups:undefined] ['a','a',index:0,input:'abcabc',groups:undefined] null null
+proto u test true true false false
+proto u match !E:RangeError:enough !E:RangeError:enough null null
+proto u matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined]] [] []
+proto u replace !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto u fn !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto u empty !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto u one !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+proto u search 0 0 -1 -1
+proto u all !E:RangeError:enough !E:RangeError:enough '2024-05 1-2' 'x\a;y\a;x'
+proto u source ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy'] ['(a)|b','gy','/(a)|b/gy']
+proto u legacy ['a','a','','b','a','ab'] ['a','a','','bcabc','a','abcabc'] ['','proto','','','','proto'] ['','proto','','','','proto']
+lastObj  exec null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj  test false true false false
+lastObj  match null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj  matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+lastObj  replace 'ab' 'ab[c|$1|$<y>|$|ab|abc|$11|$0]abc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj  fn 'ab' 'ab<3:c,2,abcabc>abc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj  empty 'ab' 'ababc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj  one 'ab' 'abzabc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj  split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj  split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj  search 0 0 -1 -1
+lastObj  all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+lastObj  source ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/'] ['(a)|b','','/(a)|b/']
+lastObj  legacy ['','lastObj','','','','lastObj'] ['','c','ab','abc','','abcabc'] ['','lastObj','','','','lastObj'] ['','lastObj','','','','lastObj']
+lastObj g exec null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj g test false true false false
+lastObj g match ['a','b'] ['a','b','a','b'] null null
+lastObj g matchAll [['a','a',index:0,input:'ab',groups:undefined],['b',undefined,index:1,input:'ab',groups:undefined]] [['a','a',index:0,input:'abcabc',groups:undefined],['b',undefined,index:1,input:'abcabc',groups:undefined],['a','a',index:3,input:'abcabc',groups:undefined],['b',undefined,index:4,input:'abcabc',groups:undefined]] [] []
+lastObj g replace '[a|a|$<y>|$||b|a1|$0][b||$<y>|$|a||1|$0]' '[a|a|$<y>|$||bcabc|a1|$0][b||$<y>|$|a|ca..98#-509311995' '2024-05 1-2' 'x\a;y\a;x'
+lastObj g fn '<4:a,a,0,ab><4:b,,1,ab>' '<4:a,a,0,abcabc><4:b,,1,abcabc>c<4:a,a,3,abcabc><4:b,,4,abcabc>c' '2024-05 1-2' 'x\a;y\a;x'
+lastObj g empty '' 'cc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj g one 'zz' 'zzczzc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj g split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj g split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj g search 0 0 -1 -1
+lastObj g all 'aabb' 'aabbcaabbc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj g source ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g'] ['(a)|b','g','/(a)|b/g']
+lastObj g legacy ['','lastObj','','','','lastObj'] ['','c','ab','abc','','abcabc'] ['','lastObj','','','','lastObj'] ['','lastObj','','','','lastObj']
+lastObj y exec null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj y test false true false false
+lastObj y match null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj y matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+lastObj y replace 'ab' 'ab[c|$1|$<y>|$|ab|abc|$11|$0]abc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj y fn 'ab' 'ab<3:c,2,abcabc>abc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj y empty 'ab' 'ababc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj y one 'ab' 'abzabc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj y split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj y split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj y search 0 0 -1 -1
+lastObj y all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+lastObj y source ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y'] ['(a)|b','y','/(a)|b/y']
+lastObj y legacy ['','lastObj','','','','lastObj'] ['','c','ab','abc','','abcabc'] ['','lastObj','','','','lastObj'] ['','lastObj','','','','lastObj']
+lastObj u exec null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj u test false true false false
+lastObj u match null ['c',index:2,input:'abcabc',groups:undefined] null null
+lastObj u matchAll !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument !E:TypeError:String.prototype.matchAll called with a non-global RegExp argument
+lastObj u replace 'ab' 'ab[c|$1|$<y>|$|ab|abc|$11|$0]abc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj u fn 'ab' 'ab<3:c,2,abcabc>abc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj u empty 'ab' 'ababc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj u one 'ab' 'abzabc' '2024-05 1-2' 'x\a;y\a;x'
+lastObj u split ['','a','',undefined,''] ['','a','',undefined,'c','a','',undefined,'c'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj u split2 ['','a'] ['','a'] ['2024-05 1-2'] ['x\a;y\a;x']
+lastObj u search 0 0 -1 -1
+lastObj u all !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument !E:TypeError:String.prototype.replaceAll called with a non-global RegExp argument
+lastObj u source ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u'] ['(a)|b','u','/(a)|b/u']
+lastObj u legacy ['','lastObj','','','','lastObj'] ['','c','ab','abc','','abcabc'] ['','lastObj','','','','lastObj'] ['','lastObj','','','','lastObj']
+RegExp.prototype.exec.0 55 2078810629 null RegExp{lastIndex!hc:0} ; null RegExp{lastIndex!hc:0} ; null RegExp{lastIndex!hc:0}
+RegExp.prototype.exec.1 55 781975984 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {}
+RegExp.prototype.exec.2 55 1421732243 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct
+RegExp.prototype.exec.3 55 -1158360248 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {flags:'g',exec: ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {flags:'g',exec: ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {flags:'g',exec:
+RegExp.prototype.exec.4 55 229388071 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver 1
+RegExp.prototype.exec.5 55 -979507610 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver undefined
+RegExp.prototype.exec.6 55 710396119 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore
+RegExp.prototype.dotAll.get.0 1 -1529707303 
+RegExp.prototype.dotAll.get.1 1 -1464919571 
+RegExp.prototype.dotAll.get.2 1 -1806965408 
+RegExp.prototype.dotAll.get.3 1 1633787457 
+RegExp.prototype.dotAll.get.4 1 163151221 
+RegExp.prototype.dotAll.get.5 1 163151221 
+RegExp.prototype.dotAll.get.6 1 1527504894 
+RegExp.prototype.flags.get.0 1 -1348283339 
+RegExp.prototype.flags.get.1 1 237617915 
+RegExp.prototype.flags.get.2 1 364670114 
+RegExp.prototype.flags.get.3 1 1855500147 
+RegExp.prototype.flags.get.4 1 836955252 
+RegExp.prototype.flags.get.5 1 -700491117 
+RegExp.prototype.flags.get.6 1 -367111781 
+RegExp.prototype.global.get.0 1 2056148000 
+RegExp.prototype.global.get.1 1 2131898808 
+RegExp.prototype.global.get.2 1 -1806965408 
+RegExp.prototype.global.get.3 1 1826095894 
+RegExp.prototype.global.get.4 1 1890283914 
+RegExp.prototype.global.get.5 1 1890283914 
+RegExp.prototype.global.get.6 1 830802441 
+RegExp.prototype.hasIndices.get.0 1 -1529707303 
+RegExp.prototype.hasIndices.get.1 1 -1317708990 
+RegExp.prototype.hasIndices.get.2 1 -1806965408 
+RegExp.prototype.hasIndices.get.3 1 792525900 
+RegExp.prototype.hasIndices.get.4 1 -1474182080 
+RegExp.prototype.hasIndices.get.5 1 -1474182080 
+RegExp.prototype.hasIndices.get.6 1 -936728813 
+RegExp.prototype.ignoreCase.get.0 1 -1529707303 
+RegExp.prototype.ignoreCase.get.1 1 -2065268745 
+RegExp.prototype.ignoreCase.get.2 1 -1806965408 
+RegExp.prototype.ignoreCase.get.3 1 -894186761 
+RegExp.prototype.ignoreCase.get.4 1 463004587 
+RegExp.prototype.ignoreCase.get.5 1 463004587 
+RegExp.prototype.ignoreCase.get.6 1 154278280 
+RegExp.prototype.multiline.get.0 1 -1529707303 
+RegExp.prototype.multiline.get.1 1 686049046 
+RegExp.prototype.multiline.get.2 1 -1806965408 
+RegExp.prototype.multiline.get.3 1 1148501496 
+RegExp.prototype.multiline.get.4 1 -2028304148 
+RegExp.prototype.multiline.get.5 1 -2028304148 
+RegExp.prototype.multiline.get.6 1 15960551 
+RegExp.prototype.source.get.0 1 896632096 
+RegExp.prototype.source.get.1 1 2005040176 
+RegExp.prototype.source.get.2 1 1508187688 
+RegExp.prototype.source.get.3 1 -265397858 
+RegExp.prototype.source.get.4 1 -766772718 
+RegExp.prototype.source.get.5 1 -766772718 
+RegExp.prototype.source.get.6 1 -22757759 
+RegExp.prototype.sticky.get.0 1 -1529707303 
+RegExp.prototype.sticky.get.1 1 -928285826 
+RegExp.prototype.sticky.get.2 1 -1806965408 
+RegExp.prototype.sticky.get.3 1 1023462544 
+RegExp.prototype.sticky.get.4 1 405663108 
+RegExp.prototype.sticky.get.5 1 405663108 
+RegExp.prototype.sticky.get.6 1 1695464527 
+RegExp.prototype.unicode.get.0 1 -1529707303 
+RegExp.prototype.unicode.get.1 1 1490376646 
+RegExp.prototype.unicode.get.2 1 -1806965408 
+RegExp.prototype.unicode.get.3 1 -36636856 
+RegExp.prototype.unicode.get.4 1 -356338116 
+RegExp.prototype.unicode.get.5 1 -356338116 
+RegExp.prototype.unicode.get.6 1 1737277079 
+RegExp.prototype.unicodeSets.get.0 1 -1529707303 
+RegExp.prototype.unicodeSets.get.1 1 -442657801 
+RegExp.prototype.unicodeSets.get.2 1 -1806965408 
+RegExp.prototype.unicodeSets.get.3 1 -171821321 
+RegExp.prototype.unicodeSets.get.4 1 677007275 
+RegExp.prototype.unicodeSets.get.5 1 677007275 
+RegExp.prototype.unicodeSets.get.6 1 -1311756920 
+RegExp.prototype.compile.0 55 1641715374 RegExp{lastIndex!hc:0} RegExp{lastIndex!hc:0} ; RegExp{lastIndex!hc:0} RegExp{lastIndex!hc:0} ; RegExp{lastIndex!hc:0} RegExp{lastIndex!hc:0}
+RegExp.prototype.compile.1 55 35058846 !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {}
+RegExp.prototype.compile.2 55 -1600805965 !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver [object Object] {constr ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver [object Object] {constr ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver [object Object] {constr
+RegExp.prototype.compile.3 55 -2120824778 !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {flags:'g',ex ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {flags:'g',ex ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {flags:'g',ex
+RegExp.prototype.compile.4 55 -1986327041 !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver 1
+RegExp.prototype.compile.5 55 -76170904 !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver undefined
+RegExp.prototype.compile.6 55 -1108512497 !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {global:1,ign ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {global:1,ign ; !E:TypeError:Method RegExp.prototype.compile called on incompatible receiver #<Object> {global:1,ign
+RegExp.prototype.toString.0 55 -698660249 '/(a)b/g' RegExp{lastIndex!hc:0} ; '/(a)b/g' RegExp{lastIndex!hc:0} ; '/(a)b/g' RegExp{lastIndex!hc:0}
+RegExp.prototype.toString.1 55 -809071491 '/undefined/undefined' {} ; '/undefined/undefined' {} ; '/undefined/undefined' {}
+RegExp.prototype.toString.2 55 1629308572 '/(?:)/' {constructor!h:fn:RegExp/2,exec!h:fn:exec/1,dotAll!rh:accessor,flags!rh:accessor,global!rh: ; '/(?:)/' {constructor!h:fn:RegExp/2,exec!h:fn:exec/1,dotAll!rh:accessor,flags!rh:accessor,global!rh: ; '/(?:)/' {constructor!h:fn:RegExp/2,exec!h:fn:exec/1,dotAll!rh:accessor,flags!rh:accessor,global!rh:
+RegExp.prototype.toString.3 55 -1751507579 '/q/g' {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; '/q/g' {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; '/q/g' {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'}
+RegExp.prototype.toString.4 55 -620043038 !E:TypeError:Method RegExp.prototype.toString called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.toString called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.toString called on incompatible receiver 1
+RegExp.prototype.toString.5 55 1061621153 !E:TypeError:Method RegExp.prototype.toString called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.toString called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.toString called on incompatible receiver undefined
+RegExp.prototype.toString.6 55 -1159085074 '/undefined/undefined' {global:1,ignoreCase:'x',unicode!r:accessor} ; '/undefined/undefined' {global:1,ignoreCase:'x',unicode!r:accessor} ; '/undefined/undefined' {global:1,ignoreCase:'x',unicode!r:accessor}
+RegExp.prototype.test.0 55 1307947990 false RegExp{lastIndex!hc:0} ; false RegExp{lastIndex!hc:0} ; false RegExp{lastIndex!hc:0}
+RegExp.prototype.test.1 55 -1120590795 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {}
+RegExp.prototype.test.2 55 -1374057080 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct
+RegExp.prototype.test.3 55 -1291883117 false {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; false {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; false {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'}
+RegExp.prototype.test.4 55 130301384 !E:TypeError:Method RegExp.prototype.test called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.test called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.test called on incompatible receiver 1
+RegExp.prototype.test.5 55 226760967 !E:TypeError:Method RegExp.prototype.test called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.test called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.test called on incompatible receiver undefined
+RegExp.prototype.test.6 55 416602508 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore
+RegExp.prototype.Symbol(Symbol.match).0 55 1416070199 null RegExp{lastIndex!hc:0} ; null RegExp{lastIndex!hc:0} ; null RegExp{lastIndex!hc:0}
+RegExp.prototype.Symbol(Symbol.match).1 55 -1120590795 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {}
+RegExp.prototype.Symbol(Symbol.match).2 55 -1374057080 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct
+RegExp.prototype.Symbol(Symbol.match).3 55 -1968884550 null {flags:'g',exec:fn:exec/0,lastIndex:0,source:'q'} ; null {flags:'g',exec:fn:exec/0,lastIndex:0,source:'q'} ; null {flags:'g',exec:fn:exec/0,lastIndex:0,source:'q'}
+RegExp.prototype.Symbol(Symbol.match).4 55 -627051171 !E:TypeError:Method RegExp.prototype.@@match called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@match called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@match called on incompatible receiver 1
+RegExp.prototype.Symbol(Symbol.match).5 55 277469382 !E:TypeError:Method RegExp.prototype.@@match called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@match called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@match called on incompatible receiver undefined
+RegExp.prototype.Symbol(Symbol.match).6 55 416602508 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore
+RegExp.prototype.Symbol(Symbol.matchAll).0 55 -157948981 RegExp String Iterator{done} RegExp{lastIndex!hc:0} ; RegExp String Iterator{done} RegExp{lastIndex!hc:0} ; RegExp String Iterator{done} RegExp{lastIndex!hc:0}
+RegExp.prototype.Symbol(Symbol.matchAll).1 55 1379276883 !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefined' {} ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefined' {} ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefined' {}
+RegExp.prototype.Symbol(Symbol.matchAll).2 55 -895232312 RegExp String Iterator{['',index:0,input:'true',groups:undefined],done} {constructor!h:fn:RegExp/2,e ; RegExp String Iterator{['',index:0,input:'3',groups:undefined],done} {constructor!h:fn:RegExp/2,exec ; RegExp String Iterator{['',index:0,input:'/a(b)?/g',groups:undefined],done} {constructor!h:fn:RegExp
+RegExp.prototype.Symbol(Symbol.matchAll).3 55 -959382477 RegExp String Iterator{done} {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; RegExp String Iterator{done} {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; RegExp String Iterator{done} {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'}
+RegExp.prototype.Symbol(Symbol.matchAll).4 55 -226766702 !E:TypeError:Method RegExp.prototype.@@matchAll called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@matchAll called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@matchAll called on incompatible receiver 1
+RegExp.prototype.Symbol(Symbol.matchAll).5 55 -1005366255 !E:TypeError:Method RegExp.prototype.@@matchAll called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@matchAll called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@matchAll called on incompatible receiver undefined
+RegExp.prototype.Symbol(Symbol.matchAll).6 55 -291920086 !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefined' {global:1,ignoreCase:'x',uni ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefined' {global:1,ignoreCase:'x',uni ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefined' {global:1,ignoreCase:'x',uni
+RegExp.prototype.Symbol(Symbol.replace).0 55 -1354277201 'true' RegExp{lastIndex!hc:0} ; '3' RegExp{lastIndex!hc:0} ; '/a(b)?/g' RegExp{lastIndex!hc:0}
+RegExp.prototype.Symbol(Symbol.replace).1 55 609883907 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {}
+RegExp.prototype.Symbol(Symbol.replace).2 55 1038072080 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct
+RegExp.prototype.Symbol(Symbol.replace).3 55 991547869 'true' {flags:'g',exec:fn:exec/0,lastIndex:0,source:'q'} ; '3' {flags:'g',exec:fn:exec/0,lastIndex:0,source:'q'} ; '/a(b)?/g' {flags:'g',exec:fn:exec/0,lastIndex:0,source:'q'}
+RegExp.prototype.Symbol(Symbol.replace).4 55 189888182 !E:TypeError:Method RegExp.prototype.@@replace called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@replace called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@replace called on incompatible receiver 1
+RegExp.prototype.Symbol(Symbol.replace).5 55 10532191 !E:TypeError:Method RegExp.prototype.@@replace called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@replace called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@replace called on incompatible receiver undefined
+RegExp.prototype.Symbol(Symbol.replace).6 55 496032524 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore
+RegExp.prototype.Symbol(Symbol.search).0 55 244136118 -1 RegExp{lastIndex!hc:0} ; -1 RegExp{lastIndex!hc:0} ; -1 RegExp{lastIndex!hc:0}
+RegExp.prototype.Symbol(Symbol.search).1 55 56708959 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {lastIndex:0} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {lastIndex:0} ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {lastIndex:0}
+RegExp.prototype.Symbol(Symbol.search).2 55 -1374057080 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver [object Object] {construct
+RegExp.prototype.Symbol(Symbol.search).3 55 -1447836924 -1 {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; -1 {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; -1 {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'}
+RegExp.prototype.Symbol(Symbol.search).4 55 641102750 !E:TypeError:Method RegExp.prototype.@@search called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@search called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@search called on incompatible receiver 1
+RegExp.prototype.Symbol(Symbol.search).5 55 662637661 !E:TypeError:Method RegExp.prototype.@@search called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@search called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@search called on incompatible receiver undefined
+RegExp.prototype.Symbol(Symbol.search).6 55 554517378 !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore ; !E:TypeError:Method RegExp.prototype.exec called on incompatible receiver #<Object> {global:1,ignore
+RegExp.prototype.Symbol(Symbol.split).0 55 -1922402244 ['true'] RegExp{lastIndex!hc:0} ; ['3'] RegExp{lastIndex!hc:0} ; ['/a(b)?/g'] RegExp{lastIndex!hc:0}
+RegExp.prototype.Symbol(Symbol.split).1 55 -135281110 !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefinedy' {} ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefinedy' {} ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefinedy' {}
+RegExp.prototype.Symbol(Symbol.split).2 55 189469350 ['t','r','u','e'] {constructor!h:fn:RegExp/2,exec!h:fn:exec/1,dotAll!rh:accessor,flags!rh:accessor,g ; ['3'] {constructor!h:fn:RegExp/2,exec!h:fn:exec/1,dotAll!rh:accessor,flags!rh:accessor,global!rh:acc ; ['/','a','(','b',')','?','/','g'] {constructor!h:fn:RegExp/2,exec!h:fn:exec/1,dotAll!rh:accessor,fla
+RegExp.prototype.Symbol(Symbol.split).3 55 -728739874 ['','ru',''] {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; ['3'] {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'} ; ['/a(',')?/g'] {flags:'g',exec:fn:exec/0,lastIndex:5,source:'q'}
+RegExp.prototype.Symbol(Symbol.split).4 55 683365408 !E:TypeError:Method RegExp.prototype.@@split called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@split called on incompatible receiver 1 ; !E:TypeError:Method RegExp.prototype.@@split called on incompatible receiver 1
+RegExp.prototype.Symbol(Symbol.split).5 55 -2076204151 !E:TypeError:Method RegExp.prototype.@@split called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@split called on incompatible receiver undefined ; !E:TypeError:Method RegExp.prototype.@@split called on incompatible receiver undefined
+RegExp.prototype.Symbol(Symbol.split).6 55 472526491 !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefinedy' {global:1,ignoreCase:'x',un ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefinedy' {global:1,ignoreCase:'x',un ; !E:SyntaxError:Invalid flags supplied to RegExp constructor 'undefinedy' {global:1,ignoreCase:'x',un
+new RegExp.0 71 865393069 RegExp{lastIndex!hc:0} ; RegExp{lastIndex!hc:0} ; RegExp{lastIndex!hc:0}
+RegExp().0 42 -1105789002 RegExp{lastIndex!hc:0} ; RegExp{lastIndex!hc:0} ; RegExp{lastIndex!hc:0}
+RegExp.escape.0 42 -430834791 !E:TypeError:input argument must be a string ; '\x33' ; !E:TypeError:input argument must be a string
+reentry 0ba2bb0ba2bb0ba2bb0ba2bb 9
+many ['a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a',20:'a',21:'a',22:'a',23:'a',24:'a',25:'a',26:'a',27:'a',28:'a',29:'a',30:'a',31:'a',32:'a',33:'a'..3000] ['a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a',20:'a',21:'a',22:'a',23:'a',24:'a',25:'a',26:'a',27:'a',28:'a',29:'a',30:'a',31:'a',32:'a',33:'a'..3001] 'babababababababababababababababababababa..6000#2080383311' 'b0b2b4b6b1b3b5b0b2b4b6b1b3b5b0b2b4b6b1b3..6001#1050038221' 3000 3000 'along-replacementalong-replacementalong-..51000#817075719' '\20ac;' 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..10000#-1048778233'

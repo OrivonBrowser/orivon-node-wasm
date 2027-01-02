@@ -6,49 +6,66 @@ A site ships an ordinary Node project, `node_modules` included and nothing chang
 
 ```bash
 npm create fastify@latest my-app && cd my-app && npm install
-npm install <this repository>/plugin # from a checkout: there is no package on npm yet
+npm install orivon-node-wasm orivon-sdk
 npx orivon-sdk build                 # dist-orivon/ is the site
 ```
 
-- **Node.js 27** (V8 15.6), not a rewrite of its API: `http`, `net`, `fs`, `child_process`, `worker_threads`, `vm`, `node:sqlite`, npm and npx are Node's own code.
+- **Node.js 27** (V8 15.6), not a rewrite of its API. It is an alpha, 27.0.0-alpha.0.5.0, and calls itself v27.0.0. These are Node's own code: `http`, `net`, `fs`, `child_process`, `worker_threads`, `vm`, `node:sqlite`, npm and npx.
 - **V8 with all its compilers**: Sparkplug, Maglev, TurboFan, Liftoff and the regular expression compiler write WebAssembly modules, which the browser's engine compiles.
 - **WebAssembly inside it**, with promise integration, and **native add-ons** compiled from their source for this system.
 
 V8's WebAssembly target comes from [**v8-wasm**](https://github.com/BrowserPorts/v8-wasm) by Ryan Wilson, moved here to a newer V8. Without it this project would not exist.
 
-## What there is today
+## Where it stands
 
-| Part | State |
+It works, and it is young: version 0.1.0. A project on Express, Fastify, NestJS, Next.js or Vite starts as it is, and the program answers the suites of Node.js and V8 as Node.js on Linux does, but for the tests named below.
+
+| It needs | Version |
 |---|---|
-| The source: patches, build, tests, plugin | Here |
-| A built `node.wasm`, and the package on npm | Not published yet: you build it. Until this line changes, a package named `orivon-node-wasm` on npm is not ours |
-| The host that runs it with its compilers on | **Not released yet.** The program asks its host for calls (`code_slots`, `code_fill`, `code_install`, `code_keep`; [INTERFACES.md](INTERFACES.md), N1); no [orivon-shim](https://github.com/OrivonBrowser/orivon-shim) that is out has all of them |
-| On orivon-shim 0.12.1, the newest release | Node.js runs on the command line (`run-tool`, below), and all 21 programs of `tests/smoke/` print what Linux prints: servers, child processes, Workers, WebAssembly. It has V8's interpreters alone: it turns `--jitless` on by itself, and a loop takes 10 to 70 times as long. The plugin does not run: it needs that host's `setProgram` |
+| [`orivon-sdk`](https://www.npmjs.com/package/orivon-sdk), which builds the site | 0.11.0 or later |
+| [`orivon-shim`](https://www.npmjs.com/package/orivon-shim), the host that runs the program. It comes with the SDK | 0.16.3 or later |
+| [Orivon](https://github.com/OrivonBrowser/orivon-mvp/releases), for whoever opens the site | 0.2.2 or later |
+| Node.js on your computer, for the build | 22.18 or later |
 
-So today you can read it, change it, and run it without the compilers. The numbers below were measured with that coming host, and every whole build so far was made with it too: on 0.12.1 a build is not proved, only its tool `torque` has run there. Please open an issue where it stops.
+What does not work, in short ([docs/limits.md](docs/limits.md) has all of it):
+
+- **Machine code.** A package with a native add-on needs a WebAssembly build or one that you compile; `next` builds with webpack, not Turbopack; TypeScript 7 gives way to 6.
+- **Speed and size.** See the tables below. A program has 4 GB at most, and all programs of one tab 8 GB together.
+- **The browser's own limits**: 64 programs at once, about 3,800 calls that wait for a promise at once inside one WebAssembly program, no address of the computer's network.
+- **Mostly tried on Linux on x64**, where every number here is from. In a tab of Orivon two small servers, one of them Express with a child process, answer on Windows on x64 and on a Mac with an Apple chip too. Outside a browser, in Node.js, this repository's own tests (`tests/machines`, 1,408 runs) pass on Linux on ARM, on a Mac with an Apple chip and on Windows on x64 and ARM. Not tried: a phone, an Intel Mac.
 
 ## What runs
 
-"Of" counts the tests that pass in the same Node.js built for Linux; every one of them is expected to pass here.
+Everything here is held to the same Node.js, or the same V8, built for Linux: a test that passes there is expected to pass here. In Orivon's engine, with the browser's sandbox on, on the program that is released:
 
-| Suite | Passes here |
+| Suite | Answers otherwise than on Linux |
 |---|---|
-| Node's own suite, in the Chromium of Orivon (Electron 44) | 7,541 of 7,573 |
-| Node's own suite, with Node 24 as the host | 7,550 of 7,581 |
-| test262, whole: by default and with `always_turbofan` | 102,985 of 102,985; four more compiler settings had all but one test, before `1330` mended it |
+| test262, whole (103,849 runs) | 0 |
+| V8's `wasm-spec-tests` (280) and `wasm-js` (139), each with four settings of the compilers | 0 |
+| V8's `mjsunit`: `compiler`, modules and regular expressions (1,279) | 0 |
+| V8's `mjsunit`: `wasm`, `maglev`, `regress` (5,307) | 11, beside the eight that [`tests/limits.tsv`](tests/limits.tsv) names: nine that V8's own list leaves out on this processor, two that map one memory at two addresses |
+| Node's tests of streams, WASI, links and paths (505) | 0 |
+| Node's tests of workers, `vm` and garbage collection (364) | 2: `pummel/test-vm-memleak` and `addons/cppgc-object` ([docs/limits.md](docs/limits.md)) |
+| This repository's own: `tests/parts` in every tier of the compilers (1,264 runs), `tests/direct` (64), `tests/compilers` (48), `tests/smoke` (21) | 3, which want over 3,800 calls or continuations to wait at once |
+
+Whole suites. Node's own ran on the program that is released; the others on a build of this source before its last repairs, which concern calls through tables, references in WebAssembly, the frames of hot functions, and memory that grows or rests:
+
+| Suite | Passes here, of what passes on Linux |
+|---|---|
+| Node's own suite, in Orivon's engine | 7,546 of 7,581 |
 | V8's `mjsunit`, by default | 8,945 of 8,969 |
 | The same with `stress_maglev`; `turbolev`; `always_turbofan` | 8,843 of 8,867; 8,900 of 8,924; 8,240 of 8,262 |
-| V8's `cctest`, 6,399 tests | All but 46 |
-| V8's `unittests`, 6,454 tests | All but 33 |
-| V8's `debugger`, `webkit`, `intl`, `wasm-js`, `wasm-spec-tests` | All |
+| test262 with `always_turbofan`; `turbolev` | All |
+| V8's `cctest`, 6,399 tests | All but 36 |
+| V8's `unittests`, 6,454 tests | All but 34 |
+| V8's `debugger`, `webkit`, `intl` | All |
 | V8's `message` (373) | All but 4 ([`tests/limits.tsv`](tests/limits.tsv)) |
-| V8's `inspector` (462), libuv's tests (507) | All but 2; all but 16 ([`tests/libuv/differences.tsv`](tests/libuv/differences.tsv)) |
+| V8's `inspector` (462), libuv's tests (507) | All but 2; all but 16, of the 18 that [`tests/libuv/differences.tsv`](tests/libuv/differences.tsv) names |
 
-The 24 of `mjsunit` are the same in each setting, but for two that fail natively too with `always_turbofan`: 14 want more memory than 32 bits address, 8 ask for something of another processor, and 2 map one memory at two addresses. With `always_turbofan`, `wasm/wasm-gc-inlining` counts as passed and fails four times in five: a function is optimised at another moment than the test expects, with no wrong value. In V8's settings `stress`, `always_sparkplug` and `jitless` an earlier build ran the suite too, with nothing left that has no known cause.
+Of Node's 35, 25 cannot pass in a tab: [`tests/limits.tsv`](tests/limits.tsv) names each with its reason, such as a `Buffer` over 2 GB or the registers of another processor. The other ten fail for reasons that are known ([docs/limits.md](docs/limits.md)), three of them for time alone.
+Of `mjsunit`'s 24, 14 want more memory than 32 bits address, 8 ask for something of another processor, and 2 map one memory at two addresses.
 
-25 of Node's tests cannot pass in a tab. [`tests/limits.tsv`](tests/limits.tsv) names each with its reason: a `Buffer` over 2 GB, the registers of another processor, a list of memory mappings that a WebAssembly program does not have. The other seven, six with Node 24 as the host, fail for reasons that are known ([docs/limits.md](docs/limits.md)).
-
-Seconds until the first right answer, from the address typed into Orivon's bar, against the same project in Node 24 on the same Linux machine:
+Seconds until the first right answer, from the address typed into Orivon's bar, against the same project in Node 24 on the same Linux machine. Measured on an earlier build of this source. Beside that one, on one machine in turns, the released one starts NestJS as fast, Express 4 to 6 % later, and Vite's page up to 10 % later at a later visit; Ghost's later visits are 14 % quicker:
 
 | Project | First visit | A later visit | Node 24 |
 |---|---|---|---|
@@ -62,7 +79,7 @@ Seconds until the first right answer, from the address typed into Orivon's bar, 
 | Vite 8 with React, its page drawn | 11.9 | 9.6 | 0.9 |
 | `next build --webpack`, to its end | 70.0 | 44.5 | 7 to 10 |
 
-**It is slow to start and it is large.** A later visit to a server takes 2 to 23 s where Node takes 0.2 to 2.6, and a tab holds 0.5 to 3 GB. A visitor downloads about 39 MB before the project's own files, 19.6 of them Node.js.
+**It is slow to start and it is large.** Of the 16 projects measured, most of them in the table, and `next build` aside, a first visit takes 3 to 39 s and a later one 2 to 23 s where Node takes 0.2 to 5.8 s, and a tab holds 0.5 to 3 GB. A visitor downloads about 40 MB before the project's own files, 19.8 of them Node.js.
 
 | Once it runs | Here | Node 24 |
 |---|---|---|
@@ -87,10 +104,11 @@ $NW_ROOT/run-tool ./node -p 'process.versions.v8'  # 5: prints the version of V8
 ```
 
 `NW_CLUSTER=1 scripts/configure.sh` before step 3 compiles several files of V8 at a time, which takes a third of the time. `node scripts/ship.mjs $SRC/out/Release/node <out.wasm>` makes the file a site ships:
-without debug sections, smaller, and already rewritten for the host. The names of its functions go to `<out.wasm>.names`. That, and the suites in `tests/`, want a checkout of orivon-shim as the host, since its npm package leaves out the script that rewrites a program:
+without debug sections, smaller, and already rewritten for the host. The names of its functions go to `<out.wasm>.names`. That wants `esbuild` beside the host,
+and the suites in `tests/` want a checkout of orivon-shim, since its npm package leaves out some of its scripts:
 
 ```bash
-git clone --branch v0.12.1 --depth 1 https://github.com/OrivonBrowser/orivon-shim && npm ci --prefix orivon-shim
+git clone --branch v0.16.3 --depth 1 https://github.com/OrivonBrowser/orivon-shim && npm ci --prefix orivon-shim
 export NW_HOST=$PWD/orivon-shim
 ```
 
@@ -111,7 +129,7 @@ export NW_HOST=$PWD/orivon-shim
 | `scripts/` | `sources.sh` fetches and patches, `configure.sh`, `build.sh <target>`, `save-patch.sh` keeps a change |
 | `tests/` | Node's and V8's own suites, judged by the same Node built for Linux, and tests of this project's own |
 | `plugin/` | The [`orivon-sdk`](https://www.npmjs.com/package/orivon-sdk) plugin and what it puts in the page |
-| `packaging/` | What the built program is made of, with the licence of each part |
+| `packaging/` | What the built program is made of, with the licence of each part, and how a release is made ([RELEASE.md](packaging/RELEASE.md)) |
 | [INTERFACES.md](INTERFACES.md) | What the parts agree on |
 
 ## Licence

@@ -1,0 +1,84 @@
+compiled before the debugger: run 1425 pad 2647
+script known
+break at add3, run(5) -> 30, 5 hits
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+removed, run(500) -> 126750, 0 hits
+break again, run(3) -> 15, 3 hits
+  $func0:64 < $run:84 $var0=i32
+  $func0:64 < $run:84 $var0=i32
+  $func0:64 < $run:84 $var0=i32
+  run(2) = 9
+stepped -> , 26 hits
+  :0 < :11
+  :10 < :11
+  :61 < :11
+  :76
+  :28 < :76
+  $run:80 < :50
+  $run:82 < :50
+  $run:84 < :50
+  $func0:62 < $run:84
+  $func0:64 < $run:84
+  $func0:66 < $run:84
+  $func0:67 < $run:84
+  $func0:69 < $run:84
+  $func0:70 < $run:84
+  $func0:72 < $run:84
+  $func0:73 < $run:84
+  $run:86 < :50
+  $run:87 < :50
+  $run:89 < :50
+  $run:91 < :50
+  $run:93 < :50
+  $run:94 < :50
+  $run:96 < :50
+  $run:98 < :50
+  $run:99 < :50
+  $run:80 < :50
+left alone, run(500) -> 126750, 0 hits
+compiled after the debugger: run 1475 pad 2647
+script known
+break at add3, run(5) -> 35, 5 hits
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+  $func0:62 < $run:84 $var0=i32
+removed, run(500) -> 127250, 0 hits
+break again, run(3) -> 18, 3 hits
+  $func0:64 < $run:84 $var0=i32
+  $func0:64 < $run:84 $var0=i32
+  $func0:64 < $run:84 $var0=i32
+  run(2) = 11
+stepped -> , 26 hits
+  :0 < :11
+  :10 < :11
+  :61 < :11
+  :76
+  :28 < :76
+  $run:80 < :50
+  $run:82 < :50
+  $run:84 < :50
+  $func0:62 < $run:84
+  $func0:64 < $run:84
+  $func0:66 < $run:84
+  $func0:67 < $run:84
+  $func0:69 < $run:84
+  $func0:70 < $run:84
+  $func0:72 < $run:84
+  $func0:73 < $run:84
+  $run:86 < :50
+  $run:87 < :50
+  $run:89 < :50
+  $run:91 < :50
+  $run:93 < :50
+  $run:94 < :50
+  $run:96 < :50
+  $run:98 < :50
+  $run:99 < :50
+  $run:80 < :50
+left alone, run(500) -> 127250, 0 hits

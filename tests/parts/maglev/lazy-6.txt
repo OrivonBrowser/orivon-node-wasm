@@ -1,0 +1,13 @@
+c.m(i): 2283575024 of 92
+b+1: 2160402442 of 92
+b|0: 999998654 of 92
+[...it].join(): 1131739828 of 92
+obj.g+i: 2080914616 of 92
+obj.n+1n: 3409629480 of 92
+({[obj.s]:d,...obj.f}).k: 3859875592 of 92
+Math.clz32(obj.v): 1236589864 of 92
+"abcdefghi".slice(obj.v): 905001728 of 92
+smis.find((x)=>hit(x)===3): 3000256842 of 92
+Array.from(smis,(x)=>hit(x)*2).join(): 2903807296 of 92
+(()=>{function*g(){yield hit(1);yield d}return [...g()].join()})(): 857953306 of 92
+obj?.f(1)??d: 2402823524 of 92

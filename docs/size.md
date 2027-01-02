@@ -2,7 +2,7 @@
 
 `scripts/ship.mjs <linked> <out>` makes what a site ships; `scripts/size/parts.py <program> [<linker's map>]` says where the bytes are; `scripts/size/bench.js` times a loop of each part.
 
-What ships is 57.1 MB, 19.6 MB with gzip and 15.7 MB with zstd. What that saves, measured on a program of 55 MB:
+What ships is 57.7 MB, 19.8 MB as the gzip copy that the plugin makes and 15.7 MB with zstd. What that saves, measured on a program of 55 MB:
 
 | Part of the program, MB | As linked | Shipped | What does it |
 |---|---|---|---|

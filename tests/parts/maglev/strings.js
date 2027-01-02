@@ -1,0 +1,12 @@
+// Flags: --allow-natives-syntax --expose-gc
+// Characters of every kind of string (sequential, joined and not yet flat, a slice, one that became another, of one and of two bytes, surrogates that are whole and halves) at every index, with values alive in all registers.
+const turbo=%IsTurbofanEnabled();let n=0;
+const one='abcdefghijklmnopqrstuvwxyz0123456789',two='\u4e2d\u6587\u{1f600}\ud83dx\ude00\u00ff\u0100yz\u{10ffff}\ud800';
+const thin=()=>{const s=('th'+n+'in'+two).slice(0,9)+'q'+n;const o={};o[s]=1;return s};
+const S={one:()=>one,two:()=>two,cons1:()=>one+one.slice(3)+n,cons2:()=>two+one+n,slice1:()=>one.slice(2,30),slice2:()=>(two+two+two).slice(3,20),thin,char:()=>'x',empty:()=>'',flat:()=>{const s=one+two+n;s.charCodeAt(0);return s},number:()=>String(123456789012+n)};
+const IDX=[0,1,2,3,4,5,6,7,8,11,12,25,1000,-1,-2,1.5,NaN,-0,2**30,2**31,2**32];
+const OPS=['s.charCodeAt(i)','s.codePointAt(i)','s[i]','s.charAt(i)','s.at(i)','s.charCodeAt(i)+s.codePointAt(i)','s[i]===s.charAt(i)','String.fromCharCode(s.charCodeAt(i))','s.codePointAt(i)===s.charCodeAt(i)?i:s.length','s.slice(i)','s.substring(i,3)','s.indexOf(s[i])','s.startsWith("b",i)','(s+i).length','s[i]<"m"','s.charCodeAt(i)|0','s[i]+s[i+1]','`${s[i]}${i}`'];
+const show=(v)=>Array.isArray(v)?'['+v.map(show)+']':Object.is(v,-0)?'-0':typeof v==='string'?Array.from({length:v.length},(_, i)=>v.charCodeAt(i).toString(36)).join('.'):''+v;const hash=(t)=>{let h=17;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h>>>0};
+const SH=[(op)=>`function(s,i,a,b,c,d,e,g){return ${op}}`,(op)=>`function(s,i,a,b,c,d,e,g){const p=a+b,q=c*0.5,r=d+c,t=e.x,u=g|0,w=a-1;const z=${op};return [z,s.length,i,p,q,r,t,u,w,a,b,c,d,e.x,g]}`,(op)=>`function(s,i,a,b,c,d,e,g){let t=0,out=[];for(let k=0;k<3;k++){const z=${op};out.push(z);t+=k*0.5+a;i=i+b}return [out,t,i,s,d]}`];
+for(const op of OPS){const out=[];for(const sh of SH)for(const k in S)for(const oob of [false,true]){const f=(0,eval)('('+sh(op).replace('{','{/*'+n+++'*/')+')');%PrepareFunctionForOptimization(f);const o={x:'o'};f(S.one(),1,1,2,3,'d',o,4.5);f(S[k](),0,1,2,3,'d',o,4.5);if(oob)f(S[k](),50,1,2,3,'d',o,4.5);if(turbo)%OptimizeFunctionOnNextCall(f);else %OptimizeMaglevOnNextCall(f);
+   for(const i of IDX)out.push(show(f(S[k](),i,1,2,3,'d',o,4.5)));}print(op+': '+hash(out.join('|'))+' '+out.length);if(arguments[0]===op)for(const l of out)print('  '+l);}

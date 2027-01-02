@@ -1,0 +1,309 @@
+  restart: Restarting frame failed
+unoptimized restart 0 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+unoptimized restart 1 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+unoptimized restart 2 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+maglev restart 0 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+maglev restart 1 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+maglev restart 2 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+turbofan restart 0 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+turbofan restart 1 -> 7 after 1 pauses, top mid4 leaf4
+  restart: Restarting frame failed
+turbofan restart 2 -> 7 after 1 pauses, top mid4 leaf4
+unoptimized edit 515 -> setScriptSource functionality no longer available 515 101
+maglev edit 515 -> setScriptSource functionality no longer available 515 101
+turbofan edit 515 -> setScriptSource functionality no longer available 515 101
+unoptimized exceptions none -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+unoptimized exceptions none ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+unoptimized exceptions caught -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false inner@ignored.js:1:26 < main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+unoptimized exceptions caught ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+unoptimized exceptions uncaught -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+unoptimized exceptions uncaught ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+unoptimized exceptions all -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false inner@ignored.js:1:26 < main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+unoptimized exceptions all ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+maglev exceptions none -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+maglev exceptions none ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+maglev exceptions caught -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false inner@ignored.js:1:26 < main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+maglev exceptions caught ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+maglev exceptions uncaught -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+maglev exceptions uncaught ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+maglev exceptions all -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false inner@ignored.js:1:26 < main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+maglev exceptions all ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+turbofan exceptions none -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+turbofan exceptions none ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+turbofan exceptions caught -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false inner@ignored.js:1:26 < main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+turbofan exceptions caught ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+turbofan exceptions uncaught -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+turbofan exceptions uncaught ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+turbofan exceptions all -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:34 < main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step helper@ignored.js:0:49 < main@app.js:1:38 < @.edit.run.js:47:12
+  step helper@ignored.js:0:53 < main@app.js:1:38 < @.edit.run.js:47:12
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false inner@ignored.js:1:26 < main@app.js:1:63 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+turbofan exceptions all ignored -> 3,3,raise3 raise9
+  other main@app.js:1:18 < @.edit.run.js:47:12
+  step main@app.js:1:38 < @.edit.run.js:47:12
+  step cb@app.js:0:17 < helper@ignored.js:0:34 < main@app.js:1:38
+  step cb@app.js:0:30 < helper@ignored.js:0:34 < main@app.js:1:38
+  step main@app.js:1:63 < @.edit.run.js:47:12
+  step main@app.js:1:77 < @.edit.run.js:47:12
+  step main@app.js:1:86 < @.edit.run.js:47:12
+  exception uncaught=false raise@ignored.js:2:20 < main@app.js:1:86 < @.edit.run.js:47:12
+  step main@app.js:1:110 < @.edit.run.js:47:12
+  promiseRejection uncaught=false raise@ignored.js:2:20 < @app.js:2:69 < @.edit.run.js:47:61
+  promiseRejection uncaught=true raise@ignored.js:2:20 < unhandled@app.js:4:38 < @.edit.run.js:47:105
+unoptimized async c
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35]
+unoptimized async d
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 then1:3:80] <- Promise.then[d:3:48]
+unoptimized async e
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 g:4:34 e:5:38]
+unoptimized async f
+  a@as.js:0:34 < @.edit.run.js:60:9 await[f:6:41]
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[f:6:61]
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 f:6:82]
+maglev async c
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35]
+maglev async d
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 then1:3:80] <- Promise.then[d:3:48]
+maglev async e
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 g:4:34 e:5:38]
+maglev async f
+  a@as.js:0:34 < @.edit.run.js:60:9 await[f:6:41]
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[f:6:61]
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 f:6:82]
+turbofan async c
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35]
+turbofan async d
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 then1:3:80] <- Promise.then[d:3:48]
+turbofan async e
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 g:4:34 e:5:38]
+turbofan async f
+  a@as.js:0:34 < @.edit.run.js:60:9 await[f:6:41]
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[f:6:61]
+  a@as.js:0:34 < @.edit.run.js:60:9 await[b:1:44] <- await[c:2:35 f:6:82]

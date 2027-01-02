@@ -5,27 +5,46 @@ A plugin of [`orivon-sdk`](https://www.npmjs.com/package/orivon-sdk) that makes 
 ```bash
 npm create fastify@latest my-app     # or any project you have
 cd my-app && npm install
-npm install <the repository>/plugin   # from a checkout: there is no package on npm yet
+npm install orivon-node-wasm orivon-sdk
 npx orivon-sdk build                 # dist-orivon/ is the site
+npx orivon-sdk preview               # serves it on this computer: open the address in Orivon
 ```
 
-The package is not on npm yet, and it needs the orivon-shim after 0.12.1: the [README of the repository](../README.md) says what works today.
+To start from nothing, `npx orivon-sdk init my-app --template node` writes a small server with its page.
+
+| It needs | Version |
+|---|---|
+| `orivon-sdk` | 0.11.0 or later. One whose `orivon-shim` is older than 0.16.3 is refused by the build, which says so |
+| [Orivon](https://github.com/OrivonBrowser/orivon-mvp/releases), for whoever opens the site | 0.2.2 or later |
+| Node.js on your computer | 22.18 or later |
+
+The Node.js in it is 27.0.0-alpha.0.5.0, an alpha of version 27 that calls itself v27.0.0. It was tried in depth on Linux on x64. In a tab two small servers answer on Windows and on a Mac with an Apple chip too, and outside a browser its own tests pass there and on ARM.
 
 Nothing in the project is changed and nothing is written for it. In the visitor's tab it runs on Node.js itself, compiled to WebAssembly with V8 inside, with real sockets and files under the permissions the visitor grants. The page says
 in one line what happens while the program starts, and shows the program's own page over the whole tab once one of its ports is listened on. The button "Console" shows what the program prints and takes a line for its input. Files are kept between visits. One tab runs the program, and another starts it when the first closes.
 
 ## What starts
 
-The `start` script of `package.json`, as `npm start` runs it (`prestart` and `poststart` too), else the `main` file, else `server.js` or `index.js`, else `npm run dev`. To start something else write `"orivon": { "start": "npm run dev" }` in
+The `start` script of `package.json`, as `npm start` runs it (`prestart` and `poststart` too), else the `main` file, else `server.js` or `index.js`, else `npm run dev`. `node .` and `node <folder>` start the `main` of that folder's `package.json`, else its `index.js`, as on your computer. To start something else write `"orivon": { "start": "npm run dev" }` in
 `package.json`: any command line. A script that is one command of `node_modules/.bin` (`next start`, `vite`), or one `node` command, with nothing before or after it, is started without npm, with the variables npm gives it: that saves a visitor about a second. A project installed on Windows gives the same commands: what npm writes there in place of links (`x`, `x.cmd`, `x.ps1`) is read, and does not ship. `/bin/sh` and the usual utilities, `npm` and `npx` are there for the program, so `exec`, `shell: true`, `npm run <script>`, `npx <tool>` and the commands of `node_modules/.bin` work as on Linux.
 
 ## What ships
 
-The folder as it is, `node_modules` and what you built included: run the project's own `build` first where its start needs one. **Every visitor can read all of it.** Left out are `.git`, `.env*` files, `.next/cache`, private keys and npm's passwords (`!certs/server.key` in `orivon.ignore` ships one all the same), links to what is left out, what `orivon.ignore` names (a file read
-as `.npmignore` is, or a list at `orivon.ignore` in `package.json`), `orivon-sdk` and this package, and machine code but the add-ons you compile for the site (below). A package that has a WebAssembly build of its machine code (`esbuild`, `rollup`, `sharp`, and those built with napi-rs that publish one) gets it: the build fetches it
+The folder as it is, `node_modules` and what you built included: run the project's own `build` first where its start needs one. **Every visitor can read all of it.** Left out are:
+
+- `.git`, `.next/cache`, `orivon-sdk` and this package, and machine code but the add-ons you compile for the site (below).
+- What `orivon.ignore` names: a file read as `.npmignore` is (`*`, `**`, `?`, `[a-z]`), or a list at `orivon.ignore` in `package.json`.
+- What is there for secrets: `.env*`, `.dev.vars`, `.aws/`, `.ssh/`, `.gnupg/`, `.kube/`, `.azure/`, `.docker/config.json`, `.pgpass` and the like. What the program needs of a `.env` file goes into the option `env` (below), **whose values every visitor can read too**: give it none that is a secret. A start
+  that reads the file itself (`node --env-file=.env server.js`) ends at once in the tab, and the build says so: write one without it as `orivon.start`.
+- A file of your own, whatever its name, of up to 256 KB that holds a private key (PEM of any kind, OpenSSH, PGP, PuTTY, the JSON of a service account), and npm's passwords. The build names each. `!certs/server.key` in `orivon.ignore` ships one all the same.
+  **Other secrets it does not know**: a password in a file of settings, a token in your code. A package in `node_modules` ships with what it brings, a key for its tests among it, since everybody has that from npm: a package that is not public, name its secrets in `orivon.ignore`.
+- Links to what is left out.
+
+A package that has a WebAssembly build of its machine code (`esbuild`, `rollup`, `sharp`, and those built with napi-rs that publish one) gets it: the build fetches it
 from npm at the version you have and leaves your `node_modules` alone.
 
-A site holds no links. A `node_modules` that pnpm laid ships as npm lays it, each package once, as `pnpm install --node-linker=hoisted` does; code that names a path below `node_modules/.pnpm` finds nothing there. A package of the project's own workspace ships once, as the folder it is, and is linked into `node_modules` in the site's storage at the first visit. A site holds 512 MiB, Node.js (120 MiB) among them: the packages of a project over that ship without their source maps, C sources, documents and type declarations, and the build says so.
+A site holds no links. A `node_modules` that pnpm laid ships as npm lays it, each package once, as `pnpm install --node-linker=hoisted` does; code that names a path below `node_modules/.pnpm` finds nothing there. A package of the project's own workspace ships once, as the folder it is, and is linked into `node_modules` in the site's storage at the first visit. A site holds 512 MiB, of which Node.js and the page take about 60. The packages of a project over that ship without source maps, then without C sources, documents and type declarations, as far as it takes, and the build says so. Licences and notices stay, and so does the library of `typescript`, but
+a start that compiles TypeScript (`nest start`, `tsc`) reads the declarations of the packages too, so start what your build wrote.
 
 | Package | What ships in the place of its machine code, and by what rule |
 |---|---|
@@ -46,7 +65,7 @@ The project's own files are put into the site's storage at the first visit, wher
 What happens to a package with C, C++ or Rust in it:
 
 1. One that publishes a WebAssembly build is given that (the table above). Any other ships once you compile it for this Node.js, on your computer, with the
-   [orivon-wasix kit](https://github.com/OrivonBrowser/orivon-shim) on `PATH`, Python and `make`: `npx orivon-node-wasm rebuild`, every package that brings its source, or the ones you name.
+   orivon-wasix kit **0.1.1** on `PATH`, its `orivon-setup` run once ([Linux](https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-linux-x64.tar.xz) on x64, [Mac with Apple's processor](https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-darwin-arm64.tar.xz), [Mac with Intel's](https://github.com/OrivonBrowser/orivon-shim/releases/download/v0.12.1/orivon-wasix-0.1.1-darwin-x64.tar.xz)), Python and `make`: `npx orivon-node-wasm rebuild`, every package that brings its source, or the ones you name. 0.4.3, the kit of `orivon-sdk` 0.11.0, will do as well. `rebuild` warns where another is first on `PATH`: C++ made with that one may end the program as it is loaded.
 2. The package is built by its own install script and its own build files, which are told that the system is Linux and the processor `wasm32`. What would fetch machine code (`prebuild-install`) finds none, and what looks for one finds what was built.
 3. `node_modules` stays as it was, for the Node.js of your computer. What is made lies in `node_modules/.orivon-addons`, and the next build of the site ships it in the place where the package looks.
 4. Node-API, V8, libuv, OpenSSL, zlib and the C library are the program's, as on Linux; C++'s library is each add-on's own.
@@ -75,7 +94,7 @@ The plugin reads your code and your scripts for the ports it listens on and asks
 | `connect` | The servers the program connects to, `host:port` separated by commas, `*:*` for any, `none` for none |
 | `port` | The port it listens on, or a list |
 | `start` | The command line to start, in place of the one above |
-| `args`, `env` | Arguments and variables added to the start |
+| `args`, `env` | Arguments and variables added to the start. Every visitor can read them |
 | `memory` | A size such as `2GiB`, where it needs more than 1 GiB |
 | `storage` | The most room its files may take on the visitor's disk, such as `2GiB`: the browser holds the program to it, and a write past it ends in `ENOSPC`. Without it nothing limits them, and the browser's question says so |
 | `udp` | The value of `net.udp` in the manifest, where it uses UDP |
@@ -94,7 +113,7 @@ The console has the words a developer needs: the port or the server that `orivon
 
 ## What a visit moves
 
-Orivon reads the whole site at the first visit, whatever of it is used, and then keeps it. A site for a "hello world" is 39 MB: 19.5 are Node.js itself, 13 its language data, 2.5 `npm`, 1.8 the page and 1 the shell. All but the page and what is small lies in it as gzip copies, since many hosts
+Orivon reads the whole site at the first visit, whatever of it is used, and then keeps it. A site for a "hello world" is 40 MB: 19.8 are Node.js itself, 13.4 its language data, 2.5 `npm`, 2 the page, 1.2 the shell and 1 the licences and what is small. All but the page and what is small lies in it as gzip copies, since many hosts
 compress no file whose kind they do not know, and is unpacked as it arrives. After that a program reads what it opens: 5 of the 32 pieces of the language data at a start, and `npm` when it is run.
 
 ## A page of your own
@@ -138,7 +157,7 @@ changed owes the source of its change, and its `SOURCE.txt` has to say where tha
 
 ## For who builds the program
 
-The package's `program/` folder holds `node.wasm`, `icudt.dat`, `include/node/` and `symbols.txt` (Node's headers and the names its program gives an add-on), `npm/` (Node's own `deps/npm`), `THIRD-PARTY-NOTICES` and `program.json` (`{ "version", "icuFile" }`); `ORIVON_NODE_PROGRAM` names another folder.
+The package's `program/` folder holds `node.wasm`, `icudt.dat`, `include/node/` and `symbols.txt` (Node's headers and the names its program gives an add-on), `runnable.mjs` (the host's rewriting of a library, done as an add-on is built), `npm/` (Node's own `deps/npm`), and the papers `SOURCE.txt`, `COPYING.AGPL-3.0` and `THIRD-PARTY-NOTICES`. `ORIVON_NODE_PROGRAM` names another folder.
 
 ```bash
 node --test test/unit.test.js

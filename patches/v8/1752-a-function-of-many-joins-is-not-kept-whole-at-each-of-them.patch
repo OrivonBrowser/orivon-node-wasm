@@ -1,0 +1,100 @@
+diff --git a/deps/v8/src/maglev/maglev-graph-builder.cc b/deps/v8/src/maglev/maglev-graph-builder.cc
+index 69fe4b2..5719237 100644
+--- a/deps/v8/src/maglev/maglev-graph-builder.cc
++++ b/deps/v8/src/maglev/maglev-graph-builder.cc
+@@ -16725,6 +16725,10 @@ void MaglevGraphBuilder::OsrPrewalk() {
+   }
+ }
+ 
++#if V8_TARGET_ARCH_WASM
++static constexpr size_t kMaxGraphBytes = 512 * MB;
++#endif
++
+ void MaglevGraphBuilder::BuildBody() {
+   OsrPrewalk();
+   if (should_abort_compilation_) return;
+@@ -16738,6 +16742,16 @@ void MaglevGraphBuilder::BuildBody() {
+   for (iterator_.SetOffset(entrypoint_); !iterator_.done();
+        iterator_.Advance()) {
+     local_isolate_->heap()->Safepoint();
++#if V8_TARGET_ARCH_WASM
++    // What is known at each place where control flow joins is kept, and in a
++    // long function that is much at each of many: 1,500 destructured arrays take
++    // 2 GB, and the program has 4 GB for everything. Such a function stays with
++    // the compiler before this one.
++    if (V8_UNLIKELY(zone()->allocation_size() > kMaxGraphBytes)) {
++      should_abort_compilation_ = true;
++      return;
++    }
++#endif
+     int offset = iterator_.current_offset();
+     if (V8_UNLIKELY(IsLoopHeader(offset))) {
+       if (loop_headers_to_peel_.Contains(offset)) {
+diff --git a/deps/v8/src/maglev/maglev-known-node-aspects.h b/deps/v8/src/maglev/maglev-known-node-aspects.h
+index 20a741d..7309319 100644
+--- a/deps/v8/src/maglev/maglev-known-node-aspects.h
++++ b/deps/v8/src/maglev/maglev-known-node-aspects.h
+@@ -387,32 +387,36 @@ class KnownNodeAspects {
+   KnownNodeAspects& operator=(KnownNodeAspects&& other) = delete;
+ 
+   KnownNodeAspects* Clone(Zone* zone) const {
+-    const size_t copied =
+-        copied_ + available_expressions_.size() + node_infos_.size();
+-    const bool copies_all = copied <= kMaxCopied;
+-    const bool with_expressions =
+-        copies_all || available_expressions_.size() <= kMaxClonedExpressions;
+-    const bool with_node_infos =
+-        copies_all || node_infos_.size() <= kMaxClonedNodeInfos;
+-    if (V8_LIKELY(with_expressions && with_node_infos)) {
++    const size_t constant_properties = Count(loaded_constant_properties_);
++    const size_t properties = Count(loaded_properties_);
++    const size_t copied = copied_ + available_expressions_.size() +
++                          node_infos_.size() + constant_properties +
++                          properties;
++    if (V8_LIKELY(copied <= kMaxCopied)) {
+       KnownNodeAspects* clone = zone->New<KnownNodeAspects>(*this);
+       clone->copied_ = copied;
+       return clone;
+     }
++    // Eight times as many, and the maps have to be smaller still.
++    const int shift = copied <= 8 * kMaxCopied ? 0 : 3;
+     KnownNodeAspects* clone = zone->New<KnownNodeAspects>(zone);
+-    clone->copied_ = copied_;
+-    clone->loaded_constant_properties_ = loaded_constant_properties_;
+-    clone->loaded_properties_ = loaded_properties_;
++    clone->copied_ = copied;
++    if (constant_properties <= kMaxClonedProperties >> shift) {
++      clone->loaded_constant_properties_ = loaded_constant_properties_;
++    }
++    if (properties <= kMaxClonedProperties >> shift) {
++      clone->loaded_properties_ = loaded_properties_;
++    }
+     clone->loaded_tagged_keyed_properties_ = loaded_tagged_keyed_properties_;
+     clone->loaded_context_constants_ = loaded_context_constants_;
+     clone->loaded_context_slots_ = loaded_context_slots_;
+     clone->may_have_aliasing_contexts_ = may_have_aliasing_contexts_;
+     clone->effect_epoch_ = effect_epoch_;
+     clone->virtual_objects_ = virtual_objects_;
+-    if (with_expressions) {
++    if (available_expressions_.size() <= kMaxClonedExpressions >> shift) {
+       clone->available_expressions_ = available_expressions_;
+     }
+-    if (with_node_infos) {
++    if (node_infos_.size() <= kMaxClonedNodeInfos >> shift) {
+       clone->node_infos_ = node_infos_;
+       clone->side_effects_require_invalidation_ =
+           side_effects_require_invalidation_;
+@@ -1030,6 +1034,13 @@ class KnownNodeAspects {
+   static constexpr size_t kMaxCopied = 512 * 1024;
+   static constexpr size_t kMaxClonedExpressions = 512;
+   static constexpr size_t kMaxClonedNodeInfos = 1024;
++  static constexpr size_t kMaxClonedProperties = 512;
++  template <typename Properties>
++  static size_t Count(const Properties& properties) {
++    size_t count = 0;
++    for (const auto& [name, objects] : properties) count += objects.size();
++    return count;
++  }
+   NodeInfos node_infos_;
+   VirtualObjectList virtual_objects_;
+ 

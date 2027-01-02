@@ -10,11 +10,13 @@ const KINDS = [
   ['documents', /\.(?:md|markdown)$/i],
   ['type declarations', /\.d\.[cm]?ts$/]
 ]
+/** What stays whatever its kind: a package goes out with its licence and its notices, and TypeScript compiles nothing without the declarations of its own library. */
+const KEPT = /(?:licen[cs]e|copying|copyright|notice)[^/]*$|(?:^|\/)licen[cs]es\/|(?:^|\/)typescript\/lib\//i
 const MIB = 2 ** 20
 
 const sizeOf = ({ absolute, bytes }) => bytes?.length ?? statSync(absolute).size
 
-/** `files` within `room` bytes, `{ files, findings }`. A licence is no document, and what orivon.ignore says is done already. */
+/** `files` within `room` bytes, `{ files, findings }`. What orivon.ignore says is done already. */
 export function slim (files, room) {
   let size = 0
   const sizes = new Map(files.map((file) => { const own = sizeOf(file); size += own; return [file, own] }))
@@ -24,7 +26,7 @@ export function slim (files, room) {
   let left = files
   for (const [name, pattern] of KINDS) {
     if (size <= room) break
-    const gone = new Set(left.filter(({ path }) => path.includes('node_modules/') && pattern.test(path)))
+    const gone = new Set(left.filter(({ path }) => path.includes('node_modules/') && pattern.test(path) && !KEPT.test(path)))
     if (gone.size === 0) continue
     for (const file of gone) size -= sizes.get(file)
     left = left.filter((file) => !gone.has(file))
@@ -32,6 +34,7 @@ export function slim (files, room) {
   }
   const findings = []
   if (out.length > 0) findings.push(hint('node_modules', `with Node.js the project's ${Math.round(before / MIB)} MiB are more than a site may hold (${MOST_SITE_BYTES / MIB} MiB), so its packages ship without ${out.join(', ')}: ${Math.round(size / MIB)} MiB`))
+  if (out.includes('type declarations') && left.some(({ path }) => path.endsWith('node_modules/typescript/package.json'))) findings.push(warning('node_modules/typescript', 'the packages ship without their type declarations, which a start that compiles TypeScript reads (`tsc`, `nest start`): start what the build wrote instead, such as `node dist/main.js`, or leave out what the program does not need'))
   if (size > room) {
     const packages = new Map()
     for (const file of left) {

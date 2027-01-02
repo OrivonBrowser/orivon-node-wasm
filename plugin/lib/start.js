@@ -1,9 +1,10 @@
 // What a project starts with, as on a computer: `npm start` where package.json has the script, else its `main` file, else
 // server.js or index.js, else `npm run dev`. `orivon.start` in package.json, or the plugin's option `start`, says another command.
-import { readFileSync, statSync } from 'node:fs'
-import { join, posix } from 'node:path'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { join, posix, relative, sep } from 'node:path'
 import { commandOf } from './bin.js'
-import { problem } from './findings.js'
+import { problem, warning } from './findings.js'
+import { manifestOf } from './packages.js'
 
 export const NPM = '/usr/lib/node_modules/npm/bin/npm-cli.js'
 const NPX = '/usr/lib/node_modules/npm/bin/npx-cli.js'
@@ -63,8 +64,48 @@ export function scriptAt (args) {
 function fileNamed (dir, name) {
   const base = posix.normalize(name.replaceAll('\\', '/'))
   if (base.startsWith('..') || posix.isAbsolute(base)) return undefined
-  return [base, `${base}.js`, `${base}.json`, `${base}.cjs`, `${base}.mjs`, posix.join(base, 'index.js')].find((path) => isFile(join(dir, path)))
+  const found = [base, `${base}.js`, `${base}.json`, `${base}.cjs`, `${base}.mjs`].find((path) => isFile(join(dir, path)))
+  return found ?? mainFile(dir, base) ?? [posix.join(base, 'index.js')].find((path) => isFile(join(dir, path)))
 }
+
+/** What the package.json of the folder `base` names as its `main`, from the project's folder; undefined where it names nothing of the project. */
+function mainOf (dir, base, main = manifestOf(join(dir, base))?.main) {
+  const path = typeof main === 'string' && main !== '' ? posix.join(base, main.replaceAll('\\', '/')) : '..'
+  return path.startsWith('..') ? undefined : path
+}
+
+/** The file that `main` is, as Node looks for it. */
+function mainFile (dir, base, named) {
+  const main = mainOf(dir, base, named)
+  return main === undefined ? undefined : [main, `${main}.js`, `${main}.json`, `${main}.cjs`, `${main}.mjs`, posix.join(main, 'index.js')].find((path) => isFile(join(dir, path)))
+}
+
+/** What to say after a file that is not there, where the project's own build may be what writes it. */
+function unbuilt (dir, name, scripts) {
+  const path = posix.normalize(String(name).replaceAll('\\', '/')).replace(/^\.\//, '')
+  const folder = path.includes('/') ? path.slice(0, path.indexOf('/')) : undefined
+  if (folder === undefined || folder === '..') return ''
+  const script = ['build', ...Object.keys(scripts)].find((one) => typeof scripts[one] === 'string' && /^(?:build|compile|bundle|transpile)\b/.test(one))
+  // In a folder that is there a name may only be misspelt.
+  if (existsSync(join(dir, folder)) && !/^(?:dist|build|\.\w+)$/.test(folder) && (script === undefined || !/^(?:out|output|lib)$/.test(folder))) return ''
+  return `: run the project's build first${script === undefined ? '' : ` (\`npm run ${script}\`)`}`
+}
+
+/** What a start names that is a file of the project and does not ship: the program would not find it in the tab. `shipped` are the paths of the site. */
+export function unshipped (dir, start, lines, shipped) {
+  // A package of the workspace ships as the folder it is a link to.
+  const ships = (name) => shipped.has(name) || shipped.has(relative(realpathSync(dir), realpathSync(join(dir, name))).split(sep).join('/'))
+  const findings = []
+  const names = new Set([...(start.args ?? []), ...lines.flatMap((line) => line.split(/[\s"'=;&|()]+/))].map((word) => posix.normalize((/^--[\w-]+=(.+)$/.exec(word)?.[1] ?? word).replace(`${APP}/`, ''))))
+  if (start.script !== undefined && !ships(start.script)) findings.push((start.script.includes('node_modules/') ? warning : problem)('package.json', `${start.from} starts ${start.script}, which does not ship: see what is said of that file, and orivon.ignore`))
+  for (const name of names) {
+    if (name === start.script || name.startsWith('..') || !isFile(join(dir, name)) || ships(name)) continue
+    findings.push(warning('package.json', `${start.from} names ${name}, which does not ship, so the program will not find it${posix.basename(name).startsWith('.env') ? ': write a start without it as `orivon.start` in package.json, and give the program those variables by the option `env`' : ''}`))
+  }
+  return findings
+}
+
+const NO_FILE = 'no file to start: write a "start" script, or "main"'
 
 const isNode = (name) => name === 'node' || name === 'nodejs'
 
@@ -92,10 +133,12 @@ export function findStart (dir, packageJson, option) {
     const at = scriptAt(args)
     if (at === -1) return { args, env, from, findings }
     const file = fileNamed(dir, args[at] ?? '')
-    if (file === undefined) return { findings: [problem('package.json', `${from} names ${args[at]}, which is no file of the project`)] }
+    if (file === undefined) return { findings: [problem('package.json', `${from} names ${missing(args[at])}, which is no file of the project${unbuilt(dir, missing(args[at]), scripts)}`)] }
     return { args: args.map((one, i) => (i === at ? `${APP}/${file}` : one)), env, script: file, from, findings }
   }
   const scripts = packageJson?.scripts ?? {}
+  /** The file that is not there: of a folder it is its `main`. */
+  const missing = (name) => { try { return mainOf(dir, posix.normalize(name)) ?? name } catch { return name } }
   const command = (program, args, env, from) => ({ args: [`${APP}/node_modules/.bin/${program}`, ...args], env: { PATH, ...env }, from, findings })
   /** The script `name` started without npm; undefined where npm has to run it. */
   const alone = (name, more, from) => {
@@ -136,13 +179,14 @@ export function findStart (dir, packageJson, option) {
     return { args: [NPM, 'exec', '-c', own], env: {}, from, findings }
   }
   if (typeof scripts.start === 'string') return alone('start', [], 'scripts.start') ?? { args: [NPM, 'start'], env: {}, from: 'scripts.start', findings }
-  for (const name of [packageJson?.main, 'server.js', 'index.js']) {
+  const { main } = packageJson ?? {}
+  for (const name of [main, 'server.js', 'index.js']) {
     if (typeof name !== 'string') continue
-    const file = fileNamed(dir, name)
+    const file = name === main ? mainFile(dir, '', main) : fileNamed(dir, name)
     if (file !== undefined) return { args: [`${APP}/${file}`], env: {}, script: file, from: name, findings }
   }
   if (typeof scripts.dev === 'string') return alone('dev', [], 'scripts.dev') ?? { args: [NPM, 'run', 'dev'], env: {}, from: 'scripts.dev', findings }
-  return { findings: [problem('package.json', 'no file to start: write a "start" script, or "main"')] }
+  return { findings: [problem('package.json', main === undefined ? NO_FILE : `"main" names ${main}, which is no file of the project${unbuilt(dir, main, scripts)}`)] }
 }
 
 /** The ports tools listen on where their command line names none, by the word that starts them. */

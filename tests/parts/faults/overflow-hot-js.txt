@@ -1,0 +1,16 @@
+10 3000
+caught RangeError
+caught RangeError
+28 13440
+caught RangeError
+caught RangeError
+60 48000
+caught RangeError
+caught RangeError
+200 440000
+caught RangeError
+caught RangeError
+600 3720000
+caught RangeError
+caught RangeError
+end

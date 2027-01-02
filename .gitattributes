@@ -1,0 +1,2 @@
+# Every file is checked out as it is stored, on Windows too: the tests count lines and columns, and a patch holds the line ends of what it changes.
+* -text

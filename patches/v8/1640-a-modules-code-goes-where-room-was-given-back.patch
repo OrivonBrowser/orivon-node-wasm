@@ -1,0 +1,20 @@
+diff --git a/deps/v8/src/wasm/wasm-code-manager.cc b/deps/v8/src/wasm/wasm-code-manager.cc
+index c3d5aad..335efd3 100644
+--- a/deps/v8/src/wasm/wasm-code-manager.cc
++++ b/deps/v8/src/wasm/wasm-code-manager.cc
+@@ -2337,8 +2337,15 @@ VirtualMemory WasmCodeManager::TryAllocate(size_t size) {
+   DCHECK_GT(size, 0);
+   size_t allocate_page_size = page_allocator->AllocatePageSize();
+   size = RoundUp(size, allocate_page_size);
++#if V8_HOST_ARCH_WASM
++  // Code calls code through a table here, however far it lies. A hint that goes
++  // up with each module would have each module make the memory larger while what
++  // the modules before it gave back lies unused.
++  Address hint = kNullAddress;
++#else
+   Address hint =
+       next_code_space_hint_.fetch_add(size, std::memory_order_relaxed);
++#endif
+ 
+   // When we start exposing Wasm in jitless mode, then the jitless flag
+   // will have to determine whether we set kMapAsJittable or not.

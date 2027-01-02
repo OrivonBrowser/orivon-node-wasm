@@ -1,0 +1,241 @@
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=4171608870 m=202387759 big=2270940436 small=123555554 r=?
+unoptimized ints -> 123358024,4171608870,202387759,2270940436,123555554,123456789,-98765,true
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+unoptimized ints -> 536870919,536870919,-536870912,2684354559,536870905,536870912,7,true
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+unoptimized doubles -> -10.875,-0.20689655172413793,-0,NaN,0.6666666666666666,0.5,1.5,-7.25
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=-0.03333333507180214
+unoptimized doubles -> -0.03,-0.33333333333333337,0,NaN,-10,-0.03333333507180214,-0.1,0.3
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=4611691515985526799n y=13835056955770535938n z=-4611684918915760120n w=5n
+unoptimized bigints -> 4611691515985526799,13835056955770535938,-4611684918915760120,5,-4611686018427387899,1099511627779
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=-9223372036854775808n y=18446744073709551615n z=-1n w=-1n
+unoptimized bigints -> -9223372036854775808,18446744073709551615,-1,-1,9223372036854775807,-9223372036854775808
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+unoptimized objects -> [{"p":5,"q":5.5,"r":"r5"},[5,10,5.25],{"o":{"p":5,"q":5.5,"r":"r5"},"again":{"p":5,"q":5.5,"r":"r5"}},"xxx5",true,null,null,true]
+  context local: a=7 stop=true c=21 d=7.5 get=() => c + d
+unoptimized context -> 28.5,21,7.5
+  args local: stop=true n=4 arguments=Arguments(4)
+unoptimized args -> 4,true,1,2.5,three
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+unoptimized outer -> 27.5,11000045,11
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=4171608870 m=202387759 big=2270940436 small=123555554 r=?
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=4171608870 m=202387759 big=2270940436 small=123555554 r=?
+unoptimized ints changed -> 424242,424242,424242,424242,424242,424242,424242,true
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+unoptimized ints changed -> 424242,424242,424242,424242,424242,424242,424242,true
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+unoptimized doubles changed -> 6.5,6.5,424242,NaN,0.6666666666666666,6.5,6.5,6.5
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=-0.03333333507180214
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=-0.03333333507180214
+unoptimized doubles changed -> 6.5,6.5,424242,NaN,-10,6.5,6.5,6.5
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=4611691515985526799n y=13835056955770535938n z=-4611684918915760120n w=5n
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=4611691515985526799n y=13835056955770535938n z=-4611684918915760120n w=5n
+unoptimized bigints changed -> -77,-77,-77,-77,-77,-77
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=-9223372036854775808n y=18446744073709551615n z=-1n w=-1n
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=-9223372036854775808n y=18446744073709551615n z=-1n w=-1n
+unoptimized bigints changed -> -77,-77,-77,-77,-77,-77
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+unoptimized objects changed -> [{"p":5,"q":5.5,"r":"r5"},[5,10,5.25],{"o":{"p":5,"q":5.5,"r":"r5"},"again":{"p":5,"q":5.5,"r":"r5"}},"changed",true,null,null,true]
+  context local: a=7 stop=true c=21 d=7.5 get=() => c + d
+  context local: a=7 stop=true c=21 d=7.5 get=() => c + d
+unoptimized context changed -> 424248.5,424242,6.5
+  args local: stop=true n=4 arguments=Arguments(4)
+  args local: stop=true n=4 arguments=Arguments(4)
+unoptimized args changed -> 4,true,1,2.5,three
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+unoptimized outer changed -> 6.5,424242,424242
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=? m=202387759 big=2270940436 small=123555554 r=?
+maglev ints -> 123358024,4171608870,202387759,2270940436,123555554,123456789,-98765,true
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+maglev ints -> 536870919,536870919,-536870912,2684354559,536870905,536870912,7,true
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+maglev doubles -> -10.875,-0.20689655172413793,-0,NaN,0.6666666666666666,0.5,1.5,-7.25
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=-0.03333333507180214
+maglev doubles -> -0.03,-0.33333333333333337,0,NaN,-10,-0.03333333507180214,-0.1,0.3
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=4611691515985526799n y=13835056955770535938n z=-4611684918915760120n w=5n
+maglev bigints -> 4611691515985526799,13835056955770535938,-4611684918915760120,5,-4611686018427387899,1099511627779
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=-9223372036854775808n y=18446744073709551615n z=-1n w=-1n
+maglev bigints -> -9223372036854775808,18446744073709551615,-1,-1,9223372036854775807,-9223372036854775808
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+maglev objects -> [{"p":5,"q":5.5,"r":"r5"},[5,10,5.25],{"o":{"p":5,"q":5.5,"r":"r5"},"again":{"p":5,"q":5.5,"r":"r5"}},"xxx5",true,null,null,true]
+  context local: a=7 stop=true c=21 d=7.5 get=() => c + d
+maglev context -> 28.5,21,7.5
+  args local: stop=true n=4 arguments=Arguments(4)
+maglev args -> 4,true,1,2.5,three
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+maglev outer -> 27.5,11000045,11
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=? m=202387759 big=2270940436 small=123555554 r=?
+  set a: Internal error
+  set b: Internal error
+  set s: Internal error
+  set m: Internal error
+  set big: Internal error
+  set small: Internal error
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=? m=202387759 big=2270940436 small=123555554 r=?
+maglev ints changed -> 123358024,4171608870,202387759,2270940436,123555554,123456789,-98765,true
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+  set a: Internal error
+  set b: Internal error
+  set s: Internal error
+  set u: Internal error
+  set m: Internal error
+  set big: Internal error
+  set small: Internal error
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+maglev ints changed -> 536870919,536870919,-536870912,2684354559,536870905,536870912,7,true
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+  set x: Internal error
+  set y: Internal error
+  set p: Internal error
+  set q: Internal error
+  set z: Internal error
+  set f: Internal error
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+maglev doubles changed -> -10.875,-0.20689655172413793,-0,NaN,0.6666666666666666,0.5,1.5,-7.25
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=-0.03333333507180214
+  set x: Internal error
+  set y: Internal error
+  set p: Internal error
+  set q: Internal error
+  set z: Internal error
+  set f: Internal error
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=-0.03333333507180214
+maglev doubles changed -> -0.03,-0.33333333333333337,0,NaN,-10,-0.03333333507180214,-0.1,0.3
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=4611691515985526799n y=13835056955770535938n z=-4611684918915760120n w=5n
+  set a: Internal error
+  set b: Internal error
+  set x: Internal error
+  set y: Internal error
+  set z: Internal error
+  set w: Internal error
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=4611691515985526799n y=13835056955770535938n z=-4611684918915760120n w=5n
+maglev bigints changed -> 4611691515985526799,13835056955770535938,-4611684918915760120,5,-4611686018427387899,1099511627779
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=-9223372036854775808n y=18446744073709551615n z=-1n w=-1n
+  set a: Internal error
+  set b: Internal error
+  set x: Internal error
+  set y: Internal error
+  set z: Internal error
+  set w: Internal error
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=-9223372036854775808n y=18446744073709551615n z=-1n w=-1n
+maglev bigints changed -> -9223372036854775808,18446744073709551615,-1,-1,9223372036854775807,-9223372036854775808
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+  set a: Internal error
+  set s: Internal error
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+maglev objects changed -> [{"p":5,"q":5.5,"r":"r5"},[5,10,5.25],{"o":{"p":5,"q":5.5,"r":"r5"},"again":{"p":5,"q":5.5,"r":"r5"}},"xxx5",true,null,null,true]
+  context local: a=7 stop=true c=21 d=7.5 get=() => c + d
+  set a: Internal error
+  context local: a=7 stop=true c=21 d=7.5 get=() => c + d
+maglev context changed -> 424248.5,424242,6.5
+  args local: stop=true n=4 arguments=Arguments(4)
+  args local: stop=true n=4 arguments=Arguments(4)
+maglev args changed -> 4,true,1,2.5,three
+  inner local: a=11 b=12 stop=true v=11000045
+  set a: Internal error
+  set b: Internal error
+  set v: Internal error
+  outer local: a=11 stop=true before=27.5 r=?
+  set a: Internal error
+  set before: Internal error
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+maglev outer changed -> 27.5,11000045,11
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=? m=202387759 big=2270940436 small=123555554 r=?
+turbofan ints -> 123358024,4171608870,202387759,2270940436,123555554,123456789,-98765,true
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+turbofan ints -> 536870919,536870919,-536870912,2684354559,536870905,536870912,7,true
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=0.5
+turbofan doubles -> -10.875,-0.20689655172413793,-0,NaN,0.6666666666666666,0.5,1.5,-7.25
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=?
+turbofan doubles -> -0.03,-0.33333333333333337,0,NaN,-10,-0.03333333507180214,-0.1,0.3
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=? y=? z=? w=?
+turbofan bigints -> 4611691515985526799,13835056955770535938,-4611684918915760120,5,-4611686018427387899,1099511627779
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=? y=? z=? w=?
+turbofan bigints -> -9223372036854775808,18446744073709551615,-1,-1,9223372036854775807,-9223372036854775808
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+turbofan objects -> [{"p":5,"q":5.5,"r":"r5"},[5,10,5.25],{"o":{"p":5,"q":5.5,"r":"r5"},"again":{"p":5,"q":5.5,"r":"r5"}},"xxx5",true,null,null,true]
+turbofan context -> 28.5,21,7.5
+  args local: stop=true n=4 arguments=Arguments(4)
+turbofan args -> 4,true,1,2.5,three
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+turbofan outer -> 27.5,11000045,11
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=? m=202387759 big=2270940436 small=123555554 r=?
+  set a: Internal error
+  set b: Internal error
+  set s: Internal error
+  set m: Internal error
+  set big: Internal error
+  set small: Internal error
+  ints local: a=123456789 b=-98765 stop=true s=123358024 u=? m=202387759 big=2270940436 small=123555554 r=?
+turbofan ints changed -> 123358024,4171608870,202387759,2270940436,123555554,123456789,-98765,true
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+  set a: Internal error
+  set b: Internal error
+  set s: Internal error
+  set u: Internal error
+  set m: Internal error
+  set big: Internal error
+  set small: Internal error
+  ints local: a=536870912 b=7 stop=true s=536870919 u=536870919 m=-536870912 big=2684354559 small=536870905 r=?
+turbofan ints changed -> 536870919,536870919,-536870912,2684354559,536870905,536870912,7,true
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=?
+  set x: Internal error
+  set y: Internal error
+  set p: Internal error
+  set q: Internal error
+  set z: Internal error
+  doubles local: x=1.5 y=-7.25 stop=true p=-10.875 q=-0.20689655172413793 z=-0 n=NaN i=0.6666666666666666 f=?
+turbofan doubles changed -> -10.875,-0.20689655172413793,-0,NaN,0.6666666666666666,0.5,1.5,-7.25
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=?
+  set x: Internal error
+  set y: Internal error
+  set p: Internal error
+  set q: Internal error
+  set z: Internal error
+  doubles local: x=-0.1 y=0.3 stop=true p=-0.03 q=-0.33333333333333337 z=0 n=NaN i=-10 f=?
+turbofan doubles changed -> -0.03,-0.33333333333333337,0,NaN,-10,-0.03333333507180214,-0.1,0.3
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=? y=? z=? w=?
+  set a: Internal error
+  set b: Internal error
+  bigints local: a=-4611686018427387899n b=1099511627779n stop=true x=? y=? z=? w=?
+turbofan bigints changed -> 4611691515985526799,13835056955770535938,-4611684918915760120,5,-4611686018427387899,1099511627779
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=? y=? z=? w=?
+  set a: Internal error
+  set b: Internal error
+  bigints local: a=9223372036854775807n b=-9223372036854775808n stop=true x=? y=? z=? w=?
+turbofan bigints changed -> -9223372036854775808,18446744073709551615,-1,-1,9223372036854775807,-9223372036854775808
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+  set a: Internal error
+  set s: Internal error
+  objects local: a=5 stop=true o=Object arr=Array(3) n=Object s="xxx5" t=true v=null w=undefined
+turbofan objects changed -> [{"p":5,"q":5.5,"r":"r5"},[5,10,5.25],{"o":{"p":5,"q":5.5,"r":"r5"},"again":{"p":5,"q":5.5,"r":"r5"}},"xxx5",true,null,null,true]
+turbofan context changed -> 28.5,21,7.5
+  args local: stop=true n=4 arguments=Arguments(4)
+  args local: stop=true n=4 arguments=Arguments(4)
+turbofan args changed -> 4,true,1,2.5,three
+  inner local: a=11 b=12 stop=true v=11000045
+  set a: Internal error
+  set b: Internal error
+  set v: Internal error
+  outer local: a=11 stop=true before=27.5 r=?
+  set a: Internal error
+  set before: Internal error
+  inner local: a=11 b=12 stop=true v=11000045
+  outer local: a=11 stop=true before=27.5 r=?
+turbofan outer changed -> 27.5,11000045,11
+unoptimized loop -> 4498500,3750.5,19320910448533500,2151981500
+unoptimized loop changed -> 4498500,3750.5,19320910448533500,2151981500
+osr-maglev loop -> 4498500,3750.5,19320910448533500,2151981500
+osr-maglev loop changed -> 4498500,3750.5,19320910448533500,2151981500
+osr-turbofan loop -> 4498500,3750.5,19320910448533500,2151981500
+osr-turbofan loop changed -> 4498500,3750.5,19320910448533500,2151981500

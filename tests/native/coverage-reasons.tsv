@@ -1,5 +1,5 @@
 # Names of coverage.sh that nothing runs here, and why. kind, regular expression of the whole name, reason: design (the port does it another way), processor (for one of 64 bits, or with other registers), build (this build leaves it out), turbolev (a node of the
-# graph that Turbolev reads, for which Maglev itself makes no code), graph (keeps books, has no code), dead (nothing in V8's source selects it), check (runs where V8 has found a fault of its own), hard (could run: no test reaches it), and a sentence.
+# graph that Turbolev reads, for which Maglev itself makes no code), graph (keeps books, has no code), dead (nothing in V8's source selects it), check (runs where V8 has found a fault of its own), and a sentence.
 builtin	AdaptorWithBuiltinExitFrame\d	design	Generate_Adaptor of builtins-wasm.cc writes this code into each C++ builtin; on x64 those jump to it.
 builtin	BaselineOutOfLinePrologueDeopt	design	Code that the debugger discarded is left at the next return into it (LeaveBaselineCodeIfDiscarded), not through its return address. tests/compilers/debugger-rare.js steps through such functions.
 builtin	DoubleToI	design	Maglev and TurboFan truncate with the engine's own instructions.
@@ -10,7 +10,6 @@ builtin	WasmFXReturn	design	A continuation returns to WasmFXStackStart as a func
 builtin	WasmTrapHandler(LandingPad|ThrowTrap)	design	The engine has no signal for an access out of bounds; bounds are checked in the code.
 backend	ArchPrepareCallCFunction	design	C functions take their arguments from the engine's stack: there is no stack to align.
 builtin	BigIntToI64|I64ToBigInt	processor	32 bits: BigIntToI32Pair and I32PairToBigInt run.
-builtin	ToBigIntConvertNumber|CheckTurboshaftWord64Type	processor	js-call-reducer.cc reduces BigInt() for 64 bits only; 64-bit values are pairs before types are asserted.
 maglev	Truncate\w*AsSafeIntToInt32|Float64SpeculateSafeAdd	processor	The feedback of additions of safe integers is for 64 bits only (maglev-compilation-info.h).
 simd	I64x2(Splat|ExtractLane|ReplaceLane)	processor	The lowering of 64-bit values makes two I32x4 operations of each.
 simd	F16x8\w*|F32x4PromoteLowF16x8|I16x8[SU]ConvertF16x8	processor	Half floats are lowered before the instruction selector (mjsunit/wasm/simd-fp16 passes without Liftoff).
@@ -31,10 +30,10 @@ builtin	ConstructForwardAllArgs(Extra)?WideHandler	dead	Only in a class's defaul
 builtin	KeyedStoreIC_SloppyArguments_\w+	dead	KeyedStoreIC::Store sends every arguments object to the slow stub.
 builtin	(Call_\w+|CallWithSpread|CallWithArrayLike|Add_[LR]hsIsStringConstant_Internalize)_WithFeedback	dead	Nothing calls it.
 builtin	BigIntShift(Left|Right)|SameValueNumbersOnly|RegExpExecAtom|StoreGlobalIC_Slow|DirectCEntry|IterableToFixedArray(WithSymbolLookupSlow)?|ThrowWasmTrapSwitch|WasmFuncRefToJS|ToBigInt|ArrayNArgumentsConstructor|MaglevOptimizeCodeOrTailCallOptimizedCodeSlot	dead	Nothing calls the builtin; what has its name in the compilers is code of its own.
-builtin	ArrayNoArgumentConstructor_(HoleySmi_\w+|Holey_DisableAllocationSites)|ArraySingleArgumentConstructor_(PackedSmi_\w+|Packed_DisableAllocationSites|PackedDouble_DisableAllocationSites)	dead	The kind of elements that a constructor without a site starts from is always the first one.
+builtin	ArrayNoArgumentConstructor_HoleySmi_DisableAllocationSites|ArraySingleArgumentConstructor_(PackedSmi_\w+|Packed_DisableAllocationSites|PackedDouble_DisableAllocationSites)	dead	The kind of elements that a constructor without a site starts from is always the first one.
 builtin	ElementsTransitionAndStore_NoTransitionIgnoreTypedArrayOOB	dead	A typed array does not change the kind of its elements.
 builtin	Load_Fast\w+Elements_0|CanUseSameAccessor_GenericElementsAccessor_0	dead	Torque writes a builtin of what is only called in line.
-builtin	Array(Find|FindIndex)LoopLazyDeoptContinuation|ArrayMapPreLoopLazyDeoptContinuation	dead	The state of a call that always throws: nothing returns to it.
+builtin	Array(Find|FindIndex)LoopLazyDeoptContinuation|ArrayMapPreLoopLazyDeoptContinuation	dead	The state of a call that always throws (ThrowIfNotCallable of js-call-reducer.cc), or of an allocation that js-create-lowering.cc always makes in line, since a call that is reduced has feedback: nothing returns to it.
 builtin	WasmAllocateInOldGeneration	dead	No WebAssembly instruction allocates there.
 builtin	WasmToJsWrapperInvalidSig	dead	Such an import is told apart before it gets here (ImportCallKind::kRuntimeTypeError).
 builtin	Abort|AbortCSADcheck|AbortHandler|Illegal|IllegalHandler|WasmTypeAssertionFailed	check	Ends the process.
@@ -43,6 +42,6 @@ backend	ArchAbortCSADcheck|ArchDebugBreak|ArchComment	check	Ends the process, or
 maglev	NewConsString|MapPrototypeGet(Int32Key)?|SetPrototypeHas|WeakMapPrototypeGet|ObjectIsArray|CreateFastArrayElements|TransitionAndStoreArrayElement|ProcessWasmArgument|AssumeMap|AssumeType|TurbofanStaticAssert|AssertPeeled|AssertEscapeAnalysisElided	turbolev	Made under is_turbolev() alone.
 maglev	Dead|DeadValue|Identity|VirtualObject|ReturnedValue|TrustedConstant	graph	Gone before code is made.
 maglev	CheckedSmiIncrement|Int32Divide|AssertRange(Int32|Float64)	dead	Nothing makes the node. MaglevRangeVerificationProcessor is started nowhere.
-maglev	UnsafeSmiTag(HoleyFloat64|IntPtr)|UnsafeHoleyFloat64ToInt32|UnsafeFloat64ToInt32|CheckedIntPtrToUint32	hard	A chance of a graph that no program here has hit, nor any of 60,000 random functions about floats, small integers and lengths; on x64 the last two ran 5 to 2,609 times in 68,000 tests.
 builtin	WasmInt32ToSharedHeapNumber	processor	Asked for a small integer of more than 31 bits (wasm-lowering-reducer.h): there is none with 32 bits.
 builtin	WasmRethrowExplicitContext	build	Only for functions of a program around V8 that speaks V8's C interface to WebAssembly (third_party/wasm-api): neither d8 nor Node.js is one.
+backend	WasmI64Extend32S	dead	VisitSignExtendWord32ToInt64 is called by nobody: turboshaft/graph-builder.cc makes ChangeInt32ToInt64 of that operator, which is WasmI64ExtendI32S.

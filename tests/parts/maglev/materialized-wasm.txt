@@ -1,0 +1,24 @@
+plain  0 true 5 1 true 1
+plain  1 true 5 1 true 1
+plain catch 0 true 5 1 true 1
+plain catch 1 true 5 1 true 1
+plain gc 0 true 5 1 true 1
+plain gc 1 true 5 1 true 1
+prom  0 true 5 1 true 1
+prom  1 true 5 1 true 1
+prom catch 0 true 5 1 true 1
+prom catch 1 true 5 1 true 1
+prom gc 0 true 5 1 true 1
+prom gc 1 true 5 1 true 1
+susp  0 true 5 1 true 1
+susp  1 true 5 1 true 1
+susp catch 0 true 5 1 true 1
+susp catch 1 true 5 1 true 1
+susp gc 0 true 5 1 true 1
+susp gc 1 true 5 1 true 1
+prom2  0 true 5 1 true 1
+prom2  1 true 5 1 true 1
+prom2 catch 0 true 5 1 true 1
+prom2 catch 1 true 5 1 true 1
+prom2 gc 0 true 5 1 true 1
+prom2 gc 1 true 5 1 true 1

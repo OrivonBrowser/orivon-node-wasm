@@ -1,0 +1,14 @@
+diff --git a/deps/v8/src/objects/managed-inl.h b/deps/v8/src/objects/managed-inl.h
+index 7f9b541..c95fd0d 100644
+--- a/deps/v8/src/objects/managed-inl.h
++++ b/deps/v8/src/objects/managed-inl.h
+@@ -122,7 +122,8 @@ Handle<CppGCManaged<CppType>> CppGCManaged<CppType>::Create(
+       handle(Cast<CppGCManaged<CppType>>(raw), isolate);
+   destructor->AccountExternalMemory();
+ #if V8_HOST_ARCH_WASM
+-  destructor->ReleaseWith(raw, isolate);
++  // Not {raw}: the line above may collect, and move the object.
++  destructor->ReleaseWith(*result, isolate);
+ #endif
+   return result;
+ }

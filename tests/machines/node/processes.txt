@@ -1,0 +1,123 @@
+files, pipes, nothing and a descriptor past the third [
+ "through a pipe\nto the error file\n",
+ "to three\n",
+ "more\n",
+ 0
+]
+a child that ends, is ended, and is not there [
+ [
+  7,
+  null
+ ],
+ [
+  null,
+  "SIGTERM"
+ ],
+ [
+  null,
+  "SIGKILL"
+ ],
+ [
+  "ENOENT",
+  "spawn /nowhere/at/all"
+ ],
+ [
+  "EACCES",
+  "spawn /tmp"
+ ]
+]
+each signal, told by its name [
+ "null SIGHUP true",
+ "null SIGINT true",
+ "null SIGQUIT true",
+ "null SIGABRT true",
+ "null SIGKILL true",
+ "null SIGUSR2 true",
+ "null SIGSEGV true",
+ "null SIGPIPE true",
+ "null SIGALRM true",
+ "null SIGTERM true",
+ "null SIGXCPU true",
+ "null SIGSYS true",
+ [
+  3,
+  null
+ ],
+ "up\nSIGHUP 1\nSIGUSR2 12\nSIGWINCH 28\nSIGCONT 18\nSIGTERM 15\n"
+]
+a stopped child goes on [
+ "",
+ "went on\n"
+]
+fork: messages, a server, a socket and a datagram socket [
+ "ready",
+ {
+  "back": {
+   "a": [
+    1,
+    null,
+    "xxxxx"
+   ]
+  }
+ },
+ "listening",
+ "from the child\n",
+ "the child writes on it\n",
+ "bound",
+ "child: hello",
+ "disconnected",
+ [
+  null,
+  "SIGTERM"
+ ]
+]
+detached, its group, and an exit that does not wait for it [
+ "true\n",
+ false,
+ true,
+ [
+  null,
+  "SIGTERM"
+ ]
+]
+long arguments and environment [
+ "10 1000000 100000\n",
+ "E2BIG",
+ "E2BIG"
+]
+its folder, its name, its shell, its time and what it may write [
+ [
+  null,
+  "/tmp\n/bin/sh\nset\n",
+  ""
+ ],
+ "ENOENT",
+ [
+  [
+   null,
+   "SIGTERM",
+   true
+  ],
+  "",
+  ""
+ ],
+ [
+  [
+   null,
+   "SIGKILL",
+   true
+  ],
+  "",
+  ""
+ ],
+ [
+  "ERR_CHILD_PROCESS_STDIO_MAXBUFFER",
+  "y\ny\ny\ny\ny\n"
+ ],
+ "another name1\n",
+ 3,
+ "SIGTERM",
+ 300000
+]
+children nobody waits for leave nothing behind 0
+status 0

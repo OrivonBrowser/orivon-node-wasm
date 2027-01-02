@@ -1,0 +1,22 @@
+module [ 283862, -18429665 ]
+whole true
+chunks true
+gzip true
+short CompileError: WebAssembly.instantiateStreaming(): section (code 10, "Code") extends past end of the module (length 214807, remaining b
+type TypeError: WebAssembly response has unsupported MIME type 'text/html'
+status TypeError: WebAssembly response has status code 500
+wrong CompileError
+cut TypeError
+abort AbortError
+eight at once true,true,true,true,true,true,true,true
+threads true
+another module each time true
+port true
+own port [ true, true ]
+broadcast message
+serialize Error: Unable to deserialize cloned data.
+context true
+import [ true, 'f,m' ]
+hello
+wasi 7
+many short modules 44850

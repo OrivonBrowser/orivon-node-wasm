@@ -1,0 +1,58 @@
+diff --git a/deps/v8/src/maglev/maglev-ir.cc b/deps/v8/src/maglev/maglev-ir.cc
+index 40a08a6..641fed1 100644
+--- a/deps/v8/src/maglev/maglev-ir.cc
++++ b/deps/v8/src/maglev/maglev-ir.cc
+@@ -13,6 +13,7 @@
+ #include "src/base/bounds.h"
+ #include "src/base/logging.h"
+ #include "src/base/macros.h"
++#include "src/base/small-vector.h"
+ #include "src/builtins/builtins-constructor.h"
+ #include "src/builtins/builtins-inl.h"
+ #include "src/codegen/code-factory.h"
+@@ -721,24 +722,29 @@ bool ValueNode::MayBeHoleOrUndefinedNan() const {
+ }
+ 
+ void ValueNode::SetHint(compiler::InstructionOperand hint) {
+-  DCHECK_EQ(state_, kRegallocInfo);
+-  auto node_info = regalloc_info();
+-  if (node_info->has_hint()) return;
+-  node_info->set_hint(hint);
+-  auto result = node_info->result().operand();
+-  if (node_info->result().operand().IsUnallocated()) {
+-    auto operand = compiler::UnallocatedOperand::cast(result);
+-    if (operand.HasSameAsInputPolicy()) {
+-      input(operand.input_index()).node()->SetHint(hint);
++  // As deep as phis and operations on their own input follow each other, with
++  // the same hint for all: a list, and no recursion.
++  base::SmallVector<ValueNode*, 16> nodes{this};
++  while (!nodes.empty()) {
++    ValueNode* node = nodes.back();
++    nodes.pop_back();
++    DCHECK_EQ(node->state_, kRegallocInfo);
++    auto node_info = node->regalloc_info();
++    if (node_info->has_hint()) continue;
++    node_info->set_hint(hint);
++    auto result = node_info->result().operand();
++    if (node->Is<Phi>()) {
++      Phi* phi = node->Cast<Phi>();
++      for (int i = node->input_count(); i-- > 0;) {
++        if (phi->is_loop_phi() && phi->is_backedge_offset(i)) continue;
++        nodes.push_back(node->input(i).node());
++      }
+     }
+-  }
+-  if (this->Is<Phi>()) {
+-    Phi* phi = Cast<Phi>();
+-    for (int i = 0; i < input_count(); i++) {
+-      if (phi->is_loop_phi() && phi->is_backedge_offset(i)) {
+-        continue;
++    if (result.IsUnallocated()) {
++      auto operand = compiler::UnallocatedOperand::cast(result);
++      if (operand.HasSameAsInputPolicy()) {
++        nodes.push_back(node->input(operand.input_index()).node());
+       }
+-      input(i).node()->SetHint(hint);
+     }
+   }
+ }

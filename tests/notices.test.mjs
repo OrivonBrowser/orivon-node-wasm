@@ -90,6 +90,8 @@ test('the offer of the source names the build and nothing of the machine that ma
   })
   assert.match(text, /https:\/\/host\.example\/repo\/tree\/c0ffee/)
   assert.match(text, /swc_ts_fast_strip/)
+  assert.match(text, /wasix-org\/rust\/archive\/[0-9a-f]{40}\.tar\.gz \(tag v/)
+  assert.match(text, /scripts\/ship\.mjs/)
   assert.doesNotMatch(text, /\/home\/|\/tmp\//)
 })
 

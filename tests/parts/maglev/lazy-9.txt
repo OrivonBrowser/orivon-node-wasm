@@ -1,0 +1,13 @@
+new R().r: 3367411672 of 92
+-b: 237976290 of 92
+px.a+d: 4019186590 of 92
+va(...smis,i): 69041812 of 92
+obj.f.call(null,1,2): 3966861744 of 92
+obj.n>>1n: 423531966 of 92
+Math.ceil(obj.v): 1633080032 of 92
+Math.sin(obj.v): 1824990522 of 92
+smis.map((x)=>hit(x+d)).join(): 1218873830 of 92
+holey.map((x)=>hit(x)+1).length: 270830448 of 92
+"a-b".replace("-",()=>hit("+")): 1383745036 of 92
+hit(1)+hit(2)*hit(3.5): 3585377512 of 92
+(o.in.t=hit(0.5),o.in.t): 2124081876 of 92

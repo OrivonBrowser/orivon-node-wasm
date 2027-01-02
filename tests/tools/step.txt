@@ -1,0 +1,1468 @@
+== unoptimized into map -> 2,3,4,9 (37 pauses)
+ map@s.js:2:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ map@s.js:2:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ map@s.js:2:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ map@s.js:2:107 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:128 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into sortit -> 1,2,3 (23 pauses)
+ sortit@s.js:3:20 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ sortit@s.js:3:59 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ sortit@s.js:3:66 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into klass -> 7 (25 pauses)
+ klass@s.js:5:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ C@s.js:4:26 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ C@s.js:4:38 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ klass@s.js:5:50 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ get g@s.js:4:62 < klass@s.js:5:50 < walk@.step.run.js:48:17
+ get g@s.js:4:68 < klass@s.js:5:50 < walk@.step.run.js:48:17
+ klass@s.js:5:53 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ set s@s.js:4:82 < klass@s.js:5:57 < walk@.step.run.js:48:17
+ set s@s.js:4:94 < klass@s.js:5:57 < walk@.step.run.js:48:17
+ klass@s.js:5:75 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:77 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into bound -> 17 (31 pauses)
+ bound@s.js:6:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:57 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ bound@s.js:6:72 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:131 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ apply@s.js:6:105 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < apply@s.js:6:112 < bound@s.js:6:142
+ cb@s.js:1:30 < apply@s.js:6:112 < bound@s.js:6:142
+ apply@s.js:6:124 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ bound@s.js:6:157 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ bound@s.js:6:183 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ bound@s.js:6:197 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into catches -> t1.t1 (26 pauses)
+ catches@s.js:8:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:39 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thrower@s.js:7:22 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ thrower@s.js:7:29 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ catches@s.js:8:65 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:93 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:111 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thrower@s.js:7:22 < catches@s.js:8:115 < walk@.step.run.js:48:17
+ thrower@s.js:7:29 < catches@s.js:8:115 < walk@.step.run.js:48:17
+ catches@s.js:8:147 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:165 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:174 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into generators -> 1,3,3,2,9,NaN, (32 pauses)
+ generators@s.js:10:34 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:29 < generators@s.js:10:57 < walk@.step.run.js:48:17
+ gen@s.js:9:48 < generators@s.js:10:73 < walk@.step.run.js:48:17
+ gen@s.js:9:67 < generators@s.js:10:90 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ gen@s.js:9:95 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ gen@s.js:9:104 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ generators@s.js:10:138 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:48 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:67 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:95 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:104 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ generators@s.js:10:170 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:177 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into asyncs -> 2,4,8,6 (36 pauses)
+ asyncs@s.js:12:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:42 < walk@.step.run.js:48:17
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:68 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:90 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:109 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:131 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:157 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into asyncgen -> 4 (24 pauses)
+ asyncgen@s.js:14:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:61 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < agen@s.js:13:37 < asyncgen@s.js:14:56
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ agen@s.js:13:47 < asyncgen@s.js:14:56 < walk@.step.run.js:50:2
+ asyncgen@s.js:14:77 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:86 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into thenable -> 3 (25 pauses)
+ thenable@s.js:15:22 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thenable@s.js:15:76 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:49:29 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ cb@s.js:1:17 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ cb@s.js:1:30 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @s.js:15:69 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ cb@s.js:1:17 < @s.js:15:69 < walk@.step.run.js:50:2
+ cb@s.js:1:30 < @s.js:15:69 < walk@.step.run.js:50:2
+ @s.js:15:74 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into evals -> 9 (31 pauses)
+ evals@s.js:16:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:0:0 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:0:0 < evals@s.js:16:29
+ @?:1:2 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:1:2 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:1:2 < evals@s.js:16:29
+ @?:1:7 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ evals@s.js:16:63 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ @?:3:2 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ evals@s.js:16:98 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:2:0 < evals@s.js:16:109 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:2:7 < evals@s.js:16:109
+ cb@s.js:1:30 < @?:2:7 < evals@s.js:16:109
+ @?:2:12 < evals@s.js:16:109 < walk@.step.run.js:48:17
+ evals@s.js:16:114 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into recurse -> 3 (24 pauses)
+ recurse@s.js:18:21 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ deep@s.js:17:19 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ deep@s.js:17:19 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:19 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:19 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:50 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ recurse@s.js:18:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into loops -> 3 (30 pauses)
+ loops@s.js:19:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:43 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:89 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:110 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized into wasm -> 12 (43 pauses)
+ wasm@s.js:20:18 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ $run@6622a3fe:0:54 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:56 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $func1@6622a3fe:0:44 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $func1@6622a3fe:0:46 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $func1@6622a3fe:0:48 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $func1@6622a3fe:0:49 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $run@6622a3fe:0:58 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:60 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ cb@s.js:1:30 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ $run@6622a3fe:0:62 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:64 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:65 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ wasm@s.js:20:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ $run@6622a3fe:0:54 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:56 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $func1@6622a3fe:0:44 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $func1@6622a3fe:0:46 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $func1@6622a3fe:0:48 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $func1@6622a3fe:0:49 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $run@6622a3fe:0:58 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:60 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < $run@6622a3fe:0:60 < wasm@s.js:20:60
+ cb@s.js:1:30 < $run@6622a3fe:0:60 < wasm@s.js:20:60
+ $run@6622a3fe:0:62 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:64 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:65 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ wasm@s.js:20:67 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over map -> 2,3,4,9 (9 pauses)
+ map@s.js:2:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:107 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:128 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over sortit -> 1,2,3 (6 pauses)
+ sortit@s.js:3:20 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ sortit@s.js:3:66 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over klass -> 7 (9 pauses)
+ klass@s.js:5:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:50 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:53 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:75 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:77 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over bound -> 17 (9 pauses)
+ bound@s.js:6:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:57 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:72 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:131 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:197 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over catches -> t1.t1 (12 pauses)
+ catches@s.js:8:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:39 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:65 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:93 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:111 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:147 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:165 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:174 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over generators -> 1,3,3,2,9,NaN, (15 pauses)
+ generators@s.js:10:34 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:138 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:170 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:177 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over asyncs -> 2,4,8,6 (9 pauses)
+ asyncs@s.js:12:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncs@s.js:12:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:90 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:131 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:157 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over asyncgen -> 4 (12 pauses)
+ asyncgen@s.js:14:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:61 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:56 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:69 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:56 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:69 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:77 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:86 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over thenable -> 3 (7 pauses)
+ thenable@s.js:15:22 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thenable@s.js:15:76 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:49:29 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over evals -> 9 (8 pauses)
+ evals@s.js:16:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ evals@s.js:16:63 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ evals@s.js:16:98 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ evals@s.js:16:114 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over recurse -> 3 (6 pauses)
+ recurse@s.js:18:21 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ recurse@s.js:18:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over loops -> 3 (20 pauses)
+ loops@s.js:19:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:43 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:89 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:110 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized over wasm -> 12 (6 pauses)
+ wasm@s.js:20:18 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ wasm@s.js:20:67 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out map -> 2,3,4,9 (16 pauses)
+ map@s.js:2:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ map@s.js:2:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ map@s.js:2:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ map@s.js:2:107 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:128 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+== unoptimized out sortit -> 1,2,3 (8 pauses)
+ sortit@s.js:3:20 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ sortit@s.js:3:59 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ sortit@s.js:3:66 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+== unoptimized out klass -> 7 (9 pauses)
+ klass@s.js:5:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ C@s.js:4:26 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ C@s.js:4:38 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ klass@s.js:5:50 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out bound -> 17 (21 pauses)
+ bound@s.js:6:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:57 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ bound@s.js:6:72 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:131 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ apply@s.js:6:105 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < apply@s.js:6:112 < bound@s.js:6:142
+ apply@s.js:6:124 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ bound@s.js:6:157 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ bound@s.js:6:183 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ bound@s.js:6:197 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out catches -> t1.t1 (9 pauses)
+ catches@s.js:8:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:39 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thrower@s.js:7:22 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ thrower@s.js:7:29 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out generators -> 1,3,3,2,9,NaN, (20 pauses)
+ generators@s.js:10:34 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:29 < generators@s.js:10:57 < walk@.step.run.js:48:17
+ gen@s.js:9:48 < generators@s.js:10:73 < walk@.step.run.js:48:17
+ generators@s.js:10:90 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:67 < generators@s.js:10:90 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ gen@s.js:9:95 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ generators@s.js:10:138 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:48 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:67 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ generators@s.js:10:170 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:177 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+== unoptimized out asyncs -> 2,4,8,6 (25 pauses)
+ asyncs@s.js:12:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:42 < walk@.step.run.js:48:17
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:68 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:90 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:109 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:131 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:157 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out asyncgen -> 4 (17 pauses)
+ asyncgen@s.js:14:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:61 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < agen@s.js:13:37 < asyncgen@s.js:14:56
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ agen@s.js:13:47 < asyncgen@s.js:14:56 < walk@.step.run.js:50:2
+ asyncgen@s.js:14:77 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:86 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out thenable -> 3 (4 pauses)
+ thenable@s.js:15:22 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thenable@s.js:15:76 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:49:29 < @.step.run.js:56:95
+== unoptimized out evals -> 9 (17 pauses)
+ evals@s.js:16:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:0:0 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:0:0 < evals@s.js:16:29
+ @?:1:2 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:1:2 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:1:2 < evals@s.js:16:29
+ @?:1:7 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ evals@s.js:16:63 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ @?:3:2 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ evals@s.js:16:98 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out recurse -> 3 (8 pauses)
+ recurse@s.js:18:21 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ deep@s.js:17:19 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ deep@s.js:17:19 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:19 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:50 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ recurse@s.js:18:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+== unoptimized out loops -> 3 (9 pauses)
+ loops@s.js:19:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:43 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== unoptimized out wasm -> 12 (17 pauses)
+ wasm@s.js:20:18 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ $run@6622a3fe:0:54 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:56 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $func1@6622a3fe:0:44 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $run@6622a3fe:0:58 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:60 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ cb@s.js:1:30 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ $run@6622a3fe:0:62 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:64 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:65 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ wasm@s.js:20:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into map -> 2,3,4,9 (37 pauses)
+ map@s.js:2:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ map@s.js:2:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ map@s.js:2:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ map@s.js:2:107 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:128 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into sortit -> 1,2,3 (23 pauses)
+ sortit@s.js:3:20 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ sortit@s.js:3:59 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ sortit@s.js:3:66 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into klass -> 7 (25 pauses)
+ klass@s.js:5:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ C@s.js:4:26 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ C@s.js:4:38 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ klass@s.js:5:50 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ get g@s.js:4:62 < klass@s.js:5:50 < walk@.step.run.js:48:17
+ get g@s.js:4:68 < klass@s.js:5:50 < walk@.step.run.js:48:17
+ klass@s.js:5:53 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ set s@s.js:4:82 < klass@s.js:5:57 < walk@.step.run.js:48:17
+ set s@s.js:4:94 < klass@s.js:5:57 < walk@.step.run.js:48:17
+ klass@s.js:5:75 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:77 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into bound -> 17 (31 pauses)
+ bound@s.js:6:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:57 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ bound@s.js:6:72 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:131 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ apply@s.js:6:105 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < apply@s.js:6:112 < bound@s.js:6:142
+ cb@s.js:1:30 < apply@s.js:6:112 < bound@s.js:6:142
+ apply@s.js:6:124 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ bound@s.js:6:157 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ bound@s.js:6:183 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ bound@s.js:6:197 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into catches -> t1.t1 (26 pauses)
+ catches@s.js:8:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:39 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thrower@s.js:7:22 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ thrower@s.js:7:29 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ catches@s.js:8:65 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:93 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:111 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thrower@s.js:7:22 < catches@s.js:8:115 < walk@.step.run.js:48:17
+ thrower@s.js:7:29 < catches@s.js:8:115 < walk@.step.run.js:48:17
+ catches@s.js:8:147 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:165 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:174 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into generators -> 1,3,3,2,9,NaN, (32 pauses)
+ generators@s.js:10:34 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:29 < generators@s.js:10:57 < walk@.step.run.js:48:17
+ gen@s.js:9:48 < generators@s.js:10:73 < walk@.step.run.js:48:17
+ gen@s.js:9:67 < generators@s.js:10:90 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ gen@s.js:9:95 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ gen@s.js:9:104 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ generators@s.js:10:138 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:48 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:67 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:95 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:104 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ generators@s.js:10:170 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:177 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into asyncs -> 2,4,8,6 (36 pauses)
+ asyncs@s.js:12:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:42 < walk@.step.run.js:48:17
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:68 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:90 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:109 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:131 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:157 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into asyncgen -> 4 (24 pauses)
+ asyncgen@s.js:14:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:61 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < agen@s.js:13:37 < asyncgen@s.js:14:56
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:64 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:73 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ agen@s.js:13:47 < asyncgen@s.js:14:56 < walk@.step.run.js:50:2
+ asyncgen@s.js:14:77 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:86 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into thenable -> 3 (25 pauses)
+ thenable@s.js:15:22 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thenable@s.js:15:76 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:49:29 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ cb@s.js:1:17 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ cb@s.js:1:30 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @s.js:15:69 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ cb@s.js:1:17 < @s.js:15:69 < walk@.step.run.js:50:2
+ cb@s.js:1:30 < @s.js:15:69 < walk@.step.run.js:50:2
+ @s.js:15:74 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into evals -> 9 (31 pauses)
+ evals@s.js:16:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:0:0 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:0:0 < evals@s.js:16:29
+ @?:1:2 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:1:2 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:1:2 < evals@s.js:16:29
+ @?:1:7 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ evals@s.js:16:63 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ @?:3:2 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ evals@s.js:16:98 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:2:0 < evals@s.js:16:109 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:2:7 < evals@s.js:16:109
+ cb@s.js:1:30 < @?:2:7 < evals@s.js:16:109
+ @?:2:12 < evals@s.js:16:109 < walk@.step.run.js:48:17
+ evals@s.js:16:114 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into recurse -> 3 (24 pauses)
+ recurse@s.js:18:21 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ deep@s.js:17:19 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ deep@s.js:17:19 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:19 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:19 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:50 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ recurse@s.js:18:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into loops -> 3 (30 pauses)
+ loops@s.js:19:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:43 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:89 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:110 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized into wasm -> 12 (43 pauses)
+ wasm@s.js:20:18 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ $run@6622a3fe:0:54 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:56 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $func1@6622a3fe:0:44 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $func1@6622a3fe:0:46 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $func1@6622a3fe:0:48 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $func1@6622a3fe:0:49 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $run@6622a3fe:0:58 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:60 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ cb@s.js:1:30 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ $run@6622a3fe:0:62 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:64 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:65 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ wasm@s.js:20:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ $run@6622a3fe:0:54 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:56 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $func1@6622a3fe:0:44 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $func1@6622a3fe:0:46 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $func1@6622a3fe:0:48 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $func1@6622a3fe:0:49 < $run@6622a3fe:0:56 < wasm@s.js:20:60
+ $run@6622a3fe:0:58 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:60 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < $run@6622a3fe:0:60 < wasm@s.js:20:60
+ cb@s.js:1:30 < $run@6622a3fe:0:60 < wasm@s.js:20:60
+ $run@6622a3fe:0:62 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:64 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:65 < wasm@s.js:20:60 < walk@.step.run.js:48:17
+ wasm@s.js:20:67 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:8 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:4:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ receive@lib.js:7:0 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over map -> 2,3,4,9 (9 pauses)
+ map@s.js:2:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:107 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:128 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over sortit -> 1,2,3 (6 pauses)
+ sortit@s.js:3:20 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ sortit@s.js:3:66 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over klass -> 7 (9 pauses)
+ klass@s.js:5:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:50 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:53 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:75 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ klass@s.js:5:77 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over bound -> 17 (9 pauses)
+ bound@s.js:6:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:57 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:72 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:131 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:197 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over catches -> t1.t1 (12 pauses)
+ catches@s.js:8:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:39 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:65 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:93 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:111 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:147 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:165 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:174 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over generators -> 1,3,3,2,9,NaN, (15 pauses)
+ generators@s.js:10:34 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:138 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:170 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:177 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over asyncs -> 2,4,8,6 (9 pauses)
+ asyncs@s.js:12:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncs@s.js:12:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:90 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:131 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:157 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over asyncgen -> 4 (12 pauses)
+ asyncgen@s.js:14:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:61 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:56 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:69 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:56 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:69 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:77 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:86 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over thenable -> 3 (7 pauses)
+ thenable@s.js:15:22 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thenable@s.js:15:76 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:49:29 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over evals -> 9 (8 pauses)
+ evals@s.js:16:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ evals@s.js:16:63 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ evals@s.js:16:98 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ evals@s.js:16:114 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over recurse -> 3 (6 pauses)
+ recurse@s.js:18:21 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ recurse@s.js:18:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over loops -> 3 (20 pauses)
+ loops@s.js:19:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:43 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:84 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:89 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:110 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized over wasm -> 12 (6 pauses)
+ wasm@s.js:20:18 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ wasm@s.js:20:67 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out map -> 2,3,4,9 (16 pauses)
+ map@s.js:2:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < map@s.js:2:37 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < map@s.js:2:37 < walk@.step.run.js:48:17
+ map@s.js:2:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:64 < map@s.js:2:48 < walk@.step.run.js:48:17
+ @s.js:2:63 < map@s.js:2:48 < walk@.step.run.js:48:17
+ map@s.js:2:79 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:101 < map@s.js:2:79 < walk@.step.run.js:48:17
+ @s.js:2:98 < map@s.js:2:79 < walk@.step.run.js:48:17
+ map@s.js:2:107 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ map@s.js:2:128 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+== optimized out sortit -> 1,2,3 (8 pauses)
+ sortit@s.js:3:20 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:57 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ @s.js:3:54 < sortit@s.js:3:37 < walk@.step.run.js:48:17
+ sortit@s.js:3:59 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ sortit@s.js:3:66 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+== optimized out klass -> 7 (9 pauses)
+ klass@s.js:5:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ C@s.js:4:26 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ C@s.js:4:38 < klass@s.js:5:29 < walk@.step.run.js:48:17
+ klass@s.js:5:50 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out bound -> 17 (21 pauses)
+ bound@s.js:6:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:57 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:57 < walk@.step.run.js:48:17
+ bound@s.js:6:72 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ bound@s.js:6:131 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ apply@s.js:6:105 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < apply@s.js:6:112 < bound@s.js:6:142
+ apply@s.js:6:124 < bound@s.js:6:142 < walk@.step.run.js:48:17
+ bound@s.js:6:157 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:157 < walk@.step.run.js:48:17
+ bound@s.js:6:183 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ cb@s.js:1:17 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ cb@s.js:1:30 < bound@s.js:6:183 < walk@.step.run.js:48:17
+ bound@s.js:6:197 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out catches -> t1.t1 (9 pauses)
+ catches@s.js:8:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ catches@s.js:8:39 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thrower@s.js:7:22 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ thrower@s.js:7:29 < catches@s.js:8:39 < walk@.step.run.js:48:17
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out generators -> 1,3,3,2,9,NaN, (20 pauses)
+ generators@s.js:10:34 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:54 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:29 < generators@s.js:10:57 < walk@.step.run.js:48:17
+ gen@s.js:9:48 < generators@s.js:10:73 < walk@.step.run.js:48:17
+ generators@s.js:10:90 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:67 < generators@s.js:10:90 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ gen@s.js:9:95 < generators@s.js:10:107 < walk@.step.run.js:48:17
+ generators@s.js:10:138 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:48 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ generators@s.js:10:133 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:150 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ gen@s.js:9:67 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ gen@s.js:9:88 < generators@s.js:10:133 < walk@.step.run.js:48:17
+ generators@s.js:10:170 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ generators@s.js:10:177 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+== optimized out asyncs -> 2,4,8,6 (25 pauses)
+ asyncs@s.js:12:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:42 < walk@.step.run.js:48:17
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:68 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:90 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:26 < asyncs@s.js:12:109 < walk@.step.run.js:50:2
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ twice@s.js:11:52 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:131 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncs@s.js:12:157 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:62 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out asyncgen -> 4 (17 pauses)
+ asyncgen@s.js:14:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ asyncgen@s.js:14:61 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ twice@s.js:11:26 < agen@s.js:13:37 < asyncgen@s.js:14:56
+ twice@s.js:11:45 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ agen@s.js:13:47 < asyncgen@s.js:14:56 < walk@.step.run.js:50:2
+ asyncgen@s.js:14:77 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ asyncgen@s.js:14:86 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ @.step.run.js:49:50 < walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:50 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ receive@lib.js:3:12 < post@lib.js:8:50 < walk@.step.run.js:51:2
+ post@lib.js:8:106 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:120 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:141 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:150 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out thenable -> 3 (4 pauses)
+ thenable@s.js:15:22 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ thenable@s.js:15:76 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:49:29 < @.step.run.js:56:95
+== optimized out evals -> 9 (17 pauses)
+ evals@s.js:16:29 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:0:0 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:0:0 < evals@s.js:16:29
+ @?:1:2 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < @?:1:2 < evals@s.js:16:29
+ cb@s.js:1:30 < @?:1:2 < evals@s.js:16:29
+ @?:1:7 < evals@s.js:16:29 < walk@.step.run.js:48:17
+ evals@s.js:16:63 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ @?:0:0 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ @?:3:2 < evals@s.js:16:63 < walk@.step.run.js:48:17
+ evals@s.js:16:98 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out recurse -> 3 (8 pauses)
+ recurse@s.js:18:21 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ deep@s.js:17:19 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ deep@s.js:17:19 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:19 < deep@s.js:17:30 < deep@s.js:17:30
+ deep@s.js:17:50 < deep@s.js:17:30 < recurse@s.js:18:28
+ deep@s.js:17:50 < recurse@s.js:18:28 < walk@.step.run.js:48:17
+ recurse@s.js:18:36 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+== optimized out loops -> 3 (9 pauses)
+ loops@s.js:19:27 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:43 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:48 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ loops@s.js:19:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95
+== optimized out wasm -> 12 (17 pauses)
+ wasm@s.js:20:18 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ $run@6622a3fe:0:54 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:56 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $func1@6622a3fe:0:44 < $run@6622a3fe:0:56 < wasm@s.js:20:38
+ $run@6622a3fe:0:58 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:60 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ cb@s.js:1:17 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ cb@s.js:1:30 < $run@6622a3fe:0:60 < wasm@s.js:20:38
+ $run@6622a3fe:0:62 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:64 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ $run@6622a3fe:0:65 < wasm@s.js:20:38 < walk@.step.run.js:48:17
+ wasm@s.js:20:60 < walk@.step.run.js:48:17 < @.step.run.js:56:95
+ walk@.step.run.js:49:2 < @.step.run.js:56:95
+ walk@.step.run.js:50:2 < @.step.run.js:56:95
+ walk@.step.run.js:51:2 < @.step.run.js:56:95
+ post@lib.js:8:43 < walk@.step.run.js:51:2 < @.step.run.js:56:95
+ walk@.step.run.js:52:2 < @.step.run.js:56:95

@@ -955,6 +955,11 @@
   "std": {
    "licence": "Apache-2.0 (offered as Apache-2.0 or MIT)",
    "rustc": "1.97.1-dev",
+   "source": {
+    "repo": "https://github.com/wasix-org/rust",
+    "tag": "v2026-09-18.1+rust-1.97",
+    "commit": "706d63224a7ce7be61ceb9d0525fe942d99a93df"
+   },
    "texts": [
     "src:deps/openssl/openssl/LICENSE.txt"
    ],

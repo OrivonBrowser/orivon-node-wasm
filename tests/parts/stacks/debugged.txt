@@ -1,0 +1,99 @@
+plain paused 7 target:3 caller:4 js:-3 $inner:w97 plain:7 main:18 :29
+  12 3.5 true RangeError false 
+  wasm 3 wasm-expression-stack,local,module
+plain gives 0 after 1
+plain over 13 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0
+plain out 13 target:3 caller:4 js:-3 $inner:w99 plain:7 main:19
+plain into 13 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0
+plain mixed 13 target:3 caller:4 caller:4 js:-3 $inner:w99 plain:7 main:19
+plain restarted gives 13 3
+promising paused 7 target:3 caller:4 js:-3 $inner:w97 $waits:wa7 promising:7 main:18
+  12 3.5 true RangeError false 
+  wasm 3 wasm-expression-stack,local,module
+promising paused 5 target:3 caller:4 js:-3 $inner:w97 $waits:wb3
+  400 100.5 true RangeError false 
+  wasm 100 wasm-expression-stack,local,module
+promising gives 0 after 2
+promising over 453 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 target:3
+promising out 453 target:3 caller:4 js:-3 $inner:w99 $waits:wa9 promising:7 target:3 caller:4 js:-3 $inner:w99 $waits:wb5
+promising into 453 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 target:3
+promising mixed 453 target:3 caller:4 caller:4 js:-3 $inner:w99 $waits:wa9 promising:7 target:3 target:3 target:3 caller:4
+promising restarted gives 453 4
+begin paused 8 target:3 caller:4 js:-3 $inner:w97 $body:wba $begin:resume begin:7 main:18
+  12 3.5 true RangeError false 
+  wasm 3 wasm-expression-stack,local,module
+begin paused 8 target:3 caller:4 js:-3 $inner:w97 $body:wc2 $again:resume begin:7 main:18
+  0 0.5 true RangeError false 
+  wasm 0 wasm-expression-stack,local,module
+begin gives 0,0 after 2
+begin over 13,53 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 target:3
+begin out 13,53 target:3 caller:4 js:-3 $inner:w99 target:3 caller:4 js:-3 $inner:w99
+begin into 13,53 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 target:3
+begin mixed 13,53 target:3 caller:4 caller:4 js:-3 $inner:w99 target:3 caller:4 caller:4 js:-3 $inner:w99
+begin restarted gives 13,53 4
+down paused deep target:3 caller:4 js:-3 $down:w109 $down:w101 $down:w101 $down:w101 $down:w101 $down:w101
+  12 3.5 true RangeError false 
+  wasm 0 wasm-expression-stack,local,module
+down gives 59 after 1
+down over 72 target:3 target:3 target:3 caller:4 caller:4 js:-3 $down:w10b $down:w10c $down:w103 $down:w105 $down:w10c
+down out 72 target:3 caller:4 js:-3 $down:w10b $down:w103 $down:w103 $down:w103 $down:w103 $down:w103 $down:w103 $down:w103
+down into 72 target:3 target:3 target:3 caller:4 caller:4 js:-3 $down:w10b $down:w10c $down:w103 $down:w105 $down:w10c
+down mixed 72 target:3 caller:4 caller:4 js:-3 $down:w10b $down:w103 $down:w103 $down:w105 $down:w10c $down:w103 $down:w103
+down restarted gives 72 3
+deep paused deep target:3 caller:4 js:-3 $inner:w97 down:8 down:8 down:8 down:8 down:8
+  12 3.5 true RangeError false 
+  wasm 3 wasm-expression-stack,local,module
+deep gives 1500 after 1
+deep over 1513 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0
+deep out 1513 target:3 caller:4 js:-3 $inner:w99 down:8 down:8 down:8 down:8 down:8 down:8 down:8
+deep into 1513 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0
+deep mixed 1513 target:3 caller:4 caller:4 js:-3 $inner:w99 down:8 down:8 down:8 down:8 down:8 down:8
+deep restarted gives 1513 3
+deepPromising paused deep target:3 caller:4 js:-3 $inner:w97 $waits:wa7 down:8 down:8 down:8 down:8
+  12 3.5 true RangeError false 
+  wasm 3 wasm-expression-stack,local,module
+deepPromising paused 5 target:3 caller:4 js:-3 $inner:w97 $waits:wb3
+  400 100.5 true RangeError false 
+  wasm 100 wasm-expression-stack,local,module
+deepPromising gives 0 after 2
+deepPromising over 453 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 target:3
+deepPromising out 453 target:3 caller:4 js:-3 $inner:w99 $waits:wa9 down:8 down:8 down:8 down:8 down:8 down:8 target:3
+deepPromising into 453 target:3 target:3 target:3 caller:4 caller:4 js:-3 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 target:3
+deepPromising mixed 453 target:3 caller:4 caller:4 js:-3 $inner:w99 $waits:wa9 down:8 down:8 down:8 down:8 down:8 target:3
+deepPromising restarted gives 453 4
+map paused deep target:3 caller:4 js:-3 $down:w109 $down:w101 $down:w101 $down:w101 $down:w101 $down:w101
+  12 3.5 true RangeError false 
+  wasm 0 wasm-expression-stack,local,module
+map gives 319 after 1
+map over 332 target:3 target:3 target:3 caller:4 caller:4 js:-3 $down:w10b $down:w10c $down:w103 $down:w105 $down:w10c
+map out 332 target:3 caller:4 js:-3 $down:w10b $down:w103 $down:w103 $down:w103 $down:w103 $down:w103 $down:w103 $down:w103
+map into 332 target:3 target:3 target:3 caller:4 caller:4 js:-3 $down:w10b $down:w10c $down:w103 $down:w105 $down:w10c
+map mixed 332 target:3 caller:4 caller:4 js:-3 $down:w10b $down:w103 $down:w103 $down:w105 $down:w10c $down:w103 $down:w103
+map restarted gives 332 3
+breakpoints 10 10
+plain at 0 5 3 $inner:w95=3 $inner:w9b=3 $inner:wa0=3
+promising at 0 107 11 $inner:w95=3 $inner:w9b=3 $inner:wa0=3 $waits:wa9=3 $waits:wab=3 $waits:waf=3 $inner:w95=105 $inner:w9b=105 $inner:w9d=105 $inner:wa0=105 $waits:wb5=3
+deep at 0 1505 3 $inner:w95=3 $inner:w9b=3 $inner:wa0=3
+deepPromising at 0 107 11 $inner:w95=3 $inner:w9b=3 $inner:wa0=3 $waits:wa9=3 $waits:wab=3 $waits:waf=3 $inner:w95=105 $inner:w9b=105 $inner:w9d=105 $inner:wa0=105 $waits:wb5=3
+map at 0 324 81 $down:wfa=20 $down:wff=20 $down:wfa=19 $down:wff=19 $down:w101=19 $down:wfa=18 $down:wff=18 $down:wfa=17 $down:wfc=17 $down:wff=17 $down:wfa=16 $down:wff=16 $down:w101=16 $down:wfa=15 $down:wff=15 $down:wfa=14 $down:wfc=14 $down:wff=14 $down:wfa=13 $down:wff=13 $down:w101=13 $down:wfa=12 $down:wff=12 $down:wfa=11 $down:wfc=11 $down:wff=11 $down:wfa=10 $down:wff=10 $down:w101=10 $down:wfa=9
+breakpoints 10 10
+plain at 1 5 2 $inner:w97=3 $inner:w9d=3
+promising at 1 107 9 $waits:wa5=3 $inner:w97=3 $inner:w9d=3 $waits:wab=3 $waits:wad=3 $waits:wb1=3 $inner:w97=105 $inner:w9d=105 $inner:w9f=105
+deep at 1 1505 2 $inner:w97=3 $inner:w9d=3
+deepPromising at 1 107 9 $waits:wa5=3 $inner:w97=3 $inner:w9d=3 $waits:wab=3 $waits:wad=3 $waits:wb1=3 $inner:w97=105 $inner:w9d=105 $inner:w9f=105
+map at 1 324 110 $down:wf6=20 $down:wfc=20 $down:w101=20 $down:wf6=19 $down:wf8=19 $down:wfc=19 $down:w101=19 $down:wf6=18 $down:wf8=18 $down:wfc=18 $down:w101=18 $down:wf6=17 $down:wf8=17 $down:wfc=17 $down:w101=17 $down:wf6=16 $down:wf8=16 $down:wfc=16 $down:w101=16 $down:wf6=15 $down:wf8=15 $down:wfc=15 $down:w101=15 $down:wf6=14 $down:wf8=14 $down:wfc=14 $down:w101=14 $down:wf6=13 $down:wf8=13 $down:wfc=13
+breakpoints 9 9
+plain at 2 5 2 $inner:w99=3 $inner:w9f=3
+promising at 2 107 9 $waits:wa7=3 $inner:w99=3 $inner:w9f=3 $waits:wad=3 $waits:waf=3 $waits:wb3=3 $inner:w99=105 $inner:w9f=105 $inner:wa0=105
+deep at 2 1505 2 $inner:w99=3 $inner:w9f=3
+deepPromising at 2 107 9 $waits:wa7=3 $inner:w99=3 $inner:w9f=3 $waits:wad=3 $waits:waf=3 $waits:wb3=3 $inner:w99=105 $inner:w9f=105 $inner:wa0=105
+map at 2 324 82 $down:wf8=20 $down:wfe=20 $down:wf8=19 $down:wfe=19 $down:wff=19 $down:wf8=18 $down:wfe=18 $down:wf8=17 $down:wfa=17 $down:wfe=17 $down:wf8=16 $down:wfe=16 $down:wff=16 $down:wf8=15 $down:wfe=15 $down:wf8=14 $down:wfa=14 $down:wfe=14 $down:wf8=13 $down:wfe=13 $down:wff=13 $down:wf8=12 $down:wfe=12 $down:wf8=11 $down:wfa=11 $down:wfe=11 $down:wf8=10 $down:wfe=10 $down:wff=10 $down:wf8=9
+set while they wait 107 8 $inner:w95 $inner:w97 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0 $inner:w95 $inner:w97 $inner:w99 $inner:w9b $inner:w9d $inner:w9f $inner:wa0
+plain afterwards 5
+promising afterwards 107
+begin afterwards 5,7
+down afterwards 64
+deep afterwards 1505
+deepPromising afterwards 107
+map afterwards 324
+end
