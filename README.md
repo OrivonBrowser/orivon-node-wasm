@@ -32,7 +32,7 @@ What does not work, in short ([docs/limits.md](docs/limits.md) has all of it):
 - **Machine code.** A package with a native add-on needs a WebAssembly build or one that you compile; `next` builds with webpack, not Turbopack; TypeScript 7 gives way to 6.
 - **Speed and size.** See the tables below. A program has 4 GB at most, and all programs of one tab 8 GB together.
 - **The browser's own limits**: 64 programs at once, about 3,800 calls that wait for a promise at once inside one WebAssembly program, no address of the computer's network.
-- **Not tried**: a computer with an ARM processor, Windows and macOS. Every number here is from Linux on x64.
+- **Mostly tried on Linux on x64**, where every number here is from. In a tab of Orivon two small servers, one of them Express with a child process, answer on Windows on x64 and on a Mac with an Apple chip too. Outside a browser, in Node.js, this repository's own tests (`tests/machines`, 1,408 runs) pass on Linux on ARM, on a Mac with an Apple chip and on Windows on x64 and ARM. Not tried: a phone, an Intel Mac.
 
 ## What runs
 
@@ -46,9 +46,9 @@ Everything here is held to the same Node.js, or the same V8, built for Linux: a 
 | V8's `mjsunit`: `wasm`, `maglev`, `regress` (5,307) | 11, beside the eight that [`tests/limits.tsv`](tests/limits.tsv) names: nine that V8's own list leaves out on this processor, two that map one memory at two addresses |
 | Node's tests of streams, WASI, links and paths (505) | 0 |
 | Node's tests of workers, `vm` and garbage collection (364) | 2: `pummel/test-vm-memleak` and `addons/cppgc-object` ([docs/limits.md](docs/limits.md)) |
-| This repository's own: `tests/parts` in every tier of the compilers (1,264 runs), `tests/direct` (64), `tests/compilers` (47), `tests/smoke` (21) | 3, which want over 3,800 calls or continuations to wait at once |
+| This repository's own: `tests/parts` in every tier of the compilers (1,264 runs), `tests/direct` (64), `tests/compilers` (48), `tests/smoke` (21) | 3, which want over 3,800 calls or continuations to wait at once |
 
-Whole suites, on a build of this source before its last repairs, which concern calls through tables, references in WebAssembly and the memory of threads at rest:
+Whole suites. Node's own ran on the program that is released; the others on a build of this source before its last repairs, which concern calls through tables, references in WebAssembly, the frames of hot functions, and memory that grows or rests:
 
 | Suite | Passes here, of what passes on Linux |
 |---|---|
@@ -65,7 +65,7 @@ Whole suites, on a build of this source before its last repairs, which concern c
 Of Node's 35, 25 cannot pass in a tab: [`tests/limits.tsv`](tests/limits.tsv) names each with its reason, such as a `Buffer` over 2 GB or the registers of another processor. The other ten fail for reasons that are known ([docs/limits.md](docs/limits.md)), three of them for time alone.
 Of `mjsunit`'s 24, 14 want more memory than 32 bits address, 8 ask for something of another processor, and 2 map one memory at two addresses.
 
-Seconds until the first right answer, from the address typed into Orivon's bar, against the same project in Node 24 on the same Linux machine. Measured on an earlier build of this source; JavaScript runs as fast on this one:
+Seconds until the first right answer, from the address typed into Orivon's bar, against the same project in Node 24 on the same Linux machine. Measured on an earlier build of this source. Beside that one, on one machine in turns, the released one starts NestJS as fast, Express 4 to 6 % later, and Vite's page up to 10 % later at a later visit; Ghost's later visits are 14 % quicker:
 
 | Project | First visit | A later visit | Node 24 |
 |---|---|---|---|

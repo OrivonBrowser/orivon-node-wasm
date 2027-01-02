@@ -18,7 +18,7 @@ To start from nothing, `npx orivon-sdk init my-app --template node` writes a sma
 | [Orivon](https://github.com/OrivonBrowser/orivon-mvp/releases), for whoever opens the site | 0.2.2 or later |
 | Node.js on your computer | 22.18 or later |
 
-The Node.js in it is 27.0.0-alpha.0.5.0, an alpha of version 27 that calls itself v27.0.0. This was tried on Linux on x64 alone: not on a computer with an ARM processor, nor on Windows or macOS.
+The Node.js in it is 27.0.0-alpha.0.5.0, an alpha of version 27 that calls itself v27.0.0. It was tried in depth on Linux on x64. In a tab two small servers answer on Windows and on a Mac with an Apple chip too, and outside a browser its own tests pass there and on ARM.
 
 Nothing in the project is changed and nothing is written for it. In the visitor's tab it runs on Node.js itself, compiled to WebAssembly with V8 inside, with real sockets and files under the permissions the visitor grants. The page says
 in one line what happens while the program starts, and shows the program's own page over the whole tab once one of its ports is listened on. The button "Console" shows what the program prints and takes a line for its input. Files are kept between visits. One tab runs the program, and another starts it when the first closes.
